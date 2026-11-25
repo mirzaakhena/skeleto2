@@ -28,7 +28,7 @@ Penanda utang yang tidak pernah dihapus menjadi janji palsu. Penanda yang dituli
 | Planned | `// TechDebt Planned <layer>: <reason>` |
 | Shortcut | `// TechDebt Shortcut: <reason>` |
 
-- `<gap id>` adalah id celah di petanya (DEV-10 di [pengembangan.md](pengembangan.md)), misalnya `stock_transfer-3`. Penandanya berada di use case yang bersangkutan, di cabang tempat celah itu tercapai.
+- `<gap id>` adalah id celah di petanya (DEV-10 di [pengembangan.md](pengembangan.md)), misalnya `stock_transfer-3`. Id tetap seumur hidup celahnya, juga kalau celah pindah ke peta lain, dan unik di semua peta. Penandanya berada di use case yang bersangkutan, di cabang tempat celah itu tercapai.
 - `<layer>` adalah lapis yang melunasi utangnya, misalnya `Notifications`. `Planned` dan `Shortcut` adalah kata khusus, supaya id celah tidak pernah tertukar dengan jenis.
 - `<reason>` menyatakan dalam satu baris apa yang hilang atau disederhanakan.
 - Tidak ada penanda yang menyebut tiket, issue, atau rujukan lain di luar repo. Rujukan ke tiket bertahan lebih lama dari tiketnya dan tidak berarti apa-apa bagi pembaca kode, sedangkan id celah dan lapis ada di dalam repo dan bisa diperiksa di sana.

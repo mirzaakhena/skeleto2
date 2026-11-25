@@ -164,7 +164,7 @@ Aturan di [docs/proses/pengembangan.md](docs/proses/pengembangan.md).
 | DEV-7 | Rancang hanya area Core lebih dulu: use case-nya, entity dasarnya, dan alurnya | Wajib | Proses |
 | DEV-8 | Kebutuhan Core dari area lain ditangani dengan salah satu dari tiga cara, dan setiap cara dicatat | Wajib | Proses |
 | DEV-9 | Catat hasil rancangan Core di `docs/CORE.md` | Wajib | Reviewer: `docs/CORE.md` ada, dan memuat use case, entity, gateway, keputusan, stub, anggapan, dan penyederhanaan area Core |
-| DEV-10 | Tulis alur setiap proses bisnis sebagai satu peta skenario di `docs/scenarios/<process>.json` | Wajib | Reviewer: satu berkas untuk setiap proses bisnis, masing-masing dengan array `gaps` berisi `{id, question}` yang id-nya `<process>-<n>` dan unik di semua berkas |
+| DEV-10 | Tulis alur setiap proses bisnis sebagai satu peta skenario di `docs/scenarios/<process>.json` | Wajib | Reviewer: satu berkas untuk setiap proses bisnis, masing-masing dengan array `gaps` berisi `{id, question}` yang id-nya `<process>-<n>` saat dibuat, tidak berubah sesudahnya, dan unik di semua peta (tidak harus bernama sesuai berkasnya sekarang); nama berkas boleh berawalan `NN-` |
 | DEV-11 | Tulis kode hanya setelah kedua gerbang dan rancangan Core, dan tulis Core lebih dulu, sampai tuntas, sebelum lapis lain | Wajib | Proses |
 | DEV-12 | Bangun area Supporting dan Generic hanya sejauh yang dibutuhkan utang Core yang tercatat | Wajib | Proses |
 | DEV-13 | Di dalam satu area, kerja berputar satu use case setiap kali, dan satu area dikerjakan satu sesi AI | Wajib | Proses |
@@ -199,7 +199,7 @@ import { test } from "node:test";
 
 type Gap = { id: string; decision?: string };
 
-/** Every gap of every map under `docs/scenarios`. An application without one has no gaps. */
+/** Every gap of every map under `docs/scenarios`, indexed names (`03-name.json`) included. An application without one has no gaps. */
 function readGaps(): Gap[] {
   if (!existsSync("docs/scenarios")) return [];
   return readdirSync("docs/scenarios")

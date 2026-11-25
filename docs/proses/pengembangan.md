@@ -181,14 +181,14 @@ Hasil rancangan Core adalah hal terpanjang yang disepakati dengan pemilik, dan k
 
 ### DEV-10. Tulis alur setiap proses bisnis sebagai satu peta skenario di `docs/scenarios/<process>.json`
 
-`<process>` adalah nama proses dalam snake_case, misalnya `stock_transfer`, dan sekaligus nama berkas petanya. Peta menggambarkan:
+`<process>` adalah nama proses dalam snake_case, misalnya `stock_transfer`. Berkas petanya adalah `docs/scenarios/<process>.json` (`docs/scenarios/stock_transfer.json`) atau `docs/scenarios/NN-<process>.json` (`docs/scenarios/03-stock_transfer.json`). `NN-`, dua angka dan satu tanda hubung, hanya mengurutkan peta dan bukan bagian dari nama proses: `03-stock_transfer.json` adalah proses `stock_transfer`. Berkas tanpa indeks tetap sah. Peta menggambarkan:
 - **state**-nya, situasi yang bisa dialami proses;
 - **pilihan** setiap aktor di setiap state, dan state yang dituju setiap pilihan;
 - **batas waktu**-nya, apa yang terjadi ketika waktu berlalu dan tidak ada yang bertindak;
 - **celah**-nya, pertanyaan tentang proses yang belum dijawab pemilik, masing-masing dengan id tetap.
 
 Yang ditetapkan aturan ini hanya celah. Peta punya array `gaps` di tingkat atas, dan setiap celah adalah objek dengan:
-- `id`: `<process>-<n>`, dengan `<process>` nama berkas peta dan `<n>` sebuah bilangan, misalnya `stock_transfer-3`. Id unik di semua peta aplikasi dan tidak pernah dipakai ulang, bahkan setelah celahnya ditutup;
+- `id`: `<process>-<n>` saat celah dibuat, dengan `<process>` nama proses peta tempat celah dibuat dan `<n>` sebuah bilangan, misalnya `stock_transfer-3`. Id tidak pernah berubah sesudahnya, juga kalau celahnya pindah ke peta lain; id unik di semua peta aplikasi (tidak harus bernama sesuai berkasnya sekarang) dan tidak pernah dipakai ulang, bahkan setelah celahnya ditutup. Contoh: peta `contract.json` dipecah menjadi `01-pesanan.json` dan `03-terjadwal.json`; celah `contract-11` yang pindah ke `03-terjadwal.json` tetap `contract-11`, sedangkan celah baru di sana bernama `terjadwal-1`. Alasannya, id dirujuk dari catatan keputusan, penanda utang di kode, dan tes celah; id yang berubah memutus semua rujukan itu;
 - `question`: pertanyaan terbukanya, dengan kata-kata glosarium;
 - `decision`: hanya setelah pemilik menjawab, jawabannya beserta tanggal.
 
@@ -198,7 +198,7 @@ Yang ditetapkan aturan ini hanya celah. Peta punya array `gaps` di tingkat atas,
 | `question` | What happens to a transfer that nobody receives within three days? |
 | `decision` | tidak ada sampai pemilik menjawab |
 
-Cara menulis state, pilihan, dan batas waktu mengikuti skema **scenario-explorer** (repo `~/Workspace/scenario-explorer`), alat untuk menulis, menjelajah, dan memeriksa peta. Aturan ini tidak menetapkannya sendiri. Id celah ditetapkan di sini karena pemeriksaan berikutnya, dan penanda utang di kode, harus menemukannya di satu tempat: array `gaps` sebuah berkas di bawah `docs/scenarios/`.
+Cara menulis state, pilihan, dan batas waktu mengikuti skema **scenario-explorer** (repo `~/Workspace/scenario-explorer`), alat untuk menulis, menjelajah, dan memeriksa peta. Aturan ini tidak menetapkannya sendiri. Id celah ditetapkan di sini karena pemeriksaan berikutnya, dan penanda utang di kode, harus menemukannya di satu tempat: array `gaps` sebuah berkas di bawah `docs/scenarios/`, berindeks atau tidak.
 
 Agent tidak boleh mengarang aturan bisnis. Kondisi yang hanya diduga ditulis sebagai celah, bukan sebagai cabang.
 
@@ -255,7 +255,7 @@ Sebagian besar proses ini disepakati di percakapan dan tidak terlihat di repo. Y
 - setiap baris `docs/AREAS.md` punya salah satu dari tiga kelas, alasan, dan keputusan (DEV-5);
 - setiap nama entity dan nama area bisnis ada di `docs/GLOSSARY.md` (DEV-6);
 - `docs/CORE.md` ada dan memuat use case, entity, gateway, keputusan, serta setiap stub, anggapan, dan penyederhanaan area Core (DEV-9);
-- setiap proses bisnis punya berkas di `docs/scenarios/`, masing-masing dengan array `gaps` yang id-nya berbentuk `<process>-<n>` dan unik di semua berkas (DEV-10);
+- setiap proses bisnis punya berkas di `docs/scenarios/`, masing-masing dengan array `gaps` yang id-nya berbentuk `<process>-<n>` saat dibuat, tetap seumur hidupnya, dan unik di semua berkas (DEV-10);
 - syarat Core selesai (DEV-14), dan aturan utang di [utang-teknis.md](utang-teknis.md): setiap celah punya penanda atau keputusan, tidak ada penanda untuk celah yang tidak ada, tidak ada kode usang, dan tidak ada kerangka use case di area yang tidak sedang dikerjakan.
 
 Aturan lainnya diperiksa bersama pemilik, bukan di kode: wawancara, klasifikasi sebagai keputusan pemilik, penanganan kebutuhan Core, urutan kerja termasuk urutan lapisnya (DEV-12), dan satu area satu sesi AI (DEV-13).

@@ -69,7 +69,7 @@ export function implLockWarehouses(database: Database): LockWarehouses {
 | Implementasinya | satu | bisa beberapa, satu per teknologi (asli, dummy) |
 | Nama | `<Area><Verb>` (`StockTransfer`) | `<Verb><Entity>` (`LockWarehouses`) |
 | Berkas | satu per berkas, `src/usecase/<area>/` | boleh dikelompokkan, `src/gateway/<technology>/` |
-| Transaksi | menyatakannya dengan `@Transaction` | bekerja di dalam transaksi yang dibawa context |
+| Transaksi | yang menulis menyatakannya dengan `@Transaction`; query tidak | memakai transaksi yang dibawa context kalau ada, dan menjangkau datanya langsung kalau tidak (query) |
 | Dites dengan | fake gateway buatan tangan | tes teknologinya sendiri, atau digantikan dummy |
 
 **Akibatnya:** karena bentuknya sama, baik Skeleto maupun reviewer tidak bisa membedakan keduanya dari strukturnya. Satu-satunya pembeda yang bisa diandalkan adalah **penanda utamanya**, bukan nama atau folder (UC-1, GW-1). Itu alasan `@UseCase` dan `@Gateway` menjadi jenis bawaan ([use-case-gateway-bawaan.md](use-case-gateway-bawaan.md)): perbedaan konsep di tabel di atas dijaga mesin, bukan hanya oleh mata reviewer.

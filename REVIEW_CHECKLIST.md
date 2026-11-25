@@ -52,7 +52,7 @@ Aturan di [docs/konsep/use-case.md](docs/konsep/use-case.md).
 | UC-5 | Use case punya tipe Request dan Response sendiri dan tidak mengembalikan entity | Wajib | Reviewer |
 | UC-6 | Request dan Response dinamai dan dibentuk menurut operasi bisnis, bukan menurut screen | Wajib | Reviewer |
 | UC-7 | Query tidak pernah menulis: ia hanya bergantung pada gateway yang kontraknya membaca | Wajib | Reviewer |
-| UC-16 | Setiap use case ditandai `@Transaction`, termasuk query | Wajib | Reviewer |
+| UC-16 | Use case yang menulis ditandai `@Transaction`; query tidak | Wajib | Reviewer |
 | UC-8 | Use case tidak pernah menulis literal entity | Wajib | Reviewer |
 | UC-9 | Use case mengenal gateway hanya lewat tipe kontraknya | Wajib | Reviewer |
 | UC-10 | Setiap nilai tak terduga diminta dari gateway sekali, di awal use case | Wajib | Reviewer |

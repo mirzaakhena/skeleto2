@@ -33,11 +33,8 @@ export async function implConnection(): Promise<Connection> {
 ```ts
 // src/config.ts (excerpt)
 /** @Config */
-export function implDatabase(): Database {
-  return (ctx) => {
-    if (!ctx.data.transaction) throw new Error("no transaction is open: the use case needs @Transaction");
-    return ctx.data.transaction;
-  };
+export function implDatabase(connection: Connection): Database {
+  return (ctx) => ctx.data.transaction ?? connection;
 }
 ```
 
@@ -57,7 +54,7 @@ Startup menunggu config asinkron selama yang dibutuhkan dan tidak memasang batas
 
 ### CFG-2. Sumber daya yang harus dipakai di dalam transaksi diserahkan sebagai fungsi dari context, bukan sebagai koneksi
 
-Config `Database` di atas tidak menyerahkan koneksi. Ia menyerahkan fungsi yang, jika diberi context, mengembalikan transaksi yang dibawa context, dan gagal kalau tidak ada. Gateway bergantung pada `Database`, bukan pada `Connection` (GW-5 di [gateway.md](../konsep/gateway.md)). Dengan begitu gateway tidak bisa bekerja di luar transaksi use case-nya, dan use case yang lupa `@Transaction` gagal di panggilan gateway pertamanya.
+Config `Database` di atas tidak menyerahkan koneksi begitu saja. Ia menyerahkan fungsi yang, jika diberi context, mengembalikan transaksi yang dibawa context kalau ada, dan koneksi biasa kalau tidak. Gateway bergantung pada `Database`, bukan pada `Connection` (GW-5 di [gateway.md](../konsep/gateway.md)). Dengan begitu gateway yang membaca di dalam use case penulis tetap membaca di dalam transaksinya, dan gateway di query membaca tanpa transaksi. Use case penulis yang lupa `@Transaction` tidak ditolak di sini: gateway-nya menulis tanpa transaksi, dan hanya reviewer yang menangkapnya (UC-16).
 
 ### CFG-3. Membangun nilai adalah pekerjaan config; config tidak menjalankan pekerjaan per permintaan
 

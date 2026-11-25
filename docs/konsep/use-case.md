@@ -121,9 +121,9 @@ Request atau Response yang dibentuk menurut screen berubah ketika screen berubah
 
 Query adalah use case yang tidak mengubah keadaan. Use case yang menulis lewat gateway penulis bukan query, dan yang menyebut dirinya query tidak boleh bergantung pada gateway yang kontraknya menulis. Kontrak gateway menyatakan apakah ia membaca atau menulis (GW-3), jadi reviewer cukup membaca parameter dan kontraknya untuk yakin bahwa query tidak berefek. Pembaca bisa mempercayai bahwa memanggil query aman diulang dan tidak meninggalkan perubahan setengah jalan.
 
-### UC-16. Setiap use case ditandai `@Transaction`, termasuk query
+### UC-16. Use case yang menulis ditandai `@Transaction`; query tidak
 
-Gateway menjangkau sumber dayanya hanya lewat transaksi yang dibawa context, dan gagal kalau tidak ada (GW-5, CFG-2). Use case tanpa `@Transaction` gagal di panggilan gateway pertamanya, query sekalipun. Satu aturan tanpa pengecualian juga menghindarkan reviewer dari menimbang "apakah use case ini cukup sederhana untuk tanpa transaksi". Bahwa query tidak menulis dijaga UC-7 lewat kontrak gateway-nya, bukan lewat ada tidaknya `@Transaction`.
+Use case yang menulis, yaitu bergantung pada sedikitnya satu gateway yang kontraknya menulis (GW-3), ditandai `@Transaction`; query (UC-7) tidak. Transaksi melindungi tiga hal: beberapa penulisan yang harus berhasil atau gagal bersama, kunci dari baca-putuskan-tulis (UC-12, GW-6 sampai GW-8) yang dipegang sampai commit, dan efek yang menunggu commit (GW-9). Query tidak punya satu pun dari ketiganya, jadi ia membaca langsung dari sumber datanya. Gateway yang membaca di dalam use case penulis tetap membaca di dalam transaksi use case itu, karena config menyerahkan transaksi dari context kalau ada (GW-5, CFG-2). Use case penulis yang lupa `@Transaction` tidak gagal saat startup maupun di panggilan gateway pertamanya: gateway-nya diam-diam menulis tanpa transaksi. Yang menangkapnya reviewer, yang membandingkan penanda dengan kontrak gateway di parameternya; Skeleto tidak membaca kontrak gateway.
 
 ### UC-8. Use case tidak pernah menulis literal entity
 

@@ -501,9 +501,9 @@ test("docs/ names no product or framework, no application", () => {
   }
 });
 
-test("docs/ states the decisions of 2026-11-22: every use case carries @Transaction, WRP-5 is built and mandatory, wrappers whose order matters share a file", () => {
+test("docs/ states the decisions of 2026-11-22 and 2026-11-25: only a use case that writes carries @Transaction, WRP-5 is built and mandatory, wrappers whose order matters share a file", () => {
   const rule = (number: string): Rule => allRules.find((candidate) => candidate.number === number) ?? assert.fail(`${number} does not exist`);
-  assert.match(rule("UC-16").text, /Setiap use case ditandai `@Transaction`, termasuk query/);
+  assert.match(rule("UC-16").text, /^Use case yang menulis ditandai `@Transaction`; query tidak$/);
   assert.match(rule("UC-7").text, /^Query tidak pernah menulis: ia hanya bergantung pada gateway yang kontraknya membaca$/);
   assert.equal(rule("WRP-5").level, "Wajib");
   assert.equal(rule("WRP-7").level, "Wajib");

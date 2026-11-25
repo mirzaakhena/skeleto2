@@ -74,7 +74,7 @@ export function transfer(from: Warehouse, to: Warehouse, units: number): [Wareho
 
 Configs. Each is called once, and its result is passed to whoever asks for its type. `implConnection` is asynchronous: it is declared `Promise<Connection>`, so its component is `Connection`, startup waits for it, and whoever needs it receives the finished connection, not a promise. The store is kept in memory and its records are written as plain data, standing for what a real store already holds.
 
-Gateways do not receive the connection. They receive `Database`, a function of the context that hands them the transaction the context carries, so that no gateway can read or write beside the transaction its use case runs in.
+Gateways do not receive the connection. They receive `Database`, a function of the context that hands them the transaction the context carries when there is one, and the plain connection when there is none. A gateway that reads inside a writing use case therefore reads inside that use case's transaction, and a query, which carries no `@Transaction`, reads without one.
 
 ```ts
 // src/config.ts
@@ -92,10 +92,10 @@ export type Transaction = {
   rollback(): void;
 };
 
-/** The open connection to the store. Only the transaction wrapper begins transactions on it. */
-export type Connection = { begin(): Transaction };
+/** The open connection to the store. The transaction wrapper begins transactions on it; used directly, it reads, and writes at once, with no transaction. */
+export type Connection = Transaction & { begin(): Transaction };
 
-/** What gateways receive: the store as seen by the transaction in the context, so that no gateway can work beside it. */
+/** What gateways receive: the transaction in the context when there is one, otherwise the plain connection. */
 export type Database = (ctx: Context) => Transaction;
 
 export type Logger = (line: string) => void;
@@ -111,40 +111,38 @@ export async function implConnection(): Promise<Connection> {
   ]);
   // The last holder of each lock, as a promise that settles when its transaction ends.
   const locks = new Map<string, Promise<void>>();
-  return {
-    begin() {
-      const writes = new Map<string, WarehouseRecord>();
-      const releases: (() => void)[] = [];
-      const end = () => releases.splice(0).forEach((release) => release());
-      return {
-        // Not re-entrant: a transaction that locks a warehouse it already holds waits for itself, and never ends.
-        async lock(id) {
-          const previous = locks.get(id) ?? Promise.resolve();
-          let release = () => {};
-          const mine = new Promise<void>((resolve) => (release = resolve));
-          // The next transaction to lock this warehouse waits for this one to end.
-          locks.set(id, previous.then(() => mine));
-          releases.push(release);
-          await previous;
-        },
-        read: (id) => writes.get(id) ?? records.get(id),
-        write: (record) => writes.set(record.id, record),
-        commit() {
-          writes.forEach((record, id) => records.set(id, record));
-          end();
-        },
-        rollback: end,
-      };
-    },
+  const open = (direct: boolean): Transaction => {
+    const writes = new Map<string, WarehouseRecord>();
+    const releases: (() => void)[] = [];
+    const end = () => releases.splice(0).forEach((release) => release());
+    return {
+      // Not re-entrant: a transaction that locks a warehouse it already holds waits for itself, and never ends.
+      async lock(id) {
+        // A lock is held until the end of a transaction; direct access has none to end.
+        if (direct) return;
+        const previous = locks.get(id) ?? Promise.resolve();
+        let release = () => {};
+        const mine = new Promise<void>((resolve) => (release = resolve));
+        // The next transaction to lock this warehouse waits for this one to end.
+        locks.set(id, previous.then(() => mine));
+        releases.push(release);
+        await previous;
+      },
+      read: (id) => writes.get(id) ?? records.get(id),
+      write: (record) => (direct ? records : writes).set(record.id, record),
+      commit() {
+        writes.forEach((record, id) => records.set(id, record));
+        end();
+      },
+      rollback: end,
+    };
   };
+  return { ...open(true), begin: () => open(false) };
 }
 
 /** @Config */
-export function implDatabase(): Database {
-  return (ctx) => {
-    if (!ctx.data.transaction) throw new Error("no transaction is open: the use case needs @Transaction");
-    return ctx.data.transaction;
-  };
+export function implDatabase(connection: Connection): Database {
+  return (ctx) => ctx.data.transaction ?? connection;
 }
 
 /** @Config */
@@ -417,7 +415,7 @@ rollback
 leave StockTransfer
 refused: warehouse south holds 3 units, not 50
 Connection: @Config {"dependencies":[],"additionalDecorators":[]}
-Database: @Config {"dependencies":[],"additionalDecorators":[]}
+Database: @Config {"dependencies":["Connection"],"additionalDecorators":[]}
 Logger: @Config {"dependencies":[],"additionalDecorators":[]}
 GatewayWrapper: @Wrapper {"dependencies":[],"additionalDecorators":[]}
 TransactionWrapper: @Wrapper {"dependencies":["Connection","Logger"],"additionalDecorators":[]}

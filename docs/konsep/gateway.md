@@ -110,14 +110,14 @@ Literal ini boleh: ini gateway yang memetakan data tersimpan, bukan use case yan
 
 ### GW-5. Gateway menjangkau sumber dayanya hanya lewat fungsi dari context
 
-Gateway tidak bergantung pada koneksi. Ia bergantung pada config yang, jika diberi context, menyerahkan transaksi yang dibawa context, dan gagal kalau tidak ada.
+Gateway tidak bergantung pada koneksi. Ia bergantung pada config yang, jika diberi context, menyerahkan transaksi yang dibawa context kalau ada, dan koneksi biasa kalau tidak.
 
 ```ts
 // src/gateway/memory/warehouse.ts (excerpt)
     const transaction = database(ctx);
 ```
 
-Gateway yang memegang koneksi bisa membaca atau menulis di samping transaksi use case-nya, dan tidak ada yang menunjukkannya sampai dua panggilan saling mengganggu. Lewat context, ia tidak bisa melewati transaksi, dan use case yang lupa `@Transaction` gagal di panggilan gateway pertamanya. Config-nya ada di [config.md](../teknis/config.md) (CFG-2).
+Gateway yang memegang koneksi bisa membaca atau menulis di samping transaksi use case-nya, dan tidak ada yang menunjukkannya sampai dua panggilan saling mengganggu. Lewat context, gateway di dalam use case penulis selalu bekerja di dalam transaksinya, dan gateway di query (tanpa `@Transaction`, UC-16) membaca tanpa transaksi. Use case penulis yang lupa `@Transaction` tidak gagal: gateway-nya menulis tanpa transaksi, dan reviewer yang menangkapnya. Config-nya ada di [config.md](../teknis/config.md) (CFG-2).
 
 ### GW-6. Perlindungan dari perubahan bersamaan milik gateway dan teknologinya, dan terlihat di kontraknya
 

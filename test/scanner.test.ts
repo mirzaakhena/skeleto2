@@ -212,11 +212,27 @@ test("three functions returning the same type name give one mistake per extra fu
 
 // ---- 4.4: data of the main marker ----
 
-for (const marker of ["Config", "Wrapper", "UseCase", "Gateway"]) {
-  for (const data of [`{"readTypeArguments": true}`, `{}`, `some text`, `{"ordinal": 1}`, `{"ordinal": 10}`, `{"ordinal": -10}`, `1`]) {
+for (const marker of ["Config", "Wrapper"]) {
+  for (const data of [`{"readTypeArguments": true}`, `{}`, `some text`, `{"ordinal": 1}`, `{"ordinal": 10}`, `{"ordinal": -10}`, `1`, `[1]`]) {
     test(`@${marker} with data ${data} is a mistake naming the function`, async () => {
       const result = await scan({ "a.ts": `/** @${marker} ${data} */\nexport function implWithData(): WithData { return null as any; }\n` });
       assertOneError(result, /implWithData/, new RegExp(`@${marker} takes no data`));
+    });
+  }
+}
+
+for (const marker of ["UseCase", "Gateway"]) {
+  for (const data of [`some text`, `[1]`, `[{"a": 1}]`, `1`, `true`, `null`]) {
+    test(`@${marker} with data ${data} that is not a JSON object is a mistake naming the function`, async () => {
+      const result = await scan({ "a.ts": `/** @${marker} ${data} */\nexport function implWithData(): WithData { return null as any; }\n` });
+      assertOneError(result, /implWithData/, new RegExp(`@${marker} takes no data or one JSON object`));
+    });
+  }
+  for (const data of [`{}`, `{"actor": "clerk", "transitions": ["a", "b"]}`, `{"readTypeArguments": true}`]) {
+    test(`@${marker} with the JSON object ${data} is accepted and kept in the metadata`, async () => {
+      const result = await scan({ "a.ts": `/** @${marker} ${data} */\nexport function implWithData(): WithData { return null as any; }\n` });
+      assert.deepEqual(result.errors, []);
+      assert.deepEqual(result.functions[0]?.metadata.mainDecorator, { name: marker, data: JSON.parse(data) });
     });
   }
 }
@@ -321,7 +337,7 @@ test("one scan returns every mistake of a fixture with several different ones", 
         `/** @Config */\nexport function implNoReturn() { return 1; }`,
         `/**\n * @UseCase\n * @Wrapper\n */\nexport function implBoth(): Both { return null as any; }`,
         `/** @UseCase */\nexport function implLoose(untyped): Loose { return null as any; }`,
-        `/** @UseCase {"readTypeArguments": true} */\nexport function implLegacy(): Legacy { return null as any; }`,
+        `/** @UseCase [1] */\nexport function implLegacy(): Legacy { return null as any; }`,
         `/** @Wrapper {"ordinal": 10} */\nexport function implWrap(): Wrap { return null as any; }`,
         `/**\n * @UseCase\n * @Transction\n */\nexport function implTypo(): Typo { return null as any; }`,
         `/**\n * @UseCase\n * @Logging {"level": }\n */\nexport function implBadJson(): BadJson { return null as any; }`,
@@ -340,7 +356,7 @@ test("one scan returns every mistake of a fixture with several different ones", 
     [/implNoReturn/, /no return type/],
     [/implBoth/, /more than one main marker/],
     [/implLoose/, /parameter untyped/],
-    [/implLegacy/, /@UseCase takes no data/],
+    [/implLegacy/, /@UseCase takes no data or one JSON object/],
     [/implWrap/, /@Wrapper takes no data, but has \{"ordinal":10\}/],
     [/implTypo/, /@Transction is not an allowed marker/],
     [/implBadJson/, /@Logging has invalid JSON/],

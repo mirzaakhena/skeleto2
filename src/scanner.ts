@@ -194,5 +194,9 @@ function checkMainData(decorator: Decorator): string | undefined {
   const data: unknown = decorator.data;
   if (data === undefined) return undefined;
   const written = typeof data === "string" ? data : JSON.stringify(data);
+  // Actions may carry one JSON object; what its keys mean is for the explorer, so only the shape is checked here.
+  const isObject = typeof data === "object" && data !== null && !Array.isArray(data);
+  if (isObject && (decorator.name === "UseCase" || decorator.name === "Gateway")) return undefined;
+  if (decorator.name === "UseCase" || decorator.name === "Gateway") return `@${decorator.name} takes no data or one JSON object, but has ${written}`;
   return `@${decorator.name} takes no data, but has ${written}`;
 }

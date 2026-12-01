@@ -24,6 +24,7 @@ Perintah `build` di `explorer/` menghasilkan satu viewer berisi: indeks, antrean
 - [ ] Sequence: alur di dalam use case mengikuti `if`/`else`, `for`/`while`, `throw`, `continue`/`break`, panggilan gateway dan fungsi domain (dapat disembunyikan), dengan kata-kata dari komentar `// Step:`; penyaring menurut aktor, entity, keadaan, sistem luar, status, dan teks; geser dan zoom.
 - [ ] Antrean menunggu pemilik: celah terbuka, asumsi, rekomendasi, kerangka `Planned`, jalan pintas, dan keputusan beserta tempat yang merujuknya, dengan umur dari id.
 - [ ] Indeks: kartu setiap tampilan dan daftar use case per aktor.
+- [ ] Navigasi: setiap halaman punya bilah tetap di atas yang menaut ke semua tampilan (indeks, antrean, entity, sequence, setiap peta keadaan) dan menandai halaman yang sedang dibuka, sehingga berpindah antartampilan tidak bergantung pada tombol Back peramban; tautan antartampilan (dari entity ke keadaannya, dari indeks ke use case) tetap ada.
 - [ ] Seluruh tampilan berjalan pada contoh perpustakaan dan pada satu contoh kedua yang lebih kecil di dalam tes; hasilnya diperiksa dengan tes terhadap data yang dihasilkan, bukan tangkapan layar.
 - [ ] Mendukung terang dan gelap, dan tidak memuat sumber daya dari luar.
 - [ ] Tidak ada dukungan untuk peta skenario JSON atau format lama.

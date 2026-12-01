@@ -159,16 +159,22 @@ Aturan di [docs/proses/pengembangan.md](docs/proses/pengembangan.md).
 | DEV-2 | Screen adalah petunjuk: terima sebagai bahan, lalu gali use case-nya | Wajib | Proses |
 | DEV-3 | Klasifikasikan setiap area bisnis sebagai Core, Supporting, atau Generic | Wajib | Proses |
 | DEV-4 | Pemilik yang memutuskan klasifikasi; agent hanya mengusulkan beserta alasannya | Wajib | Proses |
-| DEV-5 | Catat klasifikasi di `docs/AREAS.md` | Wajib | Reviewer: `docs/AREAS.md` ada, dan setiap barisnya punya kelas, alasan, dan keputusan |
-| DEV-6 | Sepakati istilah bisnis di `docs/GLOSSARY.md` sebelum entity atau use case mana pun dinamai | Wajib | Reviewer: `docs/GLOSSARY.md` ada, dan memuat setiap nama entity dan nama area bisnis |
+| DEV-5 | Catat klasifikasi dan keputusan lintas berkas di `docs/AREAS.md` | Wajib | Reviewer: `docs/AREAS.md` ada, dan setiap area bisnis punya baris dengan kelas, alasan, dan keputusan |
+| DEV-6 | Catat di `docs/GLOSSARY.md` hanya arti bisnis istilah yang tidak jelas dari kode | Wajib | Reviewer: `docs/GLOSSARY.md` ada, dan tidak mendaftar nama entity, use case, gateway, atau area |
 | DEV-7 | Rancang hanya area Core lebih dulu: use case-nya, entity dasarnya, dan alurnya | Wajib | Proses |
 | DEV-8 | Kebutuhan Core dari area lain ditangani dengan salah satu dari tiga cara, dan setiap cara dicatat | Wajib | Proses |
-| DEV-9 | Catat hasil rancangan Core di `docs/CORE.md` | Wajib | Reviewer: `docs/CORE.md` ada, dan memuat use case, entity, gateway, keputusan, stub, anggapan, dan penyederhanaan area Core |
+| DEV-9 | Rancangan Core hidup di kode, bukan di dokumen | Wajib | Reviewer: tidak ada dokumen yang mendaftar use case, entity, gateway, stub, anggapan, atau penyederhanaan |
 | DEV-10 | Tulis alur setiap proses bisnis sebagai satu peta skenario di `docs/scenarios/<process>.json` | Wajib | Reviewer: satu berkas untuk setiap proses bisnis, masing-masing dengan array `gaps` berisi `{id, question}` yang id-nya `<process>-<n>` saat dibuat, tidak berubah sesudahnya, dan unik di semua peta (tidak harus bernama sesuai berkasnya sekarang); nama berkas boleh berawalan `NN-` |
-| DEV-11 | Tulis kode hanya setelah kedua gerbang dan rancangan Core, dan tulis Core lebih dulu, sampai tuntas, sebelum lapis lain | Wajib | Proses |
+| DEV-11 | Tulis kode hanya setelah titik jenuh, dan tulis Core lebih dulu, sampai tuntas, sebelum lapis lain | Wajib | Proses |
 | DEV-12 | Bangun area Supporting dan Generic hanya sejauh yang dibutuhkan utang Core yang tercatat | Wajib | Proses |
 | DEV-13 | Di dalam satu area, kerja berputar satu use case setiap kali, dan satu area dikerjakan satu sesi AI | Wajib | Proses |
 | DEV-14 | Kerangka Core dan Core selesai | Wajib | Reviewer: setiap celah di peta punya penanda di kode atau field `decision`, dan setiap cabang punya tes |
+| DEV-15 | Hasil wawancara dan klasifikasi ditulis sebagai draft plaintext | Wajib | Proses |
+| DEV-16 | Mockup dibuat dengan repository dummy, dan hidup di repo aplikasi sejak hari pertama | Wajib | Reviewer: repository dummy dan repository API adalah dua implementasi satu antarmuka, satu metode satu use case, dan mockup tidak ada di `docs/arsip/` |
+| DEV-17 | Contract type dipakai bersama backend dan frontend lewat `import type` | Wajib | Reviewer: Request dan Response ditulis di berkas use case backend, dan frontend mengimpornya dengan `import type` tanpa menarik entity atau gateway |
+| DEV-18 | Titik jenuh: setiap layar dan setiap aksinya disepakati | Wajib | Proses |
+| DEV-19 | Kerangka kode ditulis dengan dokumentasi inline, walaupun isinya masih kosong | Wajib | Reviewer: setiap kerangka use case punya JSDoc dan bertanda `Planned` |
+| DEV-20 | Draft diarsipkan ke `docs/arsip/` setelah isinya yang tidak punya rumah dipindahkan | Wajib | Reviewer: draft ada di `docs/arsip/`, dan isinya yang tidak punya rumah di kode ada di `docs/AREAS.md` atau `docs/GLOSSARY.md` |
 
 ## Utang teknis
 

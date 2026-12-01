@@ -48,7 +48,7 @@ Use case mengimpor berkas entity sebagai namespace (`import * as Warehouse from 
 
 | Apa | Nama | Berkas |
 | --- | --- | --- |
-| Entity | kata dari glosarium bisnis (`docs/GLOSSARY.md` aplikasi), satu kata atau lebih dengan huruf besar di awal setiap kata | `src/entity/<entity snake>.ts`, misalnya `src/entity/warehouse.ts` |
+| Entity | kata bisnis pemilik (arti istilah yang tidak jelas dari kode ada di `docs/GLOSSARY.md` aplikasi), satu kata atau lebih dengan huruf besar di awal setiap kata | `src/entity/<entity snake>.ts`, misalnya `src/entity/warehouse.ts` |
 | Fungsi pembuat | `new<Entity>` | berkas entity-nya |
 | Fungsi perubahan | kata kerja bisnis (`transfer`, `receive`) | berkas entity-nya |
 | Error bisnis | `BusinessError`, `BusinessErrorKind` | `src/entity/error.ts` |

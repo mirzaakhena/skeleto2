@@ -15,7 +15,7 @@ Id celah, keputusan, asumsi, dan rekomendasi berformat `YYMMDDHHMM` + dua digit 
 
 ## Request
 
-Satu perintah menghasilkan id baru: satu zona waktu tetap, urutan naik bila menit yang sama sudah dipakai, dan memeriksa bahwa id belum ada di kode aplikasi.
+Satu perintah di paket `explorer/` (tiket 261201133003) menghasilkan id baru: satu zona waktu tetap, urutan naik bila menit yang sama sudah dipakai, dan memeriksa bahwa id belum ada di kode aplikasi.
 
 ## Done when
 

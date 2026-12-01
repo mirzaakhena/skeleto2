@@ -15,7 +15,7 @@ Keputusan pemilik 2026-12-01 (TEMUAN.md bagian 21): kode menjadi satu-satunya su
 
 ## Request
 
-Dokumen praktik dan checklist diperbarui sesuai keputusan: celah terbuka `// TechDebt <id>` dan dijawab `// Decision <id>` di kode, asumsi dan rekomendasi `// Assumption <id>` dan `// Recommendation <id>`; id berformat `YYMMDDHHMM` + dua digit urutan yang dibuat alat (menggantikan `<proses>-<n>`); satu use case satu aktor (aktor `anyone` untuk yang tidak membedakan peran) dan penanda JSON di `@UseCase`/`@Gateway`; `@Entity`, `@State`, `@Ref` di tipe dan judul tampilan dari baris pertama JSDoc; repository dummy sama dengan satu use case dan contract type bersama lewat `import type`; urutan wawancara, klasifikasi, mockup bolak-balik, lalu kerangka kode, dan arsip dokumen draft setelah bagian yang tidak punya rumah di kode dipindahkan ke satu dokumen hidup kecil; DEV-6 dan DEV-9 hanya memuat yang tidak terbaca dari kode.
+Dokumen praktik dan checklist diperbarui sesuai keputusan: celah terbuka `// TechDebt <id>` dan dijawab `// Decision <id>` di kode, asumsi dan rekomendasi `// Assumption <id>` dan `// Recommendation <id>`; id berformat `YYMMDDHHMM` + dua digit urutan yang dibuat alat (menggantikan `<proses>-<n>`); satu use case satu aktor (aktor `anyone` untuk yang tidak membedakan peran) dan penanda JSON di `@UseCase`/`@Gateway`; `@Entity`, `@State`, `@Ref` di tipe dan judul tampilan dari baris pertama JSDoc; repository dummy sama dengan satu use case dan contract type bersama lewat `import type`; urutan wawancara, klasifikasi, mockup bolak-balik, lalu kerangka kode, dan arsip dokumen draft setelah bagian yang tidak punya rumah di kode dipindahkan ke satu dokumen hidup kecil; DEV-6 dan DEV-9 hanya memuat yang tidak terbaca dari kode; `@Entity`, `@State` (fase, waktu, `derivedFrom`), `@Ref`, tipe nilai bernama, judul dari baris pertama JSDoc, aktor ditulis sebagai nama yang dibaca manusia, dan komentar `// Step:` di dalam use case (struktur dari kode, kata-kata dari komentar).
 
 ## Done when
 
@@ -25,8 +25,9 @@ Dokumen praktik dan checklist diperbarui sesuai keputusan: celah terbuka `// Tec
 - [ ] Aturan satu use case satu aktor dan aturan use case tidak memanggil use case (logika bersama lewat fungsi biasa atau gateway) tertulis jelas, termasuk aktor `anyone`.
 - [ ] Alur pengembangan tertulis: wawancara dan klasifikasi, draft plaintext, mockup dengan repository dummy, titik jenuh, kerangka kode, arsip draft.
 - [ ] Tidak ada aturan yang saling bertentangan; `docs/README.md` (peta aturan) dan penomoran diperbarui.
-- [ ] Bagian yang bisa ditegakkan mesin ditandai sebagai tugas tiket explorer, bukan ditulis sebagai aturan reviewer saja.
+- [ ] Setiap aturan baru di atas yang bisa dijaga mesin menunjuk pemeriksaan di tiket explorer (261201133003) dan bukan hanya aturan reviewer; yang tidak bisa dijaga mesin ditulis sebagai aturan reviewer.
+- [ ] Aturan baru memuat: gabungan nilai literal pada field harus diberi nama, `Step` harus tepat di atas pernyataannya, dan keadaan turunan tidak ditulis ulang oleh use case.
 
 ## Out of scope
 
-Perubahan kode inti, explorer, dan sisi nukitu.
+Perubahan kode inti, explorer, dan sisi nukitu. Dokumen tentang scenario-explorer lama tidak diteruskan.

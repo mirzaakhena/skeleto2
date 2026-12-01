@@ -15,7 +15,7 @@ Aturan praktik berubah (tiket 261201133002) dan sebagian ditegakkan mesin di exp
 
 ## Request
 
-Skill `skeleto` diperbarui supaya sesi AI yang membangun aplikasi mengikuti aturan baru: urutan wawancara sampai mockup dan kerangka, penanda JSON, `@Entity`/`@State`/`@Ref`, judul baris pertama, celah dan keputusan di kode, id dari alat, serta kapan menjalankan `check`. Skill hanya memuat yang tidak bisa dijaga mesin.
+Skill `skeleto` diperbarui supaya sesi AI yang membangun aplikasi mengikuti aturan baru: urutan wawancara sampai mockup dan kerangka, penanda JSON, `@Entity`/`@State`/`@Ref`, judul baris pertama, celah dan keputusan di kode, id dari alat, serta kapan menjalankan `check`; juga `@State` (fase, waktu, `derivedFrom`), tipe nilai bernama, aktor sebagai nama yang dibaca manusia, dan `// Step:` di dalam use case. Skill hanya memuat yang tidak bisa dijaga mesin.
 
 ## Done when
 

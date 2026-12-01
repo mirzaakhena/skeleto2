@@ -1,0 +1,33 @@
+---
+type: feature
+priority: medium
+lane: standard
+labels: []
+blocked_by: [261201133003]
+related: []
+touches: []
+created: 2026-12-01 13:30
+---
+
+## Background
+
+Lanjutan tiket pembaca kode dan pemeriksaan (261201133003): tampilan viewer baru dibangun dari kode saja, tanpa peta JSON tulis tangan. Prototipe acuannya ada di repo `~/Workspace/skeleto-lab` (folder `viewer/`: `read.mjs`, `wires.mjs`, `diagram.mjs`, `state-map.mjs`, `entity-view.mjs`, `sequence-view.mjs`, `queue-view.mjs`, `build.mjs`), bersama contoh perpustakaan di `src/`. Prototipe itu sudah memuat semua tampilan di bawah dan keputusan desainnya tercatat di TEMUAN.md bagian 21, butir 9 sampai 20.
+
+## Request
+
+Perintah `build` di `explorer/` menghasilkan satu viewer berisi: indeks, antrean menunggu pemilik, diagram entity, peta keadaan per tipe keadaan, dan sequence per use case, semuanya dibaca dari kode dan dapat dibuka lewat server statis biasa.
+
+## Done when
+
+- [ ] Peta keadaan: kolom dari `phases` (atau dari jarak keadaan awal), kabel tegak lurus bersudut membulat dengan jembatan di persilangan, nomor pada garis dengan tabel di bawahnya (kelahiran bernomor 0 dan di urutan pertama), jalur utama, transisi waktu dan belum dibangun dibedakan, transisi turunan dihitung dari `derivedFrom` dan ditandai, sorotan jalur saat kursor di atas keadaan, dan geser serta zoom dengan ukuran pas saat dibuka.
+- [ ] Diagram entity: kotak berisi field dengan kabel keluar dari baris `@Ref`, kotak berlapis dengan urutan yang dicari agar jembatan paling sedikit dan tidak bergeser saat melipat, bisa dilipat, nama tipe nilai dengan tooltip nilainya, bagian "Tipe nilai", aturan yang dijaga, keadaan yang dimiliki, dan siapa yang merujuk.
+- [ ] Sequence: alur di dalam use case mengikuti `if`/`else`, `for`/`while`, `throw`, `continue`/`break`, panggilan gateway dan fungsi domain (dapat disembunyikan), dengan kata-kata dari komentar `// Step:`; penyaring menurut aktor, entity, keadaan, sistem luar, status, dan teks; geser dan zoom.
+- [ ] Antrean menunggu pemilik: celah terbuka, asumsi, rekomendasi, kerangka `Planned`, jalan pintas, dan keputusan beserta tempat yang merujuknya, dengan umur dari id.
+- [ ] Indeks: kartu setiap tampilan dan daftar use case per aktor.
+- [ ] Seluruh tampilan berjalan pada contoh perpustakaan dan pada satu contoh kedua yang lebih kecil di dalam tes; hasilnya diperiksa dengan tes terhadap data yang dihasilkan, bukan tangkapan layar.
+- [ ] Mendukung terang dan gelap, dan tidak memuat sumber daya dari luar.
+- [ ] Tidak ada dukungan untuk peta skenario JSON atau format lama.
+
+## Out of scope
+
+Pola `try`/`catch`, `switch`, `Promise.all` dan `.map` di dalam use case; tampilan tes kombinasi; alat untuk agent (cari dan ubah entity); penerapan pada aplikasi nukitu.

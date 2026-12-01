@@ -34,3 +34,8 @@ Proyek scenario-explorer masuk ke repo ini sebagai paket kedua di folder `explor
 - Fitur viewer baru (sequence, entity, state) dan penanda `@Entity`: tiket terpisah, menunggu keputusan pemilik.
 - Perubahan UTG-5, DEV-6, DEV-9.
 - Push ke remote: harus bertanya dulu.
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Decisions
+- 2026-12-01 moved to cancel: Pemilik meninggalkan scenario-explorer (2026-12-01); viewer baru dibangun dari prototipe skeleto-lab, bukan dipindahkan dari proyek lama

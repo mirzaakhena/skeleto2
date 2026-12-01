@@ -3,7 +3,7 @@ type: task
 priority: medium
 lane: standard
 labels: []
-blocked_by: [261201133002, 261201133003, 261201133006]
+blocked_by: [261201133002, 261201211206, 261201211207, 261201133003, 261201133006, 261201133005]
 related: []
 touches: [skills/skeleto/SKILL.md, skills/skeleto/scripts/install.sh, test/skill.test.ts, README.md]
 created: 2026-12-01 13:30

@@ -3,7 +3,7 @@ type: task
 priority: medium
 lane: standard
 labels: []
-blocked_by: [261201133002]
+blocked_by: [261201133002, 261201211202]
 related: []
 touches: [REVIEW_CHECKLIST.md, docs/proses/utang-teknis.md, test/readme.test.ts]
 created: 2026-12-01 13:30

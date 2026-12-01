@@ -25,6 +25,7 @@ Penanda `@UseCase` dan `@Gateway` boleh tanpa data atau berisi satu objek JSON. 
 - [ ] Setiap perubahan butir 4.4 punya tes; kesalahan tetap dilaporkan sebelum berkas aplikasi diimpor.
 - [ ] CLAUDE.md 4.4 dan README ditulis ulang sesuai aturan baru, termasuk catatan bahwa penjaga sisa `{"readTypeArguments": true}` pindah ke explorer.
 - [ ] `npm run typecheck`, `npm test`, dan `npm run build` lulus.
+- [ ] Jumlah baris `src/` setelah perubahan dilaporkan di catatan penyerahan (sekarang 503, patokan sekitar 400; pengingat TEMUAN.md #1) dan ditanyakan ke pemilik, tidak menghentikan perubahan.
 
 ## Out of scope
 

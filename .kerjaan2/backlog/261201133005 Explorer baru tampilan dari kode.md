@@ -26,7 +26,8 @@ Perintah `build` di `explorer/` menghasilkan satu viewer berisi: indeks, antrean
 - [ ] Indeks: kartu setiap tampilan dan daftar use case per aktor.
 - [ ] Navigasi: setiap halaman punya bilah tetap di atas yang menaut ke semua tampilan (indeks, antrean, entity, sequence, setiap peta keadaan) dan menandai halaman yang sedang dibuka, sehingga berpindah antartampilan tidak bergantung pada tombol Back peramban; tautan antartampilan (dari entity ke keadaannya, dari indeks ke use case) tetap ada.
 - [ ] Seluruh tampilan berjalan pada contoh perpustakaan dan pada satu contoh kedua yang lebih kecil di dalam tes; hasilnya diperiksa dengan tes terhadap data yang dihasilkan, bukan tangkapan layar.
-- [ ] Mendukung terang dan gelap, dan tidak memuat sumber daya dari luar.
+- [ ] Mendukung terang dan gelap serta layar sempit (bilah navigasi dan panel membungkus tanpa memotong), diperiksa pada kedua tema dan pada lebar telepon, dan tidak memuat sumber daya dari luar.
+- [ ] Halaman Antrean memakai pola yang sama dengan halaman lain (bagian bertab atau menu), bukan satu halaman panjang berisi lima tabel.
 - [ ] Tidak ada dukungan untuk peta skenario JSON atau format lama.
 
 ## Out of scope

@@ -972,3 +972,21 @@ test("two independent async configs are awaited one after the other, never at th
     assert.deepEqual(state.calls.map(([name]) => name), ["Alpha", "Alpha ready", "Beta", "Beta ready"]);
   });
 });
+
+test("an action marker with a JSON object starts and keeps the object in the metadata; other data stops startup before any import", async () => {
+  const object = { actor: "clerk", transitions: ["a", "b"] };
+  await withFixture({ "a.ts": component("Gateway", "Store", [], undefined, `@Gateway ${JSON.stringify(object)}`) }, async (directory) => {
+    const container = (await Skeleto.start(directory)).getContainer();
+    assert.deepEqual(container.get("Store")?.getMetadata().mainDecorator, { name: "Gateway", data: object });
+  });
+  const boom = `throw new Error("module was imported");\n`;
+  const error = await failure({
+    "a.ts": boom + component("UseCase", "Place", [], undefined, "@UseCase [1]"),
+    "b.ts": boom + component("Wrapper", "Trace", [], undefined, `@Wrapper {"x": 1}`),
+  });
+  assert.doesNotMatch(error.message, /module was imported/);
+  const lines = problems(error);
+  assert.equal(lines.length, 2, error.message);
+  assert.match(lines[0] ?? "", /makePlace.*@UseCase takes no data or one JSON object/);
+  assert.match(lines[1] ?? "", /makeTrace.*@Wrapper takes no data/);
+});

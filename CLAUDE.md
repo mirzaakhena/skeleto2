@@ -105,9 +105,9 @@ Inilah spesifikasi yang harus dipenuhi. Setiap butir di sini harus punya tes.
 | Penanda | Data yang sah |
 | --- | --- |
 | `@Config`, `@Wrapper` | tidak ada |
-| `@UseCase`, `@Gateway` | tidak ada |
+| `@UseCase`, `@Gateway` | tidak ada, atau satu objek JSON (`{}` juga sah) |
 
-Data lain adalah kesalahan, satu pesan untuk semua jenis data: `@Wrapper {"order": 10}` sama salahnya dengan `@Config {}`. Dengan begitu sisa `{"readTypeArguments": true}` dari kode lama menghentikan startup.
+Data lain adalah kesalahan yang menyebut fungsinya: data apa pun pada `@Config` dan `@Wrapper` (`@Wrapper {"order": 10}` sama salahnya dengan `@Config {}`), dan pada `@UseCase` atau `@Gateway` data yang bukan objek JSON (teks, daftar, bilangan, `true`, `null`). Inti hanya memeriksa bentuk objeknya dan menyimpannya di `mainDecorator.data`; arti kunci di dalamnya dibaca dan dicek explorer, bukan inti (keputusan pemilik, 2026-12-01, `TEMUAN.md` bagian 21). Karena itu inti tidak lagi menolak sisa `{"readTypeArguments": true}` pada action; penjaganya pindah ke explorer.
 
 ### 4.5 Penanda tambahan dan daftar decorator
 

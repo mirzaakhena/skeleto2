@@ -5,7 +5,7 @@ lane: standard
 labels: []
 blocked_by: [261201133003]
 related: []
-touches: []
+touches: [explorer/]
 created: 2026-12-01 13:30
 ---
 
@@ -33,3 +33,12 @@ Perintah `build` di `explorer/` menghasilkan satu viewer berisi: indeks, antrean
 ## Out of scope
 
 Pola `Promise.all` dan `.map` di dalam use case; tampilan tes kombinasi; alat untuk agent (cari dan ubah entity); penerapan pada aplikasi nukitu.
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Questions
+- Q1 [blocking] 'Checked in both themes and at phone width': by whom? A real check needs a browser. Options: (a) tests on the generated HTML (both colour schemes present, no external URL, no fixed widths) plus an (owner) line for looking at it; (b) a headless browser dependency in explorer. Recommended: (a).
+- Q2 [blocking] Output shape of 'build': several pages in the out folder as in the prototype (index.html, queue.html, entities.html, sequence.html, one per state type), or one file? Recommended: several pages, as the prototype.
+
+## Decisions
+- Lane standard: ten Done-when lines, proposed split into shell+index+queue, state map, sequence, entity diagram

@@ -29,3 +29,8 @@ Matriks dengan baris use case dan kolom entity (dikelompokkan dengan tipe keadaa
 ## Out of scope
 
 Membaca hubungan dari isi fungsi gateway (membaca atau menulis menurut nama metode).
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Questions
+- Q1 [blocking] 'Only reads through a gateway': no marker says which entity a gateway serves, and the ticket forbids guessing. Options: (a) from entity type names in the gateway's parameter and return types; (b) drop that relation. Recommended: (a), it is read, not guessed.

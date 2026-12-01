@@ -3,9 +3,9 @@ type: task
 priority: medium
 lane: standard
 labels: []
-blocked_by: [261201133002, 261201133003]
+blocked_by: [261201133002, 261201133003, 261201133006]
 related: []
-touches: []
+touches: [skills/skeleto/SKILL.md, skills/skeleto/scripts/install.sh, test/skill.test.ts, README.md]
 created: 2026-12-01 13:30
 ---
 
@@ -27,3 +27,13 @@ Skill `skeleto` diperbarui supaya sesi AI yang membangun aplikasi mengikuti atur
 ## Out of scope
 
 Skill Scenario Explorer (tidak ada).
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Questions
+- Q1 [blocking] Update the existing skills/skeleto/SKILL.md, or add a second skill beside it? The title says update, Done-when line 3 says 'beside'. Recommended: update the existing one; one skill.
+- Q2 [blocking] Done-when line 1 ('an AI session writes the new forms without being told') cannot be checked by a worker. Recommended: replace with an (owner) line: a fresh session given only the skill and a three-sentence brief produces a small app that passes check. Agree?
+- Q3 [blocking] Should scripts/install.sh also install the explorer into the application, so check and id can run there? Recommended: yes, packed into ./vendor like the core.
+
+## Decisions
+- Lane standard: last of the main chain; also waits for the id tool (261201133006) because the skill names its command

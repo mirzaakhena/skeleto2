@@ -5,7 +5,7 @@ lane: standard
 labels: []
 blocked_by: [261201133002]
 related: []
-touches: []
+touches: [REVIEW_CHECKLIST.md, docs/proses/utang-teknis.md, test/readme.test.ts]
 created: 2026-12-01 13:30
 ---
 
@@ -28,3 +28,13 @@ Tes celah membaca penanda `TechDebt <id>`, `Decision <id>`, `Assumption <id>`, d
 ## Out of scope
 
 Tes perpindahan keadaan dan tes uang.
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Questions
+- Q1 [blocking] The gap test and 'check' (261201133003) would both enforce duplicate ids, dangling references, marker shape and the Planned count. One home or two? Options: (a) standalone copied test with no dependency, duplicating check's logic; (b) UTG-3 becomes 'Mesin: explorer check' and the copied test only runs check, so this ticket shrinks to that plus the 'not implemented without Planned' rule moving into check. Recommended: (b), one enforcement cannot disagree with itself.
+- Q2 [blocking] Done-when line 1: a Decision replaces its TechDebt in place, so no file can show that its id 'never existed'. Recommended: only free-text references '(<id>)' must point to an existing marker; a Decision id is its own definition.
+- Q3 [blocking] What exactly is 'only throws not implemented'? Recommended: a @UseCase whose returned function body is a single throw whose message contains 'not implemented', any letter case.
+
+## Decisions
+- Lane standard: waits for the debt rules of 261201133002; overlaps the id and marker checks of 261201133003, owner to choose one home

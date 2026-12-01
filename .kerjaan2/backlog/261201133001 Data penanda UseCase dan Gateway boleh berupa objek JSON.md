@@ -5,7 +5,7 @@ lane: standard
 labels: []
 blocked_by: []
 related: []
-touches: []
+touches: [src/scanner.ts, test/scanner.test.ts, test/skeleto.test.ts, CLAUDE.md, README.md, docs/teknis/wrapper.md]
 created: 2026-12-01 13:30
 ---
 
@@ -30,3 +30,11 @@ Penanda `@UseCase` dan `@Gateway` boleh tanpa data atau berisi satu objek JSON. 
 ## Out of scope
 
 Pembacaan arti kunci (`actor`, `transitions`, `system`): tiket explorer.
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Questions
+- Q1 [blocking] Is an empty object (@UseCase {}) accepted the same as no data? Options: accepted / refused. Recommended: accepted, because the core only checks that the data is one JSON object and the explorer judges its keys.
+
+## Decisions
+- Lane standard: changes a startup rule of the core; small, first in the order, nothing waits beside it

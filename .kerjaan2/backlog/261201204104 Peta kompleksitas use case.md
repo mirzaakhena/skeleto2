@@ -29,3 +29,8 @@ Halaman berisi satu batang per use case, diurutkan dari yang terumit: jumlah cab
 ## Out of scope
 
 Riwayat perubahan (git) atau metrik kode di luar alur use case.
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Questions
+- Q1 [blocking] The complexity score needs a formula before work starts. Recommended: plain sum, weight 1 each, of branches, loops, gateway calls, domain calls, throws, open Assumption and TechDebt; default threshold 15. Confirm or give weights.

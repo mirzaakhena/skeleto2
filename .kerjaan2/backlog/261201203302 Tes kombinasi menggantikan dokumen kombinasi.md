@@ -3,7 +3,7 @@ type: task
 priority: low
 lane: standard
 labels: []
-blocked_by: [261201203301]
+blocked_by: [261201203301, 261201133005]
 related: []
 touches: []
 created: 2026-12-01 20:33
@@ -27,3 +27,11 @@ Rancang pola tes kombinasi dan cara viewer membacanya, lalu buktikan pada contoh
 ## Out of scope
 
 Memindahkan kombinasi nukitu satu per satu; menghapus berkas markdown di nukitu.
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Questions
+- Q1 [blocking] How does the viewer read combination tests? Options: (a) helper that asserts and writes structured output (tests must run before build); (b) static parsing of test names and bodies. Recommended: (a); parsing test bodies is guessing, which the other views avoid.
+
+## Decisions
+- Waits for 261201133005 too: its third Done-when line needs a viewer to show the combinations in

@@ -3,7 +3,7 @@ type: feature
 priority: low
 lane: standard
 labels: []
-blocked_by: [261201133003]
+blocked_by: [261201133003, 261201133006]
 related: []
 touches: []
 created: 2026-12-01 20:33
@@ -27,3 +27,11 @@ Tulis rancangan alat untuk agent di paket `explorer/` dan ajukan ke pemilik: per
 ## Out of scope
 
 Integrasi dengan editor tertentu; alat untuk menjalankan aplikasi.
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Questions
+- Q1 [blocking] Plain command or MCP server, text or JSON output? Recommended: subcommands of the explorer bin with --json, no MCP yet; and write the design only after 261201133003 and 261201203301 have landed, so the marker keys are stable.
+
+## Decisions
+- Waits for the id tool too: write commands create new ids

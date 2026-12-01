@@ -27,3 +27,8 @@ Rancang penjaga aturan contract type tanpa konfigurasi tambahan, mis. dengan mem
 ## Out of scope
 
 Repository dummy dan alat membuatnya; penerapan pada nukitu.
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Questions
+- Q1 [blocking] How is the frontend found without configuration? Options: (a) every .ts/.tsx file under the nearest package.json root, outside the scanned directory, that imports a use case file; (b) one allowed configuration key. Recommended: (a); the half that needs no frontend (Request/Response types must not pull in entity or gateway) is checked on the use case files alone.

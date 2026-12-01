@@ -519,6 +519,24 @@ test("docs/ states the decisions of 2026-11-22 and 2026-11-25: only a use case t
   assert.match(rule("GW-12").text, /^Gateway hanya bergantung pada config$/);
 });
 
+test("docs/ states the development decisions of 2026-12-01: code is the one source, two living documents, mockup with a dummy repository, saturation, skeleton, archive", () => {
+  const rule = (number: string): Rule => allRules.find((candidate) => candidate.number === number) ?? assert.fail(`${number} does not exist`);
+  const process = docs["docs/proses/pengembangan.md"] ?? "";
+  // DEV-6 and DEV-9 no longer ask for a list of names, and no document CORE.md exists.
+  assert.match(rule("DEV-6").text, /hanya arti bisnis istilah yang tidak jelas dari kode/);
+  assert.match(rule("DEV-9").text, /hidup di kode, bukan di dokumen/);
+  assert.doesNotMatch(process, /CORE\.md/);
+  assert.doesNotMatch(checklist, /CORE\.md|memuat setiap nama entity/);
+  // The flow and its rules.
+  for (const number of ["DEV-15", "DEV-16", "DEV-17", "DEV-18", "DEV-19", "DEV-20"]) assert.equal(rule(number).level, "Wajib");
+  assert.match(process, /dua implementasi dari satu antarmuka/);
+  assert.match(process, /Satu metode repository sama dengan satu use case/);
+  assert.match(process, /`import type`/);
+  assert.match(process, /Mockup \*\*tidak diarsipkan\*\*|Mockup tidak diarsipkan/);
+  assert.match(process, /`docs\/arsip\/`/);
+  assert.match(process, /tanpa berkas ketiga/);
+});
+
 test("every code block of docs/ is a verbatim excerpt of the README example or of src/type.ts, or a whole file that type-checks and passes with the example", async () => {
   const tests = Object.keys(example.additions).filter((path) => path.endsWith(".test.ts"));
   assert.deepEqual(tests.sort(), ["main.test.ts", "src/usecase/stock/stock_transfer.test.ts"]);

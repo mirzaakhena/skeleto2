@@ -21,7 +21,7 @@ Kalau isi skill ini berbeda dengan `docs/`, yang berlaku `docs/`.
 
 | Situasi | Mulai dari |
 | --- | --- |
-| Aplikasi baru, atau bagian besar baru | [docs/proses/pengembangan.md](docs/proses/pengembangan.md), dari DEV-1. **Belum ada kode** sampai kedua gerbang dan rancangan Core selesai (DEV-11). |
+| Aplikasi baru, atau bagian besar baru | [docs/proses/pengembangan.md](docs/proses/pengembangan.md), dari DEV-1. **Belum ada kode** sampai klasifikasi area diputuskan dan titik jenuh tercapai (DEV-11). |
 | Mengubah aplikasi yang sudah ada | use case yang disentuh perubahan itu; baca aturan sesuai lingkup di tabel berikut |
 | Mereview perubahan | [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md): cara mereview dan format temuan ada di bagian atasnya |
 
@@ -31,7 +31,7 @@ Aturan dibaca **per lingkup**: yang menulis use case membaca aturan use case, di
 
 | Sedang mengerjakan | Baca |
 | --- | --- |
-| Wawancara, klasifikasi area, glosarium, rancangan Core, peta skenario, urutan kerja | [docs/proses/pengembangan.md](docs/proses/pengembangan.md) |
+| Wawancara, klasifikasi area, draft, mockup, titik jenuh, kerangka, arsip draft, glosarium, peta skenario, urutan kerja | [docs/proses/pengembangan.md](docs/proses/pengembangan.md) |
 | Objek bisnis, aturannya, error bisnis | [docs/konsep/entity.md](docs/konsep/entity.md) |
 | Operasi bisnis dan tesnya | [docs/konsep/use-case.md](docs/konsep/use-case.md), [docs/teknis/action.md](docs/teknis/action.md) |
 | Database, layanan luar, jam, id baru, perubahan bersamaan | [docs/konsep/gateway.md](docs/konsep/gateway.md), [docs/teknis/action.md](docs/teknis/action.md) |
@@ -46,18 +46,18 @@ Aturan dibaca **per lingkup**: yang menulis use case membaca aturan use case, di
 
 Ringkasan ini hanya pengingat; aturannya, alasannya, dan contohnya ada di dokumen yang disebut.
 
-- **Pemilik yang memutuskan.** Agent mengusulkan; klasifikasi area, istilah, dan rancangan Core baru berlaku setelah pemilik menerimanya, dan keputusannya dicatat di berkas, bukan di percakapan (DEV-4, DEV-5, DEV-9).
+- **Pemilik yang memutuskan.** Agent mengusulkan; klasifikasi area dan istilah baru berlaku setelah pemilik menerimanya, dan keputusannya dicatat di berkas, bukan di percakapan (DEV-4, DEV-5, DEV-9).
 - **Jangan mengarang aturan bisnis.** Kondisi yang belum dijawab pemilik ditulis sebagai **celah** di peta skenario dan menjadi pertanyaan wawancara berikutnya, bukan cabang tebakan (DEV-10).
 - **Screen hanya petunjuk.** Terima screen dan mockup sebagai bahan, lalu gali use case di baliknya (DEV-2).
 - **Core lebih dulu, satu use case setiap kali** (DEV-7, DEV-11, DEV-13). Area lain hanya sejauh dibutuhkan utang Core yang tercatat (DEV-12).
 - **Satu garis lurus:** controller -> use case -> gateway -> config. Use case hanya bergantung pada gateway, gateway hanya pada config. Skeleto menolak yang lain saat startup.
-- **Berkas di repo aplikasi**, dengan nama dan letak tetap: `docs/AREAS.md`, `docs/GLOSSARY.md`, `docs/CORE.md`, `docs/scenarios/<process>.json`.
+- **Berkas di repo aplikasi**, dengan nama dan letak tetap: `docs/AREAS.md`, `docs/GLOSSARY.md`, `docs/arsip/` (draft), `docs/scenarios/<process>.json`.
 - **Ikuti contoh di [README.md](README.md)** untuk bentuk berkas, nama (`impl<Nama>`), letak (`src/entity/`, `src/gateway/`, `src/usecase/<area>/`, `src/wrappers.ts`, `main.ts`), dan tes (`main.test.ts`, tes celah dari REVIEW_CHECKLIST.md).
 - **Kutip aturan dengan nomornya** saat menjelaskan keputusan kepada pemilik atau menulis temuan review.
 
 ## Memasang Skeleto ke aplikasi
 
-Jalankan dari akar repo aplikasi, setelah rancangan Core disepakati (DEV-11):
+Jalankan dari akar repo aplikasi, setelah titik jenuh tercapai (DEV-11):
 
 ```sh
 sh ~/.claude/skills/skeleto/scripts/install.sh

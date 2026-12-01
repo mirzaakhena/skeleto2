@@ -67,7 +67,7 @@ Aturan dibaca **per lingkup**: reviewer yang sedang membaca use case cukup mener
 | [teknis/wrapper.md](teknis/wrapper.md) | `@Wrapper`; transaksi; pengamat gateway |
 | [teknis/config.md](teknis/config.md) | `@Config`; config asinkron |
 | [teknis/use-case-gateway-bawaan.md](teknis/use-case-gateway-bawaan.md) | `@UseCase` dan `@Gateway` sebagai jenis bawaan Skeleto |
-| [proses/pengembangan.md](proses/pengembangan.md) | urutan membangun aplikasi baru, Core lebih dulu |
+| [proses/pengembangan.md](proses/pengembangan.md) | urutan membangun aplikasi baru: wawancara, draft, mockup, titik jenuh, kerangka, arsip draft, Core lebih dulu |
 | [proses/utang-teknis.md](proses/utang-teknis.md) | celah, stub, jalan pintas, dan kode usang |
 
 ## Cara membaca aturan
@@ -132,5 +132,7 @@ Nomor 1 dari awalan ACT ("setiap action adalah use case atau gateway") dihapus s
 Aturan yang dirumuskan baru dari isi lama: CFG-3 (bagian pengecualian T2), GW-12 (bagian B8), dan UTG-2 (bagian B25). Aturan yang tidak punya padanan lama: ACT-2, ACT-3 (keputusan pemilik tentang context), WRP-5 (urutan lapisan wrapper), WRP-7 (wrapper yang urutannya penting ditulis di satu berkas), dan UC-16 (use case yang menulis ditandai `@Transaction`, query tidak). DEV-13 menuliskan keputusan pemilik tentang urutan kerja di dalam satu area.
 
 B10 terbagi dua (keputusan pemilik, 2026-11-22): UC-7 mempertahankan "query tidak pernah menulis", dan UC-16 mewajibkan `@Transaction` di setiap use case, termasuk query. Aturan UC-16 diubah (keputusan pemilik, 2026-11-25): hanya use case yang menulis memakai `@Transaction`, query tidak; config `Database` menyerahkan transaksi dari context kalau ada dan koneksi biasa kalau tidak. Tingkat B1 berubah dari Opsional menjadi Wajib sebagai DEV-2 (keputusan pemilik, 2026-11-22).
+
+DEV-5, DEV-6, DEV-9, dan DEV-11 diubah, dan DEV-15 sampai DEV-20 ditambahkan (keputusan pemilik, 2026-12-01): kode menjadi satu-satunya sumber kebenaran, `docs/CORE.md` tidak ada lagi, `docs/GLOSSARY.md` hanya memuat arti istilah yang tidak jelas dari kode, `docs/AREAS.md` memuat klasifikasi semua area dan keputusan lintas berkas, dan proses berjalan lewat draft, mockup, titik jenuh, kerangka, dan arsip draft.
 
 DEV-10 diubah (keputusan pemilik, 2026-11-25, atas permintaan nukitu): nama berkas peta boleh berawalan indeks urutan `NN-` yang bukan bagian dari nama proses, dan id celah tetap seumur hidupnya, unik di seluruh aplikasi, dan dipertahankan ketika celah pindah ke peta lain; nama proses hanya membentuk id saat celah dibuat.

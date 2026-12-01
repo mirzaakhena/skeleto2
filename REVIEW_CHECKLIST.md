@@ -180,7 +180,7 @@ Aturan di [docs/proses/utang-teknis.md](docs/proses/utang-teknis.md).
 | UTG-2 | Cabang tempat celah tercapai menolak dengan `tech_debt` yang membawa id celahnya | Wajib | Reviewer |
 | UTG-3 | Tes gagal kalau celah di peta tidak punya penanda maupun keputusan tercatat, atau kalau penanda menyebut celah yang tidak ada di peta mana pun | Wajib | Mesin: tes celah |
 | UTG-4 | Kode usang dihapus dalam perubahan yang menggantikannya, bersama penandanya | Wajib | Reviewer: tidak ada kode usang yang tersisa, dan tidak ada penanda yang utangnya sudah lunas |
-| UTG-5 | Kerangka use case hanya boleh ada di area yang sedang dikerjakan | Wajib | Reviewer: tidak ada area di luar yang sedang dikerjakan yang memuat use case yang hanya melempar "not implemented" |
+| UTG-5 | Kerangka use case boleh ada di area mana pun, asal bertanda `Planned` dan terhitung | Wajib | Reviewer: setiap use case yang hanya melempar "not implemented" bertanda `// TechDebt Planned <layer>: <reason>` |
 
 ## Tes celah
 

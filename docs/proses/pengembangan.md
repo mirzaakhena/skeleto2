@@ -256,6 +256,6 @@ Sebagian besar proses ini disepakati di percakapan dan tidak terlihat di repo. Y
 - setiap nama entity dan nama area bisnis ada di `docs/GLOSSARY.md` (DEV-6);
 - `docs/CORE.md` ada dan memuat use case, entity, gateway, keputusan, serta setiap stub, anggapan, dan penyederhanaan area Core (DEV-9);
 - setiap proses bisnis punya berkas di `docs/scenarios/`, masing-masing dengan array `gaps` yang id-nya berbentuk `<process>-<n>` saat dibuat, tetap seumur hidupnya, dan unik di semua berkas (DEV-10);
-- syarat Core selesai (DEV-14), dan aturan utang di [utang-teknis.md](utang-teknis.md): setiap celah punya penanda atau keputusan, tidak ada penanda untuk celah yang tidak ada, tidak ada kode usang, dan tidak ada kerangka use case di area yang tidak sedang dikerjakan.
+- syarat Core selesai (DEV-14), dan aturan utang di [utang-teknis.md](utang-teknis.md): setiap celah punya penanda atau keputusan, tidak ada penanda untuk celah yang tidak ada, tidak ada kode usang, dan setiap kerangka use case bertanda `Planned`.
 
 Aturan lainnya diperiksa bersama pemilik, bukan di kode: wawancara, klasifikasi sebagai keputusan pemilik, penanganan kebutuhan Core, urutan kerja termasuk urutan lapisnya (DEV-12), dan satu area satu sesi AI (DEV-13).

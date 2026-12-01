@@ -49,11 +49,11 @@ Pemeriksaan dua arah menjaga peta dan kode tetap seiring: celah tanpa penanda da
 
 Kode usang tidak disimpan dengan tenggat dan tidak ditandai. Perubahan yang menggantikannya juga menghapusnya. Begitu pula penanda: ia dihapus dalam perubahan yang melunasi utangnya.
 
-### UTG-5. Kerangka use case hanya boleh ada di area yang sedang dikerjakan
+### UTG-5. Kerangka use case boleh ada di area mana pun, asal bertanda `Planned` dan terhitung
 
-Kerangka use case, yang isinya hanya melempar "not implemented", hanya boleh ada di area bisnis yang sedang dikerjakan. Area yang tidak sedang dikerjakan tidak memuatnya. Celah bukan kerangka: celah hidup di dalam cabang sebuah use case, sebagai penanda dan penolakan `tech_debt`, bukan di badan yang kosong.
+Kerangka use case, yang isinya hanya melempar "not implemented", boleh ditulis di area bisnis mana pun, termasuk yang belum dikerjakan (keputusan pemilik, 2026-12-01). Setiap kerangka wajib bertanda `// TechDebt Planned <layer>: <reason>` (UTG-1), dan jumlahnya dilaporkan lewat pencarian atas penanda itu, misalnya "52 use case belum dibangun". Kerangka tanpa penanda adalah pelanggaran. Celah bukan kerangka: celah hidup di dalam cabang sebuah use case, sebagai penanda dan penolakan `tech_debt`, bukan di badan yang kosong.
 
-Menulis kerangka setiap use case sebelum satu pun selesai mengubur pekerjaan dalam daftar yang terlalu panjang untuk diingat, dan sebagian besar akan ditulis ulang setelah Core dikenal. Mengizinkan kerangka di satu area yang sedang dikerjakan tetap membuat area itu bisa disketsa.
+Aturan ini menggantikan larangan lama yang membatasi kerangka pada area yang sedang dikerjakan. Larangan itu menjaga daftar pendek dan mencegah kerangka yang kelak ditulis ulang setelah Core dikenal. Pemilik memilih mengganti larangan dengan keterlihatan: rencana boleh hidup sebagai kode, bukan sebagai daftar kedua di markdown, dan besarnya utang selalu terlihat sebagai angka. Risiko yang diterima: sebagian kerangka bisa ditulis ulang setelah Core dikenal (UTG-4 menghapus yang usang).
 
 ## Hubungan dengan alat lain
 
@@ -66,4 +66,4 @@ Menulis kerangka setiap use case sebelum satu pun selesai mengubur pekerjaan dal
 
 ## Status implementasi
 
-Tidak ada yang diperiksa Skeleto. UTG-3 diperiksa tes salinan; aturan lain dijaga reviewer.
+Tidak ada yang diperiksa Skeleto. UTG-3 diperiksa tes salinan; aturan lain dijaga reviewer. Penghitungan kerangka (UTG-5) belum menjadi bagian tes celah.

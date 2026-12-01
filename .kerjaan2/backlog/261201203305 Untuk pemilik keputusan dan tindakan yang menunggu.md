@@ -23,6 +23,7 @@ Pemilik memutuskan atau menjalankan hal-hal berikut. Foreman menanyakannya satu 
 - [ ] **Push ke remote.** Repo `skeleto` punya sekitar 26 commit lokal yang belum di-push (selalu bertanya dulu sebelum push).
 - [ ] **Cadangkan `~/Workspace/skeleto-lab`.** Repo itu hanya ada di satu mesin, tanpa remote, dan berisi prototipe viewer (sekitar 24 commit). Putuskan repo remote atau cara pencadangan lain.
 - [ ] **Menjalankan planner** atas backlog untuk menyusun antrean tiket 261201133001 sampai 133007 dan menyetujuinya sebelum pekerjaan dimulai.
+- [ ] **Memilah tiket diagram tambahan** (261201204101 sampai 204107): putuskan mana yang dikerjakan dan mana yang dibatalkan. Usul foreman: peta komponen (204101), katalog penolakan (204102), dan peta kompleksitas (204104) lebih dulu; peta keadaan per aktor (204106) hampir gratis; cakupan perpindahan (204107) menunggu tiket tesnya.
 - [ ] **Pengingat jumlah baris inti** (TEMUAN.md #1): `src/` sekarang 503 baris, patokan sekitar 400; tiket 261201133001 akan menambahnya. Putuskan setelah tiket itu selesai.
 - [ ] **Server prototipe** di port 4399 masih menyala dari sesi lama; matikan dengan `pkill -f "http.server 4399"` bila tidak dipakai.
 

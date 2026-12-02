@@ -12,6 +12,7 @@ export type ReturnBook = ActionHandler<ReturnBookRequest, ReturnBookResponse>;
  * Berlaku juga untuk peminjaman yang sudah terlambat; keterlambatan tidak menolak pengembalian.
  *
  * @UseCase {"actor": "Anggota", "risk": true, "transitions": [{"state": "LoanStage", "from": ["Borrowed", "Overdue"], "to": "Returned", "main": true}]}
+ * @Transaction
  */
 export function implReturnBook(findLoan: FindLoan, saveLoan: SaveLoan): ReturnBook {
   return async (ctx, { loanId, now: nowText }) => {

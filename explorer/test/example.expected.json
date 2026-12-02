@@ -32,22 +32,24 @@
         }
       ],
       "returns": "ApproveLoan",
-      "additional": [],
+      "additional": [
+        "Transaction"
+      ],
       "calls": [
         {
           "param": "findLoan",
           "method": "findLoan",
-          "line": 20
+          "line": 21
         },
         {
           "param": "saveLoan",
           "method": "saveLoan",
-          "line": 27
+          "line": 28
         },
         {
           "param": "scheduleReminder",
           "method": "scheduleReminder",
-          "line": 31
+          "line": 32
         }
       ],
       "flow": [
@@ -55,7 +57,7 @@
           "kind": "call",
           "param": "findLoan",
           "method": "findLoan",
-          "line": 20
+          "line": 21
         },
         {
           "kind": "alt",
@@ -67,7 +69,7 @@
                 {
                   "kind": "throw",
                   "text": "error: loan ${loanId} does not exist",
-                  "line": 22,
+                  "line": 23,
                   "error": "Error"
                 }
               ]
@@ -78,14 +80,14 @@
           "kind": "call",
           "domain": true,
           "method": "approve",
-          "line": 26,
+          "line": 27,
           "step": "Mulai masa pinjam dan hitung jatuh tempo"
         },
         {
           "kind": "call",
           "param": "saveLoan",
           "method": "saveLoan",
-          "line": 27
+          "line": 28
         },
         {
           "kind": "alt",
@@ -98,7 +100,7 @@
                   "kind": "call",
                   "param": "scheduleReminder",
                   "method": "scheduleReminder",
-                  "line": 31,
+                  "line": 32,
                   "step": "Jadwalkan pengingat jatuh tempo"
                 }
               ]
@@ -118,7 +120,7 @@
           "kind": "call",
           "domain": true,
           "method": "loanStageOf",
-          "line": 36
+          "line": 37
         }
       ],
       "risk": false,
@@ -154,17 +156,19 @@
         }
       ],
       "returns": "AssessFine",
-      "additional": [],
+      "additional": [
+        "Transaction"
+      ],
       "calls": [
         {
           "param": "findLoan",
           "method": "findLoan",
-          "line": 20
+          "line": 21
         },
         {
           "param": "saveFine",
           "method": "saveFine",
-          "line": 30
+          "line": 31
         }
       ],
       "flow": [
@@ -172,7 +176,7 @@
           "kind": "call",
           "param": "findLoan",
           "method": "findLoan",
-          "line": 20
+          "line": 21
         },
         {
           "kind": "alt",
@@ -184,7 +188,7 @@
                 {
                   "kind": "throw",
                   "text": "error: loan ${loanId} was not returned",
-                  "line": 22,
+                  "line": 23,
                   "error": "Error"
                 }
               ]
@@ -205,7 +209,7 @@
                 {
                   "kind": "throw",
                   "text": "error: loan ${loanId} was returned on time",
-                  "line": 26,
+                  "line": 27,
                   "error": "Error"
                 }
               ]
@@ -216,14 +220,14 @@
           "kind": "call",
           "param": "saveFine",
           "method": "saveFine",
-          "line": 30,
+          "line": 31,
           "step": "Simpan denda"
         },
         {
           "kind": "call",
           "domain": true,
           "method": "fineStatusOf",
-          "line": 31
+          "line": 32
         }
       ],
       "risk": false,
@@ -263,22 +267,24 @@
         }
       ],
       "returns": "AssessOverdueFines",
-      "additional": [],
+      "additional": [
+        "Transaction"
+      ],
       "calls": [
         {
           "param": "returnedLateLoans",
           "method": "returnedLateLoans",
-          "line": 20
+          "line": 21
         },
         {
           "param": "fineOfLoan",
           "method": "fineOfLoan",
-          "line": 25
+          "line": 26
         },
         {
           "param": "saveFine",
           "method": "saveFine",
-          "line": 27
+          "line": 28
         }
       ],
       "flow": [
@@ -286,7 +292,7 @@
           "kind": "call",
           "param": "returnedLateLoans",
           "method": "returnedLateLoans",
-          "line": 20,
+          "line": 21,
           "step": "Ambil peminjaman yang dikembalikan terlambat"
         },
         {
@@ -297,7 +303,7 @@
               "kind": "call",
               "param": "fineOfLoan",
               "method": "fineOfLoan",
-              "line": 25
+              "line": 26
             },
             {
               "kind": "alt",
@@ -318,7 +324,7 @@
               "kind": "call",
               "param": "saveFine",
               "method": "saveFine",
-              "line": 27,
+              "line": 28,
               "step": "Tagih denda keterlambatan"
             }
           ]
@@ -360,17 +366,19 @@
         }
       ],
       "returns": "CancelReservation",
-      "additional": [],
+      "additional": [
+        "Transaction"
+      ],
       "calls": [
         {
           "param": "findReservation",
           "method": "findReservation",
-          "line": 19
+          "line": 20
         },
         {
           "param": "saveReservation",
           "method": "saveReservation",
-          "line": 23
+          "line": 24
         }
       ],
       "flow": [
@@ -378,13 +386,13 @@
           "kind": "call",
           "param": "findReservation",
           "method": "findReservation",
-          "line": 19
+          "line": 20
         },
         {
           "kind": "call",
           "domain": true,
           "method": "reservationStageOf",
-          "line": 20
+          "line": 21
         },
         {
           "kind": "alt",
@@ -395,7 +403,7 @@
                 {
                   "kind": "throw",
                   "text": "error: reservation ${reservationId} cannot be cancelled",
-                  "line": 21,
+                  "line": 22,
                   "error": "Error"
                 }
               ]
@@ -406,13 +414,13 @@
           "kind": "call",
           "param": "saveReservation",
           "method": "saveReservation",
-          "line": 23
+          "line": 24
         },
         {
           "kind": "call",
           "domain": true,
           "method": "reservationStageOf",
-          "line": 24
+          "line": 25
         }
       ],
       "risk": true,
@@ -760,17 +768,19 @@
         }
       ],
       "returns": "MarkReservationReady",
-      "additional": [],
+      "additional": [
+        "Transaction"
+      ],
       "calls": [
         {
           "param": "findReservation",
           "method": "findReservation",
-          "line": 19
+          "line": 20
         },
         {
           "param": "saveReservation",
           "method": "saveReservation",
-          "line": 23
+          "line": 24
         }
       ],
       "flow": [
@@ -778,13 +788,13 @@
           "kind": "call",
           "param": "findReservation",
           "method": "findReservation",
-          "line": 19
+          "line": 20
         },
         {
           "kind": "call",
           "domain": true,
           "method": "reservationStageOf",
-          "line": 20
+          "line": 21
         },
         {
           "kind": "alt",
@@ -795,7 +805,7 @@
                 {
                   "kind": "throw",
                   "text": "error: reservation ${reservationId} is not waiting",
-                  "line": 20,
+                  "line": 21,
                   "error": "Error"
                 }
               ]
@@ -806,13 +816,13 @@
           "kind": "call",
           "param": "saveReservation",
           "method": "saveReservation",
-          "line": 23
+          "line": 24
         },
         {
           "kind": "call",
           "domain": true,
           "method": "reservationStageOf",
-          "line": 24
+          "line": 25
         }
       ],
       "risk": false,
@@ -849,17 +859,19 @@
         }
       ],
       "returns": "PayFine",
-      "additional": [],
+      "additional": [
+        "Transaction"
+      ],
       "calls": [
         {
           "param": "findFine",
           "method": "findFine",
-          "line": 19
+          "line": 20
         },
         {
           "param": "saveFine",
           "method": "saveFine",
-          "line": 22
+          "line": 23
         }
       ],
       "flow": [
@@ -867,13 +879,13 @@
           "kind": "call",
           "param": "findFine",
           "method": "findFine",
-          "line": 19
+          "line": 20
         },
         {
           "kind": "call",
           "domain": true,
           "method": "fineStatusOf",
-          "line": 20
+          "line": 21
         },
         {
           "kind": "alt",
@@ -884,7 +896,7 @@
                 {
                   "kind": "throw",
                   "text": "error: fine ${fineId} cannot be paid",
-                  "line": 20,
+                  "line": 21,
                   "error": "Error"
                 }
               ]
@@ -895,13 +907,13 @@
           "kind": "call",
           "param": "saveFine",
           "method": "saveFine",
-          "line": 22
+          "line": 23
         },
         {
           "kind": "call",
           "domain": true,
           "method": "fineStatusOf",
-          "line": 23
+          "line": 24
         }
       ],
       "risk": true,
@@ -937,17 +949,19 @@
         }
       ],
       "returns": "PickUpReservation",
-      "additional": [],
+      "additional": [
+        "Transaction"
+      ],
       "calls": [
         {
           "param": "findReservation",
           "method": "findReservation",
-          "line": 19
+          "line": 20
         },
         {
           "param": "saveReservation",
           "method": "saveReservation",
-          "line": 22
+          "line": 23
         }
       ],
       "flow": [
@@ -955,13 +969,13 @@
           "kind": "call",
           "param": "findReservation",
           "method": "findReservation",
-          "line": 19
+          "line": 20
         },
         {
           "kind": "call",
           "domain": true,
           "method": "reservationStageOf",
-          "line": 20
+          "line": 21
         },
         {
           "kind": "alt",
@@ -972,7 +986,7 @@
                 {
                   "kind": "throw",
                   "text": "error: reservation ${reservationId} is not ready",
-                  "line": 20,
+                  "line": 21,
                   "error": "Error"
                 }
               ]
@@ -983,13 +997,13 @@
           "kind": "call",
           "param": "saveReservation",
           "method": "saveReservation",
-          "line": 22
+          "line": 23
         },
         {
           "kind": "call",
           "domain": true,
           "method": "reservationStageOf",
-          "line": 23
+          "line": 24
         }
       ],
       "risk": false,
@@ -1029,22 +1043,24 @@
         }
       ],
       "returns": "RequestLoan",
-      "additional": [],
+      "additional": [
+        "Transaction"
+      ],
       "calls": [
         {
           "param": "findBook",
           "method": "findBook",
-          "line": 21
+          "line": 22
         },
         {
           "param": "loansOfBook",
           "method": "loansOfBook",
-          "line": 26
+          "line": 27
         },
         {
           "param": "saveLoan",
           "method": "saveLoan",
-          "line": 29
+          "line": 30
         }
       ],
       "flow": [
@@ -1052,7 +1068,7 @@
           "kind": "call",
           "param": "findBook",
           "method": "findBook",
-          "line": 21
+          "line": 22
         },
         {
           "kind": "alt",
@@ -1064,7 +1080,7 @@
                 {
                   "kind": "throw",
                   "text": "error: book ${bookId} does not exist",
-                  "line": 23,
+                  "line": 24,
                   "error": "Error"
                 }
               ]
@@ -1075,13 +1091,13 @@
           "kind": "call",
           "param": "loansOfBook",
           "method": "loansOfBook",
-          "line": 26
+          "line": 27
         },
         {
           "kind": "call",
           "domain": true,
           "method": "bookAvailabilityOf",
-          "line": 26
+          "line": 27
         },
         {
           "kind": "alt",
@@ -1093,7 +1109,7 @@
                 {
                   "kind": "throw",
                   "text": "error: book ${bookId} is on loan",
-                  "line": 26,
+                  "line": 27,
                   "error": "Error"
                 }
               ]
@@ -1104,7 +1120,7 @@
           "kind": "call",
           "param": "saveLoan",
           "method": "saveLoan",
-          "line": 29,
+          "line": 30,
           "step": "Simpan pengajuan"
         }
       ],
@@ -1145,22 +1161,24 @@
         }
       ],
       "returns": "ReserveBook",
-      "additional": [],
+      "additional": [
+        "Transaction"
+      ],
       "calls": [
         {
           "param": "findBook",
           "method": "findBook",
-          "line": 22
+          "line": 23
         },
         {
           "param": "loansOfBook",
           "method": "loansOfBook",
-          "line": 25
+          "line": 26
         },
         {
           "param": "saveReservation",
           "method": "saveReservation",
-          "line": 27
+          "line": 28
         }
       ],
       "flow": [
@@ -1168,7 +1186,7 @@
           "kind": "call",
           "param": "findBook",
           "method": "findBook",
-          "line": 22
+          "line": 23
         },
         {
           "kind": "alt",
@@ -1179,7 +1197,7 @@
                 {
                   "kind": "throw",
                   "text": "error: book ${bookId} does not exist",
-                  "line": 23,
+                  "line": 24,
                   "error": "Error"
                 }
               ]
@@ -1190,13 +1208,13 @@
           "kind": "call",
           "param": "loansOfBook",
           "method": "loansOfBook",
-          "line": 25
+          "line": 26
         },
         {
           "kind": "call",
           "domain": true,
           "method": "bookAvailabilityOf",
-          "line": 25
+          "line": 26
         },
         {
           "kind": "alt",
@@ -1207,7 +1225,7 @@
                 {
                   "kind": "throw",
                   "text": "error: book ${bookId} is available, request a loan inste…",
-                  "line": 25,
+                  "line": 26,
                   "error": "Error"
                 }
               ]
@@ -1218,13 +1236,13 @@
           "kind": "call",
           "param": "saveReservation",
           "method": "saveReservation",
-          "line": 27
+          "line": 28
         },
         {
           "kind": "call",
           "domain": true,
           "method": "reservationStageOf",
-          "line": 28
+          "line": 29
         }
       ],
       "risk": false,
@@ -1264,17 +1282,19 @@
         }
       ],
       "returns": "ReturnBook",
-      "additional": [],
+      "additional": [
+        "Transaction"
+      ],
       "calls": [
         {
           "param": "findLoan",
           "method": "findLoan",
-          "line": 19
+          "line": 20
         },
         {
           "param": "saveLoan",
           "method": "saveLoan",
-          "line": 22
+          "line": 23
         }
       ],
       "flow": [
@@ -1282,7 +1302,7 @@
           "kind": "call",
           "param": "findLoan",
           "method": "findLoan",
-          "line": 19
+          "line": 20
         },
         {
           "kind": "alt",
@@ -1293,7 +1313,7 @@
                 {
                   "kind": "throw",
                   "text": "error: loan ${loanId} does not exist",
-                  "line": 20,
+                  "line": 21,
                   "error": "Error"
                 }
               ]
@@ -1304,19 +1324,19 @@
           "kind": "call",
           "domain": true,
           "method": "giveBack",
-          "line": 21
+          "line": 22
         },
         {
           "kind": "call",
           "param": "saveLoan",
           "method": "saveLoan",
-          "line": 22
+          "line": 23
         },
         {
           "kind": "call",
           "domain": true,
           "method": "loanStageOf",
-          "line": 23
+          "line": 24
         }
       ],
       "risk": true,
@@ -1352,17 +1372,19 @@
         }
       ],
       "returns": "WaiveFine",
-      "additional": [],
+      "additional": [
+        "Transaction"
+      ],
       "calls": [
         {
           "param": "findFine",
           "method": "findFine",
-          "line": 19
+          "line": 20
         },
         {
           "param": "saveFine",
           "method": "saveFine",
-          "line": 22
+          "line": 23
         }
       ],
       "flow": [
@@ -1370,13 +1392,13 @@
           "kind": "call",
           "param": "findFine",
           "method": "findFine",
-          "line": 19
+          "line": 20
         },
         {
           "kind": "call",
           "domain": true,
           "method": "fineStatusOf",
-          "line": 20
+          "line": 21
         },
         {
           "kind": "alt",
@@ -1387,7 +1409,7 @@
                 {
                   "kind": "throw",
                   "text": "error: fine ${fineId} cannot be waived",
-                  "line": 20,
+                  "line": 21,
                   "error": "Error"
                 }
               ]
@@ -1398,13 +1420,13 @@
           "kind": "call",
           "param": "saveFine",
           "method": "saveFine",
-          "line": 22
+          "line": 23
         },
         {
           "kind": "call",
           "domain": true,
           "method": "fineStatusOf",
-          "line": 23
+          "line": 24
         }
       ],
       "risk": true,
@@ -1420,7 +1442,8 @@
       "title": "Cari buku",
       "description": "Membaca satu buku dari penyimpanan.",
       "data": {
-        "system": "database"
+        "system": "database",
+        "kind": "read"
       },
       "problems": [],
       "params": [
@@ -1432,7 +1455,8 @@
       "returns": "FindBook",
       "mentions": [
         "Book"
-      ]
+      ],
+      "kind": "read"
     },
     {
       "name": "implFindFine",
@@ -1440,7 +1464,8 @@
       "title": "Cari denda",
       "description": "Membaca satu denda dari penyimpanan.",
       "data": {
-        "system": "database"
+        "system": "database",
+        "kind": "read"
       },
       "problems": [],
       "params": [
@@ -1452,7 +1477,8 @@
       "returns": "FindFine",
       "mentions": [
         "Fine"
-      ]
+      ],
+      "kind": "read"
     },
     {
       "name": "implSaveFine",
@@ -1460,7 +1486,8 @@
       "title": "Simpan denda",
       "description": "Menulis satu denda ke penyimpanan.",
       "data": {
-        "system": "database"
+        "system": "database",
+        "kind": "write"
       },
       "problems": [],
       "params": [
@@ -1472,7 +1499,8 @@
       "returns": "SaveFine",
       "mentions": [
         "Fine"
-      ]
+      ],
+      "kind": "write"
     },
     {
       "name": "implFineOfLoan",
@@ -1480,7 +1508,8 @@
       "title": "Cari denda satu peminjaman",
       "description": "Membaca denda yang sudah ditagih atas satu peminjaman.",
       "data": {
-        "system": "database"
+        "system": "database",
+        "kind": "read"
       },
       "problems": [],
       "params": [
@@ -1492,7 +1521,8 @@
       "returns": "FineOfLoan",
       "mentions": [
         "Fine"
-      ]
+      ],
+      "kind": "read"
     },
     {
       "name": "implFindLoan",
@@ -1500,7 +1530,8 @@
       "title": "Cari peminjaman",
       "description": "Membaca satu peminjaman dari penyimpanan.",
       "data": {
-        "system": "database"
+        "system": "database",
+        "kind": "read"
       },
       "problems": [],
       "params": [
@@ -1512,7 +1543,8 @@
       "returns": "FindLoan",
       "mentions": [
         "Loan"
-      ]
+      ],
+      "kind": "read"
     },
     {
       "name": "implLoansOfBook",
@@ -1520,7 +1552,8 @@
       "title": "Daftar peminjaman satu buku",
       "description": "Membaca semua peminjaman satu buku dari penyimpanan.",
       "data": {
-        "system": "database"
+        "system": "database",
+        "kind": "read"
       },
       "problems": [],
       "params": [
@@ -1532,7 +1565,8 @@
       "returns": "LoansOfBook",
       "mentions": [
         "Loan"
-      ]
+      ],
+      "kind": "read"
     },
     {
       "name": "implSaveLoan",
@@ -1540,7 +1574,8 @@
       "title": "Simpan peminjaman",
       "description": "Menulis satu peminjaman ke penyimpanan.",
       "data": {
-        "system": "database"
+        "system": "database",
+        "kind": "write"
       },
       "problems": [],
       "params": [
@@ -1552,7 +1587,8 @@
       "returns": "SaveLoan",
       "mentions": [
         "Loan"
-      ]
+      ],
+      "kind": "write"
     },
     {
       "name": "implReturnedLateLoans",
@@ -1560,7 +1596,8 @@
       "title": "Daftar peminjaman terlambat",
       "description": "Membaca peminjaman yang dikembalikan setelah jatuh tempo.",
       "data": {
-        "system": "database"
+        "system": "database",
+        "kind": "read"
       },
       "problems": [],
       "params": [
@@ -1572,7 +1609,8 @@
       "returns": "ReturnedLateLoans",
       "mentions": [
         "Loan"
-      ]
+      ],
+      "kind": "read"
     },
     {
       "name": "implScheduleReminder",
@@ -1580,7 +1618,8 @@
       "title": "Jadwalkan pengingat",
       "description": "Mengirim pengingat jatuh tempo ke anggota lewat surel.",
       "data": {
-        "system": "email"
+        "system": "email",
+        "kind": "effect"
       },
       "problems": [],
       "params": [
@@ -1592,7 +1631,8 @@
       "returns": "ScheduleReminder",
       "mentions": [
         "Date"
-      ]
+      ],
+      "kind": "effect"
     },
     {
       "name": "implFindReservation",
@@ -1600,7 +1640,8 @@
       "title": "Cari reservasi",
       "description": "Membaca satu reservasi dari penyimpanan.",
       "data": {
-        "system": "database"
+        "system": "database",
+        "kind": "read"
       },
       "problems": [],
       "params": [
@@ -1612,7 +1653,8 @@
       "returns": "FindReservation",
       "mentions": [
         "Reservation"
-      ]
+      ],
+      "kind": "read"
     },
     {
       "name": "implSaveReservation",
@@ -1620,7 +1662,8 @@
       "title": "Simpan reservasi",
       "description": "Menulis satu reservasi ke penyimpanan.",
       "data": {
-        "system": "database"
+        "system": "database",
+        "kind": "write"
       },
       "problems": [],
       "params": [
@@ -1632,7 +1675,8 @@
       "returns": "SaveReservation",
       "mentions": [
         "Reservation"
-      ]
+      ],
+      "kind": "write"
     }
   ],
   "entities": [
@@ -2273,7 +2317,7 @@
       "kind": "Step",
       "text": "Peminjaman harus ada",
       "file": "usecase/approve_loan.ts",
-      "line": 21,
+      "line": 22,
       "owner": "implApproveLoan"
     },
     {
@@ -2281,7 +2325,7 @@
       "id": "62R30M",
       "text": "Batasi 3 buku per anggota sekaligus, sama seperti perpustakaan umum lain. Menunggu keputusan pemilik atas (:MHE4PG).",
       "file": "usecase/approve_loan.ts",
-      "line": 23,
+      "line": 24,
       "owner": "implApproveLoan"
     },
     {
@@ -2289,91 +2333,91 @@
       "id": "MHE4PG",
       "text": "Bolehkah satu anggota meminjam lebih dari 3 buku sekaligus? Belum diputuskan; sekarang tanpa batas.",
       "file": "usecase/approve_loan.ts",
-      "line": 24,
+      "line": 25,
       "owner": "implApproveLoan"
     },
     {
       "kind": "Step",
       "text": "Mulai masa pinjam dan hitung jatuh tempo",
       "file": "usecase/approve_loan.ts",
-      "line": 25,
+      "line": 26,
       "owner": "implApproveLoan"
     },
     {
       "kind": "Step",
       "text": "Jadwalkan pengingat jatuh tempo",
       "file": "usecase/approve_loan.ts",
-      "line": 30,
+      "line": 31,
       "owner": "implApproveLoan"
     },
     {
       "kind": "Step",
       "text": "Pengingat gagal, persetujuan tetap berlaku",
       "file": "usecase/approve_loan.ts",
-      "line": 33,
+      "line": 34,
       "owner": "implApproveLoan"
     },
     {
       "kind": "Step",
       "text": "Peminjaman harus sudah dikembalikan",
       "file": "usecase/assess_fine.ts",
-      "line": 21,
+      "line": 22,
       "owner": "implAssessFine"
     },
     {
       "kind": "Step",
       "text": "Hitung hari keterlambatan",
       "file": "usecase/assess_fine.ts",
-      "line": 23,
+      "line": 24,
       "owner": "implAssessFine"
     },
     {
       "kind": "Step",
       "text": "Yang dikembalikan tepat waktu tidak didenda",
       "file": "usecase/assess_fine.ts",
-      "line": 25,
+      "line": 26,
       "owner": "implAssessFine"
     },
     {
       "kind": "Shortcut",
       "text": "tarif denda tetap Rp1.000 per hari untuk semua buku.",
       "file": "usecase/assess_fine.ts",
-      "line": 27,
+      "line": 28,
       "owner": "implAssessFine"
     },
     {
       "kind": "Step",
       "text": "Simpan denda",
       "file": "usecase/assess_fine.ts",
-      "line": 29,
+      "line": 30,
       "owner": "implAssessFine"
     },
     {
       "kind": "Step",
       "text": "Ambil peminjaman yang dikembalikan terlambat",
       "file": "usecase/assess_overdue_fines.ts",
-      "line": 19,
+      "line": 20,
       "owner": "implAssessOverdueFines"
     },
     {
       "kind": "Step",
       "text": "Untuk tiap peminjaman terlambat",
       "file": "usecase/assess_overdue_fines.ts",
-      "line": 22,
+      "line": 23,
       "owner": "implAssessOverdueFines"
     },
     {
       "kind": "Step",
       "text": "Lewati yang sudah ditagih",
       "file": "usecase/assess_overdue_fines.ts",
-      "line": 24,
+      "line": 25,
       "owner": "implAssessOverdueFines"
     },
     {
       "kind": "Step",
       "text": "Tagih denda keterlambatan",
       "file": "usecase/assess_overdue_fines.ts",
-      "line": 26,
+      "line": 27,
       "owner": "implAssessOverdueFines"
     },
     {
@@ -2424,14 +2468,14 @@
       "id": "YJ0W9V",
       "text": "Berapa lama reservasi yang siap boleh ditahan? Sekarang dua hari tanpa keputusan pemilik.",
       "file": "usecase/mark_reservation_ready.ts",
-      "line": 21,
+      "line": 22,
       "owner": "implMarkReservationReady"
     },
     {
       "kind": "Step",
       "text": "Buku harus terdaftar",
       "file": "usecase/request_loan.ts",
-      "line": 22,
+      "line": 23,
       "owner": "implRequestLoan"
     },
     {
@@ -2441,14 +2485,14 @@
       "text": "Bolehkah buku yang sedang dipinjam diajukan peminjamannya?",
       "decision": "Tidak bisa diajukan; anggota menunggu sampai buku dikembalikan. Diputuskan pemilik 2026-12-01.",
       "file": "usecase/request_loan.ts",
-      "line": 24,
+      "line": 25,
       "owner": "implRequestLoan"
     },
     {
       "kind": "Step",
       "text": "Buku yang sedang dipinjam tidak bisa diajukan",
       "file": "usecase/request_loan.ts",
-      "line": 25,
+      "line": 26,
       "owner": "implRequestLoan"
     },
     {
@@ -2456,14 +2500,14 @@
       "id": "6DFXYT",
       "text": "Waktu pengajuan diambil dari isi permintaan (Request), bukan dari konteks, karena use case hanya meneruskan konteks dan tidak membacanya (aturan UC-11). Mohon pemilik mengonfirmasi bahwa pemanggil memang boleh menentukan waktu pengajuan.",
       "file": "usecase/request_loan.ts",
-      "line": 27,
+      "line": 28,
       "owner": "implRequestLoan"
     },
     {
       "kind": "Step",
       "text": "Simpan pengajuan",
       "file": "usecase/request_loan.ts",
-      "line": 28,
+      "line": 29,
       "owner": "implRequestLoan"
     },
     {
@@ -2473,7 +2517,7 @@
       "text": "Buku yang tersedia sebaiknya tidak direservasi, tetapi langsung diajukan peminjamannya.",
       "decision": "Hanya buku yang sedang dipinjam yang bisa direservasi; buku yang tersedia langsung diajukan peminjamannya. Diputuskan pemilik 2026-12-01.",
       "file": "usecase/reserve_book.ts",
-      "line": 24,
+      "line": 25,
       "owner": "implReserveBook"
     }
   ],
@@ -2487,7 +2531,7 @@
     {
       "id": "MHE4PG",
       "file": "usecase/approve_loan.ts",
-      "line": 23,
+      "line": 24,
       "colon": true
     }
   ],

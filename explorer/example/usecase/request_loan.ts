@@ -14,6 +14,7 @@ export type RequestLoan = ActionHandler<RequestLoanRequest, RequestLoanResponse>
  * Anggota meminta sebuah buku yang sedang tersedia; pustakawan yang menyetujuinya kemudian.
  *
  * @UseCase {"actor": "Anggota", "transitions": [{"state": "LoanStage", "from": null, "to": "Requested", "main": true}]}
+ * @Transaction
  */
 export function implRequestLoan(findBook: FindBook, loansOfBook: LoansOfBook, saveLoan: SaveLoan): RequestLoan {
   return async (ctx, { loanId, bookId, memberId, now: nowText }) => {

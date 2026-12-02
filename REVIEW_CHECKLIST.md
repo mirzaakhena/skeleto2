@@ -58,7 +58,7 @@ Aturan di [docs/konsep/use-case.md](docs/konsep/use-case.md).
 | UC-5 | Use case punya tipe Request dan Response sendiri dan tidak mengembalikan entity | Wajib | Reviewer |
 | UC-6 | Request dan Response dinamai dan dibentuk menurut operasi bisnis, bukan menurut screen | Wajib | Reviewer |
 | UC-7 | Query tidak pernah menulis: ia hanya bergantung pada gateway yang kontraknya membaca | Wajib | Reviewer |
-| UC-16 | Use case yang menulis ditandai `@Transaction`; query tidak | Wajib | Reviewer |
+| UC-16 | Use case yang menulis ditandai `@Transaction`; query tidak | Wajib | Mesin: explorer `check`, error kalau use case tanpa `@Transaction` bergantung pada gateway `write` atau `effect` (tiket 261202154301) |
 | UC-8 | Use case tidak pernah menulis literal entity | Wajib | Reviewer |
 | UC-9 | Use case mengenal gateway hanya lewat tipe kontraknya | Wajib | Reviewer |
 | UC-10 | Setiap nilai tak terduga diminta dari gateway sekali, di awal use case | Wajib | Reviewer |
@@ -93,6 +93,7 @@ Aturan di [docs/konsep/gateway.md](docs/konsep/gateway.md).
 | GW-11 | Penerima pesan yang dikirim lewat outbox tahan terhadap duplikat | Wajib | Reviewer |
 | GW-12 | Gateway hanya bergantung pada config | Wajib | Mesin: Skeleto, saat startup |
 | GW-16 | Gateway menyatakan sistem luar yang dijangkaunya, dengan `@Gateway {"system": "..."}` | Wajib | Reviewer: explorer `check` hanya memeriksa kunci datanya (tiket 261201211201); apakah sistem luar yang disebut benar dibaca reviewer |
+| GW-17 | Gateway menyatakan jenisnya, dengan `@Gateway {"kind": "..."}` | Wajib | Mesin: explorer `check`, error kalau gateway tanpa `kind` atau `kind` selain tiga nilai itu (tiket 261202154301) |
 | GW-13 | Pembaruan atomik atau optimisasi yang memindahkan aturan bisnis ke penyimpanan hanya boleh dengan alasan tertulis | Opsional | Reviewer |
 | GW-14 | Selama pengembangan, gateway boleh berupa dummy, di memori atau hardcode, di balik kontrak yang sama dengan yang asli | Opsional | Reviewer |
 | GW-15 | Gateway untuk menyisipkan, menyimpan, mencari satu, dan mencari banyak memakai bentuk standar | Opsional | Reviewer |

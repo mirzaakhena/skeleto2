@@ -12,6 +12,7 @@ export type MarkReservationReady = ActionHandler<MarkReservationReadyRequest, Ma
  * Buku sudah kembali dan disisihkan untuk anggota pertama dalam antrean.
  *
  * @UseCase {"actor": "Pustakawan", "transitions": [{"state": "ReservationStage", "from": "Waiting", "to": "Ready", "main": true}]}
+ * @Transaction
  */
 export function implMarkReservationReady(findReservation: FindReservation, saveReservation: SaveReservation): MarkReservationReady {
   return async (ctx, { reservationId, now: nowText }) => {

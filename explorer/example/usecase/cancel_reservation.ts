@@ -12,6 +12,7 @@ export type CancelReservation = ActionHandler<CancelReservationRequest, CancelRe
  * Berlaku selama masih menunggu atau siap diambil.
  *
  * @UseCase {"actor": "Anggota", "risk": true, "transitions": [{"state": "ReservationStage", "from": ["Waiting", "Ready"], "to": "Cancelled"}]}
+ * @Transaction
  */
 export function implCancelReservation(findReservation: FindReservation, saveReservation: SaveReservation): CancelReservation {
   return async (ctx, { reservationId, now: nowText }) => {

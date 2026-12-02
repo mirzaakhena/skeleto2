@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { checkFiles, messages } from "./check_fixture.js";
 
 const ENTITY = `/**\n * Loan\n *\n * @Entity\n */\nexport type Loan = {\n  /** Id */\n  id: string;\n};\n`;
-const GATEWAY = `import type { ActionHandler } from "skeleto";\n/**\n * Find a loan\n *\n * @Gateway\n */\nexport function implFindLoan(): FindLoan {\n  return async () => undefined;\n}\nexport type FindLoan = ActionHandler<string, undefined>;\n`;
+const GATEWAY = `import type { ActionHandler } from "skeleto";\n/**\n * Find a loan\n *\n * @Gateway {"kind": "read"}\n */\nexport function implFindLoan(): FindLoan {\n  return async () => undefined;\n}\nexport type FindLoan = ActionHandler<string, undefined>;\n`;
 const KIND = `/** Kind */\nexport type Kind =\n  /** Short */\n  | "short"\n  /** Long */\n  | "long";\n`;
 
 /** A use case file with the given lines above it (types of the contract) and a Response of `response`. */

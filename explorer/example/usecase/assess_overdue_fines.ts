@@ -12,6 +12,7 @@ export type AssessOverdueFines = ActionHandler<AssessOverdueFinesRequest, Assess
  * Dijalankan penjadwal tiap malam untuk semua peminjaman yang dikembalikan terlambat dan belum ditagih.
  *
  * @UseCase {"actor": "Sistem", "transitions": [{"state": "FineStatus", "from": null, "to": "Unpaid", "main": true}]}
+ * @Transaction
  */
 export function implAssessOverdueFines(returnedLateLoans: ReturnedLateLoans, fineOfLoan: FineOfLoan, saveFine: SaveFine): AssessOverdueFines {
   return async (ctx, { now: nowText }) => {

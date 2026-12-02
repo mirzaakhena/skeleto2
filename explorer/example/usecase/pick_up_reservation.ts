@@ -12,6 +12,7 @@ export type PickUpReservation = ActionHandler<PickUpReservationRequest, PickUpRe
  * Buku yang disisihkan diambil sebelum kedaluwarsa.
  *
  * @UseCase {"actor": "Anggota", "transitions": [{"state": "ReservationStage", "from": "Ready", "to": "Fulfilled", "main": true}]}
+ * @Transaction
  */
 export function implPickUpReservation(findReservation: FindReservation, saveReservation: SaveReservation): PickUpReservation {
   return async (ctx, { reservationId, now: nowText }) => {

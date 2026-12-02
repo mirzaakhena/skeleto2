@@ -13,6 +13,7 @@ export type AssessFine = ActionHandler<AssessFineRequest, AssessFineResponse>;
  * Dijalankan penjadwal untuk peminjaman yang dikembalikan lewat jatuh tempo.
  *
  * @UseCase {"actor": "Sistem", "transitions": [{"state": "FineStatus", "from": null, "to": "Unpaid", "main": true}]}
+ * @Transaction
  */
 export function implAssessFine(findLoan: FindLoan, saveFine: SaveFine): AssessFine {
   return async (ctx, { fineId, loanId, now: nowText }) => {

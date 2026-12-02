@@ -23,7 +23,7 @@ Tambahkan di inti pemeriksaan: untuk setiap fungsi `@UseCase` dan `@Gateway`, ti
 - [x] Inti tetap tidak membaca isi Request atau Response, field, atau decorator di field; hanya deklarasi alias dari tipe kembalian yang dibuka, dan satu-satunya yang diperiksa adalah bahwa ia `ActionHandler` dengan dua argumen; tes membuktikan batas ini (mis. isi tipe yang aneh tidak memengaruhi hasil).
 - [x] Ada tes untuk setiap bentuk yang ditolak (fungsi biasa, objek berbanyak metode, tipe inline, anotasi langsung `ActionHandler<A, B>` tanpa alias bernama, alias ke tipe lain, alias yang tidak ditemukan), untuk bentuk yang diterima (alias lokal, alias impor), dan tes bahwa kesalahan ini dilaporkan sebelum berkas diimpor dan bersama kesalahan lain; seluruh fixture tes inti dan contoh di README memakai `ActionHandler`.
 - [x] `CLAUDE.md` memuat kesalahan baru di 4.2 dengan tesnya, dan prinsip bagian 2 ditulis ulang dengan pengecualian sempit itu secara jelas; jumlah baris `src/` dicatat (patokan sekitar 400 hanyalah pengingat); README mendokumentasikan aturan dan pesan kesalahannya; `npm run typecheck`, `npm test`, dan `npm run build` lulus.
-- [ ] (owner) Pemilik membaca kata-kata pengecualian di `CLAUDE.md` bagian 2 dan 4.2 dan menyetujuinya.
+- [x] (owner) Pemilik membaca kata-kata pengecualian di `CLAUDE.md` bagian 2 dan 4.2 dan menyetujuinya.
 
 ## Out of scope
 
@@ -38,9 +38,10 @@ Pemeriksaan di `check` explorer (tiket 261202155703); mengubah perilaku `@Config
 - Alias resolution lives in src/scanner.ts (actionProblem), follows only relative imports to a .ts file (x.js -> x.ts, or index.ts) and one layer; an alias of an alias, a qualified ActionHandler and a type with arguments are refused, as ACT-4 in the explorer does
 
 ## Manual checks
-- M1 [waiting] (item 5) 1. Open CLAUDE.md section 2, the bullet 'Tidak membaca isi tipe'.
+- M1 [ok] (item 5) 1. Open CLAUDE.md section 2, the bullet 'Tidak membaca isi tipe'.
   2. Open section 4.2, the new bullet about @UseCase and @Gateway return types.
   3. Confirm the wording of the narrow exception and the list of refused forms is what you approve.
+  Checked by owner, 2026-12-02
 
 ## Handoff
 Skeleto core now refuses, at startup and in the one collected Error, any @UseCase or @Gateway whose return type is not a named alias declared exactly ActionHandler<Request, Response>. Implemented in src/scanner.ts (actionProblem, findType): opens only the alias top, follows relative imports (x.js to x.ts, index.ts), never reads Request/Response. All core test fixtures converted (component() helper in test/skeleto.test.ts adds the alias). Must not break: Config and Wrapper stay unchecked; component name stays the written text (an imported alias renamed with 'as' is named by the local name). src/ is 553 lines.

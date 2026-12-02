@@ -13,3 +13,4 @@
 {"t":"2026-12-02 16:45:21","event":"agent","role":"reviewer","agent":"a9f5750cda0c6d152","step":"review:1:0:0","session":"e29e852a-1014-4fc9-945f-1ad72f958820"}
 {"t":"2026-12-02 16:46:28","event":"verdict","result":"pass","round":1,"commit":"f9c7bae","session":"e29e852a-1014-4fc9-945f-1ad72f958820","by":"reviewer:a9f5750cda0c6d152"}
 {"t":"2026-12-02 16:46:38","event":"landed","branch":"k2/261202161801-skeleto-menolak-saat-startup","files":["CLAUDE.md","README.md","docs/teknis/action.md","src/scanner.ts","test/scanner.test.ts","test/skeleto.test.ts"],"session":"e29e852a-1014-4fc9-945f-1ad72f958820"}
+{"t":"2026-12-02 17:31:36","event":"manual-ok","key":"M1","session":"e29e852a-1014-4fc9-945f-1ad72f958820"}

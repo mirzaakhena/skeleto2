@@ -53,4 +53,5 @@ Adds GW-17: every @Gateway must state kind read|write|effect. New explorer check
   note: new kind check not listed in explorer/README.md and the need for kind in fixtures is only in the handoff; a follow-up was written
 
 ## Follow-ups
-- F1 [open] explorer/README.md lists each check group (Titles, Skeletons, Values...) but not the new kind check (explorer/src/check/kind.ts, GW-17/UC-16), and nothing warns that any explorer test fixture adding a @Gateway needs a kind (else an extra GW-17 error). Add a README line and a note in explorer/test/check_fixture.ts.
+- F1 [ticketed] explorer/README.md lists each check group (Titles, Skeletons, Values...) but not the new kind check (explorer/src/check/kind.ts, GW-17/UC-16), and nothing warns that any explorer test fixture adding a @Gateway needs a kind (else an extra GW-17 error). Add a README line and a note in explorer/test/check_fixture.ts.
+  → 261202173102

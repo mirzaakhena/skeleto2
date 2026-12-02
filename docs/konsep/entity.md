@@ -4,7 +4,7 @@
 
 **Entity** adalah objek bisnis, misalnya gudang (`Warehouse`), beserta aturan yang berlaku padanya: apa yang dibutuhkan untuk membuatnya, perubahan apa yang boleh, dan keadaan apa yang tidak boleh terjadi (invariant).
 
-Entity bukan komponen Skeleto. Ia tidak berpenanda, tidak masuk container, dan tidak dirangkai. Ia hanya tipe biasa dan fungsi murni yang diimpor langsung oleh use case.
+Entity bukan komponen Skeleto. Ia tidak berpenanda utama, tidak masuk container, dan tidak dirangkai. Ia hanya tipe biasa dan fungsi murni yang diimpor langsung oleh use case. Tipenya boleh membawa penanda tipe (`@Entity`, `@State`, `@Ref`, ENT-10 sampai ENT-14) yang dibaca explorer, bukan Skeleto: penanda itu ada di JSDoc tipe, bukan di JSDoc fungsi, dan tidak masuk `MARKERS` (KOM-10).
 
 ## Kenapa ada
 
@@ -96,7 +96,7 @@ Controller harus bisa membedakan "input kamu melanggar aturan", "itu tidak ada",
 Batas `tech_debt`:
 - Jangan dipakai untuk aturan yang melarang. Kalau bisnis sudah memutuskan operasinya ditolak, penolakannya `validation`, `not_found`, atau `conflict`.
 - Jangan dipakai untuk menghindari memilih di antara tiga jenis lainnya. `tech_debt` untuk keputusan yang belum dibuat, bukan keputusan yang belum ditulis.
-- Penolakan `tech_debt` yang berasal dari celah peta skenario membawa id celahnya di field tersendiri (`gap`), bukan di dalam pesan. Field ini hanya diisi untuk jenis ini, jadi tetap ada satu tipe error dan satu pemeriksaan `instanceof`. Lihat [utang-teknis.md](../proses/utang-teknis.md).
+- Penolakan `tech_debt` yang berasal dari celah (UTG-1) membawa id celahnya yang 12 digit di field tersendiri (`gap`), bukan di dalam pesan. Field ini hanya diisi untuk jenis ini, jadi tetap ada satu tipe error dan satu pemeriksaan `instanceof`. Lihat [utang-teknis.md](../proses/utang-teknis.md).
 
 ```ts
 // src/entity/error.ts (excerpt)
@@ -139,6 +139,42 @@ Status tersimpan yang sebenarnya bisa dihitung adalah salinan kedua dari kebenar
 
 Objek yang dikembalikan `new<Entity>` atau fungsi entity dibandingkan utuh dengan objek yang diharapkan (`assert.deepEqual`). Pemeriksaan satu field tetap lulus ketika field lain salah atau ada field yang tidak sengaja bertambah. Tes yang hanya membaca `.units` sebuah gudang membiarkan `id`-nya tidak diperiksa.
 
+### ENT-10. Entity ditandai `@Entity`, dan invariant-nya ditulis di entity yang menjaganya
+
+Tipe entity ditandai `@Entity` di JSDoc-nya, dengan data JSON opsional `{"invariants": ["..."]}`: daftar aturan yang selalu benar bagi entity itu, masing-masing satu kalimat bisnis. Aturan ditaruh di entity yang menjaganya (ENT-3), tidak di entity lain dan tidak di dokumen. Judulnya adalah baris pertama JSDoc (KOM-13). Penanda ini hanya untuk tipe; Skeleto tidak membacanya.
+
+Tanpa penanda, pembaca dan alat tidak tahu mana tipe yang entity. Invariant yang ditulis di dokumen bergeser dari fungsi yang menjaganya, sedangkan yang ditulis di entity terbaca bersama fungsinya.
+
+### ENT-11. Keadaan sebuah entity ditulis sebagai union bernama yang ditandai `@State`
+
+Union keadaan ditandai `@State {"entity": "<Entity>"}`, dan setiap anggotanya adalah literal string dengan JSDoc sendiri (judulnya, KOM-13). Kunci `entity` wajib: sebuah keadaan selalu punya pemilik, tetapi pemiliknya tidak harus entity yang menyimpannya (disimpan seperti status pembayaran, atau turunan seperti tahap kontrak). Satu entity boleh punya banyak union keadaan. Perubahan karena waktu ditulis di `@State` sebagai `"timed": [{"from": "...", "to": "...", "when": "..."}]`, karena tidak ada use case yang memilikinya (ENT-6). Perpindahan karena use case ditulis di `@UseCase` (UC-18), bukan di sini.
+
+Tanpa union bernama, "keadaan" hanya kesepakatan lisan: tidak ada yang bisa menanyakan keadaan apa yang ada, mana yang tidak pernah dicapai, dan mana yang buntu.
+
+### ENT-12. Keadaan dikelompokkan dengan `phases`, yang berjudul, dan setiap anggotanya masuk tepat satu fase
+
+Kunci opsional `"phases": [{"title": "...", "members": ["...", "..."]}]` di `@State` mengelompokkan keadaan menjadi kolom yang berjudul di diagram. Setiap fase punya `title`, setiap anggota ada di union, tidak ada anggota di dua fase, dan kalau `phases` ditulis, tidak ada anggota yang tertinggal di luar semua fase. Tanpa kunci itu, kelompoknya dihitung dari jarak dari keadaan awal.
+
+Fase yang tidak berjudul tidak bisa dibaca, dan anggota yang tertinggal membuat diagram diam-diam tidak lengkap.
+
+### ENT-13. Keadaan yang bisa dihitung dari keadaan lain ditulis dengan `derivedFrom`, dan tidak ditulis ulang oleh use case
+
+`@State` boleh berisi `"derivedFrom": {"state": "<union sumber>", "map": {"<anggota sumber>": "<anggota ini>", "...": "..."}}`. Transisi keadaan turunan dihitung dari transisi sumber: setiap transisi sumber menjadi transisi antara anggota yang dipetakan, dan dibuang bila kedua ujungnya terpetakan ke anggota yang sama. Kelahiran sumber tidak menggerakkan keadaan turunan. Setiap anggota sumber dipetakan, setiap tujuan ada di union ini, dan union sumber ada. Use case yang tetap menulis transisi pada keadaan turunan salah (UC-18). Peta hanya menyatakan akibat: tidak ada yang memeriksa bahwa kode benar-benar menghitungnya begitu, dan itu urusan tes perpindahan (UC-19).
+
+Ini bentuk tertulis ENT-7: keadaan turunan tidak disimpan dan tidak ditulis dua kali, sehingga tidak ada use case yang bisa lupa menggerakkannya.
+
+### ENT-14. Relasi antar entity ditulis `@Ref {"entity": "<Entity>"}` di field id
+
+Field yang menyimpan id entity lain ditandai `@Ref {"entity": "<Entity>"}` di JSDoc field itu, dan entity yang disebut ada. Hubungan entity di diagram dibaca dari penanda ini saja; nama field (`...Id`) tidak ditebak.
+
+Tanpa penanda, relasi hanya terbaca dari nama field dan salah ketika namanya tidak mengikuti kebiasaan.
+
+### ENT-15. Gabungan nilai literal tidak ditulis langsung sebagai tipe field: beri nama sebagai tipe nilai
+
+Field yang hanya boleh berisi beberapa nilai tetap memakai alias bernama untuk gabungannya (`"A" | "B"` diberi nama sendiri, lalu field memakai nama itu), dan tidak pernah gabungan yang ditulis di tempat. Alias gabungan literal tanpa `@State` dibaca sebagai **tipe nilai**, dan setiap nilainya berjudul dari baris pertama JSDoc-nya seperti anggota keadaan (KOM-13). Nama tipe nilai unik. Kalau nilai-nilainya sama dengan anggota sebuah keadaan, field itu sebaiknya diturunkan dari keadaan (ENT-7, ENT-13), bukan disimpan sebagai tipe nilai kedua.
+
+Gabungan yang ditulis di field tidak punya nama untuk dirujuk, tidak punya judul untuk ditampilkan, dan salinannya di field lain bergeser sendiri.
+
 ## Aturan opsional
 
 ### ENT-9. Biarkan penyimpanan ikut menjaga invariant terpenting
@@ -157,4 +193,4 @@ Constraint di penyimpanan (nilai tidak boleh negatif, id harus unik) menangkap y
 
 ## Status implementasi
 
-Tidak ada yang bergantung pada jenis bawaan `@UseCase` dan `@Gateway` (lihat [use-case-gateway-bawaan.md](../teknis/use-case-gateway-bawaan.md)). Semua aturan di sini dijaga reviewer, bukan mesin.
+Tidak ada yang bergantung pada jenis bawaan `@UseCase` dan `@Gateway` (lihat [use-case-gateway-bawaan.md](../teknis/use-case-gateway-bawaan.md)). Skeleto tidak memeriksa aturan di sini. Penanda tipe (ENT-10 sampai ENT-15) dibaca dan diperiksa explorer lewat `check` (tiket 261201211201 untuk penanda dan keadaan, 261201211202 untuk judul dan tipe nilai); selebihnya dijaga reviewer.

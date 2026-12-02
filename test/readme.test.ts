@@ -67,7 +67,7 @@ type Example = {
   output: string;
   /** Files docs/ adds to the example at paths of their own, such as its tests; they are type-checked with it, and run when they are `*.test.ts`. */
   additions: Record<string, string>;
-  /** Files REVIEW_CHECKLIST.md shows for applications to copy: the gap test. */
+  /** Files REVIEW_CHECKLIST.md shows for applications to copy; none now that debt and ids are checked by the explorer. */
   checklist: Record<string, string>;
 };
 
@@ -604,8 +604,8 @@ test("REVIEW_CHECKLIST.md lists every rule of docs/ exactly once, with its headi
   for (const { number, text, level } of rows) assert.deepEqual({ text, level }, { text: allRules.find((rule) => rule.number === number)?.text, level: allRules.find((rule) => rule.number === number)?.level }, `REVIEW_CHECKLIST.md states ${number} differently from docs/`);
   // One table for each rule document of docs/.
   for (const [path] of RULE_FILES) assert.ok(checklist.includes(`](${path})`), `REVIEW_CHECKLIST.md has no table for ${path}`);
-  // A machine checks only what Skeleto at startup and the gap test check; everything else is left to the reviewer, or, for the process, to the owner.
-  assert.deepEqual(rows.filter(({ checker }) => checker === "Mesin").map(({ number }) => number), ["UC-1", "UC-4", "GW-1", "GW-12", "WRP-5", "UTG-3"]);
+  // A machine checks only what Skeleto at startup checks; the marker, id and title checks of the explorer are pointed at by Reviewer rows until they exist; everything else is left to the reviewer, or, for the process, to the owner.
+  assert.deepEqual(rows.filter(({ checker }) => checker === "Mesin").map(({ number }) => number), ["UC-1", "UC-4", "GW-1", "GW-12", "WRP-5"]);
   assert.deepEqual(rows.filter(({ checker }) => checker === "Proses").map(({ number }) => number).filter((number) => !number.startsWith("DEV-")), []);
   // The rule that a gateway depends on configs only is listed, and so are the rules of 2026-11-22.
   for (const number of ["GW-12", "UC-16", "WRP-7"]) assert.ok(rows.some((row) => row.number === number), `REVIEW_CHECKLIST.md lacks ${number}`);
@@ -619,8 +619,9 @@ test("REVIEW_CHECKLIST.md shows the form of a finding, and its example cites a r
   assert.match(example.files[path]?.split("\n")[Number(line) - 1] ?? "", /^export function implStockTransfer\(/, `${path}:${line} is not the line the example finding is about`);
 });
 
-test("REVIEW_CHECKLIST.md holds the gap test only", () => {
-  assert.deepEqual(Object.keys(example.checklist).sort(), ["gaps.test.ts"]);
+test("REVIEW_CHECKLIST.md shows no file to copy: the gap test that read scenario maps is gone", () => {
+  assert.deepEqual(Object.keys(example.checklist), []);
+  assert.doesNotMatch(checklist, /gaps\.test|docs\/scenarios|tes celah/);
 });
 
 /** The README example with every file the other documents add, and the checklist's tests, as an application would hold them. */
@@ -653,7 +654,7 @@ function stockTransferOn(type: string): Record<string, string> {
   return { [path]: source };
 }
 
-test("the checklist's gap test type-checks with the example, and the example's behaviour is left alone", async () => {
+test("the example type-checks as an application holds it, and its behaviour is left alone", async () => {
   await withFixture(application(), async (directory) => {
     const checked = await run("tsc", ["-p", "."], directory);
     assert.equal(checked.code, 0, checked.stdout + checked.stderr);
@@ -672,42 +673,38 @@ test("Skeleto refuses, before the application's code runs, a use case that depen
   });
 });
 
-// A map and the markers of an application whose gaps are all closed: one by a marker, one by a decision.
-const closedMap = JSON.stringify({ gaps: [{ id: "stock_transfer-1", question: "Who may move stock?" }, { id: "stock_transfer-2", question: "May stock go negative?", decision: "No, 2026-11-20" }] });
-
-/** The example's use case, with markers on the line above the step they concern. */
-function withMarkers(...markers: string[]): Record<string, string> {
-  const path = "src/usecase/stock/stock_transfer.ts";
-  const source = (example.files[path] ?? "").replace("    const moved = ", `${markers.map((marker) => `    // TechDebt ${marker}\n`).join("")}    const moved = `);
-  assert.notEqual(source, example.files[path]);
-  return { [path]: source };
-}
-
-test("the gap test passes when every gap has a marker or a decision and every marker names a gap, and leaves Planned and Shortcut markers alone", async () => {
-  const changes = { "docs/scenarios/stock_transfer.json": closedMap, ...withMarkers("stock_transfer-1: nobody checks who moves", "Planned Notifications: a real notifier", "Shortcut: one lock at a time") };
-  await withFixture(application(changes), async (directory) => {
-    const checked = await run("tsc", ["-p", "."], directory);
-    assert.equal(checked.code, 0, checked.stdout + checked.stderr);
-    const tested = await run("tsx", ["--test", "gaps.test.ts"], directory);
-    assert.equal(tested.code, 0, tested.stdout + tested.stderr);
-    assert.match(tested.stdout, /pass 2\b/);
-    assert.match(tested.stdout, /fail 0\b/);
-  });
+test("docs/ states the debt, decision, assumption and id rules of 2026-12-01 in code, and no scenario map defines a gap", () => {
+  const rule = (number: string): Rule => allRules.find((candidate) => candidate.number === number) ?? assert.fail(`${number} does not exist`);
+  const debt = docs["docs/proses/utang-teknis.md"] ?? "";
+  for (const [document, text] of Object.entries({ ...docs, "REVIEW_CHECKLIST.md": checklist })) {
+    assert.doesNotMatch(text, /docs\/scenarios|array `gaps`|peta skenario \(DEV-10\)|<gap id>|`decision` di celah/, `${document} still treats a scenario map as the source of gaps`);
+  }
+  assert.match(debt, /`\/\/ TechDebt <id>: <question>`/);
+  assert.match(debt, /`\/\/ Decision <id>: <keputusan>`/);
+  assert.match(debt, /`\/\/ Assumption <id>: /);
+  assert.match(debt, /`\/\/ Recommendation <id>: /);
+  assert.match(debt, /12 digit/);
+  assert.match(debt, /YYMMDDHHMM/);
+  assert.match(debt, /\(<id>\)/);
+  assert.match(rule("UTG-2").text, /`tech_debt` yang membawa id celahnya/);
+  assert.match(debt.slice(debt.indexOf("### UTG-2.")), /id celah yang 12 digit/);
+  for (const number of ["UTG-6", "UTG-7", "UTG-8", "UTG-9"]) assert.equal(rule(number).level, "Wajib");
 });
 
-test("the gap test fails, naming it, for a gap without a marker or a decision, and for a marker that names an unknown id", async () => {
-  const cases: [string, Record<string, string>, RegExp, RegExp][] = [
-    ["a gap with neither marker nor decision", { "docs/scenarios/stock_transfer.json": closedMap }, /UTG-3: every gap has a marker or a recorded decision/, /stock_transfer-1/],
-    ["a marker for an id on no map", { "docs/scenarios/stock_transfer.json": closedMap, ...withMarkers("stock_transfer-1: x", "stock_transfer-9: x") }, /UTG-3: every marker names a gap that is on a map/, /stock_transfer-9 in src\/usecase\/stock\/stock_transfer\.ts/],
-    ["a marker with no map at all", withMarkers("stock_transfer-3: x"), /UTG-3: every marker names a gap that is on a map/, /stock_transfer-3/],
-  ];
-  for (const [name, changes, failing, offender] of cases) {
-    await withFixture(application(changes), async (directory) => {
-      const tested = await run("tsx", ["--test", "gaps.test.ts"], directory);
-      assert.notEqual(tested.code, 0, `${name}: the gap test passed`);
-      assert.match(tested.stdout, /fail 1\b/, name);
-      assert.match(tested.stdout, new RegExp(`not ok \\d+ - ${failing.source}`), name);
-      assert.match(tested.stdout, offender, name);
-    });
-  }
+test("docs/ states the rules of markers and concepts of 2026-12-01: one actor, anyone, JSON data, @Entity, @State, @Ref, titles, value types, derivedFrom, Step", () => {
+  const rule = (number: string): Rule => allRules.find((candidate) => candidate.number === number) ?? assert.fail(`${number} does not exist`);
+  const useCase = docs["docs/konsep/use-case.md"] ?? "";
+  const entity = docs["docs/konsep/entity.md"] ?? "";
+  const component = docs["docs/teknis/komponen.md"] ?? "";
+  for (const number of ["ENT-10", "ENT-11", "ENT-12", "ENT-13", "ENT-14", "ENT-15", "UC-17", "UC-18", "UC-19", "UC-20", "GW-16", "KOM-13", "KOM-14"]) assert.equal(rule(number).level, "Wajib");
+  assert.match(rule("UC-17").text, /satu aktor/);
+  assert.match(useCase, /`"anyone"`/);
+  assert.match(useCase, /tidak pernah, lewat dependency maupun lewat impor fungsinya/);
+  assert.match(useCase, /\/\/ Step: /);
+  for (const marker of ["@Entity", "@State", "@Ref", "derivedFrom", "phases", "timed"]) assert.ok(entity.includes(marker), `entity.md does not state ${marker}`);
+  assert.match(rule("ENT-15").text, /beri nama sebagai tipe nilai/);
+  assert.match(rule("KOM-13").text, /baris pertama JSDoc/);
+  assert.match(component, /satu objek JSON/);
+  // The rule text adds no code block of its own: the examples are excerpts of an example file, or wait for the example of the explorer.
+  assert.doesNotMatch(`${entity}${useCase}`, /```[a-z]*\n[^`]*@(?:Entity|State|Ref)\b/);
 });

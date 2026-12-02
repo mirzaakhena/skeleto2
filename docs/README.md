@@ -58,17 +58,17 @@ Aturan dibaca **per lingkup**: reviewer yang sedang membaca use case cukup mener
 
 | Dokumen | Isi |
 | --- | --- |
-| [konsep/entity.md](konsep/entity.md) | objek bisnis dan aturannya; error bisnis |
-| [konsep/use-case.md](konsep/use-case.md) | operasi bisnis dan orkestrasinya; tes use case |
-| [konsep/gateway.md](konsep/gateway.md) | jalan keluar; perubahan bersamaan; efek di luar penyimpanan |
+| [konsep/entity.md](konsep/entity.md) | objek bisnis dan aturannya; error bisnis; `@Entity`, `@State`, `@Ref`, tipe nilai |
+| [konsep/use-case.md](konsep/use-case.md) | operasi bisnis dan orkestrasinya; aktor, transisi, `// Step:`; tes use case |
+| [konsep/gateway.md](konsep/gateway.md) | jalan keluar; sistem luar; perubahan bersamaan; efek di luar penyimpanan |
 | [konsep/controller.md](konsep/controller.md) | jalan masuk; penerjemahan error; container |
-| [teknis/komponen.md](teknis/komponen.md) | aturan yang berlaku untuk semua komponen: dua tahap, nama, berkas, penanda, tes integrasi |
+| [teknis/komponen.md](teknis/komponen.md) | aturan yang berlaku untuk semua komponen: dua tahap, nama, berkas, penanda, judul, data penanda, tes integrasi |
 | [teknis/action.md](teknis/action.md) | `@UseCase`, `@Gateway` dan context |
 | [teknis/wrapper.md](teknis/wrapper.md) | `@Wrapper`; transaksi; pengamat gateway |
 | [teknis/config.md](teknis/config.md) | `@Config`; config asinkron |
 | [teknis/use-case-gateway-bawaan.md](teknis/use-case-gateway-bawaan.md) | `@UseCase` dan `@Gateway` sebagai jenis bawaan Skeleto |
 | [proses/pengembangan.md](proses/pengembangan.md) | urutan membangun aplikasi baru: wawancara, draft, mockup, titik jenuh, kerangka, arsip draft, Core lebih dulu |
-| [proses/utang-teknis.md](proses/utang-teknis.md) | celah, stub, jalan pintas, dan kode usang |
+| [proses/utang-teknis.md](proses/utang-teknis.md) | celah, keputusan, asumsi, rekomendasi, id, stub, jalan pintas, dan kode usang |
 
 ## Cara membaca aturan
 
@@ -135,4 +135,6 @@ B10 terbagi dua (keputusan pemilik, 2026-11-22): UC-7 mempertahankan "query tida
 
 DEV-5, DEV-6, DEV-9, dan DEV-11 diubah, dan DEV-15 sampai DEV-20 ditambahkan (keputusan pemilik, 2026-12-01): kode menjadi satu-satunya sumber kebenaran, `docs/CORE.md` tidak ada lagi, `docs/GLOSSARY.md` hanya memuat arti istilah yang tidak jelas dari kode, `docs/AREAS.md` memuat klasifikasi semua area dan keputusan lintas berkas, dan proses berjalan lewat draft, mockup, titik jenuh, kerangka, dan arsip draft.
 
-DEV-10 diubah (keputusan pemilik, 2026-11-25, atas permintaan nukitu): nama berkas peta boleh berawalan indeks urutan `NN-` yang bukan bagian dari nama proses, dan id celah tetap seumur hidupnya, unik di seluruh aplikasi, dan dipertahankan ketika celah pindah ke peta lain; nama proses hanya membentuk id saat celah dibuat.
+Riwayat, sudah digantikan oleh paragraf di bawah: DEV-10 pernah diubah (keputusan pemilik, 2026-11-25, atas permintaan nukitu): nama berkas peta boleh berawalan indeks urutan `NN-` yang bukan bagian dari nama proses, dan id celah tetap seumur hidupnya, unik di seluruh aplikasi, dan dipertahankan ketika celah pindah ke peta lain; nama proses hanya membentuk id saat celah dibuat.
+
+DEV-10, UTG-1, UTG-2, dan UTG-3 diubah, dan ENT-10 sampai ENT-15, UC-17 sampai UC-20, GW-16, KOM-13, KOM-14, serta UTG-6 sampai UTG-9 ditambahkan (keputusan pemilik, 2026-12-01, `TEMUAN.md` bagian 21): celah tidak lagi didefinisikan sebagai id di peta skenario, dan peta JSON bukan sumber lagi. Celah terbuka `// TechDebt <id>`, dijawab `// Decision <id>` di tempat yang sama, asumsi dan rekomendasi ditulis di kode, id berbentuk `YYMMDDHHMM` ditambah dua digit urutan dari alat, dan alur serta konsep dibaca dari penanda JSON, `@Entity`, `@State`, `@Ref`, judul dari baris pertama JSDoc, dan `// Step:`. UTG-2 tetap, dengan id 12 digit. Peta uang dibuang tanpa aturan pengganti, dan urutan kotak di diagram adalah urusan explorer, bukan aturan. DEV-10 sebelumnya mengatur peta skenario; nomornya tidak dipakai ulang dan isinya diganti.

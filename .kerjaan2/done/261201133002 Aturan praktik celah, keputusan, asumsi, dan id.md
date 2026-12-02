@@ -21,12 +21,12 @@ Termasuk: DEV-10, UTG-1, UTG-2, dan UTG-3 tidak lagi mendefinisikan celah sebaga
 
 ## Done when
 
-- [ ] DEV-10, UTG-1, UTG-2, dan UTG-3 tidak lagi mendefinisikan celah sebagai id di peta skenario; peta JSON tidak lagi disebut sebagai sumber; UTG-2 tetap dengan id 12 digit.
-- [ ] Aturan `Assumption`, `Recommendation`, `Decision`, bentuk id 12 digit, dan rujukan `(<id>)` tertulis.
-- [ ] Aturan butir 3, 9, dan 15 sampai 20 tertulis: satu use case satu aktor (termasuk `anyone`), use case tidak memanggil use case, penanda JSON, `@Entity`, `@State`, `@Ref`, judul, tipe nilai bernama, aktor, `derivedFrom`, dan `Step`.
-- [ ] Setiap aturan baru ada di `REVIEW_CHECKLIST.md` dengan tingkat Mesin atau Reviewer yang benar; yang bisa dijaga mesin menunjuk pemeriksaan di tiket `check` (261201211201 untuk penanda, aktor, keadaan; 261201211202 untuk judul, tipe nilai, id, rujukan, Step).
-- [ ] Tidak ada blok kode baru di `docs/`; tidak ada aturan yang saling bertentangan; `docs/README.md` (peta aturan) dan penomoran di `test/readme.test.ts` diperbarui.
-- [ ] `npm run typecheck`, `npm test`, dan `npm run build` lulus.
+- [x] DEV-10, UTG-1, UTG-2, dan UTG-3 tidak lagi mendefinisikan celah sebagai id di peta skenario; peta JSON tidak lagi disebut sebagai sumber; UTG-2 tetap dengan id 12 digit.
+- [x] Aturan `Assumption`, `Recommendation`, `Decision`, bentuk id 12 digit, dan rujukan `(<id>)` tertulis.
+- [x] Aturan butir 3, 9, dan 15 sampai 20 tertulis: satu use case satu aktor (termasuk `anyone`), use case tidak memanggil use case, penanda JSON, `@Entity`, `@State`, `@Ref`, judul, tipe nilai bernama, aktor, `derivedFrom`, dan `Step`.
+- [x] Setiap aturan baru ada di `REVIEW_CHECKLIST.md` dengan tingkat Mesin atau Reviewer yang benar; yang bisa dijaga mesin menunjuk pemeriksaan di tiket `check` (261201211201 untuk penanda, aktor, keadaan; 261201211202 untuk judul, tipe nilai, id, rujukan, Step).
+- [x] Tidak ada blok kode baru di `docs/`; tidak ada aturan yang saling bertentangan; `docs/README.md` (peta aturan) dan penomoran di `test/readme.test.ts` diperbarui.
+- [x] `npm run typecheck`, `npm test`, dan `npm run build` lulus.
 
 ## Out of scope
 
@@ -45,7 +45,34 @@ Aturan proses pengembangan, mockup, DEV-6, DEV-9, DEV-14, `docs/AREAS.md`, `docs
 - Q4 [answered] UTG-2 makes a gap branch refuse with a tech_debt BusinessError carrying the gap id. Does it stay, with the new 12-digit id? Options: stays / dropped. Recommended: stays; only the id format changes.
   → Stays (owner, 2026-12-01): UTG-2 remains; a gap branch refuses with a tech_debt BusinessError carrying the gap id, now in the new 12-digit format. Only the id format changes. (owner, 2026-12-01)
 
+## Assumptions
+- A1 [unseen] Machine-checkable rows stay Reviewer with a pointer to the explorer check tickets, not Mesin, because the checks do not exist yet; sibling 261201211207 raises them
+  Why: claiming Mesin without a running check would be false; 211207 owns the raise
+  If wrong: change the checker cell to Mesin and add the rows to the Mesin list in test/readme.test.ts
+- A2 [unseen] Removed the copied gaps.test.ts block and its tests from REVIEW_CHECKLIST.md and readme.test.ts; the replacement belongs to 261201133004
+  Why: it read scenario maps, which no longer exist
+  If wrong: restore from commit d172c2d
+- A3 [unseen] Edited DEV-14 and SKILL.md peta/tes-celah wording minimally, though DEV-14 is nominally 211206's
+  Why: otherwise docs contradict the new rules; 211206 already landed
+  If wrong: revert those lines
+- A4 [unseen] Item 19 (diagram box order) and item 12 (money map) have no rule; only a note in docs/README.md
+  Why: viewer behaviour, not a rule for applications
+  If wrong: add a rule if the owner wants one
+
 ## Decisions
 - Lane standard: rewrites rules across every practice document and the checklist; proposed split into three (debt and ids, development process, markers and concepts)
 - Q2 (examples in docs) does not block this ticket as rewritten: no new code blocks in docs/; examples move to 211207
 - Split with siblings: 133002 writes rule text for TEMUAN 21 items 3-7, 9, 15-20; 211206 owns 2, 11, 13, 14 (process, mockup, DEV-6/9/14, AREAS.md, GLOSSARY.md, arsip); 211207 only adds explorer/example excerpts and raises rules to Mesin
+
+## Handoff
+Rewrote the debt rules: celah is now // TechDebt <12-digit id>, answered as // Decision in place; added UTG-6..9 (Decision, Assumption/Recommendation, id format, (<id>) references). Added ENT-10..15, UC-17..20, GW-16, KOM-13, KOM-14 as rule text without code blocks. DEV-10 now means gaps in code, no scenario maps. Removed the copied gaps.test.ts and its tests (261201133004 replaces it). New rows are Reviewer with pointers to explorer check tickets; 211207 raises them to Mesin. Rule order in REVIEW_CHECKLIST.md must follow docs file order.
+
+## Review
+- 2026-12-02 standard, round 1, at 62cf089: passed.
+  1: grep of docs, REVIEW_CHECKLIST.md and skills finds no scenario map or gap-as-id definition (only a marked history paragraph in docs/README.md); DEV-10 and UTG-1/2/3 read; UTG-2 states a 12-digit id; readme.test.ts passed 37/37 through k2 test
+  2: UTG-6 (Decision), UTG-7 (Assumption, Recommendation), UTG-8 (YYMMDDHHMM + 2 digits), UTG-9 ((<id>) reference) present in utang-teknis.md and in the checklist; their readme tests pass
+  3: ENT-10..15, UC-4 (no use case calls, also in the relations table), UC-17 (one actor, anyone), UC-18, UC-19, UC-20 (Step), GW-16, KOM-13 (title), KOM-14 (JSON data) read; the markers-and-concepts readme test passes
+  4: every new rule has a checklist row (lines 40-45, 70-73, 93, 129-130, 198-206); machine-checkable ones are Reviewer rows pointing to check tickets 261201211201 or 261201211202, which is correct since the checks do not exist yet
+  5: git diff main...HEAD for the docs finds no added code fence; docs/README.md rule map updated; readme.test.ts numbering passed
+  6: ran by k2 at handover on the same content (39de172cd8), not rerun per the brief; I only ran readme.test.ts
+  note: KOM-14 says Skeleto accepts an empty or JSON-object data on @UseCase/@Gateway, which matches src/scanner.ts; CLAUDE.md 4.4 still says no data, which is stale but outside this diff

@@ -11,7 +11,7 @@ Skeleto memberi kode buatan AI **satu struktur standar yang dijaga mesin**, supa
 | --- | --- |
 | [docs/README.md](docs/README.md) | peta dokumen aturan; baca lebih dulu |
 | [docs/](docs/) | **satu-satunya rangkaian aturan** untuk aplikasi; setiap aturan bernomor (`DEV-1`, `UC-9`, `GW-6`, ...) |
-| [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md) | semua aturan dalam satu daftar, tingkatnya, siapa yang memeriksanya, dan tes celah untuk disalin |
+| [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md) | semua aturan dalam satu daftar, tingkatnya, siapa yang memeriksanya, |
 | [README.md](README.md) | API Skeleto dan **satu-satunya contoh lengkap yang bisa dijalankan** (bagian *Example*) |
 | [scripts/install.sh](scripts/install.sh) | memasang paket Skeleto ke aplikasi |
 
@@ -31,7 +31,7 @@ Aturan dibaca **per lingkup**: yang menulis use case membaca aturan use case, di
 
 | Sedang mengerjakan | Baca |
 | --- | --- |
-| Wawancara, klasifikasi area, draft, mockup, titik jenuh, kerangka, arsip draft, glosarium, peta skenario, urutan kerja | [docs/proses/pengembangan.md](docs/proses/pengembangan.md) |
+| Wawancara, klasifikasi area, draft, mockup, titik jenuh, kerangka, arsip draft, glosarium, celah di kode, urutan kerja | [docs/proses/pengembangan.md](docs/proses/pengembangan.md) |
 | Objek bisnis, aturannya, error bisnis | [docs/konsep/entity.md](docs/konsep/entity.md) |
 | Operasi bisnis dan tesnya | [docs/konsep/use-case.md](docs/konsep/use-case.md), [docs/teknis/action.md](docs/teknis/action.md) |
 | Database, layanan luar, jam, id baru, perubahan bersamaan | [docs/konsep/gateway.md](docs/konsep/gateway.md), [docs/teknis/action.md](docs/teknis/action.md) |
@@ -47,12 +47,12 @@ Aturan dibaca **per lingkup**: yang menulis use case membaca aturan use case, di
 Ringkasan ini hanya pengingat; aturannya, alasannya, dan contohnya ada di dokumen yang disebut.
 
 - **Pemilik yang memutuskan.** Agent mengusulkan; klasifikasi area dan istilah baru berlaku setelah pemilik menerimanya, dan keputusannya dicatat di berkas, bukan di percakapan (DEV-4, DEV-5, DEV-9).
-- **Jangan mengarang aturan bisnis.** Kondisi yang belum dijawab pemilik ditulis sebagai **celah** di peta skenario dan menjadi pertanyaan wawancara berikutnya, bukan cabang tebakan (DEV-10).
+- **Jangan mengarang aturan bisnis.** Kondisi yang belum dijawab pemilik ditulis sebagai **celah** di kode (`// TechDebt <id>: ...`) dan menjadi pertanyaan wawancara berikutnya, bukan cabang tebakan (DEV-10).
 - **Screen hanya petunjuk.** Terima screen dan mockup sebagai bahan, lalu gali use case di baliknya (DEV-2).
 - **Core lebih dulu, satu use case setiap kali** (DEV-7, DEV-11, DEV-13). Area lain hanya sejauh dibutuhkan utang Core yang tercatat (DEV-12).
 - **Satu garis lurus:** controller -> use case -> gateway -> config. Use case hanya bergantung pada gateway, gateway hanya pada config. Skeleto menolak yang lain saat startup.
-- **Berkas di repo aplikasi**, dengan nama dan letak tetap: `docs/AREAS.md`, `docs/GLOSSARY.md`, `docs/arsip/` (draft), `docs/scenarios/<process>.json`.
-- **Ikuti contoh di [README.md](README.md)** untuk bentuk berkas, nama (`impl<Nama>`), letak (`src/entity/`, `src/gateway/`, `src/usecase/<area>/`, `src/wrappers.ts`, `main.ts`), dan tes (`main.test.ts`, tes celah dari REVIEW_CHECKLIST.md).
+- **Berkas di repo aplikasi**, dengan nama dan letak tetap: `docs/AREAS.md`, `docs/GLOSSARY.md`, `docs/arsip/` (draft).
+- **Ikuti contoh di [README.md](README.md)** untuk bentuk berkas, nama (`impl<Nama>`), letak (`src/entity/`, `src/gateway/`, `src/usecase/<area>/`, `src/wrappers.ts`, `main.ts`), dan tes (`main.test.ts`).
 - **Kutip aturan dengan nomornya** saat menjelaskan keputusan kepada pemilik atau menulis temuan review.
 
 ## Memasang Skeleto ke aplikasi
@@ -68,5 +68,5 @@ Skrip itu membangun Skeleto dari repo tempat skill ini berada, mengemasnya ke `v
 ## Sebelum menyatakan selesai
 
 - Aplikasi menyala: `Skeleto.start` melaporkan semua kesalahan struktur sekaligus, sebelum berkas aplikasi diimpor. Kesalahan itu diperbaiki, bukan diakali.
-- Tes lulus, termasuk tes integrasi (KOM-11) dan tes celah (REVIEW_CHECKLIST.md, bagian *Tes celah*).
+- Tes lulus, termasuk tes integrasi (KOM-11) dan pemeriksaan penanda dan id di explorer `check` bila sudah ada.
 - Setiap celah dan stub yang ditinggalkan punya penanda utang ([docs/proses/utang-teknis.md](docs/proses/utang-teknis.md)).

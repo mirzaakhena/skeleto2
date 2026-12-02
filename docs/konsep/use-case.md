@@ -105,7 +105,7 @@ Aturan bisnis yang ditulis di use case hanya dipatuhi use case itu (lihat [entit
 
 ### UC-4. Use case tidak pernah bergantung pada use case lain, dan hanya bergantung pada gateway
 
-Use case adalah satu operasi bisnis dengan transaksinya sendiri, audit-nya sendiri, dan error-nya sendiri. Memanggil use case lain menyeret semua itu, menyatukan dua operasi yang berubah karena alasan berbeda, dan lama-lama membentuk rantai yang tidak bisa diikuti. Kalau dua use case berbagi satu langkah, aturan bersamanya masuk fungsi entity dan akses bersamanya masuk gateway.
+Use case adalah satu operasi bisnis dengan transaksinya sendiri, audit-nya sendiri, dan error-nya sendiri. Memanggil use case lain menyeret semua itu, menyatukan dua operasi yang berubah karena alasan berbeda, dan lama-lama membentuk rantai yang tidak bisa diikuti. Kalau dua use case berbagi satu langkah, aturan bersamanya masuk fungsi entity dan akses bersamanya masuk gateway, dan logika bersama yang bukan aturan bisnis masuk fungsi biasa tanpa penanda. Memanggil use case lain, lewat dependency maupun lewat mengimpor fungsinya, sama salahnya; hanya yang pertama ditolak mesin.
 
 Skeleto menolak pelanggaran ini saat startup, sebelum berkas aplikasi diimpor, bersama kesalahan lain dan dengan pesan yang menyebut kedua use case. Use case juga tidak boleh bergantung pada config. Strukturnya satu garis lurus: controller -> use case -> gateway -> config. Akibatnya, parameter bisnis (batas, tarif, feature flag) sampai ke use case lewat gateway yang membacanya, atau menjadi konstanta entity, tidak pernah lewat config.
 
@@ -201,13 +201,37 @@ Isi penyimpanan, waktu sekarang, id yang dibuat, token acak: tes menentukan semu
 
 Use case mendapat data yang dibutuhkannya dari tesnya (lewat fake) atau dari gateway dummy (GW-14). Ia tidak pernah butuh use case lain dijalankan lebih dulu untuk menyiapkan data. Use case yang baru jalan setelah use case lain menyembunyikan ketergantungan yang tidak dinyatakan kontrak mana pun, dan tidak bisa dicoba, dites, atau diubah sendirian. Use case yang berjalan sendiri bisa dipahami dari gateway-nya saja, dan tes yang gagal menunjuk ke use case itu, bukan ke use case yang seharusnya berjalan sebelumnya.
 
+### UC-17. Setiap use case menyatakan satu aktor, dengan `@UseCase {"actor": "..."}`
+
+Data `@UseCase` adalah satu objek JSON, dan `actor` adalah satu teks: nama aktor yang dibaca manusia, seperti "Anggota" atau "Pustakawan", tanpa kamus label, berkas konfigurasi, atau penanda baru (keputusan pemilik, 2026-12-01). Use case yang tidak membedakan peran memakai `"anyone"`, satu-satunya nilai khusus (ditampilkan "Siapa saja"). Aktor bukan daftar. Use case yang melayani beberapa aktor dipecah per aktor (`ContractGet` menjadi satu use case untuk setiap aktor), dan logika bersamanya pindah ke fungsi biasa tanpa penanda atau ke gateway (UC-4). Nama aktor ditulis sama di semua use case: dua ejaan (huruf besar-kecil atau spasi berbeda) untuk satu nama adalah salah, dan aktor yang hanya dipakai satu use case, kalau ada lebih dari satu aktor, kemungkinan salah ketik. Mengganti nama aktor berarti cari-ganti di semua use case yang memakainya.
+
+Use case dengan beberapa aktor membuat tampilan "siapa boleh apa" dan penolakan per peran tidak terbaca dari kode. Satu aktor membuat setiap use case punya satu jawaban.
+
+### UC-18. Use case yang mengubah keadaan menulis transisinya di `transitions`, dan tidak menulis keadaan turunan
+
+Perpindahan yang dilakukan use case ditulis di datanya: `"transitions": [{"state": "<union keadaan>", "from": "a" atau ["a", "b"], "to": "b", "main": true, "when": "<teks>"}]`. Union itu ada (ENT-11), `from` dan `to` adalah anggotanya, transisi kelahiran memakai `from` kosong, `main` menandai jalur utama, dan `when` menyatakan syaratnya dengan kata-kata bisnis. Penolakan tidak ditulis di JSON: cukup JSDoc dan `BusinessError` (ENT-5). Use case yang menulis transisi pada keadaan turunan (ENT-13) salah, karena transisinya dihitung dari sumber; ia hanya menulis transisi sumber.
+
+Tidak ada penugasan status di kode (ENT-7), jadi perpindahan tidak bisa dibaca dari badan fungsi. Tanpa transisi tertulis, diagram keadaan tidak punya tepi dan keadaan yatim atau buntu tidak terlihat.
+
+### UC-19. Use case berisiko punya tes perpindahan; yang lain cukup dibaca reviewer
+
+Use case yang menyentuh uang, saldo, pembayaran, atau pembatalan wajib punya tes yang membuktikan perpindahan keadaan dan nilainya: keadaan sebelum, apa yang boleh dan ditolak, dan nasib uangnya, dengan objek utuh (ENT-8) dan fake yang menetapkan nilai tak terduga (UC-14). Penjagaan transisi bertahap (keputusan pemilik, 2026-12-01): pemeriksaan statis di explorer lebih dulu; tes perpindahan untuk use case berisiko; sisanya reviewer. Penanda transisi tidak bisa dicek statis sepenuhnya karena tidak ada penugasan status di kode, dan itulah yang ditutup tes ini.
+
+Transisi yang salah ditulis tidak terlihat oleh `check`, dan di use case berisiko akibatnya uang.
+
+### UC-20. Langkah bisnis di dalam use case dijelaskan dengan `// Step: <kata-kata>`, tepat di atas pernyataannya
+
+Struktur alur di dalam use case dibaca dari kodenya: panggilan ke dependency, `if`/`else`, `for`/`while`, `throw`, `try`/`catch`, `switch`, dan `continue`/`break`/`return` dini. Komentar `// Step: <kata-kata bisnis>` hanya memberi nama pada pernyataan di bawahnya: judul bingkai, label panggilan, label `throw`, atau catatan pada lifeline kalau pernyataannya tidak memanggil apa pun. Komentarnya harus tepat di atas pernyataan; komentar lain seperti `Decision` boleh berada di antaranya, baris kosong tidak. `Step` yang tidak melekat pada pernyataan adalah salah. Tanpa `Step`, alat memakai teks kodenya, jadi `Step` ditulis untuk langkah yang kodenya tidak menjelaskan bisnisnya. Contohnya ada di berkas use case contoh perpustakaan.
+
+Struktur selalu dari kode sehingga tidak bisa basi, dan `Step` hanya kata-kata; komentar yang melayang tidak punya pernyataan untuk dijelaskan dan menipu pembaca.
+
 ## Hubungan dengan komponen lain
 
 | Dengan | Hubungannya |
 | --- | --- |
 | Entity | memanggil `new<Entity>` dan fungsi entity; tidak menulis aturan bisnis sendiri |
 | Gateway | bergantung padanya lewat tipe kontrak; meneruskan context ke setiap panggilan |
-| Use case lain | tidak pernah |
+| Use case lain | tidak pernah, lewat dependency maupun lewat impor fungsinya (UC-4) |
 | Controller | dipanggil olehnya; tidak tahu siapa yang memanggil |
 | Config | tidak pernah: sumber daya dipakai gateway, dan parameter bisnis datang lewat gateway yang membacanya atau menjadi konstanta entity |
 | Wrapper | dibungkus semua wrapper; penanda tambahan (`@Transaction`, `@Audit`) memilih wrapper mana yang bekerja |
@@ -218,4 +242,5 @@ Use case mendapat data yang dibutuhkannya dari tesnya (lewat fake) atau dari gat
 | --- | --- |
 | `@UseCase` sebagai jenis bawaan | terealisasi |
 | Penolakan use case yang bergantung pada use case, saat startup | terealisasi, dijaga Skeleto |
+| Penanda JSON dan `Step` (UC-17, UC-18, UC-20) | dibaca dan diperiksa explorer lewat `check` (tiket 261201211201 untuk aktor dan transisi, 261201211202 untuk `Step`); Skeleto hanya memeriksa bahwa datanya satu objek JSON |
 | Aturan lain di dokumen ini | dijaga reviewer |

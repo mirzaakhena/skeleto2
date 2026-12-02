@@ -65,4 +65,5 @@ Added agents/modeler.md (agent modeler: infers entities and use cases from any-l
   note: tests prove only the form of proposals, not agent behaviour; read-only judgment of agent prose
 
 ## Follow-ups
-- F1 [open] test/skill-discovery.test.ts lines 35-36 skip the link check for agents/modeler.md unconditionally ('if (target.endsWith("agents/modeler.md")) continue;'). agents/modeler.md now exists (ticket 261202130903), so remove the skip and the comment above it so the link is verified; run test/skill-discovery.test.ts to confirm it passes.
+- F1 [ticketed] test/skill-discovery.test.ts lines 35-36 skip the link check for agents/modeler.md unconditionally ('if (target.endsWith("agents/modeler.md")) continue;'). agents/modeler.md now exists (ticket 261202130903), so remove the skip and the comment above it so the link is verified; run test/skill-discovery.test.ts to confirm it passes.
+  → 261202133201

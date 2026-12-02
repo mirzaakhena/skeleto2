@@ -63,4 +63,5 @@ Added skills/discovery/SKILL.md (pointers only to DEV-1..6, 15..18 in docs/prose
   note: modeler skip acceptable now: ../../agents/modeler.md resolves to repo-root agents/modeler.md, which the 130903 worktree already has at that path, so no real break after both land. Skip is unconditional and would hide a later rename; follow-up F1 written to drop it
 
 ## Follow-ups
-- F1 [open] test/skill-discovery.test.ts skips the SKILL.md link to ../../agents/modeler.md unconditionally (endsWith check). Once ticket 261202130903 lands agents/modeler.md, remove that skip so a later rename or deletion of the agent file is caught as a broken link.
+- F1 [ticketed] test/skill-discovery.test.ts skips the SKILL.md link to ../../agents/modeler.md unconditionally (endsWith check). Once ticket 261202130903 lands agents/modeler.md, remove that skip so a later rename or deletion of the agent file is caught as a broken link.
+  → 261202133201

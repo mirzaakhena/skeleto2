@@ -2,6 +2,7 @@ import { isObject, textsOf } from "../check/util.js";
 import type { App, State } from "../type.js";
 import { actorLabel } from "./index.js";
 import { esc, linkify, type Card, type Page, type View } from "./page.js";
+import { actorCss, actorScript, pickerHtml } from "./picker.js";
 import { focusScript, panZoomCss, panZoomScript, wireCss } from "./style.js";
 import { drawWires, type WireEdge, type WireKind, type WireModel, type WireNode } from "./wires.js";
 
@@ -165,21 +166,21 @@ function pageOf(app: App, state: State, ids: ReadonlySet<string>): Page | undefi
       ...(t.main ? ["main path"] : []),
       ...(t.via === undefined ? [] : [`derived from ${esc(viaTitle(t.via))}`]),
     ];
-    return `<tr><td>${esc(numberOf(t))}</td><td>${t.from === null ? "(birth)" : esc(titleOf(t.from))}</td><td>${esc(titleOf(t.to))}</td><td>${esc(t.actor)}</td><td>${linkify(t.label, ids)}${marks.length === 0 ? "" : ` <span class="muted">· ${marks.join(" · ")}</span>`}</td></tr>`;
+    return `<tr data-actor="${esc(t.actor)}"><td>${esc(numberOf(t))}</td><td>${t.from === null ? "(birth)" : esc(titleOf(t.from))}</td><td>${esc(titleOf(t.to))}</td><td>${esc(t.actor)}</td><td>${linkify(t.label, ids)}${marks.length === 0 ? "" : ` <span class="muted">· ${marks.join(" · ")}</span>`}</td></tr>`;
   }).join("");
   const notes = state.members.filter((m) => m.description !== "").map((m) => `<dt>${esc(titleOf(m.name))}</dt><dd>${linkify(m.description, ids)}</dd>`).join("");
   const entity = typeof state.data.entity === "string" ? state.data.entity : "?";
   const body = `<h1>${esc(state.title || state.name)}</h1><p class="sub">${linkify(state.description, ids)}${state.description === "" ? "" : " · "}of <b>${esc(entity)}</b> · read from <code>${esc(state.file)}</code></p>
-<div class="canvas"><div class="stage">${drawing.svg}</div></div>
+${pickerHtml([...new Set(transitions.map((t) => t.actor))].sort())}<div class="canvas"><div class="stage">${drawing.svg}</div></div>
 <div class="legend"><span><i class="k-main"></i>main path</span><span><i class="k-use"></i>other transition</span><span><i class="k-timed"></i>timed (clock)</span><span><i class="k-planned"></i>not built yet</span>
 <span>A number on a wire is its row in the table (0 is a birth, ↺ stays in the same state). Point at a state to light up its wires. Drag to pan; +, - or pinch to zoom.</span></div>
 <h2>Transitions</h2><div class="scroll"><table><thead><tr><th>#</th><th>From</th><th>To</th><th>Actor</th><th>Use case or cause</th></tr></thead><tbody>${rows}</tbody></table></div>
 ${notes === "" ? "" : `<h2>The states</h2><dl>${notes}</dl>`}`;
-  const css = `${panZoomCss}${wireCss}
+  const css = `${panZoomCss}${wireCss}${actorCss}
 .legend{display:flex;flex-wrap:wrap;gap:.4em 1.2em;color:var(--muted);font-size:.87em;margin:1em 0}.legend i{display:inline-block;inline-size:1.6em;border-top:3px solid;vertical-align:middle;margin-right:.4em}
 .legend .k-main{color:var(--k-main)}.legend .k-use{color:var(--k-use)}.legend .k-timed{color:var(--k-timed);border-top-style:dashed}.legend .k-planned{color:var(--k-planned);border-top-style:dotted}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:.4em 1em}dt{font-weight:600}dd{margin:0;color:var(--muted)}@media (max-width:40em){dl{grid-template-columns:1fr}}`;
-  return { key: "states", file: fileOf(state), label: state.title || state.name, title: state.title || state.name, body, css, script: `${focusScript}${panZoomScript}` };
+  return { key: "states", file: fileOf(state), label: state.title || state.name, title: state.title || state.name, body, css, script: `${focusScript}${panZoomScript}${actorScript}` };
 }
 
 export const fileOf = (state: State): string => `state-${state.name}.html`;

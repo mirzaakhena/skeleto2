@@ -35,7 +35,7 @@ function buildTo(dir: string): { out: string; files: Record<string, string>; cle
 
 /** What every page must satisfy, whatever the application: both colour schemes, nothing from outside, nothing of fixed width, a bar that marks the open page. */
 function assertFrame(files: Record<string, string>, pages: string[] = []): void {
-  assert.deepEqual(Object.keys(files).sort(), ["actors.html", "combinations.html", "complexity.html", "components.html", "impact.html", "index.html", "queue.html", "rejections.html", "sequence.html", ...pages].sort());
+  assert.deepEqual(Object.keys(files).sort(), [...(pages.some((p) => p.startsWith("state-")) ? ["states.html"] : []), "combinations.html", "complexity.html", "components.html", "impact.html", "index.html", "queue.html", "rejections.html", "sequence.html", ...pages].sort());
   for (const [name, whole] of Object.entries(files)) {
     // the geometry inside a diagram (`<svg>`) is its own drawing, scaled by the frame around it; only the page around it must not have a fixed width.
     // A script may hold the code that draws it again, whose template writes `width="${...}"` on svg parts; only those are set aside, so the rest of a script is still checked.
@@ -58,7 +58,7 @@ function assertFrame(files: Record<string, string>, pages: string[] = []): void 
     // on a phone the open menu is pinned 1em from both edges; its desktop min-width:100% would push it 1em past the right edge, so the phone rule must reset it
     assert.match(html, /@media \(max-width:40em\)\{nav\.top details\.menu\{position:static\}nav\.top details\.menu>div\{left:1em;right:1em;width:auto;min-width:0;max-width:none\}\}/, `${name} menu stays inside a phone screen`);
     assert.match(html, /<nav class="top">/, name);
-    for (const target of ["index.html", "queue.html", "rejections.html", "sequence.html", "impact.html", "combinations.html", "actors.html", "components.html"]) assert.match(html, new RegExp(`<a href="${target}"`), `${name} links to ${target}`);
+    for (const target of ["index.html", "queue.html", "rejections.html", "sequence.html", "impact.html", "combinations.html", "components.html", ...(pages.some((p) => p.startsWith("state-")) ? ["states.html"] : [])]) assert.match(html, new RegExp(`<a href="${target}"`), `${name} links to ${target}`);
     const marked = [...html.matchAll(/<a href="([^"]+)" class="on" aria-current="page"/g)].map((m) => m[1]);
     assert.deepEqual(marked, [name], `${name} marks itself`);
   }
@@ -97,9 +97,10 @@ test("the top bar has one State menu and one button per menu, and no number with
       // the four state maps are in the State menu, not links of their own in the bar
       const state = /<details class="menu"><summary[^>]*>State<\/summary><div>([\s\S]*?)<\/div><\/details>/.exec(nav)?.[1] ?? "";
       assert.equal((state.match(/href="state-\w+\.html"/g) ?? []).length, 4, name);
+      assert.match(state, /^<a href="states\.html"[^>]*>All states<\/a>/, `${name} State menu starts with All states`);
       assert.doesNotMatch(nav.replace(/<details[\s\S]*?<\/details>/g, ""), /state-\w+\.html/, name);
       // the top level of the bar is the three links, the three menus and the theme button
-      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Viewer", "Queue", "Impact", "Complexity", "Combinations", "Actors", "Rejections", "Components"], name);
+      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Viewer", "Queue", "Impact", "Complexity", "Combinations", "Rejections", "Components"], name);
       assert.doesNotMatch(nav, /class="pill"|<span/, `${name} shows a number without a label`);
       // a menu opens under its own button, and opening one closes the others, a click outside or Escape too
       assert.match(whole, /nav\.top details\.menu\{position:relative\}/, name);
@@ -333,7 +334,7 @@ test("the state map of the example: a page per state with wires, numbered table,
     assert.match(loan, /class="snode" data-key="Requested"/);
     assert.match(loan, /0 · start/);
     // the table: the birth is number 0 and first
-    const rows = [...loan.matchAll(/<tr><td>([^<]*)<\/td><td>([^<]*)<\/td>/g)].map((m) => [m[1], m[2]]);
+    const rows = [...loan.matchAll(/<tr data-actor="[^"]*"><td>([^<]*)<\/td><td>([^<]*)<\/td>/g)].map((m) => [m[1], m[2]]);
     assert.deepEqual(rows[0], ["0", "(birth)"]);
     assert.match(loan, /<td>Time<\/td><td>tanggal jatuh tempo terlewat tanpa pengembalian <span class="muted">· timed<\/span>/);
     assert.match(loan, /<i>not built yet<\/i>/, "the skeleton use case is told apart");
@@ -408,7 +409,7 @@ test("the state map of a small application: skeleton and timed transitions, a lo
       const lines = [...page.matchAll(/class="nm">([^<]*)</g)].map((m) => m[1]);
       assert.ok(lines.join(" ").includes(longTitle), "the long title is wrapped over lines, not cut");
       assert.doesNotMatch(page, /…/);
-      assert.match(page, /<tr><td>0<\/td><td>\(birth\)<\/td><td>A really rather[^<]*<\/td><td>Anyone<\/td><td>Place an order <span class="muted">· main path<\/span>/);
+      assert.match(page, /<tr data-actor="Anyone"><td>0<\/td><td>\(birth\)<\/td><td>A really rather[^<]*<\/td><td>Anyone<\/td><td>Place an order <span class="muted">· main path<\/span>/);
       assert.match(page, /Pay for an order <span class="muted">· <i>not built yet<\/i><\/span>/);
       assert.match(page, /<td>Time<\/td><td>nobody pays in time <span class="muted">· timed/);
       assert.match(page, /<g class="e k-planned"/);
@@ -433,7 +434,7 @@ test("the actors page of a small application: one diagram per state, Anyone and 
     const { files, cleanup } = buildTo(dir);
     try {
       assertFrame(files, ["entity.html", "state-OrderStage.html"]);
-      const page = files["actors.html"] ?? "";
+      const page = files["states.html"] ?? "";
       for (const actor of ["Anyone", "Customer", "Time"]) assert.match(page, new RegExp(`<button type="button" data-actor="${actor}" aria-pressed="false">${actor}</button>`));
       assert.match(page, /<button type="button" data-clear="1" aria-pressed="true">Everyone<\/button>/);
       assert.match(page, /class="picker"[^>]* hidden>/, "without script the picker is not shown");
@@ -449,7 +450,7 @@ test("the actors page of a small application: one diagram per state, Anyone and 
       assert.match(page, /#actor=/);
       assert.match(page, /replaceState/);
       assert.match(page, /svg\.pick \.snode\{opacity:\.3\}/);
-      assert.match(files["index.html"] ?? "", /<a class="card" href="actors.html"><b>Actors<\/b>/);
+      assert.match(files["index.html"] ?? "", /<a class="card" href="states.html"><b>All states<\/b>/);
     } finally {
       cleanup();
     }
@@ -459,7 +460,7 @@ test("the actors page of a small application: one diagram per state, Anyone and 
 test("the actors page of the library example: every state drawn, every actor of the use cases a choice, one arrow id per diagram", () => {
   const { files, cleanup } = buildTo(example);
   try {
-    const page = files["actors.html"] ?? "";
+    const page = files["states.html"] ?? "";
     assert.equal((page.match(/<div class="canvas">/g) ?? []).length, 4);
     const actors = [...page.matchAll(/<button type="button" data-actor="([^"]*)"/g)].map((m) => m[1]);
     assert.ok(actors.includes("Sistem") && actors.includes("Time") && !actors.includes("System") && actors.includes("Anggota") && actors.includes("Pustakawan"), actors.join());
@@ -985,11 +986,30 @@ test("an application with its own actor named Time: the clock gets another name,
   withFixture(files, (dir) => {
     const { files: out, cleanup } = buildTo(dir);
     try {
-      const actors = [...(out["actors.html"] ?? "").matchAll(/<button type="button" data-actor="([^"]*)"/g)].map((m) => m[1]);
+      const actors = [...(out["states.html"] ?? "").matchAll(/<button type="button" data-actor="([^"]*)"/g)].map((m) => m[1]);
       assert.deepEqual(actors, ["Anyone", "Time", "Time (clock)"]);
       assert.equal(new Set(actors.map((a) => String(a).toLowerCase())).size, actors.length);
     } finally {
       cleanup();
     }
   });
+});
+
+test("every state page and All states have the actor picker; no actors.html is left; no link in any page is dead", () => {
+  const { files, cleanup } = buildTo(example);
+  try {
+    assert.equal(files["actors.html"], undefined);
+    for (const [name, html] of Object.entries(files)) {
+      assert.doesNotMatch(html, /actors\.html/, name);
+      if (/^state-.*\.html$/.test(name) || name === "states.html") {
+        assert.match(html, /<div class="picker"[^>]* hidden>/, `${name} has the picker`);
+        const buttons = [...html.matchAll(/data-actor="([^"]*)" aria-pressed/g)].map((m) => m[1]);
+        assert.equal(new Set(buttons).size, buttons.length, `${name} has two buttons with one name`);
+        assert.match(html, /#actor=/, name);
+      }
+      for (const m of html.matchAll(/<a [^>]*href="([^"#]+\.html)(#[^"]*)?"/g)) assert.ok(files[m[1] ?? ""] !== undefined, `${name} links to missing ${m[1]}`);
+    }
+  } finally {
+    cleanup();
+  }
 });

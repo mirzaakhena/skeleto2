@@ -71,11 +71,12 @@ function flowOf(statements: Statement[], params: string[], used: Used, depth: nu
     const step = stepOf(stmt, used);
     if (Node.isIfStatement(stmt)) {
       nodes.push(...dependencyCalls(stmt.getExpression(), params, domainNames)); // the condition runs before either branch
-      const branches: { label: string; body: FlowNode[] }[] = [];
+      const branches: { label: string; worded?: true; body: FlowNode[] }[] = [];
       for (let current = stmt, first = true; ; first = false) {
-        const label = first ? (step ?? squash(current.getExpression().getText())) : (stepOf(current, used) ?? squash(current.getExpression().getText()));
+        const words = first ? step : stepOf(current, used);
+        const label = words ?? squash(current.getExpression().getText());
         const elseCalls = first ? [] : dependencyCalls(current.getExpression(), params, domainNames);
-        branches.push({ label, body: [...elseCalls, ...inner(bodyOf(current.getThenStatement()))] });
+        branches.push({ label, ...(words === undefined ? {} : { worded: true as const }), body: [...elseCalls, ...inner(bodyOf(current.getThenStatement()))] });
         const other = current.getElseStatement();
         if (other === undefined) break;
         if (Node.isIfStatement(other)) {
@@ -94,7 +95,19 @@ function flowOf(statements: Statement[], params: string[], used: Used, depth: nu
     } else if (Node.isThrowStatement(stmt)) {
       const thrown = stmt.getExpression();
       const arg = Node.isNewExpression(thrown) ? thrown.getArguments()[0] : undefined;
-      nodes.push({ kind: "throw", text: step ?? `error: ${arg ? squash(arg.getText().replace(/^[`"']|[`"']$/g, ""), 50) : squash(thrown.getText(), 50)}` });
+      // the kind of error is the class thrown, with its first argument when that is a plain string next to a message (`BusinessError("tech_debt", ...)`)
+      const second = Node.isNewExpression(thrown) ? thrown.getArguments()[1] : undefined;
+      const kind = Node.isNewExpression(thrown) ? thrown.getExpression().getText() : undefined;
+      const code = arg !== undefined && second !== undefined && Node.isStringLiteral(arg) ? `(${arg.getLiteralText()})` : "";
+      // with a code, the words are the message after it
+      const message = code === "" ? arg : second;
+      nodes.push({
+        kind: "throw",
+        text: step ?? `error: ${message ? squash(message.getText().replace(/^[`"']|[`"']$/g, ""), 50) : squash(thrown.getText(), 50)}`,
+        line: stmt.getStartLineNumber(),
+        ...(step === undefined ? {} : { worded: true as const }),
+        ...(kind === undefined ? {} : { error: `${kind}${code}` }),
+      });
     } else if (Node.isContinueStatement(stmt)) nodes.push({ kind: "jump", text: step ?? "continue with the next one" });
     else if (Node.isBreakStatement(stmt)) nodes.push({ kind: "jump", text: step ?? "leave the loop" });
     else if (Node.isBlock(stmt)) nodes.push(...flowOf(stmt.getStatements(), params, used, depth, domainNames));
@@ -102,7 +115,7 @@ function flowOf(statements: Statement[], params: string[], used: Used, depth: nu
       // try/catch is a frame with two branches; a try with only a finally is just its statements, followed by the finally
       const tried = inner(stmt.getTryBlock().getStatements());
       const caught = stmt.getCatchClause();
-      if (caught) nodes.push({ kind: "alt", frameKind: "try", branches: [{ label: step ?? "try", body: tried }, { label: "on failure", body: inner(caught.getBlock().getStatements()) }] });
+      if (caught) nodes.push({ kind: "alt", frameKind: "try", branches: [{ label: step ?? "try", ...(step === undefined ? {} : { worded: true as const }), body: tried }, { label: "on failure", body: inner(caught.getBlock().getStatements()) }] });
       else nodes.push(...tried);
       const finalBlock = stmt.getFinallyBlock();
       if (finalBlock) nodes.push(...flowOf(finalBlock.getStatements(), params, used, depth, domainNames));
@@ -110,7 +123,7 @@ function flowOf(statements: Statement[], params: string[], used: Used, depth: nu
       // one branch per case; cases that fall through to the next share its branch; the `break` that ends a case is not a jump
       const expression = squash(stmt.getExpression().getText(), 40);
       nodes.push(...dependencyCalls(stmt.getExpression(), params, domainNames));
-      const branches: { label: string; body: FlowNode[] }[] = [];
+      const branches: { label: string; worded?: true; body: FlowNode[] }[] = [];
       let pending: string[] = [];
       for (const clause of stmt.getClauses()) {
         // the expression is named once, on the first case

@@ -6,7 +6,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { run } from "../src/command.js";
 import { readApp } from "../src/read.js";
-import { boardOf } from "../src/view/component.js";
+import { boardOf, drawBoard } from "../src/view/component.js";
+import { crossings, orderColumns } from "../src/view/component-order.js";
 
 const example = join(dirname(fileURLToPath(import.meta.url)), "..", "example");
 
@@ -112,4 +113,33 @@ test("components.html for the library example: one box per gateway function, gro
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
+});
+
+const hopsOf = (d: ReturnType<typeof drawBoard>): number => d.wires.reduce((n, w) => n + [...w.hops.values()].reduce((m, h) => m + h.length, 0), 0);
+
+test("the library component map is ordered for fewer crossings than the old order (101 use case to gateway, 105 bridges), the same on every build", () => {
+  const app = readApp(example);
+  const d = drawBoard(app, boardOf(app));
+  assert.ok(hopsOf(d) <= 70, `${hopsOf(d)} bridges (it was 105 with the gateways ordered by the mean place of the use cases that take them)`);
+  const ug = d.wires.filter((w) => w.from.startsWith("u:") && w.to.startsWith("g:"));
+  const out = (w: (typeof ug)[number]): number => w.pts[0]?.[1] ?? 0, into = (w: (typeof ug)[number]): number => w.pts[w.pts.length - 1]?.[1] ?? 0;
+  const forced = ug.flatMap((p) => ug.filter((q) => out(p) < out(q) && into(p) > into(q))).length;
+  assert.ok(forced <= 70, `${forced} forced crossings (it was 101)`);
+  assert.equal(drawBoard(readApp(example), boardOf(readApp(example))).svg, d.svg);
+});
+
+test("the column order keeps an actor's use cases together and a system's gateways together, and does not depend on the order it is given", () => {
+  const uses = [
+    { name: "a1", actor: "A", takes: ["g1", "g3"] }, { name: "a2", actor: "A", takes: ["g2"] },
+    { name: "b1", actor: "B", takes: ["g3", "g2"] }, { name: "b2", actor: "B", takes: ["g1"] },
+  ];
+  const gateways = [{ name: "g1", system: "db" }, { name: "g2", system: "mail" }, { name: "g3", system: "db" }, { name: "g4", system: undefined }];
+  const order = orderColumns(uses, gateways);
+  assert.deepEqual(order, orderColumns(uses, gateways));
+  assert.equal(order.useCases.join(), [...order.useCases].sort((x, y) => (x[0] as string).localeCompare(y[0] as string)).join()); // A before B, none apart
+  const at = (g: string): number => order.gateways.indexOf(g);
+  assert.equal(Math.abs(at("g1") - at("g3")), 1); // the two database gateways stand side by side
+  assert.deepEqual([...order.systems].sort(), ["db", "mail"]);
+  const worst = crossings(uses, ["g1", "g2", "g3", "g4"], new Map(), []);
+  assert.ok(crossings(uses, order.gateways, new Map(), []) <= worst);
 });

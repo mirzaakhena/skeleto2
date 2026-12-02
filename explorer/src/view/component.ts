@@ -1,6 +1,7 @@
 import type { App, Gateway, UseCase } from "../type.js";
 import { actorLabel } from "./index.js";
 import { esc, type Card, type Page, type View } from "./page.js";
+import { orderColumns } from "./component-order.js";
 import { columnOf } from "./sequence.js";
 import { dark, focusScript, panZoomCss, panZoomScript, wireCss } from "./style.js";
 import { drawWires, wrap, type Drawing, type WireEdge, type WireNode } from "./wires.js";
@@ -69,13 +70,15 @@ function systemOf(gateway: Gateway): { key: string; label: string } | undefined 
 export function drawBoard(app: App, board: Board): Drawing {
   const nodes: WireNode[] = [];
   const edges: WireEdge[] = [];
-  const useCases = [...board.uses].sort((a, b) => actorLabel(a.useCase.data.actor).localeCompare(actorLabel(b.useCase.data.actor)) || a.useCase.name.localeCompare(b.useCase.name));
+  const start = [...board.uses].sort((a, b) => actorLabel(a.useCase.data.actor).localeCompare(actorLabel(b.useCase.data.actor)) || a.useCase.name.localeCompare(b.useCase.name));
+  const order = orderColumns(
+    start.map((x) => ({ name: x.useCase.name, actor: actorLabel(x.useCase.data.actor), takes: x.legs.filter((l) => l.target === "gateway").map((l) => l.name) })),
+    app.gateways.map((g) => ({ name: g.name, system: systemOf(g)?.key })),
+  );
+  const useCases = order.useCases.map((name) => start.find((x) => x.useCase.name === name) as (typeof start)[number]);
   const actors = [...new Set(useCases.map((x) => actorLabel(x.useCase.data.actor)))];
-  const rowOf = new Map(useCases.map((x, i) => [x.useCase.name, i]));
-  // Gateways stand at the mean place of the use cases that take them, outside systems at the mean place of their gateways, so that wires run mostly level; the unused ones come last.
-  const mean = (places: number[]): number => (places.length === 0 ? Infinity : places.reduce((a, b) => a + b, 0) / places.length);
-  const gateways = [...app.gateways].sort((a, b) => mean((board.usedBy.get(a.name) ?? []).map((n) => rowOf.get(n) ?? 0)) - mean((board.usedBy.get(b.name) ?? []).map((n) => rowOf.get(n) ?? 0)) || a.name.localeCompare(b.name));
-  const gatewayRow = new Map(gateways.map((g, i) => [g.name, i]));
+  // Gateways and systems stand in the order that crosses the fewest wires (component-order.ts); the unused gateways come last.
+  const gateways = order.gateways.map((name) => app.gateways.find((g) => g.name === name) as Gateway);
   const systems = new Map<string, { label: string; gateways: Gateway[] }>();
   for (const g of gateways) {
     const system = systemOf(g);
@@ -119,7 +122,8 @@ export function drawBoard(app: App, board: Board): Drawing {
       badges: [{ text: `used by ${used}`, cls: used === 0 ? "warn" : "" }, ...(used === 0 ? [{ text: "not used", cls: "warn" }] : []), ...(kind === undefined ? [] : [{ text: kind, cls: "" }])],
     });
   }
-  for (const [key, system] of [...systems].sort((a, b) => mean(a[1].gateways.map((g) => gatewayRow.get(g.name) ?? 0)) - mean(b[1].gateways.map((g) => gatewayRow.get(g.name) ?? 0)) || a[0].localeCompare(b[0]))) {
+  for (const key of order.systems) {
+    const system = systems.get(key) as { label: string; gateways: Gateway[] };
     nodes.push({ key: `s:${key}`, title: system.label, sub: "outside system", col: 3, badges: [{ text: `${system.gateways.length} gateway${system.gateways.length === 1 ? "" : "s"}`, cls: "" }] });
   }
 

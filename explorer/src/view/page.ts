@@ -1,0 +1,35 @@
+import type { App } from "../type.js";
+import { baseCss } from "./style.js";
+
+export function esc(text: unknown): string {
+  return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/** One page of the viewer. `file` is its name in the output folder; `body` goes inside `<main>`; `css` and `script` are what only this page needs. */
+export type Page = { key: string; file: string; label: string; title: string; body: string; css?: string; script?: string };
+
+/** One entry of the card list on the index (and of the top bar): what the page is called and a line about what it holds. */
+export type Card = { href: string; label: string; summary: string; hot?: boolean; badge?: number };
+
+/** A view reads the app and returns its pages. Tickets that add a view append it to `VIEWS` in `build.ts`; nothing else in the shell changes. */
+export type View = { key: string; pages: (app: App, links: Links) => Page[]; cards: (app: App) => Card[] };
+
+/** What a page may link to: the pages that exist in this build (a link to a page that is not built would be dead), and the cards of all views. */
+export type Links = { has: (key: string) => boolean; cards: Card[] };
+
+const REFERENCE = /\(:([^()\s]+)\)/g;
+
+/** Escapes `text` and turns every `(:<id>)` whose id is in `ids` into a link to its marker on the queue page; an id nobody wrote stays plain text. */
+export function linkify(text: string, ids: ReadonlySet<string>): string {
+  return esc(text).replace(REFERENCE, (whole, id: string) => (ids.has(id) ? `(:<a href="queue.html#${id}">${id}</a>)` : whole));
+}
+
+/** The bar that stays at the top of every page. It links to every page, so moving between views never needs the Back button, and marks the open one. */
+export function navBar(cards: Card[], current: string): string {
+  const link = (card: Card): string => `<a href="${esc(card.href)}"${card.href === current ? ' class="on" aria-current="page"' : ""}>${esc(card.label)}${card.badge ? `<span class="pill">${card.badge}</span>` : ""}</a>`;
+  return `<nav class="top">${cards.map(link).join("")}</nav>`;
+}
+
+export function renderPage(page: Page, nav: string): string {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(page.title)}</title><style>${baseCss}${page.css ?? ""}</style></head><body>${nav}<main>${page.body}</main>${page.script === undefined ? "" : `<script>${page.script}</script>`}</body></html>\n`;
+}

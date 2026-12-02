@@ -1,4 +1,5 @@
 import { checkApp, printFindings } from "./check.js";
+import { buildViewer } from "./build.js";
 import { countQueue, printQueue } from "./check/queue.js";
 import { newIds } from "./id.js";
 import { printApp } from "./print.js";
@@ -10,14 +11,14 @@ const USAGE = [
   "usage: skeleto-explorer <command>",
   "  read [dir] [--json]   print what is read from the code of dir (default: src), as text or JSON",
   "  check <dir>           report errors and warnings found in the code of dir; exit code 1 on errors",
-  "  build <dir> <out>     not available yet",
+  "  build <dir> <out>     write the viewer pages (static HTML, read from the code of dir) into the folder out",
   "  id <dir> [--count <n>]  print n (default 1) new ids, unused in the code of dir",
 ].join("\n");
 
 /** Runs one command line. It only returns what to print and the exit code, so tests need no child process for most cases. */
 export function run(args: string[]): Outcome {
   const [command, ...rest] = args;
-  if (command === "build") return { code: 1, out: "", err: `skeleto-explorer ${command}: not available yet\n` };
+  if (command === "build") return runBuild(rest);
   if (command === "check") return runCheck(rest);
   if (command === "id") return runId(rest);
   if (command !== "read") return { code: 2, out: "", err: `${USAGE}\n` };
@@ -55,5 +56,16 @@ function runId(args: string[]): Outcome {
     return { code: 0, out: `${newIds(taken, Number(countText)).join("\n")}\n`, err: "" };
   } catch (error) {
     return { code: 1, out: "", err: `skeleto-explorer id: ${error instanceof Error ? error.message : String(error)}\n` };
+  }
+}
+
+/** `build <dir> <out>`: the viewer pages, as static HTML in out. The code of dir is only read. */
+function runBuild(args: string[]): Outcome {
+  if (args.length !== 2 || args.some((arg) => arg.startsWith("-"))) return { code: 2, out: "", err: `${USAGE}\n` };
+  try {
+    const files = buildViewer(args[0] ?? "", args[1] ?? "");
+    return { code: 0, out: `${files.map((file) => `${args[1]}/${file}`).join("\n")}\n`, err: "" };
+  } catch (error) {
+    return { code: 1, out: "", err: `skeleto-explorer build: ${error instanceof Error ? error.message : String(error)}\n` };
   }
 }

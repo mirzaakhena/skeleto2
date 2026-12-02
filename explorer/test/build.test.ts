@@ -79,6 +79,50 @@ test("build on the example writes the index and the queue, framed alike", () => 
   }
 });
 
+test("the top bar has one State menu and one button per menu, and no number without a label", () => {
+  const { files, cleanup } = buildTo(example);
+  try {
+    for (const [name, whole] of Object.entries(files)) {
+      const nav = /<nav class="top">[\s\S]*?<\/nav>/.exec(whole)?.[0] ?? "";
+      const menus = [...nav.matchAll(/<details class="menu"><summary(?: class="on")?>([^<]*)<\/summary>/g)].map((m) => m[1]);
+      assert.deepEqual(menus, ["State", "Sequence", "Entity"], `${name} has the menus in order`);
+      // the label and the arrow are one summary (the arrow is drawn by the style), and no stray arrow sits beside it
+      assert.doesNotMatch(nav, /▾/, name);
+      assert.equal((nav.match(/<summary/g) ?? []).length, 3, name);
+      // the four state maps are in the State menu, not links of their own in the bar
+      const state = /<details class="menu"><summary[^>]*>State<\/summary><div>([\s\S]*?)<\/div><\/details>/.exec(nav)?.[1] ?? "";
+      assert.equal((state.match(/href="state-\w+\.html"/g) ?? []).length, 4, name);
+      assert.doesNotMatch(nav.replace(/<details[\s\S]*?<\/details>/g, ""), /state-\w+\.html/, name);
+      // the top level of the bar is the two links, the three menus and the theme button
+      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Viewer", "Queue"], name);
+      assert.doesNotMatch(nav, /class="pill"|<span/, `${name} shows a number without a label`);
+      // a menu opens under its own button, and opening one closes the others, a click outside or Escape too
+      assert.match(whole, /nav\.top details\.menu\{position:relative\}/, name);
+      assert.match(whole, /key !== "Escape"/, name);
+      assert.match(whole, /o !== m\) o\.removeAttribute\("open"\)/, name);
+    }
+    assert.match(files["entity.html"] ?? "", /<h4>Entity<\/h4>/);
+  } finally {
+    cleanup();
+  }
+});
+
+test("the queue groups its tabs under labelled counts", () => {
+  const { files, cleanup } = buildTo(example);
+  try {
+    const queue = files["queue.html"] ?? "";
+    const counts = (group: string): number[] => [...(new RegExp(`<div class="tabgroup" role="group" aria-label="${group} · \\d+">[\\s\\S]*?</div>`).exec(queue)?.[0] ?? "").matchAll(/<span class="n">(\d+)<\/span>/g)].map((m) => Number(m[1]));
+    const label = (group: string): number => Number(new RegExp(`<span class="gl">${group} · (\\d+)</span>`).exec(queue)?.[1]);
+    assert.equal(counts("Needs an answer").length, 3);
+    assert.equal(counts("Notes").length, 3);
+    assert.equal(label("Needs an answer"), counts("Needs an answer").reduce((a, b) => a + b, 0));
+    assert.equal(label("Notes"), counts("Notes").reduce((a, b) => a + b, 0));
+    assert.match(queue, /Needs an answer[\s\S]*Open gaps[\s\S]*Assumptions[\s\S]*Recommendations[\s\S]*Notes[\s\S]*Planned skeletons[\s\S]*Shortcuts[\s\S]*Decisions/);
+  } finally {
+    cleanup();
+  }
+});
+
 test("the queue has one tab per kind and shows a decision with its origin, question and answer", () => {
   const { files, cleanup } = buildTo(example);
   try {

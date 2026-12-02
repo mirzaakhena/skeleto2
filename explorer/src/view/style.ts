@@ -20,9 +20,10 @@ tr:target td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 nav.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;flex-wrap:wrap;gap:.15em;padding:.3em 1em;background:var(--bg);border-bottom:1px solid var(--line);font-size:.93em}
 nav.top a{color:var(--fg);text-decoration:none;padding:.4em .8em;border-radius:.5em}
 nav.top a:hover{background:var(--line)}nav.top a.brand{font-weight:700;margin-right:.5em}nav.top a.on{background:var(--line);font-weight:600}
-nav.top .pill{display:inline-block;margin-left:.4em;min-width:1.4em;padding:0 .4em;border-radius:1em;background:var(--timed);color:#fff;font-size:.8em;font-weight:700;text-align:center}
-nav.top details.menu summary{cursor:pointer;list-style:none;padding:.4em .5em;border-radius:.5em}nav.top details.menu summary::-webkit-details-marker{display:none}nav.top details.menu summary:hover{background:var(--line)}
-nav.top details.menu>div{position:absolute;left:1em;top:100%;z-index:30;max-width:calc(100vw - 2em);max-height:75vh;overflow:auto;padding:.4em .8em .8em;border:1px solid var(--line);border-radius:.7em;background:var(--node);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+nav.top details.menu{position:relative}
+nav.top details.menu summary{cursor:pointer;list-style:none;padding:.4em .8em;border-radius:.5em}nav.top details.menu summary::-webkit-details-marker{display:none}nav.top details.menu summary::after{content:" ▾"}nav.top details.menu summary:hover,nav.top details.menu summary.on{background:var(--line)}nav.top details.menu summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav.top details.menu>div{position:absolute;left:0;top:100%;z-index:30;min-width:100%;width:max-content;max-width:calc(100vw - 2em);max-height:75vh;overflow:auto;padding:.4em .8em .8em;border:1px solid var(--line);border-radius:.7em;background:var(--node);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+@media (max-width:40em){nav.top details.menu{position:static}nav.top details.menu>div{left:1em;right:1em;width:auto;max-width:none}}
 nav.top details.menu h4{margin:.8em 0 .2em;color:var(--muted);font-size:.85em}nav.top details.menu>div a{display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16em,100%),1fr));gap:.8em}
 .card{display:block;border:1px solid var(--line);border-radius:.8em;padding:.9em 1em;background:var(--node);color:inherit;text-decoration:none}.card:hover{border-color:var(--accent)}.card b{display:block;font-size:1.05em}.card span{color:var(--muted);font-size:.87em}.card.hot{border-color:var(--timed)}
@@ -30,7 +31,7 @@ nav.top button.theme{margin-left:auto;font:inherit;border:1px solid var(--line);
 ul.plain{margin:.2em 0 .8em;padding-left:1.3em}
 
 .tabs{display:flex;flex-wrap:wrap;gap:.4em;margin:1.2em 0 .6em}.tabs button{font:inherit;border:1px solid var(--line);background:var(--node);color:var(--fg);border-radius:.6em;padding:.3em .8em;cursor:pointer}
-.tabs button[aria-selected=true]{border-color:var(--accent);font-weight:600}.tabs .n{color:var(--muted);margin-left:.4em}
+.tabs button[aria-selected=true]{border-color:var(--accent);font-weight:600}.tabgroup{display:flex;flex-wrap:wrap;align-items:center;gap:.4em}.tabgroup{margin-right:1.2em}.tabs .gl{color:var(--muted);font-size:.87em;font-weight:600}.tabs .n{color:var(--muted);margin-left:.4em}
 `;
 
 /** The frame that pans and zooms a diagram: a stage inside a canvas, and the toolbar over it. Pages with a diagram add this and `panZoomScript`. */
@@ -133,4 +134,13 @@ export const themeScript = `
   });
   media.addEventListener("change", label);
   button.hidden = false; label();
+})();`;
+
+/** Runs right after the top bar: opening one menu closes the others, and a click outside a menu, a click on a link in it, or Escape closes it (Escape gives the focus back to its button). Runs in the page, so it is text. */
+export const menuScript = `
+(() => {
+  const menus = [...document.querySelectorAll("nav.top details.menu")];
+  menus.forEach((m) => m.addEventListener("toggle", () => { if (m.open) menus.forEach((o) => { if (o !== m) o.removeAttribute("open"); }); }));
+  document.addEventListener("click", (e) => { menus.forEach((m) => { if (m.open && (!m.contains(e.target) || e.target.closest("div a"))) m.removeAttribute("open"); }); });
+  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; menus.forEach((m) => { if (m.open) { m.removeAttribute("open"); m.querySelector("summary").focus(); } }); });
 })();`;

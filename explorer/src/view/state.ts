@@ -177,7 +177,7 @@ export const stateView: View = {
   key: "states",
   cards: (app): Card[] => app.states.filter((s) => s.members.length > 0).map((s) => {
     const count = transitionsOf(app, s).length;
-    return { href: fileOf(s), label: s.title || s.name, summary: `State of ${typeof s.data.entity === "string" ? s.data.entity : "?"} · ${s.members.length} states · ${count} transitions` };
+    return { href: fileOf(s), label: s.title || s.name, summary: `State of ${typeof s.data.entity === "string" ? s.data.entity : "?"} · ${s.members.length} states · ${count} transitions`, under: { menu: "State", group: typeof s.data.entity === "string" ? s.data.entity : "" } };
   }),
   pages: (app) => {
     const ids = new Set(app.markers.flatMap((m) => (m.id === undefined ? [] : [m.id])));

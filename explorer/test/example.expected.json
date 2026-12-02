@@ -2139,7 +2139,7 @@
     {
       "kind": "Assumption",
       "id": "6DFXYT",
-      "text": "Waktu datang dari Request, bukan dari konteks, karena use case tidak membaca konteks (UC-11). Menunggu konfirmasi pemilik.",
+      "text": "Waktu pengajuan diambil dari isi permintaan (Request), bukan dari konteks, karena use case hanya meneruskan konteks dan tidak membacanya (aturan UC-11). Mohon pemilik mengonfirmasi bahwa pemanggil memang boleh menentukan waktu pengajuan.",
       "file": "usecase/request_loan.ts",
       "line": 24,
       "owner": "implRequestLoan"

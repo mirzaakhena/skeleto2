@@ -21,7 +21,7 @@ export function implRequestLoan(loans: LoanGateway): RequestLoan {
     // Decision N7FR0Z (TechDebt): Bolehkah buku yang sedang dipinjam diajukan peminjamannya? => Tidak bisa diajukan; anggota menunggu sampai buku dikembalikan. Diputuskan pemilik 2026-12-01.
     // Step: Buku yang sedang dipinjam tidak bisa diajukan
     if (bookAvailabilityOf(book, await loans.loansOfBook(bookId)) === "OnLoan") throw new Error(`book ${bookId} is on loan`);
-    // Assumption 6DFXYT: Waktu datang dari Request, bukan dari konteks, karena use case tidak membaca konteks (UC-11). Menunggu konfirmasi pemilik.
+    // Assumption 6DFXYT: Waktu pengajuan diambil dari isi permintaan (Request), bukan dari konteks, karena use case hanya meneruskan konteks dan tidak membacanya (aturan UC-11). Mohon pemilik mengonfirmasi bahwa pemanggil memang boleh menentukan waktu pengajuan.
     // Step: Simpan pengajuan
     await loans.saveLoan({ id: loanId, bookId, memberId, requestedAt: now });
     return { loanId, stage: "Requested" };

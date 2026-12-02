@@ -1,0 +1,202 @@
+import { resolve } from "node:path";
+import { Node, Project, SyntaxKind } from "ts-morph";
+import type { FunctionDeclaration, JSDoc, SourceFile, TypeAliasDeclaration } from "ts-morph";
+import { readDecorators } from "../../src/decorator.js";
+import { flowOfUseCase } from "./flow.js";
+import { listSourceFiles } from "./source.js";
+import type { App, CommentMarker, DomainFunction, Entity, Field, Gateway, Member, State, Titled, UseCase, ValueType } from "./type.js";
+
+const MAIN_MARKERS = ["UseCase", "Gateway", "Config", "Wrapper"];
+
+/** The first line of a JSDoc description is the display title; the rest is the explanation. */
+export function splitDescription(text: string): Titled {
+  const lines = text.split("\n").map((line) => line.replace(/^\s*\*? ?/, "").trimEnd());
+  while (lines.length > 0 && lines[0] === "") lines.shift();
+  const title = lines.shift() ?? "";
+  return { title: title.trim(), description: lines.join("\n").trim() };
+}
+
+/** Only the block right above a declaration counts, as in the core scan: an earlier one (a file header, say) is not about it. */
+function lastDoc(docs: JSDoc[]): JSDoc | undefined {
+  return docs[docs.length - 1];
+}
+
+function describe(docs: JSDoc[]): Titled {
+  return splitDescription(lastDoc(docs)?.getDescription() ?? "");
+}
+
+type MarkerReading = { present: boolean; data: Record<string, unknown>; problems: string[] };
+
+/** The data of the marker `name` in the block above a declaration, read by the core's own reader of markers (src/decorator.ts). */
+function marker(docs: JSDoc[], name: string): MarkerReading {
+  const doc = lastDoc(docs);
+  if (doc === undefined) return { present: false, data: {}, problems: [] };
+  const reading = readDecorators(doc.getText());
+  const found = reading.decorators.find((decorator) => decorator.name === name);
+  if (found === undefined) return { present: false, data: {}, problems: [] };
+  const problems = reading.problems.filter((problem) => problem.startsWith(`@${name} `));
+  const data = found.data;
+  if (data === undefined || (typeof data === "object" && data !== null && !Array.isArray(data))) return { present: true, data: (data ?? {}) as Record<string, unknown>, problems };
+  if (problems.length === 0) problems.push(`@${name} data is not a JSON object`);
+  return { present: true, data: {}, problems };
+}
+
+function isLiteralUnion(node: Node | undefined): boolean {
+  if (node === undefined || !Node.isUnionTypeNode(node)) return false;
+  const types = node.getTypeNodes();
+  return types.length > 1 && types.every((type) => Node.isLiteralTypeNode(type) && Node.isStringLiteral(type.getLiteral()));
+}
+
+/** The members of a string-literal union, each with the JSDoc comment written before it. */
+function unionMembers(alias: TypeAliasDeclaration): Member[] {
+  const node = alias.getTypeNode();
+  if (node === undefined) return [];
+  const members: Member[] = [];
+  for (const match of node.getFullText().matchAll(/(?:(\/\*\*[\s\S]*?\*\/)\s*)?\|?\s*"([^"]*)"/g)) {
+    const text = match[1] === undefined ? "" : match[1].replace(/^\/\*\*/, "").replace(/\*\/$/, "");
+    members.push({ name: match[2] ?? "", ...splitDescription(text) });
+  }
+  return members;
+}
+
+function isComponent(fn: FunctionDeclaration): boolean {
+  return MAIN_MARKERS.some((name) => marker(fn.getJsDocs(), name).present);
+}
+
+/** Reads the application under `directory` into plain data: files by the core's `DEFAULT_EXCLUDE`, meaning from JSDoc markers and comments only. */
+export function readApp(directory: string): App {
+  const root = resolve(directory);
+  const project = new Project({ skipAddingFilesFromTsConfig: true, skipFileDependencyResolution: true });
+  const files = listSourceFiles(root).map((path) => ({ path, file: project.addSourceFileAtPath(`${root}/${path}`) }));
+
+  // Plain top-level functions (not components): the domain logic a use case may call, such as `approve(loan, now)` in an entity file.
+  const domainFunctions: DomainFunction[] = [];
+  for (const { path, file } of files) {
+    const entityAlias = file.getTypeAliases().find((alias) => marker(alias.getJsDocs(), "Entity").present);
+    for (const fn of file.getFunctions()) {
+      const name = fn.getName();
+      if (name === undefined || isComponent(fn)) continue;
+      const module = entityAlias ? describe(entityAlias.getJsDocs()).title || entityAlias.getName() : (path.replace(/^.*\//, "").replace(/\.ts$/, ""));
+      domainFunctions.push({ name, file: path, ...describe(fn.getJsDocs()), module, isEntity: entityAlias !== undefined });
+    }
+  }
+  const domainNames = domainFunctions.map((fn) => fn.name);
+
+  const app: App = { useCases: [], gateways: [], entities: [], states: [], valueTypes: [], domainFunctions, markers: [] };
+  for (const { path, file } of files) {
+    for (const alias of file.getTypeAliases()) readAlias(alias, path, app);
+    for (const fn of file.getFunctions()) {
+      const useCase = marker(fn.getJsDocs(), "UseCase");
+      if (useCase.present) app.useCases.push(readUseCase(fn, path, useCase, domainNames));
+      const gateway = marker(fn.getJsDocs(), "Gateway");
+      if (gateway.present) app.gateways.push(readGateway(fn, path, gateway));
+    }
+    app.markers.push(...readMarkers(file, path));
+  }
+  return app;
+}
+
+function readAlias(alias: TypeAliasDeclaration, path: string, app: App): void {
+  const docs = alias.getJsDocs();
+  const name = alias.getName();
+  const state = marker(docs, "State");
+  const entity = marker(docs, "Entity");
+  if (state.present) {
+    const item: State = { name, file: path, ...describe(docs), data: state.data, problems: state.problems, members: unionMembers(alias) };
+    app.states.push(item);
+  } else if (isLiteralUnion(alias.getTypeNode())) {
+    // A union of string literals without @State is a value type: a named set of values a field may hold.
+    const item: ValueType = { name, file: path, ...describe(docs), members: unionMembers(alias) };
+    app.valueTypes.push(item);
+  }
+  if (entity.present) app.entities.push({ name, file: path, ...describe(docs), data: entity.data, problems: entity.problems, fields: readFields(alias) } satisfies Entity);
+}
+
+function readFields(alias: TypeAliasDeclaration): Field[] {
+  const literal = alias.getTypeNode();
+  if (literal === undefined || !Node.isTypeLiteral(literal)) return [];
+  const fields: Field[] = [];
+  for (const member of literal.getMembers()) {
+    if (!Node.isPropertySignature(member)) continue;
+    const docs = member.getJsDocs();
+    const ref = marker(docs, "Ref");
+    fields.push({
+      name: member.getName(),
+      type: member.getTypeNode()?.getText() ?? "?",
+      optional: member.hasQuestionToken(),
+      ...describe(docs),
+      ...(ref.present ? { ref: ref.data } : {}),
+      problems: ref.problems,
+    });
+  }
+  return fields;
+}
+
+function readUseCase(fn: FunctionDeclaration, path: string, useCase: MarkerReading, domainNames: string[]): UseCase {
+  const params = fn.getParameters().map((p) => ({ name: p.getName(), type: p.getTypeNode()?.getText() ?? "?" }));
+  const names = params.map((p) => p.name);
+  const calls = fn
+    .getDescendantsOfKind(SyntaxKind.CallExpression)
+    .flatMap((call) => {
+      const target = call.getExpression();
+      return Node.isPropertyAccessExpression(target) && names.includes(target.getExpression().getText())
+        ? [{ start: call.getStart(), param: target.getExpression().getText(), method: target.getName(), line: call.getStartLineNumber() }]
+        : [];
+    })
+    .sort((a, b) => a.start - b.start)
+    .map(({ param, method, line }) => ({ param, method, line }));
+  const { flow, unusedSteps } = flowOfUseCase(fn, names, domainNames);
+  return {
+    name: fn.getName() ?? "",
+    file: path,
+    ...describe(fn.getJsDocs()),
+    data: useCase.data,
+    problems: useCase.problems,
+    params,
+    calls,
+    flow,
+    planned: /TechDebt Planned/.test(fn.getText()),
+    unusedSteps,
+  };
+}
+
+function readGateway(fn: FunctionDeclaration, path: string, gateway: MarkerReading): Gateway {
+  return { name: fn.getName() ?? "", file: path, ...describe(fn.getJsDocs()), data: gateway.data, problems: gateway.problems, returns: fn.getReturnTypeNode()?.getText() ?? "?" };
+}
+
+const COMMENT = /^\s*\/\/\s*(?:(Assumption|Recommendation|Decision|TechDebt)\s+|(Step):\s*)(.*)$/;
+
+/**
+ * The comment markers: `// Assumption|Recommendation|Decision <id>: text`, `// Step: words`, and the debts `// TechDebt <id>: question`,
+ * `// TechDebt Planned <layer>: reason`, `// TechDebt Shortcut: reason`. Only the first line of a comment is read; a marker is one line.
+ */
+function readMarkers(file: SourceFile, path: string): CommentMarker[] {
+  const markers: CommentMarker[] = [];
+  file.getFullText().split("\n").forEach((line, index) => {
+    const match = COMMENT.exec(line);
+    if (match === null) return;
+    const kind = match[1] ?? match[2] ?? "";
+    const rest = match[3] ?? "";
+    const owner = file.getDescendantAtPos(file.compilerNode.getPositionOfLineAndCharacter(index, line.length))
+      ?.getAncestors()
+      .find((ancestor) => Node.isFunctionDeclaration(ancestor) || Node.isTypeAliasDeclaration(ancestor));
+    const name = owner !== undefined && (Node.isFunctionDeclaration(owner) || Node.isTypeAliasDeclaration(owner)) ? owner.getName() : undefined;
+    const where = { file: path, line: index + 1, ...(name === undefined ? {} : { owner: name }) };
+    if (kind === "Step") {
+      markers.push({ kind: "Step", text: rest, ...where });
+    } else if (kind === "TechDebt") {
+      const planned = /^Planned\s+(\S+?):\s*(.*)$/.exec(rest);
+      const shortcut = /^Shortcut:\s*(.*)$/.exec(rest);
+      const gap = /^(\S+?):\s*(.*)$/.exec(rest);
+      if (planned) markers.push({ kind: "Planned", layer: planned[1], text: planned[2] ?? "", ...where });
+      else if (shortcut) markers.push({ kind: "Shortcut", text: shortcut[1] ?? "", ...where });
+      else if (gap) markers.push({ kind: "Gap", id: gap[1], text: gap[2] ?? "", ...where });
+      else markers.push({ kind: "Malformed", text: `TechDebt ${rest}`, ...where });
+    } else {
+      const parsed = /^(\S+?):\s*(.*)$/.exec(rest);
+      if (parsed) markers.push({ kind: kind as "Decision" | "Assumption" | "Recommendation", id: parsed[1], text: parsed[2] ?? "", ...where });
+      else markers.push({ kind: "Malformed", text: `${kind} ${rest}`, ...where });
+    }
+  });
+  return markers;
+}

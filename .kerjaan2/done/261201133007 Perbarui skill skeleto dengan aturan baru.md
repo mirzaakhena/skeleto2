@@ -63,4 +63,5 @@ SKILL.md now holds only reminders pointing to numbered rules (DEV, UC, GW, ENT, 
   note: install test needs network and is slow inside plain npm test; fragile offline, but the ticket asks for it; follow-up F1 written to gate or opt-in it
 
 ## Follow-ups
-- F1 [open] test/skill.test.ts 'install.sh packs both packages...' runs the real install.sh (npm install in the repo and npm install of tsx/typescript/@types/node from the registry) inside normal npm test; it fails offline and can take minutes (timeout 540s). Decide whether to skip it when the registry is unreachable or move it behind an opt-in script (e.g. npm run test:install), keeping the cheap string assertion always on.
+- F1 [ticketed] test/skill.test.ts 'install.sh packs both packages...' runs the real install.sh (npm install in the repo and npm install of tsx/typescript/@types/node from the registry) inside normal npm test; it fails offline and can take minutes (timeout 540s). Decide whether to skip it when the registry is unreachable or move it behind an opt-in script (e.g. npm run test:install), keeping the cheap string assertion always on.
+  → 261202112501

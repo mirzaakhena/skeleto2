@@ -31,7 +31,8 @@ Memindahkan kombinasi nukitu satu per satu; menghapus berkas markdown di nukitu.
 <!-- k2:record — written by k2 only; do not edit by hand -->
 
 ## Questions
-- Q1 [blocking] How does the viewer read combination tests? Options: (a) helper that asserts and writes structured output (tests must run before build); (b) static parsing of test names and bodies. Recommended: (a); parsing test bodies is guessing, which the other views avoid.
+- Q1 [answered] How does the viewer read combination tests? Options: (a) helper that asserts and writes structured output (tests must run before build); (b) static parsing of test names and bodies. Recommended: (a); parsing test bodies is guessing, which the other views avoid.
+  → Option (a) (owner, 2026-12-02): the same test helper as the transition tests (261201203301 Q2) runs the combination tests and writes a structured result file the viewer reads; tests run before build; one mechanism for both. (owner, 2026-12-02)
 
 ## Decisions
 - Waits for 261201133005 too: its third Done-when line needs a viewer to show the combinations in

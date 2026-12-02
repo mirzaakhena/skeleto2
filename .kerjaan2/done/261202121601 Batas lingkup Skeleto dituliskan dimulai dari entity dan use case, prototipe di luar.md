@@ -37,7 +37,8 @@ Pembangkit kontrak atau spesifikasi API (OpenAPI), alat bantu untuk bahasa lain,
   If wrong: rename or renumber DEV-17/DEV-21 headings with REVIEW_CHECKLIST rows
 
 ## Manual checks
-- M1 [waiting] (item 5) Read the new first sentence of the 'Lingkup' paragraph in CLAUDE.md section 1.1 (it starts 'Skeleto dimulai dari entity dan use case') and say whether the wording is what you mean; if not, say what to change.
+- M1 [ok] (item 5) Read the new first sentence of the 'Lingkup' paragraph in CLAUDE.md section 1.1 (it starts 'Skeleto dimulai dari entity dan use case') and say whether the wording is what you mean; if not, say what to change.
+  Checked by owner, 2026-12-02
 
 ## Handoff
 Scope boundary written: CLAUDE.md 1.1 scope sentence, docs/README.md Lingkup, pengembangan.md Batas lingkup. DEV-16 is now minimal constraints on an out-of-Skeleto prototype; DEV-17 states the owner-approved API-contract sentence (verbatim in TEMUAN item 22 and DEV-17, asserted by test); import type moved to optional DEV-21 (TypeScript webapp default). Checklist, SKILL.md, controller.md and readme.test.ts updated. Do not reword the approved sentence; the test compares it verbatim.

@@ -31,5 +31,7 @@ Penerapan pada nukitu; tes kombinasi (tiket 261201203302).
 <!-- k2:record — written by k2 only; do not edit by hand -->
 
 ## Questions
-- Q1 [blocking] How is a use case marked risky? Options: (a) key "risk": true in the @UseCase JSON; (b) inferred from names or entities; (c) a list kept in a test file. Recommended: (a), no new marker and check can count it.
-- Q2 [blocking] Shape of a transition test and how the explorer learns one exists? Options: (a) a helper exported by the explorer that runs the use case on in-memory gateways, asserts before/after against the marker and records a structured result file the viewer reads; (b) static reading of test names. Recommended: (a), and decide it together with 261201203302 Q1 so both use one mechanism.
+- Q1 [answered] How is a use case marked risky? Options: (a) key "risk": true in the @UseCase JSON; (b) inferred from names or entities; (c) a list kept in a test file. Recommended: (a), no new marker and check can count it.
+  → Option (a) (owner, 2026-12-02): a risky use case is marked by the key "risk": true in its @UseCase JSON; no new marker, and check can count risky use cases without a transition test. The known-key list for @UseCase gains 'risk'. (owner, 2026-12-02)
+- Q2 [answered] Shape of a transition test and how the explorer learns one exists? Options: (a) a helper exported by the explorer that runs the use case on in-memory gateways, asserts before/after against the marker and records a structured result file the viewer reads; (b) static reading of test names. Recommended: (a), and decide it together with 261201203302 Q1 so both use one mechanism.
+  → Option (a) (owner, 2026-12-02): the explorer exports a test helper that runs the use case on in-memory gateways, asserts before/after against the marker and writes a structured result file the viewer reads; tests run before build. Decide together with 261201203302 Q1 so both use one mechanism. (owner, 2026-12-02)

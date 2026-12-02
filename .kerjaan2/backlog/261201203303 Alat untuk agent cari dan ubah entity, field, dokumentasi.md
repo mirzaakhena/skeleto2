@@ -31,7 +31,8 @@ Integrasi dengan editor tertentu; alat untuk menjalankan aplikasi.
 <!-- k2:record — written by k2 only; do not edit by hand -->
 
 ## Questions
-- Q1 [blocking] Plain command or MCP server, text or JSON output? Recommended: subcommands of the explorer bin with --json, no MCP yet; and write the design only after 261201133003 and 261201203301 have landed, so the marker keys are stable.
+- Q1 [answered] Plain command or MCP server, text or JSON output? Recommended: subcommands of the explorer bin with --json, no MCP yet; and write the design only after 261201133003 and 261201203301 have landed, so the marker keys are stable.
+  → Deferred (owner, 2026-12-02): skip this ticket for now; agents keep handling entity/field/documentation changes by hand. Do NOT queue it. Revisit later, then the proposed shape (explorer subcommands with --json, no MCP) can be reconsidered. (owner, 2026-12-02)
 
 ## Decisions
 - Waits for the id tool too: write commands create new ids

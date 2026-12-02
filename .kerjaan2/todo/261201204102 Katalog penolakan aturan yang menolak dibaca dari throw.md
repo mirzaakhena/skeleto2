@@ -3,9 +3,9 @@ type: feature
 priority: low
 lane: standard
 labels: []
-blocked_by: [261201211204]
+blocked_by: []
 related: []
-touches: []
+touches: [explorer/src/view]
 created: 2026-12-01 20:41
 ---
 
@@ -22,10 +22,15 @@ Halaman daftar semua aturan yang menolak: tiap `throw` dengan kondisinya (judul 
 - [ ] Setiap `throw` yang dapat dijangkau dari sebuah use case tampil sekali dengan kondisinya, tempatnya (`berkas:baris`), dan use case-nya.
 - [ ] Kondisi tanpa `Step` ditandai sebagai peringatan "belum ada kata-kata bisnis" dengan jumlahnya.
 - [ ] Klik sebuah aturan membuka sequence use case-nya pada cabang itu.
-- [ ] Dibaca dari kode saja, tanpa konfigurasi atau dokumen dari aplikasi, dan ditautkan dari bilah navigasi.
-- [ ] Dites terhadap data yang dihasilkan pembaca pada contoh perpustakaan dan satu contoh kecil kedua.
-- [ ] Mendukung terang dan gelap serta layar sempit.
+- [ ] Tampilan ini adalah satu `View` yang ditambahkan ke daftar `VIEWS` di `explorer/src/build.ts` dan ditautkan dari bilah navigasi; label berbahasa Inggris; dibaca dari kode saja, statis, aplikasi tidak pernah dinyalakan; teks yang memuat `(:<id>)` lewat `linkify`; tidak ada URL eksternal dan tidak ada lebar tetap baru.
+- [ ] Tes pada HTML hasil `build` untuk contoh perpustakaan dan satu contoh kecil kedua, kedua skema warna ada; tanpa peramban tanpa kepala dan tanpa dependensi baru.
+- [ ] (owner) Pemilik melihat hasilnya di peramban pada tema terang dan gelap dan pada lebar telepon; `npm run typecheck`, `npm test`, dan `npm run build` lulus.
 
 ## Out of scope
 
 Menelusuri `throw` di dalam fungsi domain (entity) yang dipanggil use case; boleh menjadi lanjutan.
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Decisions
+- Amended Done-when to the landed explorer (VIEWS list, English labels, linkify, owner look line); owner answers recorded

@@ -1,2 +1,9 @@
-goal: Make the repository a Claude Code plugin carrying the skeleto and discovery skills and the modeler agent
+goal: Extra viewer pages and transition/combination tests: risky-use-case test helper first, with complexity, impact, per-actor state map, refusal catalogue and component map beside it; combination tests after the helper
 order:
+  - 261201203301   # Tes perpindahan keadaan untuk use case berisiko
+  - 261201204104   # Peta kompleksitas use case
+  - 261201204105   # Matriks dampak use case terhadap entity dan keadaan
+  - 261201204106   # Peta keadaan per aktor penyorot transisi
+  - 261201204102   # Katalog penolakan aturan yang menolak dibaca dari throw
+  - 261201204101   # Peta komponen ketergantungan use case, gateway, dan sistem luar
+  - 261201203302   # Tes kombinasi menggantikan dokumen kombinasi

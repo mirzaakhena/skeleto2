@@ -3,9 +3,9 @@ type: feature
 priority: low
 lane: standard
 labels: []
-blocked_by: [261201211203]
+blocked_by: []
 related: []
-touches: []
+touches: [explorer/src/view]
 created: 2026-12-01 20:41
 ---
 
@@ -21,11 +21,21 @@ Diagram komponen: aktor, use case, gateway, dan sistem luar sebagai empat kolom,
 
 - [ ] Setiap use case, gateway, dan sistem luar tampil dengan kabel ke yang bergantung padanya; satu gateway dengan banyak pemakai tampil dengan jumlahnya.
 - [ ] Gateway yang tidak dipakai use case mana pun ditandai, dan ketergantungan yang melanggar aturan jenis (use case ke use case, gateway ke gateway) ditandai merah.
-- [ ] Klik simpul membuka sequence atau halaman gateway yang bersangkutan.
-- [ ] Dibaca dari kode saja, tanpa konfigurasi atau dokumen dari aplikasi, dan ditautkan dari bilah navigasi.
-- [ ] Dites terhadap data yang dihasilkan pembaca pada contoh perpustakaan dan satu contoh kecil kedua.
-- [ ] Mendukung terang dan gelap serta layar sempit.
+- [ ] Klik simpul use case membuka sequence-nya; klik gateway atau sistem luar menyorot semua yang bergantung padanya (tidak ada halaman gateway).
+- [ ] Tampilan ini adalah satu `View` yang ditambahkan ke daftar `VIEWS` di `explorer/src/build.ts` dan ditautkan dari bilah navigasi; label berbahasa Inggris; dibaca dari kode saja, statis, aplikasi tidak pernah dinyalakan; teks yang memuat `(:<id>)` lewat `linkify`; tidak ada URL eksternal dan tidak ada lebar tetap baru.
+- [ ] Tes pada HTML hasil `build` untuk contoh perpustakaan dan satu contoh kecil kedua, kedua skema warna ada; tanpa peramban tanpa kepala dan tanpa dependensi baru.
+- [ ] (owner) Pemilik melihat hasilnya di peramban pada tema terang dan gelap dan pada lebar telepon; `npm run typecheck`, `npm test`, dan `npm run build` lulus.
 
 ## Out of scope
 
 Config dan wrapper (bukan aktor, use case, atau gateway) kecuali bila mudah ditambahkan sebagai kolom.
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Assumptions
+- A1 [unseen] Clicking a gateway or external system highlights its dependents instead of opening a page
+  Why: No gateway page exists in the viewer
+  If wrong: Add a gateway page later
+
+## Decisions
+- Amended Done-when to the landed explorer (VIEWS list, English labels, linkify, owner look line); owner answers recorded

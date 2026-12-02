@@ -66,6 +66,7 @@ Ringkasan ini hanya pengingat dan penunjuk; aturannya, alasannya, dan contohnya 
 - **Judul** tampilan adalah baris pertama JSDoc, penjelasan sesudah satu baris kosong (KOM-13).
 - **Tipe nilai bernama:** gabungan literal diberi nama, tidak ditulis di field (ENT-15); dependency selalu alias bernama (KOM-4).
 - **Langkah bisnis** di use case ditulis `// Step: <kata-kata>` tepat di atas pernyataannya (UC-20).
+- **Kontrak murni**: Request dan Response hanya memuat teks, angka, boolean, daftar, objek sederhana, dan nilai bernama; tanggal ditulis teks ISO (UC-21).
 - **Jangan mengarang aturan bisnis.** Kondisi yang belum dijawab pemilik menjadi **celah** `// TechDebt <id>: <pertanyaan>` (DEV-10, UTG-1) dan cabangnya menolak dengan `tech_debt` yang membawa id itu (UTG-2). Celah yang dijawab menjadi `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` di tempat yang sama (UTG-6); asumsi dan rekomendasi memakai bentuk di UTG-7; bagian lain merujuknya dengan `(:<id>)` di JSDoc (UTG-9).
 - **Kerangka `Planned`:** use case yang belum diisi hanya berisi tepat satu `throw new BusinessError("tech_debt", ...)` tanpa `gap`, dan bertanda `// TechDebt Planned <layer>: <alasan>` (UTG-5).
 - **Id 6 karakter dibuat alat, tidak ditulis tangan:** `npx skeleto-explorer id src` (UTG-8; alfabetnya ada di sana).

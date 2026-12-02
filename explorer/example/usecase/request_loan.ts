@@ -2,7 +2,7 @@ import type { LoanStage } from "../entity/loan.js";
 import { bookAvailabilityOf } from "../entity/book.js";
 import type { LoanGateway } from "../gateway/loan_gateway.js";
 
-export type RequestLoanRequest = { readonly loanId: string; readonly bookId: string; readonly memberId: string; readonly now: Date };
+export type RequestLoanRequest = { readonly loanId: string; readonly bookId: string; readonly memberId: string; readonly now: string };
 export type RequestLoanResponse = { readonly loanId: string; readonly stage: LoanStage };
 export type RequestLoan = (request: RequestLoanRequest) => Promise<RequestLoanResponse>;
 
@@ -14,7 +14,8 @@ export type RequestLoan = (request: RequestLoanRequest) => Promise<RequestLoanRe
  * @UseCase {"actor": "Anggota", "transitions": [{"state": "LoanStage", "from": null, "to": "Requested", "main": true}]}
  */
 export function implRequestLoan(loans: LoanGateway): RequestLoan {
-  return async ({ loanId, bookId, memberId, now }) => {
+  return async ({ loanId, bookId, memberId, now: nowText }) => {
+    const now = new Date(nowText);
     const book = await loans.findBook(bookId);
     // Step: Buku harus terdaftar
     if (book === undefined) throw new Error(`book ${bookId} does not exist`);

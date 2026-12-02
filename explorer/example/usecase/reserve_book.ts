@@ -3,7 +3,7 @@ import { reservationStageOf, type ReservationStage } from "../entity/reservation
 import type { LoanGateway } from "../gateway/loan_gateway.js";
 import type { ReservationGateway } from "../gateway/reservation_gateway.js";
 
-export type ReserveBookRequest = { readonly reservationId: string; readonly bookId: string; readonly memberId: string; readonly now: Date };
+export type ReserveBookRequest = { readonly reservationId: string; readonly bookId: string; readonly memberId: string; readonly now: string };
 export type ReserveBookResponse = { readonly reservationId: string; readonly stage: ReservationStage };
 export type ReserveBook = (request: ReserveBookRequest) => Promise<ReserveBookResponse>;
 
@@ -15,7 +15,8 @@ export type ReserveBook = (request: ReserveBookRequest) => Promise<ReserveBookRe
  * @UseCase {"actor": "Anggota", "transitions": [{"state": "ReservationStage", "from": null, "to": "Waiting", "main": true}]}
  */
 export function implReserveBook(loans: LoanGateway, reservations: ReservationGateway): ReserveBook {
-  return async ({ reservationId, bookId, memberId, now }) => {
+  return async ({ reservationId, bookId, memberId, now: nowText }) => {
+    const now = new Date(nowText);
     const book = await loans.findBook(bookId);
     if (book === undefined) throw new Error(`book ${bookId} does not exist`);
     // Decision Z8ZGV1 (Recommendation): Buku yang tersedia sebaiknya tidak direservasi, tetapi langsung diajukan peminjamannya. => Hanya buku yang sedang dipinjam yang bisa direservasi; buku yang tersedia langsung diajukan peminjamannya. Diputuskan pemilik 2026-12-01.

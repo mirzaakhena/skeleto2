@@ -3,6 +3,7 @@ import { Node, Project, SyntaxKind, ts } from "ts-morph";
 import type { FunctionDeclaration, JSDoc, SourceFile, TypeAliasDeclaration } from "ts-morph";
 import { readDecorators } from "../../src/decorator.js";
 import { ID_ALPHABET, ID_LENGTH } from "./id.js";
+import { readContracts } from "./contract.js";
 import { flowOfUseCase } from "./flow.js";
 import { listSourceFiles } from "./source.js";
 import type { App, CommentMarker, DomainFunction, Entity, Field, Gateway, Member, Reference, State, Titled, UseCase, ValueType } from "./type.js";
@@ -83,7 +84,7 @@ export function readApp(directory: string): App {
   }
   const domainNames = domainFunctions.map((fn) => fn.name);
 
-  const app: App = { useCases: [], gateways: [], entities: [], states: [], valueTypes: [], domainFunctions, markers: [], references: [] };
+  const app: App = { useCases: [], gateways: [], entities: [], states: [], valueTypes: [], domainFunctions, markers: [], references: [], contracts: [] };
   for (const { path, file } of files) {
     for (const alias of file.getTypeAliases()) readAlias(alias, path, app);
     for (const fn of file.getFunctions()) {
@@ -95,6 +96,7 @@ export function readApp(directory: string): App {
     app.markers.push(...readMarkers(file, path));
     app.references.push(...readReferences(file, path));
   }
+  app.contracts = readContracts(files, app);
   return app;
 }
 

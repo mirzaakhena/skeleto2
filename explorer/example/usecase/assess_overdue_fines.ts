@@ -1,7 +1,7 @@
 import type { LoanGateway } from "../gateway/loan_gateway.js";
 import type { FineGateway } from "../gateway/fine_gateway.js";
 
-export type AssessOverdueFinesRequest = { readonly now: Date };
+export type AssessOverdueFinesRequest = { readonly now: string };
 export type AssessOverdueFinesResponse = { readonly assessed: number };
 export type AssessOverdueFines = (request: AssessOverdueFinesRequest) => Promise<AssessOverdueFinesResponse>;
 
@@ -13,7 +13,8 @@ export type AssessOverdueFines = (request: AssessOverdueFinesRequest) => Promise
  * @UseCase {"actor": "Sistem", "transitions": [{"state": "FineStatus", "from": null, "to": "Unpaid", "main": true}]}
  */
 export function implAssessOverdueFines(loans: LoanGateway, fines: FineGateway): AssessOverdueFines {
-  return async ({ now }) => {
+  return async ({ now: nowText }) => {
+    const now = new Date(nowText);
     // Step: Ambil peminjaman yang dikembalikan terlambat
     const late = await loans.returnedLateLoans();
     let assessed = 0;

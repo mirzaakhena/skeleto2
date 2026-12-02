@@ -1,7 +1,7 @@
 import { BusinessError } from "../entity/error.js";
 
-export type ExtendLoanRequest = { readonly loanId: string; readonly now: Date };
-export type ExtendLoanResponse = { readonly loanId: string; readonly dueAt: Date };
+export type ExtendLoanRequest = { readonly loanId: string; readonly now: string };
+export type ExtendLoanResponse = { readonly loanId: string; readonly dueAt: string };
 export type ExtendLoan = (request: ExtendLoanRequest) => Promise<ExtendLoanResponse>;
 
 /**

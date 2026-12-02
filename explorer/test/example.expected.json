@@ -31,17 +31,17 @@
         {
           "param": "loans",
           "method": "findLoan",
-          "line": 18
+          "line": 19
         },
         {
           "param": "loans",
           "method": "saveLoan",
-          "line": 25
+          "line": 26
         },
         {
           "param": "reminders",
           "method": "schedule",
-          "line": 29
+          "line": 30
         }
       ],
       "flow": [
@@ -49,7 +49,7 @@
           "kind": "call",
           "param": "loans",
           "method": "findLoan",
-          "line": 18
+          "line": 19
         },
         {
           "kind": "alt",
@@ -69,14 +69,14 @@
           "kind": "call",
           "domain": true,
           "method": "approve",
-          "line": 24,
+          "line": 25,
           "step": "Mulai masa pinjam dan hitung jatuh tempo"
         },
         {
           "kind": "call",
           "param": "loans",
           "method": "saveLoan",
-          "line": 25
+          "line": 26
         },
         {
           "kind": "alt",
@@ -89,7 +89,7 @@
                   "kind": "call",
                   "param": "reminders",
                   "method": "schedule",
-                  "line": 29,
+                  "line": 30,
                   "step": "Jadwalkan pengingat jatuh tempo"
                 }
               ]
@@ -109,7 +109,7 @@
           "kind": "call",
           "domain": true,
           "method": "loanStageOf",
-          "line": 34
+          "line": 35
         }
       ],
       "planned": false,
@@ -147,12 +147,12 @@
         {
           "param": "loans",
           "method": "findLoan",
-          "line": 18
+          "line": 19
         },
         {
           "param": "fines",
           "method": "saveFine",
-          "line": 28
+          "line": 29
         }
       ],
       "flow": [
@@ -160,7 +160,7 @@
           "kind": "call",
           "param": "loans",
           "method": "findLoan",
-          "line": 18
+          "line": 19
         },
         {
           "kind": "alt",
@@ -198,14 +198,14 @@
           "kind": "call",
           "param": "fines",
           "method": "saveFine",
-          "line": 28,
+          "line": 29,
           "step": "Simpan denda"
         },
         {
           "kind": "call",
           "domain": true,
           "method": "fineStatusOf",
-          "line": 29
+          "line": 30
         }
       ],
       "planned": false,
@@ -243,17 +243,17 @@
         {
           "param": "loans",
           "method": "returnedLateLoans",
-          "line": 18
+          "line": 19
         },
         {
           "param": "fines",
           "method": "fineOfLoan",
-          "line": 23
+          "line": 24
         },
         {
           "param": "fines",
           "method": "saveFine",
-          "line": 25
+          "line": 26
         }
       ],
       "flow": [
@@ -261,7 +261,7 @@
           "kind": "call",
           "param": "loans",
           "method": "returnedLateLoans",
-          "line": 18,
+          "line": 19,
           "step": "Ambil peminjaman yang dikembalikan terlambat"
         },
         {
@@ -272,7 +272,7 @@
               "kind": "call",
               "param": "fines",
               "method": "fineOfLoan",
-              "line": 23
+              "line": 24
             },
             {
               "kind": "alt",
@@ -292,7 +292,7 @@
               "kind": "call",
               "param": "fines",
               "method": "saveFine",
-              "line": 25,
+              "line": 26,
               "step": "Tagih denda keterlambatan"
             }
           ]
@@ -331,12 +331,12 @@
         {
           "param": "reservations",
           "method": "findReservation",
-          "line": 17
+          "line": 18
         },
         {
           "param": "reservations",
           "method": "saveReservation",
-          "line": 21
+          "line": 22
         }
       ],
       "flow": [
@@ -344,13 +344,13 @@
           "kind": "call",
           "param": "reservations",
           "method": "findReservation",
-          "line": 17
+          "line": 18
         },
         {
           "kind": "call",
           "domain": true,
           "method": "reservationStageOf",
-          "line": 18
+          "line": 19
         },
         {
           "kind": "alt",
@@ -370,13 +370,13 @@
           "kind": "call",
           "param": "reservations",
           "method": "saveReservation",
-          "line": 21
+          "line": 22
         },
         {
           "kind": "call",
           "domain": true,
           "method": "reservationStageOf",
-          "line": 22
+          "line": 23
         }
       ],
       "planned": false,
@@ -484,7 +484,7 @@
         {
           "param": "loans",
           "method": "findLoan",
-          "line": 17
+          "line": 18
         }
       ],
       "flow": [
@@ -492,7 +492,7 @@
           "kind": "call",
           "param": "loans",
           "method": "findLoan",
-          "line": 17
+          "line": 18
         },
         {
           "kind": "alt",
@@ -512,7 +512,7 @@
           "kind": "call",
           "domain": true,
           "method": "loanStageOf",
-          "line": 21
+          "line": 22
         },
         {
           "kind": "alt",
@@ -580,7 +580,7 @@
         {
           "param": "loans",
           "method": "findLoan",
-          "line": 17
+          "line": 18
         }
       ],
       "flow": [
@@ -588,7 +588,7 @@
           "kind": "call",
           "param": "loans",
           "method": "findLoan",
-          "line": 17
+          "line": 18
         },
         {
           "kind": "alt",
@@ -608,7 +608,7 @@
           "kind": "call",
           "domain": true,
           "method": "loanStageOf",
-          "line": 19
+          "line": 20
         }
       ],
       "planned": false,
@@ -634,7 +634,7 @@
         {
           "param": "loans",
           "method": "findLoan",
-          "line": 17
+          "line": 18
         }
       ],
       "flow": [
@@ -642,7 +642,7 @@
           "kind": "call",
           "param": "loans",
           "method": "findLoan",
-          "line": 17
+          "line": 18
         },
         {
           "kind": "alt",
@@ -662,7 +662,7 @@
           "kind": "call",
           "domain": true,
           "method": "loanStageOf",
-          "line": 19
+          "line": 20
         }
       ],
       "planned": false,
@@ -696,12 +696,12 @@
         {
           "param": "reservations",
           "method": "findReservation",
-          "line": 17
+          "line": 18
         },
         {
           "param": "reservations",
           "method": "saveReservation",
-          "line": 21
+          "line": 22
         }
       ],
       "flow": [
@@ -709,13 +709,13 @@
           "kind": "call",
           "param": "reservations",
           "method": "findReservation",
-          "line": 17
+          "line": 18
         },
         {
           "kind": "call",
           "domain": true,
           "method": "reservationStageOf",
-          "line": 18
+          "line": 19
         },
         {
           "kind": "alt",
@@ -735,13 +735,13 @@
           "kind": "call",
           "param": "reservations",
           "method": "saveReservation",
-          "line": 21
+          "line": 22
         },
         {
           "kind": "call",
           "domain": true,
           "method": "reservationStageOf",
-          "line": 22
+          "line": 23
         }
       ],
       "planned": false,
@@ -775,12 +775,12 @@
         {
           "param": "fines",
           "method": "findFine",
-          "line": 17
+          "line": 18
         },
         {
           "param": "fines",
           "method": "saveFine",
-          "line": 20
+          "line": 21
         }
       ],
       "flow": [
@@ -788,13 +788,13 @@
           "kind": "call",
           "param": "fines",
           "method": "findFine",
-          "line": 17
+          "line": 18
         },
         {
           "kind": "call",
           "domain": true,
           "method": "fineStatusOf",
-          "line": 18
+          "line": 19
         },
         {
           "kind": "alt",
@@ -814,13 +814,13 @@
           "kind": "call",
           "param": "fines",
           "method": "saveFine",
-          "line": 20
+          "line": 21
         },
         {
           "kind": "call",
           "domain": true,
           "method": "fineStatusOf",
-          "line": 21
+          "line": 22
         }
       ],
       "planned": false,
@@ -854,12 +854,12 @@
         {
           "param": "reservations",
           "method": "findReservation",
-          "line": 17
+          "line": 18
         },
         {
           "param": "reservations",
           "method": "saveReservation",
-          "line": 20
+          "line": 21
         }
       ],
       "flow": [
@@ -867,13 +867,13 @@
           "kind": "call",
           "param": "reservations",
           "method": "findReservation",
-          "line": 17
+          "line": 18
         },
         {
           "kind": "call",
           "domain": true,
           "method": "reservationStageOf",
-          "line": 18
+          "line": 19
         },
         {
           "kind": "alt",
@@ -893,13 +893,13 @@
           "kind": "call",
           "param": "reservations",
           "method": "saveReservation",
-          "line": 20
+          "line": 21
         },
         {
           "kind": "call",
           "domain": true,
           "method": "reservationStageOf",
-          "line": 21
+          "line": 22
         }
       ],
       "planned": false,
@@ -933,17 +933,17 @@
         {
           "param": "loans",
           "method": "findBook",
-          "line": 18
+          "line": 19
         },
         {
           "param": "loans",
           "method": "loansOfBook",
-          "line": 23
+          "line": 24
         },
         {
           "param": "loans",
           "method": "saveLoan",
-          "line": 26
+          "line": 27
         }
       ],
       "flow": [
@@ -951,7 +951,7 @@
           "kind": "call",
           "param": "loans",
           "method": "findBook",
-          "line": 18
+          "line": 19
         },
         {
           "kind": "alt",
@@ -971,13 +971,13 @@
           "kind": "call",
           "param": "loans",
           "method": "loansOfBook",
-          "line": 23
+          "line": 24
         },
         {
           "kind": "call",
           "domain": true,
           "method": "bookAvailabilityOf",
-          "line": 23
+          "line": 24
         },
         {
           "kind": "alt",
@@ -997,7 +997,7 @@
           "kind": "call",
           "param": "loans",
           "method": "saveLoan",
-          "line": 26,
+          "line": 27,
           "step": "Simpan pengajuan"
         }
       ],
@@ -1036,17 +1036,17 @@
         {
           "param": "loans",
           "method": "findBook",
-          "line": 19
+          "line": 20
         },
         {
           "param": "loans",
           "method": "loansOfBook",
-          "line": 22
+          "line": 23
         },
         {
           "param": "reservations",
           "method": "saveReservation",
-          "line": 24
+          "line": 25
         }
       ],
       "flow": [
@@ -1054,7 +1054,7 @@
           "kind": "call",
           "param": "loans",
           "method": "findBook",
-          "line": 19
+          "line": 20
         },
         {
           "kind": "alt",
@@ -1074,13 +1074,13 @@
           "kind": "call",
           "param": "loans",
           "method": "loansOfBook",
-          "line": 22
+          "line": 23
         },
         {
           "kind": "call",
           "domain": true,
           "method": "bookAvailabilityOf",
-          "line": 22
+          "line": 23
         },
         {
           "kind": "alt",
@@ -1100,13 +1100,13 @@
           "kind": "call",
           "param": "reservations",
           "method": "saveReservation",
-          "line": 24
+          "line": 25
         },
         {
           "kind": "call",
           "domain": true,
           "method": "reservationStageOf",
-          "line": 25
+          "line": 26
         }
       ],
       "planned": false,
@@ -1143,12 +1143,12 @@
         {
           "param": "loans",
           "method": "findLoan",
-          "line": 17
+          "line": 18
         },
         {
           "param": "loans",
           "method": "saveLoan",
-          "line": 20
+          "line": 21
         }
       ],
       "flow": [
@@ -1156,7 +1156,7 @@
           "kind": "call",
           "param": "loans",
           "method": "findLoan",
-          "line": 17
+          "line": 18
         },
         {
           "kind": "alt",
@@ -1176,19 +1176,19 @@
           "kind": "call",
           "domain": true,
           "method": "giveBack",
-          "line": 19
+          "line": 20
         },
         {
           "kind": "call",
           "param": "loans",
           "method": "saveLoan",
-          "line": 20
+          "line": 21
         },
         {
           "kind": "call",
           "domain": true,
           "method": "loanStageOf",
-          "line": 21
+          "line": 22
         }
       ],
       "planned": false,
@@ -1221,12 +1221,12 @@
         {
           "param": "fines",
           "method": "findFine",
-          "line": 17
+          "line": 18
         },
         {
           "param": "fines",
           "method": "saveFine",
-          "line": 20
+          "line": 21
         }
       ],
       "flow": [
@@ -1234,13 +1234,13 @@
           "kind": "call",
           "param": "fines",
           "method": "findFine",
-          "line": 17
+          "line": 18
         },
         {
           "kind": "call",
           "domain": true,
           "method": "fineStatusOf",
-          "line": 18
+          "line": 19
         },
         {
           "kind": "alt",
@@ -1260,13 +1260,13 @@
           "kind": "call",
           "param": "fines",
           "method": "saveFine",
-          "line": 20
+          "line": 21
         },
         {
           "kind": "call",
           "domain": true,
           "method": "fineStatusOf",
-          "line": 21
+          "line": 22
         }
       ],
       "planned": false,
@@ -1958,7 +1958,7 @@
       "kind": "Step",
       "text": "Peminjaman harus ada",
       "file": "usecase/approve_loan.ts",
-      "line": 19,
+      "line": 20,
       "owner": "implApproveLoan"
     },
     {
@@ -1966,7 +1966,7 @@
       "id": "62R30M",
       "text": "Batasi 3 buku per anggota sekaligus, sama seperti perpustakaan umum lain. Menunggu keputusan pemilik atas (:MHE4PG).",
       "file": "usecase/approve_loan.ts",
-      "line": 21,
+      "line": 22,
       "owner": "implApproveLoan"
     },
     {
@@ -1974,91 +1974,91 @@
       "id": "MHE4PG",
       "text": "Bolehkah satu anggota meminjam lebih dari 3 buku sekaligus? Belum diputuskan; sekarang tanpa batas.",
       "file": "usecase/approve_loan.ts",
-      "line": 22,
+      "line": 23,
       "owner": "implApproveLoan"
     },
     {
       "kind": "Step",
       "text": "Mulai masa pinjam dan hitung jatuh tempo",
       "file": "usecase/approve_loan.ts",
-      "line": 23,
+      "line": 24,
       "owner": "implApproveLoan"
     },
     {
       "kind": "Step",
       "text": "Jadwalkan pengingat jatuh tempo",
       "file": "usecase/approve_loan.ts",
-      "line": 28,
+      "line": 29,
       "owner": "implApproveLoan"
     },
     {
       "kind": "Step",
       "text": "Pengingat gagal, persetujuan tetap berlaku",
       "file": "usecase/approve_loan.ts",
-      "line": 31,
+      "line": 32,
       "owner": "implApproveLoan"
     },
     {
       "kind": "Step",
       "text": "Peminjaman harus sudah dikembalikan",
       "file": "usecase/assess_fine.ts",
-      "line": 19,
+      "line": 20,
       "owner": "implAssessFine"
     },
     {
       "kind": "Step",
       "text": "Hitung hari keterlambatan",
       "file": "usecase/assess_fine.ts",
-      "line": 21,
+      "line": 22,
       "owner": "implAssessFine"
     },
     {
       "kind": "Step",
       "text": "Yang dikembalikan tepat waktu tidak didenda",
       "file": "usecase/assess_fine.ts",
-      "line": 23,
+      "line": 24,
       "owner": "implAssessFine"
     },
     {
       "kind": "Shortcut",
       "text": "tarif denda tetap Rp1.000 per hari untuk semua buku.",
       "file": "usecase/assess_fine.ts",
-      "line": 25,
+      "line": 26,
       "owner": "implAssessFine"
     },
     {
       "kind": "Step",
       "text": "Simpan denda",
       "file": "usecase/assess_fine.ts",
-      "line": 27,
+      "line": 28,
       "owner": "implAssessFine"
     },
     {
       "kind": "Step",
       "text": "Ambil peminjaman yang dikembalikan terlambat",
       "file": "usecase/assess_overdue_fines.ts",
-      "line": 17,
+      "line": 18,
       "owner": "implAssessOverdueFines"
     },
     {
       "kind": "Step",
       "text": "Untuk tiap peminjaman terlambat",
       "file": "usecase/assess_overdue_fines.ts",
-      "line": 20,
+      "line": 21,
       "owner": "implAssessOverdueFines"
     },
     {
       "kind": "Step",
       "text": "Lewati yang sudah ditagih",
       "file": "usecase/assess_overdue_fines.ts",
-      "line": 22,
+      "line": 23,
       "owner": "implAssessOverdueFines"
     },
     {
       "kind": "Step",
       "text": "Tagih denda keterlambatan",
       "file": "usecase/assess_overdue_fines.ts",
-      "line": 24,
+      "line": 25,
       "owner": "implAssessOverdueFines"
     },
     {
@@ -2073,35 +2073,35 @@
       "kind": "Step",
       "text": "Peminjaman harus ada",
       "file": "usecase/get_loan_advice.ts",
-      "line": 18,
+      "line": 19,
       "owner": "implGetLoanAdvice"
     },
     {
       "kind": "Step",
       "text": "Menunggu persetujuan pustakawan",
       "file": "usecase/get_loan_advice.ts",
-      "line": 23,
+      "line": 24,
       "owner": "implGetLoanAdvice"
     },
     {
       "kind": "Step",
       "text": "Tunggu buku dikembalikan",
       "file": "usecase/get_loan_advice.ts",
-      "line": 27,
+      "line": 28,
       "owner": "implGetLoanAdvice"
     },
     {
       "kind": "Step",
       "text": "Hubungi anggota, denda akan ditagih saat dikembalikan",
       "file": "usecase/get_loan_advice.ts",
-      "line": 31,
+      "line": 32,
       "owner": "implGetLoanAdvice"
     },
     {
       "kind": "Step",
       "text": "Tidak ada tindak lanjut",
       "file": "usecase/get_loan_advice.ts",
-      "line": 35,
+      "line": 36,
       "owner": "implGetLoanAdvice"
     },
     {
@@ -2109,14 +2109,14 @@
       "id": "YJ0W9V",
       "text": "Berapa lama reservasi yang siap boleh ditahan? Sekarang dua hari tanpa keputusan pemilik.",
       "file": "usecase/mark_reservation_ready.ts",
-      "line": 19,
+      "line": 20,
       "owner": "implMarkReservationReady"
     },
     {
       "kind": "Step",
       "text": "Buku harus terdaftar",
       "file": "usecase/request_loan.ts",
-      "line": 19,
+      "line": 20,
       "owner": "implRequestLoan"
     },
     {
@@ -2126,14 +2126,14 @@
       "text": "Bolehkah buku yang sedang dipinjam diajukan peminjamannya?",
       "decision": "Tidak bisa diajukan; anggota menunggu sampai buku dikembalikan. Diputuskan pemilik 2026-12-01.",
       "file": "usecase/request_loan.ts",
-      "line": 21,
+      "line": 22,
       "owner": "implRequestLoan"
     },
     {
       "kind": "Step",
       "text": "Buku yang sedang dipinjam tidak bisa diajukan",
       "file": "usecase/request_loan.ts",
-      "line": 22,
+      "line": 23,
       "owner": "implRequestLoan"
     },
     {
@@ -2141,14 +2141,14 @@
       "id": "6DFXYT",
       "text": "Waktu pengajuan diambil dari isi permintaan (Request), bukan dari konteks, karena use case hanya meneruskan konteks dan tidak membacanya (aturan UC-11). Mohon pemilik mengonfirmasi bahwa pemanggil memang boleh menentukan waktu pengajuan.",
       "file": "usecase/request_loan.ts",
-      "line": 24,
+      "line": 25,
       "owner": "implRequestLoan"
     },
     {
       "kind": "Step",
       "text": "Simpan pengajuan",
       "file": "usecase/request_loan.ts",
-      "line": 25,
+      "line": 26,
       "owner": "implRequestLoan"
     },
     {
@@ -2158,7 +2158,7 @@
       "text": "Buku yang tersedia sebaiknya tidak direservasi, tetapi langsung diajukan peminjamannya.",
       "decision": "Hanya buku yang sedang dipinjam yang bisa direservasi; buku yang tersedia langsung diajukan peminjamannya. Diputuskan pemilik 2026-12-01.",
       "file": "usecase/reserve_book.ts",
-      "line": 21,
+      "line": 22,
       "owner": "implReserveBook"
     }
   ],
@@ -2172,8 +2172,1114 @@
     {
       "id": "MHE4PG",
       "file": "usecase/approve_loan.ts",
-      "line": 21,
+      "line": 22,
       "colon": true
+    }
+  ],
+  "contracts": [
+    {
+      "useCase": "implApproveLoan",
+      "name": "ApproveLoanRequest",
+      "role": "Request",
+      "file": "usecase/approve_loan.ts",
+      "line": 5,
+      "shape": {
+        "kind": "object",
+        "line": 5,
+        "fields": [
+          {
+            "name": "loanId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "now",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implApproveLoan",
+      "name": "ApproveLoanResponse",
+      "role": "Response",
+      "file": "usecase/approve_loan.ts",
+      "line": 6,
+      "shape": {
+        "kind": "object",
+        "line": 6,
+        "fields": [
+          {
+            "name": "loanId",
+            "line": 6,
+            "shape": {
+              "kind": "plain",
+              "line": 6,
+              "text": "string"
+            }
+          },
+          {
+            "name": "stage",
+            "line": 6,
+            "shape": {
+              "kind": "name",
+              "line": 6,
+              "name": "LoanStage",
+              "declared": "value"
+            }
+          },
+          {
+            "name": "dueAt",
+            "line": 6,
+            "shape": {
+              "kind": "plain",
+              "line": 6,
+              "text": "string"
+            }
+          },
+          {
+            "name": "reminded",
+            "line": 6,
+            "shape": {
+              "kind": "plain",
+              "line": 6,
+              "text": "boolean"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implAssessFine",
+      "name": "AssessFineRequest",
+      "role": "Request",
+      "file": "usecase/assess_fine.ts",
+      "line": 5,
+      "shape": {
+        "kind": "object",
+        "line": 5,
+        "fields": [
+          {
+            "name": "fineId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "loanId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "now",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implAssessFine",
+      "name": "AssessFineResponse",
+      "role": "Response",
+      "file": "usecase/assess_fine.ts",
+      "line": 6,
+      "shape": {
+        "kind": "object",
+        "line": 6,
+        "fields": [
+          {
+            "name": "fineId",
+            "line": 6,
+            "shape": {
+              "kind": "plain",
+              "line": 6,
+              "text": "string"
+            }
+          },
+          {
+            "name": "status",
+            "line": 6,
+            "shape": {
+              "kind": "name",
+              "line": 6,
+              "name": "FineStatus",
+              "declared": "value"
+            }
+          },
+          {
+            "name": "amount",
+            "line": 6,
+            "shape": {
+              "kind": "plain",
+              "line": 6,
+              "text": "number"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implAssessOverdueFines",
+      "name": "AssessOverdueFinesRequest",
+      "role": "Request",
+      "file": "usecase/assess_overdue_fines.ts",
+      "line": 4,
+      "shape": {
+        "kind": "object",
+        "line": 4,
+        "fields": [
+          {
+            "name": "now",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implAssessOverdueFines",
+      "name": "AssessOverdueFinesResponse",
+      "role": "Response",
+      "file": "usecase/assess_overdue_fines.ts",
+      "line": 5,
+      "shape": {
+        "kind": "object",
+        "line": 5,
+        "fields": [
+          {
+            "name": "assessed",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "number"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implCancelReservation",
+      "name": "CancelReservationRequest",
+      "role": "Request",
+      "file": "usecase/cancel_reservation.ts",
+      "line": 4,
+      "shape": {
+        "kind": "object",
+        "line": 4,
+        "fields": [
+          {
+            "name": "reservationId",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          },
+          {
+            "name": "now",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implCancelReservation",
+      "name": "CancelReservationResponse",
+      "role": "Response",
+      "file": "usecase/cancel_reservation.ts",
+      "line": 5,
+      "shape": {
+        "kind": "object",
+        "line": 5,
+        "fields": [
+          {
+            "name": "reservationId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "stage",
+            "line": 5,
+            "shape": {
+              "kind": "name",
+              "line": 5,
+              "name": "ReservationStage",
+              "declared": "value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implExtendLoan",
+      "name": "ExtendLoanRequest",
+      "role": "Request",
+      "file": "usecase/extend_loan.ts",
+      "line": 3,
+      "shape": {
+        "kind": "object",
+        "line": 3,
+        "fields": [
+          {
+            "name": "loanId",
+            "line": 3,
+            "shape": {
+              "kind": "plain",
+              "line": 3,
+              "text": "string"
+            }
+          },
+          {
+            "name": "now",
+            "line": 3,
+            "shape": {
+              "kind": "plain",
+              "line": 3,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implExtendLoan",
+      "name": "ExtendLoanResponse",
+      "role": "Response",
+      "file": "usecase/extend_loan.ts",
+      "line": 4,
+      "shape": {
+        "kind": "object",
+        "line": 4,
+        "fields": [
+          {
+            "name": "loanId",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          },
+          {
+            "name": "dueAt",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implGetFineForMember",
+      "name": "GetFineForMemberRequest",
+      "role": "Request",
+      "file": "usecase/get_fine_for_member.ts",
+      "line": 4,
+      "shape": {
+        "kind": "object",
+        "line": 4,
+        "fields": [
+          {
+            "name": "fineId",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          },
+          {
+            "name": "memberId",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implGetFineForMember",
+      "name": "GetFineForMemberResponse",
+      "role": "Response",
+      "file": "usecase/get_fine_for_member.ts",
+      "line": 5,
+      "shape": {
+        "kind": "object",
+        "line": 5,
+        "fields": [
+          {
+            "name": "fineId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "status",
+            "line": 5,
+            "shape": {
+              "kind": "name",
+              "line": 5,
+              "name": "FineStatus",
+              "declared": "value"
+            }
+          },
+          {
+            "name": "amount",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "number"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implGetLoanAdvice",
+      "name": "GetLoanAdviceRequest",
+      "role": "Request",
+      "file": "usecase/get_loan_advice.ts",
+      "line": 4,
+      "shape": {
+        "kind": "object",
+        "line": 4,
+        "fields": [
+          {
+            "name": "loanId",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          },
+          {
+            "name": "now",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implGetLoanAdvice",
+      "name": "GetLoanAdviceResponse",
+      "role": "Response",
+      "file": "usecase/get_loan_advice.ts",
+      "line": 5,
+      "shape": {
+        "kind": "object",
+        "line": 5,
+        "fields": [
+          {
+            "name": "loanId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "advice",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implGetLoanForLibrarian",
+      "name": "GetLoanForLibrarianRequest",
+      "role": "Request",
+      "file": "usecase/get_loan_for_librarian.ts",
+      "line": 4,
+      "shape": {
+        "kind": "object",
+        "line": 4,
+        "fields": [
+          {
+            "name": "loanId",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          },
+          {
+            "name": "now",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implGetLoanForLibrarian",
+      "name": "GetLoanForLibrarianResponse",
+      "role": "Response",
+      "file": "usecase/get_loan_for_librarian.ts",
+      "line": 5,
+      "shape": {
+        "kind": "object",
+        "line": 5,
+        "fields": [
+          {
+            "name": "loanId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "memberId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "bookId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "stage",
+            "line": 5,
+            "shape": {
+              "kind": "name",
+              "line": 5,
+              "name": "LoanStage",
+              "declared": "value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implGetLoanForMember",
+      "name": "GetLoanForMemberRequest",
+      "role": "Request",
+      "file": "usecase/get_loan_for_member.ts",
+      "line": 4,
+      "shape": {
+        "kind": "object",
+        "line": 4,
+        "fields": [
+          {
+            "name": "loanId",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          },
+          {
+            "name": "memberId",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          },
+          {
+            "name": "now",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implGetLoanForMember",
+      "name": "GetLoanForMemberResponse",
+      "role": "Response",
+      "file": "usecase/get_loan_for_member.ts",
+      "line": 5,
+      "shape": {
+        "kind": "object",
+        "line": 5,
+        "fields": [
+          {
+            "name": "loanId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "stage",
+            "line": 5,
+            "shape": {
+              "kind": "name",
+              "line": 5,
+              "name": "LoanStage",
+              "declared": "value"
+            }
+          },
+          {
+            "name": "dueAt",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implMarkReservationReady",
+      "name": "MarkReservationReadyRequest",
+      "role": "Request",
+      "file": "usecase/mark_reservation_ready.ts",
+      "line": 4,
+      "shape": {
+        "kind": "object",
+        "line": 4,
+        "fields": [
+          {
+            "name": "reservationId",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          },
+          {
+            "name": "now",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implMarkReservationReady",
+      "name": "MarkReservationReadyResponse",
+      "role": "Response",
+      "file": "usecase/mark_reservation_ready.ts",
+      "line": 5,
+      "shape": {
+        "kind": "object",
+        "line": 5,
+        "fields": [
+          {
+            "name": "reservationId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "stage",
+            "line": 5,
+            "shape": {
+              "kind": "name",
+              "line": 5,
+              "name": "ReservationStage",
+              "declared": "value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implPayFine",
+      "name": "PayFineRequest",
+      "role": "Request",
+      "file": "usecase/pay_fine.ts",
+      "line": 4,
+      "shape": {
+        "kind": "object",
+        "line": 4,
+        "fields": [
+          {
+            "name": "fineId",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          },
+          {
+            "name": "now",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implPayFine",
+      "name": "PayFineResponse",
+      "role": "Response",
+      "file": "usecase/pay_fine.ts",
+      "line": 5,
+      "shape": {
+        "kind": "object",
+        "line": 5,
+        "fields": [
+          {
+            "name": "fineId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "status",
+            "line": 5,
+            "shape": {
+              "kind": "name",
+              "line": 5,
+              "name": "FineStatus",
+              "declared": "value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implPickUpReservation",
+      "name": "PickUpReservationRequest",
+      "role": "Request",
+      "file": "usecase/pick_up_reservation.ts",
+      "line": 4,
+      "shape": {
+        "kind": "object",
+        "line": 4,
+        "fields": [
+          {
+            "name": "reservationId",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          },
+          {
+            "name": "now",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implPickUpReservation",
+      "name": "PickUpReservationResponse",
+      "role": "Response",
+      "file": "usecase/pick_up_reservation.ts",
+      "line": 5,
+      "shape": {
+        "kind": "object",
+        "line": 5,
+        "fields": [
+          {
+            "name": "reservationId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "stage",
+            "line": 5,
+            "shape": {
+              "kind": "name",
+              "line": 5,
+              "name": "ReservationStage",
+              "declared": "value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implRequestLoan",
+      "name": "RequestLoanRequest",
+      "role": "Request",
+      "file": "usecase/request_loan.ts",
+      "line": 5,
+      "shape": {
+        "kind": "object",
+        "line": 5,
+        "fields": [
+          {
+            "name": "loanId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "bookId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "memberId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "now",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implRequestLoan",
+      "name": "RequestLoanResponse",
+      "role": "Response",
+      "file": "usecase/request_loan.ts",
+      "line": 6,
+      "shape": {
+        "kind": "object",
+        "line": 6,
+        "fields": [
+          {
+            "name": "loanId",
+            "line": 6,
+            "shape": {
+              "kind": "plain",
+              "line": 6,
+              "text": "string"
+            }
+          },
+          {
+            "name": "stage",
+            "line": 6,
+            "shape": {
+              "kind": "name",
+              "line": 6,
+              "name": "LoanStage",
+              "declared": "value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implReserveBook",
+      "name": "ReserveBookRequest",
+      "role": "Request",
+      "file": "usecase/reserve_book.ts",
+      "line": 6,
+      "shape": {
+        "kind": "object",
+        "line": 6,
+        "fields": [
+          {
+            "name": "reservationId",
+            "line": 6,
+            "shape": {
+              "kind": "plain",
+              "line": 6,
+              "text": "string"
+            }
+          },
+          {
+            "name": "bookId",
+            "line": 6,
+            "shape": {
+              "kind": "plain",
+              "line": 6,
+              "text": "string"
+            }
+          },
+          {
+            "name": "memberId",
+            "line": 6,
+            "shape": {
+              "kind": "plain",
+              "line": 6,
+              "text": "string"
+            }
+          },
+          {
+            "name": "now",
+            "line": 6,
+            "shape": {
+              "kind": "plain",
+              "line": 6,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implReserveBook",
+      "name": "ReserveBookResponse",
+      "role": "Response",
+      "file": "usecase/reserve_book.ts",
+      "line": 7,
+      "shape": {
+        "kind": "object",
+        "line": 7,
+        "fields": [
+          {
+            "name": "reservationId",
+            "line": 7,
+            "shape": {
+              "kind": "plain",
+              "line": 7,
+              "text": "string"
+            }
+          },
+          {
+            "name": "stage",
+            "line": 7,
+            "shape": {
+              "kind": "name",
+              "line": 7,
+              "name": "ReservationStage",
+              "declared": "value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implReturnBook",
+      "name": "ReturnBookRequest",
+      "role": "Request",
+      "file": "usecase/return_book.ts",
+      "line": 4,
+      "shape": {
+        "kind": "object",
+        "line": 4,
+        "fields": [
+          {
+            "name": "loanId",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          },
+          {
+            "name": "now",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implReturnBook",
+      "name": "ReturnBookResponse",
+      "role": "Response",
+      "file": "usecase/return_book.ts",
+      "line": 5,
+      "shape": {
+        "kind": "object",
+        "line": 5,
+        "fields": [
+          {
+            "name": "loanId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "stage",
+            "line": 5,
+            "shape": {
+              "kind": "name",
+              "line": 5,
+              "name": "LoanStage",
+              "declared": "value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implWaiveFine",
+      "name": "WaiveFineRequest",
+      "role": "Request",
+      "file": "usecase/waive_fine.ts",
+      "line": 4,
+      "shape": {
+        "kind": "object",
+        "line": 4,
+        "fields": [
+          {
+            "name": "fineId",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          },
+          {
+            "name": "now",
+            "line": 4,
+            "shape": {
+              "kind": "plain",
+              "line": 4,
+              "text": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "useCase": "implWaiveFine",
+      "name": "WaiveFineResponse",
+      "role": "Response",
+      "file": "usecase/waive_fine.ts",
+      "line": 5,
+      "shape": {
+        "kind": "object",
+        "line": 5,
+        "fields": [
+          {
+            "name": "fineId",
+            "line": 5,
+            "shape": {
+              "kind": "plain",
+              "line": 5,
+              "text": "string"
+            }
+          },
+          {
+            "name": "status",
+            "line": 5,
+            "shape": {
+              "kind": "name",
+              "line": 5,
+              "name": "FineStatus",
+              "declared": "value"
+            }
+          }
+        ]
+      }
     }
   ]
 }

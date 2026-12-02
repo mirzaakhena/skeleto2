@@ -12,9 +12,9 @@ const FOLD_ABOVE = 10;
 /** Up to this many orders of the boxes are all tried; beyond it the order is improved by swapping neighbours. */
 const TRY_ALL = 400;
 
-type Facts = { entities: Entity[]; relations: Relation[]; valueTypes: Map<string, ValueType>; diagram: DiagramEntity[] };
+export type Facts = { entities: Entity[]; relations: Relation[]; valueTypes: Map<string, ValueType>; diagram: DiagramEntity[] };
 
-function factsOf(app: App): Facts {
+export function factsOf(app: App): Facts {
   const names = new Set(app.entities.map((e) => e.name));
   const valueTypes = new Map(app.valueTypes.map((v) => [v.name, v]));
   const relations: Relation[] = [];
@@ -36,7 +36,7 @@ function factsOf(app: App): Facts {
 }
 
 /** The number of bridges an order of boxes needs, with every box open: what the order is judged by. */
-function bridges(facts: Facts, order: string[]): number {
+export function bridges(facts: Facts, order: string[]): number {
   let count = 0;
   for (const wire of drawEntities(facts.diagram, facts.relations, [], order).wires) for (const list of wire.hops.values()) count += list.length;
   return count;

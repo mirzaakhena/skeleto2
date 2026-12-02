@@ -5,6 +5,9 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { run } from "../src/command.js";
+import { readApp } from "../src/read.js";
+import { layersOf } from "../src/view/entity-diagram.js";
+import { bridges, factsOf, orderOf, type Facts } from "../src/view/entity.js";
 import { linkify } from "../src/view/page.js";
 
 function withFixture(files: Record<string, string>, body: (dir: string) => void): void {
@@ -33,8 +36,8 @@ function assertFrame(files: Record<string, string>, pages: string[] = []): void 
   assert.deepEqual(Object.keys(files).sort(), ["index.html", "queue.html", "sequence.html", ...pages].sort());
   for (const [name, whole] of Object.entries(files)) {
     // the geometry inside a diagram (`<svg>`) is its own drawing, scaled by the frame around it; only the page around it must not have a fixed width.
-    // A script may hold the text of that same drawing (a diagram that redraws itself), so it is set aside the same way.
-    const html = whole.replace(/<svg[\s\S]*?<\/svg>/g, "<svg/>").replace(/<script>[\s\S]*?<\/script>/g, "<script/>");
+    // A script may hold the code that draws it again, whose template writes `width="${...}"` on svg parts; only those are set aside, so the rest of a script is still checked.
+    const html = whole.replace(/<svg[\s\S]*?<\/svg>/g, "<svg/>").replace(/<script>[\s\S]*?<\/script>/g, (script) => script.replace(/\swidth="\$\{[^}]*\}"/g, ""));
     assert.match(html, /^<!doctype html>/, name);
     assert.match(html, /name="viewport"/, name);
     assert.match(html, /color-scheme:light dark/, name);
@@ -404,8 +407,52 @@ test("the order of the boxes is searched once and does not depend on what is fol
   const { files, cleanup } = buildTo(example);
   try {
     const page = files["entity.html"] ?? "";
-    const order = /order = (\[[^\]]*\])/.exec(page)?.[1] ?? "";
-    assert.equal(JSON.parse(order).length, [...page.matchAll(/<section class="ent"/g)].length);
+    const order: string[] = JSON.parse(/order = (\[[^\]]*\])/.exec(page)?.[1] ?? "[]");
+    const names = [...page.matchAll(/<section class="ent" id="(\w+)"/g)].map((m) => m[1] as string);
+    assert.deepEqual([...order].sort(), [...names].sort(), "the order names every entity once");
+    assert.ok(names.length >= 7);
+  } finally {
+    cleanup();
+  }
+});
+
+/** The order the boxes would have with no search: each layer in the order the files are read. */
+function readingOrder(facts: Facts): string[] {
+  const { colOf, columns } = layersOf(facts.diagram, facts.relations);
+  const layers: string[][] = Array.from({ length: columns }, () => []);
+  for (const e of facts.diagram) layers[colOf(e.name)]?.push(e.name);
+  return layers.flat();
+}
+
+test("the order of the boxes needs fewer bridges than the order the files are read in", () => {
+  const facts = factsOf(readApp(example));
+  const found = orderOf(facts.diagram, facts.relations);
+  const read = readingOrder(facts);
+  assert.deepEqual([...found].sort(), [...read].sort());
+  assert.ok(bridges(facts, read) > 0, "the example has bridges to save");
+  assert.ok(bridges(facts, found) < bridges(facts, read), `searched ${bridges(facts, found)} bridges, reading order ${bridges(facts, read)}`);
+});
+
+test("a small made-up model: the searched order has the fewest bridges, and the reading order has more", () => {
+  // A, B, C each refer to one of Z, Y, X, declared in the opposite order: read as written, every wire crosses the others
+  const box = (name: string, to: string[]) => ({ name, title: name, fields: to.map((t) => ({ name: `${t.toLowerCase()}Id`, type: "string", optional: false, ref: true })) });
+  const diagram = [box("A", ["X"]), box("B", ["Y"]), box("C", ["Z"]), box("Z", []), box("Y", []), box("X", [])];
+  const relations = [{ from: "A", to: "X", field: "xId" }, { from: "B", to: "Y", field: "yId" }, { from: "C", to: "Z", field: "zId" }];
+  const facts: Facts = { entities: [], relations, valueTypes: new Map(), diagram };
+  const read = readingOrder(facts);
+  assert.deepEqual(read, ["A", "B", "C", "Z", "Y", "X"]);
+  const found = orderOf(diagram, relations);
+  const perms = (l: string[]): string[][] => (l.length < 2 ? [l] : l.flatMap((x, i) => perms([...l.slice(0, i), ...l.slice(i + 1)]).map((p) => [x, ...p])));
+  const best = Math.min(...perms(["A", "B", "C"]).flatMap((l) => perms(["X", "Y", "Z"]).map((r) => bridges(facts, [...l, ...r]))));
+  assert.ok(bridges(facts, read) > best, "the reading order is worse than the best");
+  assert.equal(bridges(facts, found), best);
+});
+
+test("assertFrame still refuses a fixed width in a script outside the drawing code", () => {
+  const { files, cleanup } = buildTo(example);
+  try {
+    assertFrame(files, STATE_PAGES);
+    assert.throws(() => assertFrame({ ...files, "index.html": (files["index.html"] ?? "").replace("</body>", `<script>const d = '<div width="300">';</script></body>`) }, STATE_PAGES), (e: Error) => e.message === "index.html");
   } finally {
     cleanup();
   }

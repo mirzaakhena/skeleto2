@@ -72,6 +72,7 @@ Aturan di [docs/konsep/use-case.md](docs/konsep/use-case.md).
 | UC-19 | Use case berisiko punya tes perpindahan; yang lain cukup dibaca reviewer | Wajib | Reviewer: use case yang menyentuh uang, saldo, pembayaran, atau pembatalan punya tes perpindahan |
 | UC-20 | Langkah bisnis di dalam use case dijelaskan dengan `// Step: <kata-kata>`, tepat di atas pernyataannya | Wajib | Mesin: explorer `check`, error kalau `// Step:` tidak tepat di atas pernyataan use case (tiket 261201211202) |
 | UC-21 | Request dan Response hanya memuat data murni: teks, angka, boolean, daftar, objek sederhana, dan nilai bernama; tanggal ditulis teks berformat ISO | Wajib | Mesin: explorer `check`, error kalau Request atau Response memuat entity, gateway, `Date`, `Map`, `Set`, kelas, atau fungsi (tiket 261201203304) |
+| UC-22 | Use case berisiko ditandai `"risk": true`, dan tes perpindahannya memakai pembantu tes explorer | Wajib | Mesin: explorer `check`, error kalau `risk` bukan `true` atau `false`; `build` menandai use case berisiko tanpa hasil tes yang lolos (tiket 261201203301) |
 
 ## Gateway
 

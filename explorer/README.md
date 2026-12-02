@@ -44,7 +44,7 @@ Known keys; any other key is an error:
 
 | Marker | Keys |
 | --- | --- |
-| `@UseCase` | `actor`, `transitions` (each: `state`, `from`, `to`, `main`, `when`) |
+| `@UseCase` | `actor`, `transitions` (each: `state`, `from`, `to`, `main`, `when`), `risk` (`true` or `false`; anything else is an error) |
 | `@Gateway` | `system` |
 | `@Entity` | `invariants` |
 | `@State` | `entity`, `timed` (each: `from`, `to`, `when`), `phases` (each: `title`, `members`), `derivedFrom` (`state`, `map`) |
@@ -59,13 +59,43 @@ Queue (`queue.ts`): after the findings `check` prints how many assumptions, reco
 
 The warnings and the exit code: `check` exits 1 when there is an error, and 0 with only warnings.
 
+## Transition tests (UC-19, UC-22)
+
+A use case that touches money, a balance, a payment or a cancellation is marked `"risk": true` in its `@UseCase` JSON, and needs a test that proves its marker. The package exports a test helper
+as the subpath `skeleto-explorer/transition` (TypeScript, `src/transition.ts`):
+
+```
+await assertTransition({ root, useCase: "implPayFine", name: "an unpaid fine", state: "FineStatus", observe, act });
+```
+
+- `root` is the directory of the application code (the one `check` and `build` read); `useCase` is the function name; `state` is the union that moves, and may be a derived state.
+- `observe` reads the current value of that state from the in-memory gateways the test set up (`undefined` when the thing does not exist yet); `act` runs the use case. The helper observes, acts, observes again, and asserts that the move is one the marker writes: `before` is in `from` (a missing `from` is a birth), `after` is `to`. A use case that changes nothing is `from` equal to `to`.
+- A derived state is checked through the transitions written on its source: `from` and `to` go through the `derivedFrom` map.
+- Every transition of the marker needs at least one passing case. The cases of one use case run in one test file; a second test file for the same use case would overwrite the first.
+
+Where the result goes, without configuration: `<root>/../.skeleto/transitions/<useCase>.json`, next to the directory read and outside it (it is git-ignored). Its shape:
+
+```
+{ "useCase": "implPayFine",
+  "transitions": <the `transitions` of the marker the tests read>,
+  "cases": [ { "name": "...", "state": "FineStatus", "before": "Unpaid", "after": "Paid", "passed": true, "entry": 0, "message"?: "..." } ] }
+```
+
+A failed case is written too (`passed: false`, with `message`) and then thrown. `entry` is the index of the matched transition of the marker.
+
+Order: run the tests first, then `build`. `npm test` removes `.skeleto` before it runs, so a result of a test that no longer exists is never read. `build` marks every risky use case
+without a passing result, on the tab "Risky, not proven" of `queue.html` and in the summary of its card on `index.html`. A use case counts as unproven when there is no result, when its marker changed after the
+test ran (the result holds the `transitions` it read), when a case failed, or when a transition of the marker has no passing case. `check` never reads the result files: it only checks the key `risk`.
+`test/example_transition.test.ts` runs `ReturnBook`, `PayFine` and `CancelReservation` of the example on its own in-memory gateways (the example is still never started as an application); `WaiveFine` is marked
+risky on purpose and has no test, so the viewer shows both kinds.
+
 ## The viewer (`build`)
 
 `build <dir> <out>` reads the code of `dir` and writes static HTML pages into `out`; it never starts the application. Code is in `src/build.ts` (the list of views) and
 `src/view/` (`page.ts` shell and links, `style.ts` colours, top bar, tabs, pan and zoom frame, `index.ts`, `queue.ts`). A view is `{ key, cards, pages }`; a ticket that adds a view appends it to `VIEWS` in `build.ts`.
 
 - `index.html`: a card for every view, and the use cases by actor (a use case links to `sequence.html#<name>` only when that view is built).
-- `queue.html`: tabs for open gaps, assumptions, recommendations, planned skeletons, shortcuts and decisions, each with where it sits and who refers to it. A decision shows its origin, question and answer.
+- `queue.html`: tabs for open gaps, assumptions, recommendations, planned skeletons, shortcuts, decisions and the risky use cases that no passing transition test proves, each with where it sits and who refers to it. A decision shows its origin, question and answer.
 - `entity.html`: one diagram of every entity (boxes with their fields, a wire from each `@Ref` row to the entity it points at, boxes can be folded) and one card at a time: fields, value types with their values, rules it keeps, states it owns, and who refers to it. `src/view/entity.ts` searches the order of the boxes; `entity-diagram.ts` and `wires.ts` are also put inside the page as text (`inline.ts`) so that folding redraws with the same code.
 - Every page has the same top bar, which links to all pages and marks the open one. A `(:<id>)` in a comment becomes a link to its marker on `queue.html`; an id nobody wrote stays plain text.
 - Light and dark colours follow the reader's own setting; no external address, no fixed width.

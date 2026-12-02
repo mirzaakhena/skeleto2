@@ -10,7 +10,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test test/*.test.ts",
+    "test": "rm -rf .skeleto && tsx --test test/*.test.ts",
     "build": "rm -rf dist && tsc -p tsconfig.build.json"
   },
   "dependencies": {
@@ -18,5 +18,8 @@
   },
   "files": [
     "dist"
-  ]
+  ],
+  "exports": {
+    "./transition": "./src/transition.ts"
+  }
 }

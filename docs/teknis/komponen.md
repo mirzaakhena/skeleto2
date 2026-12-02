@@ -179,7 +179,7 @@ Judul tidak butuh label di JSON atau kamus tersendiri: kode yang sama dibaca man
 
 ### KOM-14. Data penanda utama kosong atau satu objek JSON, dan setiap kuncinya dikenal
 
-`@Config` dan `@Wrapper` tidak punya data. `@UseCase` dan `@Gateway` punya data kosong atau satu objek JSON (`{}` juga sah): `{"actor", "transitions"}` untuk use case (UC-17, UC-18) dan `{"system"}` untuk gateway (GW-16). Skeleto hanya memeriksa bentuk objeknya saat startup; arti kuncinya dibaca explorer, yang melaporkan kunci yang tidak dikenal, termasuk sisa `{"readTypeArguments": true}` dari versi lama. Data yang bukan objek JSON (teks, daftar, bilangan, `null`) menghentikan startup. Penanda tambahan (KOM-10) tidak diatur di sini.
+`@Config` dan `@Wrapper` tidak punya data. `@UseCase` dan `@Gateway` punya data kosong atau satu objek JSON (`{}` juga sah): `{"actor", "transitions", "risk"}` untuk use case (UC-17, UC-18, UC-22) dan `{"system"}` untuk gateway (GW-16). Skeleto hanya memeriksa bentuk objeknya saat startup; arti kuncinya dibaca explorer, yang melaporkan kunci yang tidak dikenal, termasuk sisa `{"readTypeArguments": true}` dari versi lama. Data yang bukan objek JSON (teks, daftar, bilangan, `null`) menghentikan startup. Penanda tambahan (KOM-10) tidak diatur di sini.
 
 Kunci yang salah eja dalam objek JSON valid tidak terlihat oleh Skeleto, dan tanpa pemeriksaan kunci aktor atau transisi yang salah tulis diam-diam hilang dari gambaran aplikasi.
 

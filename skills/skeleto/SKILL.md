@@ -50,7 +50,7 @@ Ringkasan ini hanya pengingat dan penunjuk; aturannya, alasannya, dan contohnya 
 
 - **Skeleto dimulai dari entity dan use case.** Cerita pengguna, klasifikasi area, dan prototipe ada di luar Skeleto dan hanya dikenai batasan minimal (DEV-16); entity dan use case disimpulkan agent dari kode prototipe dan diputuskan pemilik. Kontrak API (batas HTTP, dari prototipe) dan kontrak use case (Request dan Response) dua hal berbeda (DEV-17).
 - **Pemilik yang memutuskan.** Agent mengusulkan; klasifikasi area dan istilah baru berlaku setelah pemilik menerimanya, dan keputusannya dicatat di berkas, bukan di percakapan (DEV-4, DEV-5, DEV-9).
-- **Urutan kerja:** wawancara dari cerita pengguna (DEV-1, DEV-2), klasifikasi area (DEV-3), draft plaintext (DEV-15), prototipe di luar Skeleto dengan batasan minimal (DEV-16, DEV-17, DEV-21), titik jenuh (DEV-18), kerangka kode berdokumentasi inline (DEV-19, DEV-14), lalu draft diarsipkan (DEV-20). **Belum ada kode** sebelum titik jenuh (DEV-11).
+- **Urutan kerja:** wawancara dari cerita pengguna (DEV-1, DEV-2), klasifikasi area (DEV-3), draft plaintext (DEV-15), prototipe di luar Skeleto dengan batasan minimal (DEV-16, DEV-17), titik jenuh (DEV-18), kerangka kode berdokumentasi inline (DEV-19, DEV-14), lalu draft diarsipkan (DEV-20). **Belum ada kode** sebelum titik jenuh (DEV-11).
 - **Core lebih dulu, satu use case setiap kali** (DEV-7, DEV-13). Area lain hanya sejauh dibutuhkan utang Core yang tercatat (DEV-12).
 - **Berkas di repo aplikasi**, dengan nama dan letak tetap: `docs/AREAS.md`, `docs/GLOSSARY.md`, `docs/arsip/` (draft).
 

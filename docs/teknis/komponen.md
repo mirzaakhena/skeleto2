@@ -171,16 +171,29 @@ Berkas tes bernama `*.test.ts` sudah dikecualikan oleh `DEFAULT_EXCLUDE`. Folder
 
 Skeleto mengimpor setiap berkas yang dipindainya. Berkas tes yang diimpor saat startup akan menjalankan tesnya di dalam aplikasi, dan fungsi berpenanda di fake atau kode hasil generator akan menjadi komponen atau bentrok nama dengan yang asli.
 
+### KOM-13. Judul tampilan adalah baris pertama JSDoc, dan penjelasan menyusul sesudah satu baris kosong
+
+Berlaku untuk entity, anggota union keadaan, tipe nilai, use case, dan gateway (keputusan pemilik, 2026-12-01). Baris pertama JSDoc adalah judul: tanpa titik di akhir, paling banyak sekitar 40 karakter, dan satu baris. Penjelasan ditulis sesudah satu baris kosong, dan komentar satu baris berarti hanya judul. Judul boleh berbahasa Indonesia bisnis walaupun identifier berbahasa Inggris. Judul wajib untuk keempat jenis itu dan tipe nilai; untuk field hanya dianjurkan. Dua anggota satu union keadaan tidak boleh berjudul sama. Penanda tetap ditulis sesudah deskripsi (KOM-9).
+
+Judul tidak butuh label di JSON atau kamus tersendiri: kode yang sama dibaca manusia dan alat, sehingga judul tidak bisa basi sendiri.
+
+### KOM-14. Data penanda utama kosong atau satu objek JSON, dan setiap kuncinya dikenal
+
+`@Config` dan `@Wrapper` tidak punya data. `@UseCase` dan `@Gateway` punya data kosong atau satu objek JSON (`{}` juga sah): `{"actor", "transitions"}` untuk use case (UC-17, UC-18) dan `{"system"}` untuk gateway (GW-16). Skeleto hanya memeriksa bentuk objeknya saat startup; arti kuncinya dibaca explorer, yang melaporkan kunci yang tidak dikenal, termasuk sisa `{"readTypeArguments": true}` dari versi lama. Data yang bukan objek JSON (teks, daftar, bilangan, `null`) menghentikan startup. Penanda tambahan (KOM-10) tidak diatur di sini.
+
+Kunci yang salah eja dalam objek JSON valid tidak terlihat oleh Skeleto, dan tanpa pemeriksaan kunci aktor atau transisi yang salah tulis diam-diam hilang dari gambaran aplikasi.
+
 ## Yang boleh diandalkan alat di luar aplikasi
 
-Alat yang membaca atau memeriksa aplikasi dari luar (tes celah, penjejak scenario-explorer) boleh mengandalkan hal berikut, setelah `Skeleto.start` dengan `MARKERS` aplikasi:
+Alat yang membaca atau memeriksa aplikasi dari luar (explorer) boleh mengandalkan hal berikut, setelah `Skeleto.start` dengan `MARKERS` aplikasi:
 
 - `getContainer()` mendaftar setiap komponen, dari keempat jenis, dengan namanya.
 - `getMetadata()` sebuah komponen memberi `dependencies` (nama komponen yang dimintanya, menurut urutan parameter) dan `additionalDecorators` (penanda tambahan beserta datanya).
+- `mainDecorator.data` sebuah use case atau gateway memberi objek JSON penandanya (KOM-14), kalau ada.
 - Nama komponen adalah nama tipenya, sehingga alat menemukan tipe sebuah komponen dari namanya.
 - Use case dibedakan dari gateway lewat nama penanda utamanya (`mainDecorator.name`), dan wrapper dinamai menurut penanda yang dibacanya.
 - Alat yang mengamati sebuah jalan menemukan pengamatnya di `ctx.data.gatewayObserver`, kalau aplikasi punya wrapper pengamat gateway ([wrapper.md](wrapper.md), WRP-6).
 
-Alat tidak mengambil apa pun selain itu dari aplikasi, dan container dibaca sekali, saat alat itu mulai (CTL-5). Tes celah di `REVIEW_CHECKLIST.md` adalah alat seperti itu.
+Alat tidak mengambil apa pun selain itu dari aplikasi, dan container dibaca sekali, saat alat itu mulai (CTL-5).
 
 > **Akan diteliti (arahan pemilik, 2026-11-22).** Skeleto berperan sebagai *penyedia informasi*: yang hanya dibutuhkan penjejak tidak dibuat di Skeleto, tetapi yang bermanfaat umum boleh diformalkan. Penjejak scenario-explorer ternyata mengandalkan lebih dari daftar di atas: `ctx.data.transaction` dan `ctx.data.afterCommit` dari wrapper transaksi, bentuk `BusinessError` (`name`, `kind`, `gap`), pola teks penanda utang, dan alias `type X = ActionHandler<Input, Output>` yang dibaca isinya. Kontrak itu sekarang tersebar dan sebagian tidak tertulis di sisi Skeleto. Mana yang diformalkan belum diputuskan (`TEMUAN.md`, temuan 14).

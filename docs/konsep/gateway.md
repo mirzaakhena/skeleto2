@@ -216,6 +216,12 @@ Gateway hanya bergantung pada config: tidak pada gateway lain dan tidak pada use
 
 Skeleto menolak pelanggaran ini saat startup, sebelum berkas aplikasi diimpor.
 
+### GW-16. Gateway menyatakan sistem luar yang dijangkaunya, dengan `@Gateway {"system": "..."}`
+
+Data `@Gateway` adalah satu objek JSON, dan `system` adalah nama sistem di luar proses yang dijangkau gateway itu, dengan kata-kata bisnis atau nama sistemnya (misalnya "Penyimpanan gudang" atau "Pengirim notifikasi"). Gateway dummy (GW-14) menyebut sistem yang digantikannya. Nama yang sama dipakai untuk sistem yang sama di semua gateway.
+
+Gambaran sistem luar yang disentuh aplikasi, dan use case mana yang menyentuhnya, dibaca dari penanda ini. Tanpanya, pembaca harus membuka setiap implementasi untuk tahu ke mana gateway itu pergi.
+
 ## Aturan opsional
 
 ### GW-13. Pembaruan atomik atau optimisasi yang memindahkan aturan bisnis ke penyimpanan hanya boleh dengan alasan tertulis

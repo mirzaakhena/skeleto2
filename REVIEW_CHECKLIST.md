@@ -4,8 +4,8 @@ Setiap aturan di [docs/](docs/README.md), dalam satu daftar, untuk siapa pun yan
 
 ## Cara mereview
 
-- Aturan **Mesin** diperiksa Skeleto saat startup dan oleh [tes celah](#tes-celah) di bawah. Nyalakan aplikasi dan jalankan tesnya; reviewer tidak memeriksanya dengan membaca.
-- Aturan **Reviewer** diperiksa dengan membaca perubahan, atau, untuk aturan proses, berkas di repo. Skeleto tidak memeriksa satu pun darinya.
+- Aturan **Mesin** diperiksa Skeleto saat startup dan oleh tes yang dijalankan aplikasi. Nyalakan aplikasi dan jalankan tesnya; reviewer tidak memeriksanya dengan membaca.
+- Aturan **Reviewer** diperiksa dengan membaca perubahan, atau, untuk aturan proses, berkas di repo. Skeleto tidak memeriksa satu pun darinya. Aturan penanda, id, rujukan, judul, dan `Step` bisa dijaga mesin oleh perintah `check` di explorer; barisnya menyebut tiket pemeriksaannya, dan selama pemeriksaan itu belum ada, reviewer yang memeriksanya.
 - Aturan **Proses** diperiksa bersama pemilik, bukan di kode: repo tidak memperlihatkannya, jadi reviewer tidak mencarinya di sana.
 - Perubahan yang melanggar aturan **Wajib** selalu mendapat temuan.
 - Perubahan yang menyimpang dari aturan **Opsional** mendapat temuan hanya kalau tidak menuliskan alasannya di komentar.
@@ -37,6 +37,12 @@ Aturan di [docs/konsep/entity.md](docs/konsep/entity.md).
 | ENT-6 | Keadaan yang bergantung pada waktu diturunkan dari keadaan tersimpan, waktunya, dan waktu sekarang; tidak ada penjadwal yang mengubah keadaan tersimpan | Wajib | Reviewer |
 | ENT-7 | Status turunan tidak pernah disimpan: simpan hasil aksi terakhir dan waktunya, lalu hitung status efektifnya dengan fungsi entity | Wajib | Reviewer |
 | ENT-8 | Tes entity membandingkan objek utuh, bukan field yang dipilih | Wajib | Reviewer |
+| ENT-10 | Entity ditandai `@Entity`, dan invariant-nya ditulis di entity yang menjaganya | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211201) |
+| ENT-11 | Keadaan sebuah entity ditulis sebagai union bernama yang ditandai `@State` | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211201) |
+| ENT-12 | Keadaan dikelompokkan dengan `phases`, yang berjudul, dan setiap anggotanya masuk tepat satu fase | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211201) |
+| ENT-13 | Keadaan yang bisa dihitung dari keadaan lain ditulis dengan `derivedFrom`, dan tidak ditulis ulang oleh use case | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211201) |
+| ENT-14 | Relasi antar entity ditulis `@Ref {"entity": "<Entity>"}` di field id | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211201) |
+| ENT-15 | Gabungan nilai literal tidak ditulis langsung sebagai tipe field: beri nama sebagai tipe nilai | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211202) |
 | ENT-9 | Biarkan penyimpanan ikut menjaga invariant terpenting | Opsional | Reviewer |
 
 ## Use case
@@ -61,6 +67,10 @@ Aturan di [docs/konsep/use-case.md](docs/konsep/use-case.md).
 | UC-13 | Use case dites dengan memanggil fungsi `impl`-nya bersama fake buatan tangan yang bertipe kontrak gateway, tanpa menyalakan Skeleto dan tanpa pustaka mock | Wajib | Reviewer |
 | UC-14 | Fake menetapkan setiap nilai tak terduga | Wajib | Reviewer |
 | UC-15 | Setiap use case bisa dijalankan sendirian | Wajib | Reviewer |
+| UC-17 | Setiap use case menyatakan satu aktor, dengan `@UseCase {"actor": "..."}` | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211201) |
+| UC-18 | Use case yang mengubah keadaan menulis transisinya di `transitions`, dan tidak menulis keadaan turunan | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211201) |
+| UC-19 | Use case berisiko punya tes perpindahan; yang lain cukup dibaca reviewer | Wajib | Reviewer: use case yang menyentuh uang, saldo, pembayaran, atau pembatalan punya tes perpindahan |
+| UC-20 | Langkah bisnis di dalam use case dijelaskan dengan `// Step: <kata-kata>`, tepat di atas pernyataannya | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211202) |
 
 ## Gateway
 
@@ -80,6 +90,7 @@ Aturan di [docs/konsep/gateway.md](docs/konsep/gateway.md).
 | GW-10 | Bentuk setiap efek dipilih menurut boleh tidaknya ia hilang: setelah commit kalau boleh, outbox kalau tidak boleh | Wajib | Reviewer |
 | GW-11 | Penerima pesan yang dikirim lewat outbox tahan terhadap duplikat | Wajib | Reviewer |
 | GW-12 | Gateway hanya bergantung pada config | Wajib | Mesin: Skeleto, saat startup |
+| GW-16 | Gateway menyatakan sistem luar yang dijangkaunya, dengan `@Gateway {"system": "..."}` | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211201) |
 | GW-13 | Pembaruan atomik atau optimisasi yang memindahkan aturan bisnis ke penyimpanan hanya boleh dengan alasan tertulis | Opsional | Reviewer |
 | GW-14 | Selama pengembangan, gateway boleh berupa dummy, di memori atau hardcode, di balik kontrak yang sama dengan yang asli | Opsional | Reviewer |
 | GW-15 | Gateway untuk menyisipkan, menyimpan, mencari satu, dan mencari banyak memakai bentuk standar | Opsional | Reviewer |
@@ -115,6 +126,8 @@ Aturan di [docs/teknis/komponen.md](docs/teknis/komponen.md).
 | KOM-10 | Penanda yang sah disimpan di satu konstanta yang diekspor, dan selalu diberikan ke `Skeleto.start` | Wajib | Reviewer |
 | KOM-11 | Satu tes integrasi menyalakan Skeleto dan membuktikan aplikasinya bisa menyala | Wajib | Reviewer |
 | KOM-12 | Berkas tes dan berkas hasil generator dikecualikan dari pemindaian | Wajib | Reviewer |
+| KOM-13 | Judul tampilan adalah baris pertama JSDoc, dan penjelasan menyusul sesudah satu baris kosong | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211202) |
+| KOM-14 | Data penanda utama kosong atau satu objek JSON, dan setiap kuncinya dikenal | Wajib | Reviewer: Skeleto menolak data yang bukan objek JSON saat startup; kunci dibaca explorer `check` (tiket 261201211201) |
 
 ## Action
 
@@ -164,11 +177,11 @@ Aturan di [docs/proses/pengembangan.md](docs/proses/pengembangan.md).
 | DEV-7 | Rancang hanya area Core lebih dulu: use case-nya, entity dasarnya, dan alurnya | Wajib | Proses |
 | DEV-8 | Kebutuhan Core dari area lain ditangani dengan salah satu dari tiga cara, dan setiap cara dicatat | Wajib | Proses |
 | DEV-9 | Rancangan Core hidup di kode, bukan di dokumen | Wajib | Reviewer: tidak ada dokumen yang mendaftar use case, entity, gateway, stub, anggapan, atau penyederhanaan |
-| DEV-10 | Tulis alur setiap proses bisnis sebagai satu peta skenario di `docs/scenarios/<process>.json` | Wajib | Reviewer: satu berkas untuk setiap proses bisnis, masing-masing dengan array `gaps` berisi `{id, question}` yang id-nya `<process>-<n>` saat dibuat, tidak berubah sesudahnya, dan unik di semua peta (tidak harus bernama sesuai berkasnya sekarang); nama berkas boleh berawalan `NN-` |
+| DEV-10 | Kondisi yang belum dijawab pemilik ditulis sebagai celah di kode, bukan dikarang sebagai cabang | Wajib | Reviewer: tidak ada berkas peta atau daftar celah di luar kode, dan setiap kondisi yang hanya diduga ada sebagai penanda `TechDebt` |
 | DEV-11 | Tulis kode hanya setelah titik jenuh, dan tulis Core lebih dulu, sampai tuntas, sebelum lapis lain | Wajib | Proses |
 | DEV-12 | Bangun area Supporting dan Generic hanya sejauh yang dibutuhkan utang Core yang tercatat | Wajib | Proses |
 | DEV-13 | Di dalam satu area, kerja berputar satu use case setiap kali, dan satu area dikerjakan satu sesi AI | Wajib | Proses |
-| DEV-14 | Kerangka Core dan Core selesai | Wajib | Reviewer: setiap celah di peta punya penanda di kode atau field `decision`, dan setiap cabang punya tes |
+| DEV-14 | Kerangka Core dan Core selesai | Wajib | Reviewer: setiap celah punya penanda `TechDebt` atau sudah menjadi `Decision` di kode, dan setiap cabang punya tes |
 | DEV-15 | Hasil wawancara dan klasifikasi ditulis sebagai draft plaintext | Wajib | Proses |
 | DEV-16 | Mockup dibuat dengan repository dummy, dan hidup di repo aplikasi sejak hari pertama | Wajib | Reviewer: repository dummy dan repository API adalah dua implementasi satu antarmuka, satu metode satu use case, dan mockup tidak ada di `docs/arsip/` |
 | DEV-17 | Contract type dipakai bersama backend dan frontend lewat `import type` | Wajib | Reviewer: Request dan Response ditulis di berkas use case backend, dan frontend mengimpornya dengan `import type` tanpa menarik entity atau gateway |
@@ -182,57 +195,12 @@ Aturan di [docs/proses/utang-teknis.md](docs/proses/utang-teknis.md).
 
 | Aturan | Isinya | Tingkat | Diperiksa oleh |
 | --- | --- | --- | --- |
-| UTG-1 | Utang ditandai di kode, di baris tepat di atas yang bersangkutan, dengan salah satu dari tiga bentuk tetap, dan tidak ada penanda yang merujuk nomor tiket | Wajib | Reviewer: setiap penanda berbentuk salah satu dari tiga bentuk tetap, dan tidak ada yang menyebut tiket |
-| UTG-2 | Cabang tempat celah tercapai menolak dengan `tech_debt` yang membawa id celahnya | Wajib | Reviewer |
-| UTG-3 | Tes gagal kalau celah di peta tidak punya penanda maupun keputusan tercatat, atau kalau penanda menyebut celah yang tidak ada di peta mana pun | Wajib | Mesin: tes celah |
+| UTG-1 | Utang ditandai di kode, di baris tepat di atas yang bersangkutan, dengan salah satu dari tiga bentuk tetap, dan tidak ada penanda yang merujuk nomor tiket | Wajib | Reviewer: setiap penanda berbentuk salah satu dari tiga bentuk tetap (celah memakai id 12 digit), dan tidak ada yang menyebut tiket |
+| UTG-2 | Cabang tempat celah tercapai menolak dengan `tech_debt` yang membawa id celahnya | Wajib | Reviewer: `gap` berisi id 12 digit celahnya |
+| UTG-3 | Setiap id celah, keputusan, asumsi, dan rekomendasi unik, dan setiap rujukan `(<id>)` menunjuk id yang ada | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211202) |
 | UTG-4 | Kode usang dihapus dalam perubahan yang menggantikannya, bersama penandanya | Wajib | Reviewer: tidak ada kode usang yang tersisa, dan tidak ada penanda yang utangnya sudah lunas |
 | UTG-5 | Kerangka use case boleh ada di area mana pun, asal bertanda `Planned` dan terhitung | Wajib | Reviewer: setiap use case yang hanya melempar "not implemented" bertanda `// TechDebt Planned <layer>: <reason>` |
-
-## Tes celah
-
-Celah di peta skenario (DEV-10) ditutup oleh penanda di kode (UTG-1) atau keputusan yang tercatat (DEV-14). Skeleto tidak tahu apa pun tentang peta atau utang, jadi tes ini hanya membaca berkas: ia tidak menyalakan aplikasi. Salin apa adanya ke akar aplikasi, di samping `main.test.ts` (KOM-11).
-
-Tes ini gagal, dengan menyebut setiap celah atau penanda yang bermasalah:
-
-- kalau celah di peta di `docs/scenarios/` tidak punya penanda `// TechDebt <gap id>: <reason>` di `src/` maupun field `decision` (UTG-3);
-- kalau penanda seperti itu menyebut id yang tidak ada di peta mana pun. Penanda `Planned` dan `Shortcut` bukan tentang celah, dan dibiarkan.
-
-```ts
-// gaps.test.ts
-import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { test } from "node:test";
-
-type Gap = { id: string; decision?: string };
-
-/** Every gap of every map under `docs/scenarios`, indexed names (`03-name.json`) included. An application without one has no gaps. */
-function readGaps(): Gap[] {
-  if (!existsSync("docs/scenarios")) return [];
-  return readdirSync("docs/scenarios")
-    .filter((file) => file.endsWith(".json"))
-    .flatMap((file) => (JSON.parse(readFileSync(`docs/scenarios/${file}`, "utf8")) as { gaps?: Gap[] }).gaps ?? []);
-}
-
-/** The gap ids named by the markers of `src`, each with the file that holds it: `// TechDebt <gap id>: <reason>` (UTG-1). */
-function readMarkedIds(): Map<string, string> {
-  const marked = new Map<string, string>();
-  for (const file of readdirSync("src", { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".ts"))) {
-    for (const [, id] of readFileSync(`src/${file}`, "utf8").matchAll(/^\s*\/\/ TechDebt (?!Planned |Shortcut:)(\S+): /gm)) marked.set(id ?? "", `src/${file}`);
-  }
-  return marked;
-}
-
-test("UTG-3: every gap has a marker or a recorded decision", () => {
-  const marked = readMarkedIds();
-  const open = readGaps().filter((gap) => !marked.has(gap.id) && !gap.decision).map((gap) => gap.id);
-  assert.deepEqual(open, []);
-});
-
-test("UTG-3: every marker names a gap that is on a map", () => {
-  const ids = new Set(readGaps().map((gap) => gap.id));
-  const unknown = [...readMarkedIds()].filter(([id]) => !ids.has(id)).map(([id, file]) => `${id} in ${file}`);
-  assert.deepEqual(unknown, []);
-});
-```
-
-Jalankan dari akar aplikasi, sebagai `tsx --test gaps.test.ts`: path yang dibacanya relatif terhadap folder tempat ia dijalankan.
+| UTG-6 | Celah yang dijawab menjadi `// Decision <id>: <keputusan>` di tempat yang sama, dan tidak dihapus | Wajib | Reviewer: tidak ada celah yang dijawab lalu dihapus atau dibiarkan terbuka |
+| UTG-7 | Asumsi dan rekomendasi ditulis di kode sebagai `// Assumption <id>: ...` dan `// Recommendation <id>: ...` | Wajib | Reviewer: pilihan agent yang menunggu pemilik ada sebagai penanda di tempatnya, bukan di percakapan |
+| UTG-8 | Id berbentuk `YYMMDDHHMM` ditambah dua digit urutan, dan dibuat oleh alat, bukan ditulis tangan | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211202) |
+| UTG-9 | Rujukan antarbagian ditulis `(<id>)` di JSDoc, dalam teks biasa | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211202) |

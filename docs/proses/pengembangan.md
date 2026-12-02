@@ -47,7 +47,7 @@ Kode adalah satu-satunya sumber kebenaran (keputusan pemilik, 2026-12-01): dokum
 | Arsip draft | `docs/AREAS.md`, `docs/GLOSSARY.md`, `docs/arsip/` | DEV-5, DEV-6, DEV-9, DEV-20 |
 | Kode, Core lebih dulu | kode, tes, penanda utang | DEV-7 sampai DEV-14 |
 
-Peta skenario (DEV-10) dan penanda utang ([utang-teknis.md](utang-teknis.md)) tidak diatur ulang oleh alur ini.
+Celah (DEV-10) dan penanda utang ([utang-teknis.md](utang-teknis.md)) tidak diatur ulang oleh alur ini.
 
 Ada tiga kegiatan yang harus dibedakan:
 
@@ -168,30 +168,13 @@ Use case, entity, gateway, stub, anggapan, dan penyederhanaan area Core ditulis 
 
 Daftar yang menyalin kode berbeda dari kode begitu kode berubah pertama kali, dan pembaca tidak bisa tahu yang mana yang benar. Satu sumber, yaitu kode, menghilangkan pertanyaan itu.
 
-### DEV-10. Tulis alur setiap proses bisnis sebagai satu peta skenario di `docs/scenarios/<process>.json`
+### DEV-10. Kondisi yang belum dijawab pemilik ditulis sebagai celah di kode, bukan dikarang sebagai cabang
 
-`<process>` adalah nama proses dalam snake_case, misalnya `stock_transfer`. Berkas petanya adalah `docs/scenarios/<process>.json` (`docs/scenarios/stock_transfer.json`) atau `docs/scenarios/NN-<process>.json` (`docs/scenarios/03-stock_transfer.json`). `NN-`, dua angka dan satu tanda hubung, hanya mengurutkan peta dan bukan bagian dari nama proses: `03-stock_transfer.json` adalah proses `stock_transfer`. Berkas tanpa indeks tetap sah. Peta menggambarkan:
-- **state**-nya, situasi yang bisa dialami proses;
-- **pilihan** setiap aktor di setiap state, dan state yang dituju setiap pilihan;
-- **batas waktu**-nya, apa yang terjadi ketika waktu berlalu dan tidak ada yang bertindak;
-- **celah**-nya, pertanyaan tentang proses yang belum dijawab pemilik, masing-masing dengan id tetap.
+Alur sebuah proses bisnis dibaca dari kode: keadaan dan transisinya (`@State` di [entity.md](../konsep/entity.md), `transitions` di `@UseCase`), langkah di dalam use case (`// Step:` di [use-case.md](../konsep/use-case.md)), dan penolakannya (`BusinessError`). Tidak ada berkas peta di luar kode, dan tidak ada array celah di berkas mana pun (keputusan pemilik, 2026-12-01).
 
-Yang ditetapkan aturan ini hanya celah. Peta punya array `gaps` di tingkat atas, dan setiap celah adalah objek dengan:
-- `id`: `<process>-<n>` saat celah dibuat, dengan `<process>` nama proses peta tempat celah dibuat dan `<n>` sebuah bilangan, misalnya `stock_transfer-3`. Id tidak pernah berubah sesudahnya, juga kalau celahnya pindah ke peta lain; id unik di semua peta aplikasi (tidak harus bernama sesuai berkasnya sekarang) dan tidak pernah dipakai ulang, bahkan setelah celahnya ditutup. Contoh: peta `contract.json` dipecah menjadi `01-pesanan.json` dan `03-terjadwal.json`; celah `contract-11` yang pindah ke `03-terjadwal.json` tetap `contract-11`, sedangkan celah baru di sana bernama `terjadwal-1`. Alasannya, id dirujuk dari catatan keputusan, penanda utang di kode, dan tes celah; id yang berubah memutus semua rujukan itu;
-- `question`: pertanyaan terbukanya, dengan kata-kata glosarium;
-- `decision`: hanya setelah pemilik menjawab, jawabannya beserta tanggal.
+Pertanyaan tentang proses yang belum dijawab pemilik ditulis sebagai celah, di tempat tercapainya: `// TechDebt <id>: <pertanyaan>` dengan id 12 digit dari alat ([utang-teknis.md](utang-teknis.md), UTG-1, UTG-8). Jawabannya menjadi `// Decision <id>: <keputusan>` di tempat yang sama (UTG-6). Agent tidak boleh mengarang aturan bisnis: kondisi yang hanya diduga ditulis sebagai celah, bukan sebagai cabang.
 
-| Field di `gaps` | Nilai |
-| --- | --- |
-| `id` | `stock_transfer-3` |
-| `question` | What happens to a transfer that nobody receives within three days? |
-| `decision` | tidak ada sampai pemilik menjawab |
-
-Cara menulis state, pilihan, dan batas waktu mengikuti skema **scenario-explorer** (repo `~/Workspace/scenario-explorer`), alat untuk menulis, menjelajah, dan memeriksa peta. Aturan ini tidak menetapkannya sendiri. Id celah ditetapkan di sini karena pemeriksaan berikutnya, dan penanda utang di kode, harus menemukannya di satu tempat: array `gaps` sebuah berkas di bawah `docs/scenarios/`, berindeks atau tidak.
-
-Agent tidak boleh mengarang aturan bisnis. Kondisi yang hanya diduga ditulis sebagai celah, bukan sebagai cabang.
-
-Alur yang ditulis sebagai prosa menyembunyikan lubangnya: state tanpa jalan keluar, pilihan tanpa aturan, penantian tanpa batas. Menulis setiap state, pilihan, dan batas secara terpisah membuat yang hilang terlihat, dan id yang tidak pernah berubah membuat kode dan review bisa menunjuk ke celah itu dengan tepat.
+Alur yang ditulis sebagai prosa di dokumen menyembunyikan lubangnya dan berbeda dari kode begitu kode berubah. Celah di tempatnya terlihat oleh pembaca kode, terhitung oleh alat, dan tidak bisa basi tanpa kodenya ikut berubah.
 
 ### DEV-11. Tulis kode hanya setelah titik jenuh, dan tulis Core lebih dulu, sampai tuntas, sebelum lapis lain
 
@@ -228,14 +211,14 @@ Ada dua tingkat (keputusan pemilik, 2026-11-22).
 **Kerangka Core berjalan** ketika alur aplikasi, state utama, dan peran pengguna yang terlibat sudah ada di kode, skenario positif berjalan, dan beberapa contoh skenario negatif juga berjalan. Pada tingkat ini aplikasi sudah punya kerangka dasarnya.
 
 **Core selesai** ketika tujuan utama aplikasi tercapai, yaitu ketika keduanya terpenuhi:
-- setiap langkah jalur utama dan setiap cabang di peta skenarionya punya tes;
-- setiap celah di peta itu punya penanda di use case yang bersangkutan, atau keputusan pemilik yang tercatat (field `decision` di celah itu).
+- setiap langkah jalur utama dan setiap cabang use case Core punya tes;
+- setiap celah punya penanda `TechDebt` di use case yang bersangkutan, atau sudah dijawab dan menjadi `Decision` di tempat yang sama (UTG-6).
 
 Apakah gateway-nya sudah asli bukan bagian dari syarat ini: selama pengembangan, gateway boleh tetap dummy di memori. Dummy yang menggantikan lapis berikutnya adalah utang Planned dan diberi penanda. Dummy yang hanya ada supaya Core bisa dikembangkan dan dites tidak diberi penanda.
 
-"Selesai" harus bisa diperiksa reviewer terhadap berkas. Peta dengan tes untuk setiap cabangnya menunjukkan alurnya berjalan, dan penanda atau keputusan untuk setiap celah menunjukkan setiap pertanyaan terbuka sudah dibiarkan sebagai utang yang terlihat atau sudah dijawab. Mensyaratkan gateway asli akan menghentikan Core pada lapis yang justru dibangun setelahnya.
+"Selesai" harus bisa diperiksa reviewer terhadap berkas. Tes untuk setiap cabang menunjukkan alurnya berjalan, dan penanda atau keputusan untuk setiap celah menunjukkan setiap pertanyaan terbuka sudah dibiarkan sebagai utang yang terlihat atau sudah dijawab. Mensyaratkan gateway asli akan menghentikan Core pada lapis yang justru dibangun setelahnya.
 
-Penjejak use case di scenario-explorer membantu membuktikannya: ia menjalankan pilihan peta yang bertautan ke use case dan menghitung mana yang jalan, mana yang tidak cocok, dan celah mana yang sudah punya penanda.
+Explorer membantu membuktikannya: `check` menghitung celah yang masih terbuka dan kerangka `Planned`, dan melaporkan keadaan yang tidak pernah dicapai.
 
 ### DEV-15. Hasil wawancara dan klasifikasi ditulis sebagai draft plaintext
 
@@ -290,7 +273,7 @@ Sebagian besar proses ini disepakati di percakapan dan tidak terlihat di repo. Y
 - `docs/GLOSSARY.md` hanya memuat arti bisnis istilah yang tidak jelas dari kode, dan tidak ada dokumen yang mendaftar use case, entity, gateway, stub, atau anggapan (DEV-6, DEV-9);
 - mockup ada di repo aplikasi dengan repository dummy dan repository API sebagai dua implementasi satu antarmuka, satu metode satu use case, dan frontend mengimpor Request dan Response dengan `import type` (DEV-16, DEV-17);
 - draft ada di `docs/arsip/`, tidak berdampingan dengan kode di luar arsip (DEV-20);
-- setiap proses bisnis punya berkas di `docs/scenarios/`, masing-masing dengan array `gaps` yang id-nya berbentuk `<process>-<n>` saat dibuat, tetap seumur hidupnya, dan unik di semua berkas (DEV-10);
-- syarat Core selesai (DEV-14), dan aturan utang di [utang-teknis.md](utang-teknis.md): setiap celah punya penanda atau keputusan, tidak ada penanda untuk celah yang tidak ada, tidak ada kode usang, dan setiap kerangka use case bertanda `Planned`.
+- tidak ada berkas peta atau daftar celah di luar kode, dan setiap kondisi yang hanya diduga ditulis sebagai celah di kodenya (DEV-10);
+- syarat Core selesai (DEV-14), dan aturan utang di [utang-teknis.md](utang-teknis.md): id 12 digit yang unik, rujukan yang menunjuk id yang ada, celah yang dijawab menjadi keputusan di tempatnya, tidak ada kode usang, dan setiap kerangka use case bertanda `Planned`.
 
 Aturan lainnya diperiksa bersama pemilik, bukan di kode: wawancara, draft, klasifikasi sebagai keputusan pemilik, titik jenuh, penanganan kebutuhan Core, urutan kerja termasuk urutan lapisnya (DEV-12), dan satu area satu sesi AI (DEV-13).

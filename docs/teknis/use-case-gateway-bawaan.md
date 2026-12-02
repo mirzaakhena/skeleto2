@@ -17,6 +17,16 @@
  */
 ```
 
+## Data penanda
+
+| Penanda | Data yang sah | Artinya |
+| --- | --- | --- |
+| `@UseCase` | kosong, atau satu objek JSON | `{"actor", "transitions"}`: satu aktor (UC-17) dan transisi keadaan (UC-18) |
+| `@Gateway` | kosong, atau satu objek JSON | `{"system"}`: sistem luar yang dijangkau (GW-16) |
+| `@Config`, `@Wrapper` | tidak ada | |
+
+Skeleto hanya memeriksa bentuk objeknya dan menyimpannya di `mainDecorator.data`; arti kunci di dalamnya dibaca dan diperiksa explorer (KOM-14). Data lain, termasuk data apa pun pada `@Config` dan `@Wrapper`, menghentikan startup.
+
 ## Kenapa ada
 
 Aturan inti clean architecture yang hanya dijaga dokumen bergantung pada ketelitian reviewer, dan kode buatan AI tidak deterministik dalam mematuhi dokumen. Dengan jenis bawaan, aturan UC-4 dan GW-12 dijaga mesin: dilaporkan saat startup, sebelum berkas aplikasi diimpor, bersama kesalahan lain.

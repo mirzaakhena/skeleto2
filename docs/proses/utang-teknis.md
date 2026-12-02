@@ -8,11 +8,13 @@ Ada tiga jenis utang, dan tidak ada jenis keempat:
 
 | Jenis | Artinya | Yang disebutnya |
 | --- | --- | --- |
-| **Celah** (gap) | pertanyaan terbuka di peta skenario: kondisi yang mungkin terjadi, tetapi bisnis belum memutuskan apa yang harus terjadi | id celahnya di peta |
+| **Celah** (gap) | pertanyaan terbuka di kode: kondisi yang mungkin terjadi, tetapi bisnis belum memutuskan apa yang harus terjadi | id celahnya (UTG-8) |
 | **Planned** | stub yang menunggu lapis berikutnya | lapis yang melunasinya |
 | **Shortcut** | jalan pintas atau versi sederhana yang disengaja | alasannya |
 
 Kode yang sudah digantikan keputusan berikutnya adalah **usang**, dan kode usang dilarang. Ia bukan utang.
+
+Celah, asumsi, rekomendasi, dan keputusan hidup di kode, di tempat yang bersangkutan. Tidak ada berkas peta atau daftar di luar kode yang mendefinisikannya (keputusan pemilik, 2026-12-01): kode adalah satu-satunya sumber.
 
 ## Kenapa ada
 
@@ -24,30 +26,31 @@ Penanda utang yang tidak pernah dihapus menjadi janji palsu. Penanda yang dituli
 
 | Utang | Penanda |
 | --- | --- |
-| Celah peta skenario | `// TechDebt <gap id>: <reason>` |
+| Celah | `// TechDebt <id>: <question>` |
 | Planned | `// TechDebt Planned <layer>: <reason>` |
 | Shortcut | `// TechDebt Shortcut: <reason>` |
 
-- `<gap id>` adalah id celah di petanya (DEV-10 di [pengembangan.md](pengembangan.md)), misalnya `stock_transfer-3`. Id tetap seumur hidup celahnya, juga kalau celah pindah ke peta lain, dan unik di semua peta. Penandanya berada di use case yang bersangkutan, di cabang tempat celah itu tercapai.
+- `<id>` adalah id celah, 12 digit yang dibuat alat (UTG-8), misalnya `261205150301`. Id tetap seumur hidup celahnya, juga ketika celah dijawab (UTG-6), dan unik di seluruh aplikasi. Penandanya berada di use case yang bersangkutan, di cabang tempat celah itu tercapai. Celah tidak lagi didefinisikan di peta mana pun.
+- `<question>` adalah pertanyaan terbukanya dalam satu baris, dengan kata-kata bisnis.
 - `<layer>` adalah lapis yang melunasi utangnya, misalnya `Notifications`. `Planned` dan `Shortcut` adalah kata khusus, supaya id celah tidak pernah tertukar dengan jenis.
 - `<reason>` menyatakan dalam satu baris apa yang hilang atau disederhanakan.
-- Tidak ada penanda yang menyebut tiket, issue, atau rujukan lain di luar repo. Rujukan ke tiket bertahan lebih lama dari tiketnya dan tidak berarti apa-apa bagi pembaca kode, sedangkan id celah dan lapis ada di dalam repo dan bisa diperiksa di sana.
+- Tidak ada penanda yang menyebut tiket, issue, atau rujukan lain di luar repo. Rujukan ke tiket bertahan lebih lama dari tiketnya dan tidak berarti apa-apa bagi pembaca kode, sedangkan id dan lapis ada di dalam repo dan bisa diperiksa di sana.
 
-Bentuk yang tetap bisa ditemukan dan dihitung oleh pencarian atau tes.
+Bentuk yang tetap bisa ditemukan dan dihitung oleh pencarian atau alat.
 
 ### UTG-2. Cabang tempat celah tercapai menolak dengan `tech_debt` yang membawa id celahnya
 
-Use case boleh dipanggil, dan menolak dengan jujur bahwa ini utang, bukan aturan. Error-nya `BusinessError` berjenis `tech_debt` dengan field `gap` berisi id celah (ENT-5 di [entity.md](../konsep/entity.md)). Dengan begitu utangnya terhitung di dua tempat: oleh id celah saat aplikasi berjalan, dan oleh penanda di kode.
+Use case boleh dipanggil, dan menolak dengan jujur bahwa ini utang, bukan aturan. Error-nya `BusinessError` berjenis `tech_debt` dengan field `gap` berisi id celah yang 12 digit (ENT-5 di [entity.md](../konsep/entity.md)). Dengan begitu utangnya terhitung di dua tempat: oleh id celah saat aplikasi berjalan, dan oleh penanda di kode. Aturan ini tidak berubah ketika celah pindah ke kode: hanya bentuk id yang baru.
 
-### UTG-3. Tes gagal kalau celah di peta tidak punya penanda maupun keputusan tercatat, atau kalau penanda menyebut celah yang tidak ada di peta mana pun
+### UTG-3. Setiap id celah, keputusan, asumsi, dan rekomendasi unik, dan setiap rujukan `(<id>)` menunjuk id yang ada
 
-Tesnya adalah tes celah di `REVIEW_CHECKLIST.md`, disalin apa adanya ke akar aplikasi. Ia membaca peta di `docs/scenarios/` dan penanda UTG-1 di `src/`, lalu menyebut setiap celah atau penanda yang bermasalah. Celah ditutup oleh penanda di use case yang bersangkutan, atau oleh field `decision` di celah itu.
+Id yang sama di dua tempat berarti dua pertanyaan memakai satu nama, dan rujukan tidak bisa lagi menunjuk satu pun. Rujukan ke id yang tidak pernah ada adalah utang yang tidak bisa ditelusuri ke pertanyaan mana pun. Yang dihitung sebagai pasangan adalah penanda `TechDebt`, `Decision`, `Assumption`, dan `Recommendation` (UTG-6, UTG-7); satu id muncul di satu penanda dan boleh dirujuk dari mana saja (UTG-9). Penanda `Planned` dan `Shortcut` tidak punya id dan dibiarkan.
 
-Pemeriksaan dua arah menjaga peta dan kode tetap seiring: celah tanpa penanda dan tanpa keputusan adalah pertanyaan yang terlupa, dan penanda untuk id yang tidak ada di peta adalah utang yang tidak bisa ditelusuri ke pertanyaan mana pun. Tes melakukannya di setiap jalan, sesuatu yang tidak bisa dilakukan review.
+Pemeriksaannya dikerjakan explorer lewat `check`, bukan lagi tes salinan yang membaca peta: id ganda, rujukan menggantung, dan penanda yang bentuknya salah dilaporkan sekaligus dengan tempatnya. Selama pemeriksaan itu belum ada, reviewer memeriksanya dengan mencari.
 
 ### UTG-4. Kode usang dihapus dalam perubahan yang menggantikannya, bersama penandanya
 
-Kode usang tidak disimpan dengan tenggat dan tidak ditandai. Perubahan yang menggantikannya juga menghapusnya. Begitu pula penanda: ia dihapus dalam perubahan yang melunasi utangnya.
+Kode usang tidak disimpan dengan tenggat dan tidak ditandai. Perubahan yang menggantikannya juga menghapusnya. Begitu pula penanda: penanda `Planned` dan `Shortcut` dihapus dalam perubahan yang melunasi utangnya. Celah yang dijawab tidak dihapus, tetapi menjadi `Decision` (UTG-6).
 
 ### UTG-5. Kerangka use case boleh ada di area mana pun, asal bertanda `Planned` dan terhitung
 
@@ -55,15 +58,46 @@ Kerangka use case, yang isinya hanya melempar "not implemented", boleh ditulis d
 
 Aturan ini menggantikan larangan lama yang membatasi kerangka pada area yang sedang dikerjakan. Larangan itu menjaga daftar pendek dan mencegah kerangka yang kelak ditulis ulang setelah Core dikenal. Pemilik memilih mengganti larangan dengan keterlihatan: rencana boleh hidup sebagai kode, bukan sebagai daftar kedua di markdown, dan besarnya utang selalu terlihat sebagai angka. Risiko yang diterima: sebagian kerangka bisa ditulis ulang setelah Core dikenal (UTG-4 menghapus yang usang).
 
+### UTG-6. Celah yang dijawab menjadi `// Decision <id>: <keputusan>` di tempat yang sama, dan tidak dihapus
+
+Ketika pemilik menjawab celah, baris `// TechDebt <id>: <question>` diganti `// Decision <id>: <keputusan>`, dengan id yang sama dan di tempat yang sama (UTG-1), lalu kodenya mengikuti keputusan itu. Penanda `Decision` tidak dihapus ketika utangnya lunas: ia adalah catatan mengapa kodenya begini, dan rujukan (UTG-9) tetap menunjuk padanya. Yang dihapus hanya penanda `Planned` dan `Shortcut` yang sudah lunas (UTG-4). Keputusan ditulis dengan tanggal dari pemilik kalau pemiliknya yang menjawab.
+
+Celah yang dijawab dengan dihapus, bukan diganti, membuat rujukan menggantung dan menghilangkan alasan kode. Celah yang dibiarkan terbuka setelah dijawab membuat penghitungan utang salah.
+
+### UTG-7. Asumsi dan rekomendasi ditulis di kode sebagai `// Assumption <id>: ...` dan `// Recommendation <id>: ...`
+
+Agent yang harus memilih tanpa jawaban pemilik menulis pilihannya di tempat yang bersangkutan, di baris tepat di atasnya (keputusan pemilik, 2026-12-01):
+
+| Penanda | Artinya |
+| --- | --- |
+| `// Assumption <id>: <pilihan>` | pilihan yang diambil agent atas bagian yang belum dijawab pemilik |
+| `// Recommendation <id>: <usulan>` | usulan agent yang menunggu pemilik; kodenya belum bergantung padanya |
+
+Tidak ada decorator baru dan tidak ada daftar di luar kode. Alurnya sama dengan celah: yang dikonfirmasi atau diterima pemilik menjadi `// Decision <id>: ...` di tempat yang sama dengan id yang sama (UTG-6); yang dibantah atau ditolak dihapus, karena kodenya tidak lagi bergantung padanya, dan rujukannya ikut diperbaiki (UTG-9). Asumsi dan rekomendasi yang masih terbuka dihitung sebagai antrean menunggu pemilik, bersama celah terbuka.
+
+Pilihan yang disimpan dalam percakapan hilang bersamanya, dan reviewer tidak tahu mana yang sudah disetujui. Pilihan yang ditulis di tempatnya bisa dibaca, dihitung, dan ditanyakan.
+
+### UTG-8. Id berbentuk `YYMMDDHHMM` ditambah dua digit urutan, dan dibuat oleh alat, bukan ditulis tangan
+
+Id adalah 12 digit: waktu pembuatan sampai menit (`YYMMDDHHMM`, satu zona waktu tetap yang sama untuk seluruh aplikasi) ditambah dua digit urutan untuk id yang dibuat pada menit yang sama, misalnya `261205150301`. Satu bentuk berlaku untuk celah, keputusan, asumsi, dan rekomendasi. Alat pembuat id menjaganya unik; id lama dengan bentuk lain (misalnya `contract-11`) tidak boleh tersisa. Data contoh di tes, yang kebetulan mirip id, bukan id penanda dan tidak disentuh.
+
+Id yang ditulis tangan bisa bentrok, salah ketik, atau memakai bentuk lain, dan rujukan memutus semuanya. Id berbentuk waktu tidak butuh nama proses dan tidak berubah ketika celah pindah.
+
+### UTG-9. Rujukan antarbagian ditulis `(<id>)` di JSDoc, dalam teks biasa
+
+Bagian kode yang bergantung pada celah, keputusan, asumsi, atau rekomendasi merujuknya dengan `(<id>)` di dalam JSDoc-nya, misalnya "refunds follow the cancellation rule (261205150301)". Tidak ada penanda baru: rujukan adalah teks biasa, dan id yang dirujuk harus ada di penanda `TechDebt`, `Decision`, `Assumption`, atau `Recommendation` (UTG-3). Explorer melaporkan rujukan yang menggantung dan id yang ganda.
+
+Teks bebas dengan id tetap cukup untuk ditelusuri alat, dan tidak menambah kosakata penanda yang harus dihafal.
+
 ## Hubungan dengan alat lain
 
 | Alat | Yang dibacanya |
 | --- | --- |
-| Tes celah (`REVIEW_CHECKLIST.md`) | peta di `docs/scenarios/` dan penanda UTG-1 di `src/` |
-| Penjejak scenario-explorer | penanda celah di kode (lewat pola teks yang dikonfigurasi aplikasi), dan `kind`/`gap` dari error yang dilempar |
+| Explorer, perintah `check` | penanda UTG-1, UTG-6, dan UTG-7 serta rujukan UTG-9 di kode: id ganda, rujukan menggantung, bentuk salah, antrean menunggu pemilik, dan jumlah kerangka `Planned` |
+| Penjejak runtime | `kind` dan `gap` dari error `tech_debt` yang dilempar |
 
-> **Catatan.** Pola teks penanda adalah kontrak antara dokumen ini, tes celah, dan penjejak scenario-explorer, tetapi tidak tertulis sebagai kontrak di sisi Skeleto (`TEMUAN.md`, temuan 14).
+> **Catatan.** Pola teks penanda adalah kontrak antara dokumen ini dan explorer; ia tidak tertulis sebagai kontrak di sisi Skeleto (`TEMUAN.md`, temuan 14).
 
 ## Status implementasi
 
-Tidak ada yang diperiksa Skeleto. UTG-3 diperiksa tes salinan; aturan lain dijaga reviewer. Penghitungan kerangka (UTG-5) belum menjadi bagian tes celah.
+Tidak ada yang diperiksa Skeleto. Pemeriksaan id, rujukan, dan bentuk penanda (UTG-1, UTG-3, UTG-8, UTG-9) dikerjakan explorer `check`; sampai ada, reviewer memeriksanya. Aturan lain dijaga reviewer. Penghitungan kerangka (UTG-5) dilaporkan `check`.

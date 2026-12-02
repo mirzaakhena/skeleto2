@@ -135,7 +135,7 @@ function sequence(app: App, useCase: UseCase, flow: FlowNode[], ids: ReadonlySet
 }
 
 /** What a use case touches, so the page can be filtered by it: its actor, the entities whose states it moves, and the states, gateways and systems it uses. */
-function factsOf(app: App, u: UseCase): { actor: string; entities: string[]; states: string[]; systems: string[] } {
+export function factsOf(app: App, u: UseCase): { actor: string; entities: string[]; states: string[]; systems: string[] } {
   const entities = new Set<string>();
   const states = new Set<string>();
   const systems = new Set<string>();

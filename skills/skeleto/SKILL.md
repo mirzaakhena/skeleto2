@@ -76,8 +76,10 @@ Ringkasan ini hanya pengingat dan penunjuk; aturannya, alasannya, dan contohnya 
 Jalankan dari akar repo aplikasi, setelah titik jenuh tercapai (DEV-11):
 
 ```sh
-sh ~/.claude/skills/skeleto/scripts/install.sh
+sh <folder skill ini>/scripts/install.sh
 ```
+
+`<folder skill ini>` adalah folder tempat `SKILL.md` ini berada (Claude Code menyebutnya base directory skill saat skill dimuat): `~/.claude/skills/skeleto` bila itu tautan ke `skills/skeleto` di clone repo, atau `skills/skeleto` di dalam folder plugin bila dipasang sebagai plugin. Skrip mencari repo tiga tingkat di atas `scripts/` dengan jalur fisik (`../../..`), jadi ia butuh repo utuh dan tidak bekerja dari salinan skill yang lepas dari repo. Pada plugin, skrip membangun dan menulis `node_modules` dan `dist` di dalam folder plugin yang terpasang; pemasangan ulang atau pembaruan plugin menghapusnya.
 
 Skrip itu membangun Skeleto dan `skeleto-explorer` dari repo tempat skill ini berada, mengemas keduanya ke `vendor/` (`skeleto-<versi>.tgz`, `skeleto-explorer-<versi>.tgz`), memasangnya, lalu memasang `tsx`, `typescript`, dan `@types/node` sebagai devDependency. Aplikasi dijalankan dengan `tsx`, karena Skeleto memindai berkas `.ts` apa adanya (README, bagian *Runtime*). Pakai TypeScript `strict`, ESM, dan `module`/`moduleResolution` `NodeNext`, seperti contoh di README.
 

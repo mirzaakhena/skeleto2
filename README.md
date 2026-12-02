@@ -484,3 +484,14 @@ A directory in which every `.ts` file is excluded is reported like a directory w
 Skeleto imports your `.ts` files as they are; it does not compile them. The application therefore has to run under something that can load TypeScript, such as [`tsx`](https://tsx.is), in development and in production alike. Pointing Skeleto at compiled `.js` output does not work: it looks for `.ts` files only.
 
 Node keeps a module that failed to load for as long as the process lives, so after fixing a file that threw while being imported, restart the process instead of calling `start` again.
+
+## Claude Code plugin
+
+This repository is also a [Claude Code](https://claude.com/claude-code) plugin that carries the skills and the agent for building applications on Skeleto. Install it from GitHub, without copying any file, with two commands in Claude Code: `/plugin marketplace add mirzaakhena/skeleto2`, then `/plugin install skeleto@skeleto`. The plugin is the whole repository, so the practice documents in `docs/`, this README and `REVIEW_CHECKLIST.md` come with it, and the skills reach them through relative links.
+
+It adds the skills `skeleto:skeleto` (build and review an application) and `skeleto:discovery` (the front stage, before any code), and the agent `skeleto:modeler` (infers entities and use cases from prototype code). `skeleto` is a working name; if the project is renamed, the plugin name and these full names change with it.
+
+What outside users do not have yet:
+
+- The skills use the `skeleto-explorer` commands (`check`, `build`, `id`). That package is still private: it is not on npm, and it is installed only by `skills/skeleto/scripts/install.sh` run from a clone of this repository, which also installs Skeleto itself. The script works from the installed plugin folder too (it builds inside it), but then the build is lost when the plugin is updated.
+- The practice documents and the skills are written in Indonesian; only this README is in English.

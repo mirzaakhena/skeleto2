@@ -1,3 +1,2 @@
 goal: Make the repository a Claude Code plugin carrying the skeleto and discovery skills and the modeler agent
 order:
-  - 261202132701   # Jadikan repo Skeleto plugin Claude Code agar skill dan agent bisa dipasang dari GitHub

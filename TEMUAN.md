@@ -26,6 +26,7 @@ Dimulai: 2026-11-21.
 | 18 | Aturan dependency use case dan gateway lebih ketat: use case → gateway saja, gateway → config saja | selesai: main `78d4ab8` (tiket 261122113801) |
 | 19 | Hasil review independen kode dan aturan (main `78d4ab8`) | selesai: tiga tiket digabung (`299895a`, `cd2e5a3`, `a7b7917`) |
 | 20 | Permintaan nukitu: Response disaring menurut pengguna | diputuskan pemilik (2026-11-23): ditunda, tanpa aturan baru; ditulis bersama aturan identitas dan otorisasi (temuan 15) |
+| 22 | Klasifikasi command dan query, jenis gateway, dan gambarnya di peta komponen | disetujui pemilik sebagai usulan (2026-12-02); belum ditulis di `docs/` maupun di `check` explorer |
 
 ---
 
@@ -387,3 +388,24 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 1. **Bentuk usulan: kerangka kode ditambah dokumen pendek.** Yang diserahkan agent kepada pemilik adalah kerangka kode untuk entity dan use case (penanda JSON, dan `Planned` pada use case yang belum dibangun), yang diperiksa pemilik lewat viewer. Satu dokumen teks pendek menyertainya, hanya untuk klasifikasi area beserta alasannya dan draf kontrak API. Selain itu tidak ada dokumen: kode adalah sumber kebenaran, dan pemilik membaca rancangan di kode.
 2. **Metode inferensi: berpangkal pada repository tiruan, dengan bukti pada setiap butir.** Agent menyimpulkan entity dan use case dari kode prototipe, dimulai dari lapis repository tiruan (satu metode sama dengan satu use case). Setiap butir usulan menyebut bukti di prototipe yang mendasarinya, supaya pemilik bisa memeriksa dari mana ia datang, dan yang tidak punya bukti ditandai sebagai dugaan, bukan dinyatakan sebagai fakta.
 3. **Pembagian aturan dan pemecahan berkas.** Cerita pengguna, klasifikasi, dan prototipe berada di luar Skeleto. Skill tahap depan memegang DEV-1, 2, 3, 4, 5, 6, 15, 16, 17, dan 18 (berkas `docs/proses/tahap-depan.md`). Skill `skeleto` memegang DEV-7 sampai 14, 19, dan 20 (berkas `docs/proses/pengembangan.md`) dan mulai dari usulan yang disetujui pemilik. Nomor aturan tidak berubah, dan DEV-21 tetap tidak dipakai.
+
+## 22. Klasifikasi command dan query, jenis gateway, dan gambarnya di peta komponen, 2026-12-02
+
+- **Asal:** pemilik menggambar use case dan gateway sebagai kotak yang dihubungkan garis, dan membayangkan banyak kotak seperti komponen di papan PCB, sehingga terlihat gateway mana yang paling banyak digunakan dan use case mana yang paling banyak atau sedikit gateway-nya. Bentuk papannya dicatat di tiket 261201204101 (peta komponen). Dari situ pemilik menanyakan klasifikasi use case (command dan query), klasifikasi gateway, penggambaran use case bertransaksi, dan urusan lain selain transaksi.
+- **Ukuran "digunakan", bukan "dipanggil"** (pemilik): yang dihitung untuk gateway adalah jumlah use case yang bergantung padanya. Satu use case bisa memanggil gateway yang sama berulang kali; jumlah panggilan tidak terbaca dari kode dan tidak dihitung.
+- **Command dan query sudah ada di aturan, tidak perlu penanda baru:** UC-7 (query tidak pernah menulis) dan UC-16 (use case yang menulis ditandai `@Transaction`, query tidak). Use case ber-`@Transaction` adalah command; tanpa `@Transaction` adalah query. Celahnya: tidak ada yang memeriksa tanda itu. UC-16 sendiri menyatakan use case penulis yang lupa `@Transaction` tidak gagal dan "yang menangkapnya reviewer", karena Skeleto tidak membaca kontrak gateway.
+- **Jenis gateway, dua pertanyaan yang dipisah:** contoh pemilik (query, insert, kirim email, panggil HTTP, panggil layanan lain) mencampur dua hal.
+  1. *Ke mana* gateway pergi (database, penyedia email, layanan lain): sudah dinyatakan `@Gateway {"system": "..."}` (GW-16). "Panggil HTTP" dan "panggil layanan lain" adalah cara mencapai sistem luar, jadi termasuk di sini, bukan jenis.
+  2. *Apa akibatnya*: kunci baru di data `@Gateway`, misalnya `{"system": "Penyimpanan gudang", "kind": "write"}`, dengan tiga nilai:
+
+| `kind` | Contoh | Arti |
+| --- | --- | --- |
+| `read` | Find one, Find many (GW-15) | tidak mengubah apa pun |
+| `write` | Insert, Save, Lock | mengubah data di dalam transaksi, bisa dibatalkan |
+| `effect` | kirim email, terbitkan event, tagih pembayaran | mengubah sesuatu di luar transaksi dan tidak bisa ditarik kembali; terjadi setelah commit atau lewat outbox (GW-9) |
+
+- **Yang dibuka untuk pemeriksaan mesin** (sejalan dengan butir 14 temuan 21, penegakan mekanis lebih dulu): `check` explorer dapat menolak use case tanpa `@Transaction` yang bergantung pada gateway `write` atau `effect`, sehingga UC-7 dan UC-16 dijaga mesin dan status command atau query sebuah use case terbukti, bukan klaim. Inti tidak berubah: arti kunci di data `@Gateway` dibaca dan dicek explorer (CLAUDE.md 4.4, temuan 21 butir 4).
+- **Gambarnya di peta komponen:** use case ber-`@Transaction` digambar dengan pelindung di sekeliling kotaknya (seperti tutup logam pada komponen PCB: semua di dalamnya berhasil atau batal bersama); query tanpa pelindung. Kabel menurut jenis gateway: `read` tipis, `write` tebal, `effect` putus-putus dan keluar menembus pelindung, karena efeknya di luar transaksi. Penanda tambahan lain (`@Audit` dan sejenisnya) tampil sebagai label kecil di badan kotak.
+- **Selain transaksi:** jawabannya sudah dicatat di temuan 15. Yang sudah punya contoh wrapper: transaksi, audit, logging dan pengukuran waktu, pengamat gateway. Yang belum diatur: identitas dan otorisasi, idempotensi permintaan masuk, percobaan ulang setelah `conflict` atau deadlock, batas waktu, cache, error program, observabilitas (trace id, metrik), dan proses yang melewati beberapa use case. Catatan otorisasi: pemeriksaan "pengguna sudah masuk" cocok untuk wrapper, tetapi aturan hak ("hanya pemilik gudang boleh memindahkan stok") adalah aturan bisnis dan tempatnya di entity. Kalau kelak menjadi penanda tambahan (`@Idempotent`, `@Retry`, dan sebagainya), semuanya tampil sebagai label di kotak.
+- **Status:** disetujui pemilik sebagai usulan (2026-12-02). Belum ditulis di `docs/` (UC-7, UC-16, GW-15, GW-16) dan belum ada pemeriksaannya di `check`; dikerjakan tiket 261202154301, yang menjawab bagian UC-16 dari tiket rancangan 261202074101 (penanda tambahan lain tetap dibahas di sana). Penggambarannya ditambahkan ke tiket 261201204101.
+- **Keputusan pemilik (2026-12-02):** `kind` wajib di setiap gateway; gateway tanpa `kind` adalah kesalahan `check`.

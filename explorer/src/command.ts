@@ -1,4 +1,5 @@
 import { checkApp, printFindings } from "./check.js";
+import { newIds } from "./id.js";
 import { printApp } from "./print.js";
 import { readApp } from "./read.js";
 
@@ -9,14 +10,15 @@ const USAGE = [
   "  read [dir] [--json]   print what is read from the code of dir (default: src), as text or JSON",
   "  check <dir>           report errors and warnings found in the code of dir; exit code 1 on errors",
   "  build <dir> <out>     not available yet",
-  "  id <dir>              not available yet",
+  "  id <dir> [--count <n>]  print n (default 1) new ids, unused in the code of dir",
 ].join("\n");
 
 /** Runs one command line. It only returns what to print and the exit code, so tests need no child process for most cases. */
 export function run(args: string[]): Outcome {
   const [command, ...rest] = args;
-  if (command === "build" || command === "id") return { code: 1, out: "", err: `skeleto-explorer ${command}: not available yet\n` };
-  if (command === "check") return check(rest);
+  if (command === "build") return { code: 1, out: "", err: `skeleto-explorer ${command}: not available yet\n` };
+  if (command === "check") return runCheck(rest);
+  if (command === "id") return runId(rest);
   if (command !== "read") return { code: 2, out: "", err: `${USAGE}\n` };
   const json = rest.includes("--json");
   const rest2 = rest.filter((arg) => arg !== "--json");
@@ -30,12 +32,26 @@ export function run(args: string[]): Outcome {
   }
 }
 
-function check(args: string[]): Outcome {
+function runCheck(args: string[]): Outcome {
   if (args.length !== 1 || args[0]?.startsWith("-")) return { code: 2, out: "", err: `${USAGE}\n` };
   try {
     const findings = checkApp(readApp(args[0] ?? ""));
     return { code: findings.some((finding) => finding.severity === "error") ? 1 : 0, out: printFindings(findings), err: "" };
   } catch (error) {
     return { code: 1, out: "", err: `skeleto-explorer check: ${error instanceof Error ? error.message : String(error)}\n` };
+  }
+}
+
+/** `id <dir> [--count <n>]`: new ids that no marker in the code of dir uses; every id is on its own line. */
+function runId(args: string[]): Outcome {
+  const at = args.indexOf("--count");
+  const countText = at === -1 ? "1" : (args[at + 1] ?? "");
+  const rest = at === -1 ? args : args.filter((_, index) => index !== at && index !== at + 1);
+  if (!/^[1-9][0-9]*$/.test(countText) || rest.length !== 1 || rest[0]?.startsWith("-") === true) return { code: 2, out: "", err: `${USAGE}\n` };
+  try {
+    const taken = readApp(rest[0] ?? "").markers.flatMap((marker) => (marker.id === undefined ? [] : [marker.id]));
+    return { code: 0, out: `${newIds(taken, Number(countText)).join("\n")}\n`, err: "" };
+  } catch (error) {
+    return { code: 1, out: "", err: `skeleto-explorer id: ${error instanceof Error ? error.message : String(error)}\n` };
   }
 }

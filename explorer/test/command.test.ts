@@ -50,8 +50,8 @@ test("check exits 1 on an error and 0 on a warning only", () => {
   }
 });
 
-test("build and id are recognised but not available yet; anything else is a usage error", () => {
-  for (const command of ["build", "id"]) {
+test("build is recognised but not available yet; anything else is a usage error", () => {
+  for (const command of ["build"]) {
     const outcome = run([command, example]);
     assert.equal(outcome.code, 1);
     assert.match(outcome.err, new RegExp(`${command}: not available yet`));

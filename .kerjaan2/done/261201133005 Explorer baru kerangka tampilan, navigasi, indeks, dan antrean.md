@@ -46,10 +46,11 @@ Peta keadaan, sequence, dan diagram entity; alat untuk agent; penerapan pada nuk
 - Queue ids link to queue.html#<id> (rows have the id as anchor); tab script opens the tab holding the hash target. Views are a list in build.ts rather than separate scripts, so sibling tickets add one entry.
 
 ## Manual checks
-- M1 [waiting] (item 6) 1. In explorer run: npx tsx src/cli.ts build example /tmp/viewer-out.
+- M1 [failed] (item 6) 1. In explorer run: npx tsx src/cli.ts build example /tmp/viewer-out.
   2. Open /tmp/viewer-out/index.html in a browser.
   3. Switch the system theme between light and dark, and narrow the window to phone width.
   4. Expected: the top bar and cards wrap without cutting, tables scroll inside their box, the Queue tabs switch sections, and a (:id) link opens its row in the right tab.
+  Failed by owner, 2026-12-02
 
 ## Handoff
 Added 'build <dir> <out>' to the explorer: src/build.ts holds VIEWS (index, queue); src/view/ has page.ts (shell, top bar, linkify), style.ts (theme, tabs, pan/zoom css and script, unused until derived tickets), index.ts, queue.ts. A view is {key, cards, pages}; sibling tickets append to VIEWS and the top bar and index cards follow. Index links to sequence.html only when a view with key 'sequence' exists. Must not break: no fixed widths, no external URLs, light/dark by prefers-color-scheme (tested in test/build.test.ts).
@@ -64,3 +65,7 @@ Added 'build <dir> <out>' to the explorer: src/build.ts holds VIEWS (index, queu
   6: (owner) M1 steps are followable from a cold start and end in what to see
   7: relied on the handed-over k2 test pass at 01ea027a46 (not rerun); build.test.ts rerun 5/5
   note: tab panels depend on script, without it all sections show (documented)
+
+## Follow-ups
+- F1 [ticketed] Manual check M1 failed: (item 6) 1. In explorer run: npx tsx src/cli.ts build example /tmp/viewer-out.
+  → 261202101001

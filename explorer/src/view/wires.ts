@@ -10,7 +10,7 @@ export type Badge = { text: string; cls: string };
 /** `body`, when given, is the inside of the box (the caller draws it, and `h` is its height); otherwise the box shows `title` (wrapped, never cut), `sub` and the badges. */
 export type WireNode = { key: string; title: string; sub: string; col: number; badges: Badge[]; h?: number; body?: string; actors?: string[] };
 /** One wire per pair of different boxes. `outDy` makes it leave at that height of the box (a field row) instead of being spread along the side. */
-export type WireEdge = { from: string; to: string; kind: WireKind; no?: number | string; labels: string[]; outDy?: number; actors?: string[] };
+export type WireEdge = { from: string; to: string; kind: WireKind; no?: number | string; labels: string[]; outDy?: number; actors?: string[]; /** extra classes on the wire, for a page that styles some wires of its own */ cls?: string };
 export type WireModel = { nodes: WireNode[]; edges: WireEdge[]; columns: { title: string }[]; /** put before the arrow ids, so a page with several diagrams has no id twice */ idPrefix?: string };
 
 export type Pt = [number, number];
@@ -269,7 +269,7 @@ export function drawWires(model: WireModel): Drawing {
     const longest = segs(e).reduce((m, s) => (length(s) > length(m) ? s : m));
     const mid = [(longest.a[0] + longest.b[0]) / 2, (longest.a[1] + longest.b[1]) / 2];
     // the wide stroke in the canvas colour is the insulation that makes a wire on top hide the one below
-    out += `<g class="e k-${e.kind}" data-from="${esc(e.from)}" data-to="${esc(e.to)}"${actorsAttr(e.actors)}><title>${esc(e.labels.join("\n"))}</title>`
+    out += `<g class="e k-${e.kind}${e.cls === undefined ? "" : ` ${esc(e.cls)}`}" data-from="${esc(e.from)}" data-to="${esc(e.to)}"${actorsAttr(e.actors)}><title>${esc(e.labels.join("\n"))}</title>`
       + `<path d="${d}" class="ins"/><path d="${d}" class="wire" marker-end="url(#${model.idPrefix ?? ""}sa-${e.kind})"/>`
       + `${e.no === undefined || e.no === "" ? "" : `<circle cx="${mid[0]}" cy="${mid[1]}" r="9.5" class="no"/><text x="${mid[0]}" y="${(mid[1] ?? 0) + 3.5}" text-anchor="middle" class="notext">${esc(e.no)}</text>`}</g>`;
   }

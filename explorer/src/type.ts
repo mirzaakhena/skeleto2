@@ -31,6 +31,10 @@ export type FlowNode =
 
 export type UseCase = Located & {
   params: Param[];
+  /** The return type as written: the name other components take this use case by (a dependency on it is a rule violation). */
+  returns: string;
+  /** Names of the additional markers (`Transaction`, `Logging`), in the order written; the main marker is not among them. */
+  additional: string[];
   /** Calls on the dependencies (`method` is the name of the function the use case takes), in the order written (branches are not followed; see `flow` for that). */
   calls: { param: string; method: string; line: number }[];
   flow: FlowNode[];
@@ -47,6 +51,8 @@ export type UseCase = Located & {
 };
 
 export type Gateway = Located & {
+  /** The parameters as written, by name and type: a gateway that takes another gateway breaks the dependency rule. */
+  params: Param[];
   returns: string;
   /** Type names written in the type arguments of the `ActionHandler` contract type `returns` names, when the application declares it. Names only; the bodies of the gateway are not read. */
   mentions: string[];

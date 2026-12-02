@@ -31,6 +31,8 @@
           "type": "ScheduleReminder"
         }
       ],
+      "returns": "ApproveLoan",
+      "additional": [],
       "calls": [
         {
           "param": "findLoan",
@@ -151,6 +153,8 @@
           "type": "SaveFine"
         }
       ],
+      "returns": "AssessFine",
+      "additional": [],
       "calls": [
         {
           "param": "findLoan",
@@ -258,6 +262,8 @@
           "type": "SaveFine"
         }
       ],
+      "returns": "AssessOverdueFines",
+      "additional": [],
       "calls": [
         {
           "param": "returnedLateLoans",
@@ -353,6 +359,8 @@
           "type": "SaveReservation"
         }
       ],
+      "returns": "CancelReservation",
+      "additional": [],
       "calls": [
         {
           "param": "findReservation",
@@ -429,6 +437,8 @@
       },
       "problems": [],
       "params": [],
+      "returns": "ExtendLoan",
+      "additional": [],
       "calls": [],
       "flow": [
         {
@@ -458,6 +468,8 @@
           "type": "FindFine"
         }
       ],
+      "returns": "GetFineForMember",
+      "additional": [],
       "calls": [
         {
           "param": "findFine",
@@ -515,6 +527,8 @@
           "type": "FindLoan"
         }
       ],
+      "returns": "GetLoanAdvice",
+      "additional": [],
       "calls": [
         {
           "param": "findLoan",
@@ -615,6 +629,8 @@
           "type": "FindLoan"
         }
       ],
+      "returns": "GetLoanForLibrarian",
+      "additional": [],
       "calls": [
         {
           "param": "findLoan",
@@ -672,6 +688,8 @@
           "type": "FindLoan"
         }
       ],
+      "returns": "GetLoanForMember",
+      "additional": [],
       "calls": [
         {
           "param": "findLoan",
@@ -741,6 +759,8 @@
           "type": "SaveReservation"
         }
       ],
+      "returns": "MarkReservationReady",
+      "additional": [],
       "calls": [
         {
           "param": "findReservation",
@@ -828,6 +848,8 @@
           "type": "SaveFine"
         }
       ],
+      "returns": "PayFine",
+      "additional": [],
       "calls": [
         {
           "param": "findFine",
@@ -914,6 +936,8 @@
           "type": "SaveReservation"
         }
       ],
+      "returns": "PickUpReservation",
+      "additional": [],
       "calls": [
         {
           "param": "findReservation",
@@ -1004,6 +1028,8 @@
           "type": "SaveLoan"
         }
       ],
+      "returns": "RequestLoan",
+      "additional": [],
       "calls": [
         {
           "param": "findBook",
@@ -1118,6 +1144,8 @@
           "type": "SaveReservation"
         }
       ],
+      "returns": "ReserveBook",
+      "additional": [],
       "calls": [
         {
           "param": "findBook",
@@ -1235,6 +1263,8 @@
           "type": "SaveLoan"
         }
       ],
+      "returns": "ReturnBook",
+      "additional": [],
       "calls": [
         {
           "param": "findLoan",
@@ -1321,6 +1351,8 @@
           "type": "SaveFine"
         }
       ],
+      "returns": "WaiveFine",
+      "additional": [],
       "calls": [
         {
           "param": "findFine",
@@ -1391,6 +1423,12 @@
         "system": "database"
       },
       "problems": [],
+      "params": [
+        {
+          "name": "store",
+          "type": "LibraryStore"
+        }
+      ],
       "returns": "FindBook",
       "mentions": [
         "Book"
@@ -1405,6 +1443,12 @@
         "system": "database"
       },
       "problems": [],
+      "params": [
+        {
+          "name": "store",
+          "type": "LibraryStore"
+        }
+      ],
       "returns": "FindFine",
       "mentions": [
         "Fine"
@@ -1419,6 +1463,12 @@
         "system": "database"
       },
       "problems": [],
+      "params": [
+        {
+          "name": "store",
+          "type": "LibraryStore"
+        }
+      ],
       "returns": "SaveFine",
       "mentions": [
         "Fine"
@@ -1433,6 +1483,12 @@
         "system": "database"
       },
       "problems": [],
+      "params": [
+        {
+          "name": "store",
+          "type": "LibraryStore"
+        }
+      ],
       "returns": "FineOfLoan",
       "mentions": [
         "Fine"
@@ -1447,6 +1503,12 @@
         "system": "database"
       },
       "problems": [],
+      "params": [
+        {
+          "name": "store",
+          "type": "LibraryStore"
+        }
+      ],
       "returns": "FindLoan",
       "mentions": [
         "Loan"
@@ -1461,6 +1523,12 @@
         "system": "database"
       },
       "problems": [],
+      "params": [
+        {
+          "name": "store",
+          "type": "LibraryStore"
+        }
+      ],
       "returns": "LoansOfBook",
       "mentions": [
         "Loan"
@@ -1475,6 +1543,12 @@
         "system": "database"
       },
       "problems": [],
+      "params": [
+        {
+          "name": "store",
+          "type": "LibraryStore"
+        }
+      ],
       "returns": "SaveLoan",
       "mentions": [
         "Loan"
@@ -1489,6 +1563,12 @@
         "system": "database"
       },
       "problems": [],
+      "params": [
+        {
+          "name": "store",
+          "type": "LibraryStore"
+        }
+      ],
       "returns": "ReturnedLateLoans",
       "mentions": [
         "Loan"
@@ -1503,6 +1583,12 @@
         "system": "email"
       },
       "problems": [],
+      "params": [
+        {
+          "name": "store",
+          "type": "LibraryStore"
+        }
+      ],
       "returns": "ScheduleReminder",
       "mentions": [
         "Date"
@@ -1517,6 +1603,12 @@
         "system": "database"
       },
       "problems": [],
+      "params": [
+        {
+          "name": "store",
+          "type": "LibraryStore"
+        }
+      ],
       "returns": "FindReservation",
       "mentions": [
         "Reservation"
@@ -1531,6 +1623,12 @@
         "system": "database"
       },
       "problems": [],
+      "params": [
+        {
+          "name": "store",
+          "type": "LibraryStore"
+        }
+      ],
       "returns": "SaveReservation",
       "mentions": [
         "Reservation"

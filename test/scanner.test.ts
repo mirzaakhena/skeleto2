@@ -20,7 +20,7 @@ function assertOneError(result: ScanResult, ...patterns: RegExp[]): void {
 // ---- valid cases (4.2, 4.3, 4.5) ----
 
 test("a component is named after its return type exactly as written, and knows where it lives", async () => {
-  await withFixture({ "user.ts": `/** @UseCase */\nexport function implSaveUser(): SaveUser { return null as any; }\n` }, (directory) => {
+  await withFixture({ "user.ts": `/** @UseCase */\nexport function implSaveUser(): SaveUser { return null as any; }\nexport type SaveUser = ActionHandler<string, string>;\n` }, (directory) => {
     const result = scanDirectory(directory);
     assert.deepEqual(result.errors, []);
     assert.deepEqual(result.functions, [
@@ -100,16 +100,19 @@ for (const marker of ["Wrapper", "UseCase", "Gateway"]) {
     assert.deepEqual(result.functions.map((found) => [found.metadata.name, found.awaited]), [["Late", false]]);
   });
 
-  test(`a @${marker} declared with another name that merely mentions a promise is no mistake`, async () => {
-    const result = await scan({ "a.ts": `/** @${marker} */\nexport function implLate(): PromiseLike<Late> { return null as any; }\n` });
-    assert.deepEqual(result.errors, []);
-    assert.deepEqual(result.functions.map((found) => found.metadata.name), ["PromiseLike<Late>"]);
-  });
+  // An action must return a named alias, so a promise-like name is refused for another reason, tested with the other forms of ActionHandler.
+  if (marker === "Wrapper") {
+    test(`a @${marker} declared with another name that merely mentions a promise is no mistake`, async () => {
+      const result = await scan({ "a.ts": `/** @${marker} */\nexport function implLate(): PromiseLike<Late> { return null as any; }\n` });
+      assert.deepEqual(result.errors, []);
+      assert.deepEqual(result.functions.map((found) => found.metadata.name), ["PromiseLike<Late>"]);
+    });
+  }
 }
 
 test("dependencies are the parameter types in parameter order", async () => {
   const result = await scan({
-    "a.ts": `/** @UseCase */\nexport function implSaveUser(logger: winston.Logger, db: Database, find: FindUser): SaveUser { return null as any; }\n`,
+    "a.ts": `/** @UseCase */\nexport function implSaveUser(logger: winston.Logger, db: Database, find: FindUser): SaveUser { return null as any; }\nexport type SaveUser = ActionHandler<string, string>;\n`,
   });
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.functions[0]?.metadata.dependencies, ["winston.Logger", "Database", "FindUser"]);
@@ -117,7 +120,7 @@ test("dependencies are the parameter types in parameter order", async () => {
 
 test("additional markers are kept with their data in the order written", async () => {
   const result = await scan({
-    "a.ts": `/**\n * Saves a user.\n * @UseCase\n * @Transaction\n * @Logging {"level": "debug"}\n * @Role admin only\n * @param db the database\n */\nexport function implSaveUser(db: Database): SaveUser { return null as any; }\n`,
+    "a.ts": `/**\n * Saves a user.\n * @UseCase\n * @Transaction\n * @Logging {"level": "debug"}\n * @Role admin only\n * @param db the database\n */\nexport function implSaveUser(db: Database): SaveUser { return null as any; }\nexport type SaveUser = ActionHandler<string, string>;\n`,
   });
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.functions[0]?.metadata.mainDecorator, { name: "UseCase", data: undefined });
@@ -132,7 +135,7 @@ test("files in nested folders are found, in sorted path order, and non-.ts files
   await withFixture(
     {
       "z.ts": `/** @Config */\nexport function implZ(): Z { return null as any; }\n`,
-      "app/usecase/deep/b.ts": `/** @UseCase */\nexport function implB(): B { return null as any; }\n`,
+      "app/usecase/deep/b.ts": `/** @UseCase */\nexport function implB(): B { return null as any; }\nexport type B = ActionHandler<string, string>;\n`,
       "app/a.ts": `/** @Wrapper */\nexport function implA(): A { return null as any; }\n`,
       "notes.txt": `/** @Config */\nexport function implNote(): Note {}\n`,
       "script.js": `/** @Config */\nexport function implScript() {}\n`,
@@ -148,14 +151,14 @@ test("files in nested folders are found, in sorted path order, and non-.ts files
 
 test("all three main markers make a component", async () => {
   const result = await scan({
-    "a.ts": `/** @Config */\nexport function c(): C { return null as any; }\n/** @Wrapper */\nexport function w(): W { return null as any; }\n/** @UseCase */\nexport function a(): A { return null as any; }\n`,
+    "a.ts": `/** @Config */\nexport function c(): C { return null as any; }\n/** @Wrapper */\nexport function w(): W { return null as any; }\n/** @UseCase */\nexport function a(): A { return null as any; }\nexport type A = ActionHandler<string, string>;\n`,
   });
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.functions.map((found) => found.metadata.mainDecorator.name), ["Config", "Wrapper", "UseCase"]);
 });
 
 test("only names are read: a type that is defined nowhere is not a mistake", async () => {
-  const result = await scan({ "a.ts": `import { Missing } from "./does-not-exist.js";\n/** @UseCase */\nexport function a(m: Missing, n: NowhereDefined): AlsoNowhere { return null as any; }\n` });
+  const result = await scan({ "a.ts": `import { Missing } from "./does-not-exist.js";\n/** @UseCase */\nexport function a(m: Missing, n: NowhereDefined): AlsoNowhere { return null as any; }\nexport type AlsoNowhere = ActionHandler<string, string>;\n` });
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.functions[0]?.metadata, { name: "AlsoNowhere", dependencies: ["Missing", "NowhereDefined"], mainDecorator: { name: "UseCase", data: undefined }, additionalDecorators: [] });
 });
@@ -163,12 +166,12 @@ test("only names are read: a type that is defined nowhere is not a mistake", asy
 // ---- mistakes of 4.2 ----
 
 test("a marked function that is not exported is a mistake naming the function", async () => {
-  const result = await scan({ "a.ts": `/** @UseCase */\nfunction implHidden(): Hidden { return null as any; }\n` });
+  const result = await scan({ "a.ts": `/** @UseCase */\nfunction implHidden(): Hidden { return null as any; }\nexport type Hidden = ActionHandler<string, string>;\n` });
   assertOneError(result, /implHidden/, /not exported/);
 });
 
 test("a marked function exported as default is a mistake naming the function", async () => {
-  const result = await scan({ "a.ts": `/** @UseCase */\nexport default function implDefault(): D { return null as any; }\n` });
+  const result = await scan({ "a.ts": `/** @UseCase */\nexport default function implDefault(): D { return null as any; }\nexport type D = ActionHandler<string, string>;\n` });
   assertOneError(result, /implDefault/, /not exported by name/);
 });
 
@@ -178,24 +181,24 @@ test("a marked function without a return type is a mistake naming the function",
 });
 
 test("more than one main marker is a mistake naming the function", async () => {
-  const result = await scan({ "a.ts": `/**\n * @UseCase\n * @Config\n */\nexport function implBoth(): Both { return null as any; }\n` });
+  const result = await scan({ "a.ts": `/**\n * @UseCase\n * @Config\n */\nexport function implBoth(): Both { return null as any; }\nexport type Both = ActionHandler<string, string>;\n` });
   assertOneError(result, /implBoth/, /more than one main marker/, /@UseCase, @Config/);
 });
 
 test("the same main marker written twice is more than one main marker", async () => {
-  const result = await scan({ "a.ts": `/**\n * @UseCase\n * @UseCase\n */\nexport function implTwice(): Twice { return null as any; }\n` });
+  const result = await scan({ "a.ts": `/**\n * @UseCase\n * @UseCase\n */\nexport function implTwice(): Twice { return null as any; }\nexport type Twice = ActionHandler<string, string>;\n` });
   assertOneError(result, /implTwice/, /more than one main marker/);
 });
 
 test("a parameter without a type is a mistake naming the function and the parameter", async () => {
-  const result = await scan({ "a.ts": `/** @UseCase */\nexport function implLoose(db: Database, untyped, other: Other): Loose { return null as any; }\n` });
+  const result = await scan({ "a.ts": `/** @UseCase */\nexport function implLoose(db: Database, untyped, other: Other): Loose { return null as any; }\nexport type Loose = ActionHandler<string, string>;\n` });
   assertOneError(result, /implLoose/, /parameter untyped/, /no type annotation/);
   assert.deepEqual(result.functions[0]?.metadata.dependencies, ["Database", "Other"]);
 });
 
 test("two functions returning the same type name is a mistake naming the type and both functions", async () => {
   const result = await scan({
-    "a.ts": `/** @UseCase */\nexport function implFirst(): SaveUser { return null as any; }\n`,
+    "a.ts": `/** @UseCase */\nexport function implFirst(): SaveUser { return null as any; }\nexport type SaveUser = ActionHandler<string, string>;\n`,
     "sub/b.ts": `/** @Config */\nexport function implSecond(): SaveUser { return null as any; }\n`,
   });
   assertOneError(result, /^SaveUser:/, /implFirst/, /implSecond/);
@@ -224,13 +227,13 @@ for (const marker of ["Config", "Wrapper"]) {
 for (const marker of ["UseCase", "Gateway"]) {
   for (const data of [`some text`, `[1]`, `[{"a": 1}]`, `1`, `true`, `null`]) {
     test(`@${marker} with data ${data} that is not a JSON object is a mistake naming the function`, async () => {
-      const result = await scan({ "a.ts": `/** @${marker} ${data} */\nexport function implWithData(): WithData { return null as any; }\n` });
+      const result = await scan({ "a.ts": `/** @${marker} ${data} */\nexport function implWithData(): WithData { return null as any; }\nexport type WithData = ActionHandler<string, string>;\n` });
       assertOneError(result, /implWithData/, new RegExp(`@${marker} takes no data or one JSON object`));
     });
   }
   for (const data of [`{}`, `{"actor": "clerk", "transitions": ["a", "b"]}`, `{"readTypeArguments": true}`]) {
     test(`@${marker} with the JSON object ${data} is accepted and kept in the metadata`, async () => {
-      const result = await scan({ "a.ts": `/** @${marker} ${data} */\nexport function implWithData(): WithData { return null as any; }\n` });
+      const result = await scan({ "a.ts": `/** @${marker} ${data} */\nexport function implWithData(): WithData { return null as any; }\nexport type WithData = ActionHandler<string, string>;\n` });
       assert.deepEqual(result.errors, []);
       assert.deepEqual(result.functions[0]?.metadata.mainDecorator, { name: marker, data: JSON.parse(data) });
     });
@@ -238,13 +241,13 @@ for (const marker of ["UseCase", "Gateway"]) {
 }
 
 test("@UseCase and @Gateway alone are main markers, and the scan keeps each name in the metadata", async () => {
-  const result = await scan({ "a.ts": `/** @UseCase */\nexport function u(g: G): U { return null as any; }\n/** @Gateway */\nexport function g(): G { return null as any; }\n` });
+  const result = await scan({ "a.ts": `/** @UseCase */\nexport function u(g: G): U { return null as any; }\n/** @Gateway */\nexport function g(): G { return null as any; }\nexport type U = ActionHandler<string, string>;\nexport type G = ActionHandler<string, string>;\n` });
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.functions.map((found) => [found.metadata.name, found.metadata.mainDecorator.name, found.metadata.additionalDecorators]), [["U", "UseCase", []], ["G", "Gateway", []]]);
 });
 
 test("@UseCase followed by another marker on the same line is a mistake, because that marker became its data", async () => {
-  const result = await scan({ "a.ts": `/** @UseCase @Transaction */\nexport function implInline(): Inline { return null as any; }\n` });
+  const result = await scan({ "a.ts": `/** @UseCase @Transaction */\nexport function implInline(): Inline { return null as any; }\nexport type Inline = ActionHandler<string, string>;\n` });
   assertOneError(result, /implInline/, /@UseCase takes no data/, /@Transaction/);
 });
 
@@ -256,7 +259,7 @@ test("@Wrapper alone is a main marker without data", async () => {
 
 // ---- 4.5: additional markers and the allowed list; invalid JSON ----
 
-const withTypo = { "a.ts": `/**\n * @UseCase\n * @Logging\n * @Transction\n */\nexport function implSaveUser(): SaveUser { return null as any; }\n` };
+const withTypo = { "a.ts": `/**\n * @UseCase\n * @Logging\n * @Transction\n */\nexport function implSaveUser(): SaveUser { return null as any; }\nexport type SaveUser = ActionHandler<string, string>;\n` };
 
 test("with a list of allowed names, an additional marker outside it is a mistake naming the marker and the function", async () => {
   const result = await scan(withTypo, ["Logging", "Transaction"]);
@@ -264,7 +267,7 @@ test("with a list of allowed names, an additional marker outside it is a mistake
 });
 
 test("with a list of allowed names, markers inside it and standard tags are accepted", async () => {
-  const result = await scan({ "a.ts": `/**\n * @UseCase\n * @Logging\n * @Transaction\n * @param db x\n * @returns y\n */\nexport function a(db: Db): A { return null as any; }\n` }, ["Logging", "Transaction"]);
+  const result = await scan({ "a.ts": `/**\n * @UseCase\n * @Logging\n * @Transaction\n * @param db x\n * @returns y\n */\nexport function a(db: Db): A { return null as any; }\nexport type A = ActionHandler<string, string>;\n` }, ["Logging", "Transaction"]);
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.functions[0]?.metadata.additionalDecorators.map((decorator) => decorator.name), ["Logging", "Transaction"]);
 });
@@ -287,7 +290,7 @@ test("without a list, every additional marker is accepted", async () => {
 
 for (const [label, allowed] of [["without a list", undefined], ["with a list", ["Logging"]]] as const) {
   test(`invalid JSON in an additional marker is a mistake naming the marker and the function, ${label}`, async () => {
-    const result = await scan({ "a.ts": `/**\n * @UseCase\n * @Logging {"level": }\n */\nexport function implBadJson(): BadJson { return null as any; }\n` }, allowed ? [...allowed] : undefined);
+    const result = await scan({ "a.ts": `/**\n * @UseCase\n * @Logging {"level": }\n */\nexport function implBadJson(): BadJson { return null as any; }\nexport type BadJson = ActionHandler<string, string>;\n` }, allowed ? [...allowed] : undefined);
     assertOneError(result, /implBadJson/, /@Logging/, /invalid JSON/);
   });
 
@@ -333,14 +336,14 @@ test("one scan returns every mistake of a fixture with several different ones", 
   const result = await scan(
     {
       "a.ts": [
-        `/** @UseCase */\nfunction implHidden(): Hidden { return null as any; }`,
+        `/** @UseCase */\nfunction implHidden(): Hidden { return null as any; }\nexport type Hidden = ActionHandler<string, string>;\n`,
         `/** @Config */\nexport function implNoReturn() { return 1; }`,
-        `/**\n * @UseCase\n * @Wrapper\n */\nexport function implBoth(): Both { return null as any; }`,
-        `/** @UseCase */\nexport function implLoose(untyped): Loose { return null as any; }`,
-        `/** @UseCase [1] */\nexport function implLegacy(): Legacy { return null as any; }`,
+        `/**\n * @UseCase\n * @Wrapper\n */\nexport function implBoth(): Both { return null as any; }\nexport type Both = ActionHandler<string, string>;\n`,
+        `/** @UseCase */\nexport function implLoose(untyped): Loose { return null as any; }\nexport type Loose = ActionHandler<string, string>;\n`,
+        `/** @UseCase [1] */\nexport function implLegacy(): Legacy { return null as any; }\nexport type Legacy = ActionHandler<string, string>;\n`,
         `/** @Wrapper {"ordinal": 10} */\nexport function implWrap(): Wrap { return null as any; }`,
-        `/**\n * @UseCase\n * @Transction\n */\nexport function implTypo(): Typo { return null as any; }`,
-        `/**\n * @UseCase\n * @Logging {"level": }\n */\nexport function implBadJson(): BadJson { return null as any; }`,
+        `/**\n * @UseCase\n * @Transction\n */\nexport function implTypo(): Typo { return null as any; }\nexport type Typo = ActionHandler<string, string>;\n`,
+        `/**\n * @UseCase\n * @Logging {"level": }\n */\nexport function implBadJson(): BadJson { return null as any; }\nexport type BadJson = ActionHandler<string, string>;\n`,
         `/** @Config */\nexport function implDup(): Dup { return null as any; }`,
         `/** @UseCase */\nexport async function implLateAction(): Promise<LateAction> { return null as any; }`,
         `/** @Wrapper */\nexport async function implLateWrapper(): Promise<LateWrapper> { return null as any; }`,
@@ -418,7 +421,7 @@ test("an empty folder named like a .ts file is skipped", async () => {
 });
 
 test("a dangling link named like a .ts file is skipped and the other files are still scanned", async () => {
-  await withFixture({ "a.ts": validA, "z.ts": `/** @UseCase */\nfunction implHidden(): Hidden { return null as any; }\n` }, (directory) => {
+  await withFixture({ "a.ts": validA, "z.ts": `/** @UseCase */\nfunction implHidden(): Hidden { return null as any; }\nexport type Hidden = ActionHandler<string, string>;\n` }, (directory) => {
     symlinkSync(join(directory, "does-not-exist"), join(directory, "gone.ts"));
     symlinkSync("user@host.1234:5678", join(directory, ".#lock.ts"));
     const result = scanDirectory(directory);
@@ -464,7 +467,7 @@ test("a folder that cannot be read is a mistake naming the folder, and the other
 });
 
 test("a file that cannot be read is a mistake naming the file, and the other files are still scanned", { skip: process.getuid?.() === 0 || process.platform === "win32" }, async () => {
-  await withFixture({ "a.ts": validA, "locked.ts": validA, "z.ts": `/** @UseCase */\nfunction implHidden(): Hidden { return null as any; }\n` }, (directory) => {
+  await withFixture({ "a.ts": validA, "locked.ts": validA, "z.ts": `/** @UseCase */\nfunction implHidden(): Hidden { return null as any; }\nexport type Hidden = ActionHandler<string, string>;\n` }, (directory) => {
     chmodSync(join(directory, "locked.ts"), 0o000);
     const result = scanDirectory(directory);
     assert.deepEqual(result.functions.map((found) => found.metadata.name), ["A", "Hidden"]);
@@ -648,7 +651,7 @@ test("the fixture directory is removed afterwards, also when the callback throws
 // ---- 4.2, 4.5: misspelt and misplaced markers, reported only when the list of allowed markers is given ----
 
 const LIST = ["Transaction", "Logging"];
-const body = `: Thing { return null as any; }\n`;
+const body = `: Thing { return null as any; }\nexport type Thing = ActionHandler<string, string>;\n`;
 
 /** Each case is one file that is a mistake with the list given: the name the message must mention, and what else it must say. */
 const MISTAKES: [string, string, string, RegExp[]][] = [
@@ -705,13 +708,13 @@ test("with the list given, functions without JSDoc or with ordinary tags only ar
 });
 
 test("with the list given, a correct component next to ordinary lowercase tags is read as before", async () => {
-  const result = await scan({ "a.ts": `/**\n * @UseCase\n * @Transaction\n * @param settings x\n * @returns y\n * @defaultValue z\n */\nexport function makeSave(settings: Settings): SaveUser { return null as any; }\n` }, LIST);
+  const result = await scan({ "a.ts": `/**\n * @UseCase\n * @Transaction\n * @param settings x\n * @returns y\n * @defaultValue z\n */\nexport function makeSave(settings: Settings): SaveUser { return null as any; }\nexport type SaveUser = ActionHandler<string, string>;\n` }, LIST);
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.functions[0]?.metadata.additionalDecorators, [{ name: "Transaction", data: undefined }]);
 });
 
 test("a component with a lowercase near-marker is still a component, and all its mistakes are reported together", async () => {
-  const result = await scan({ "a.ts": `/**\n * @UseCase\n * @logging\n * @Cache\n * @usecase\n */\nfunction makeSave(): SaveUser { return null as any; }\n` }, LIST);
+  const result = await scan({ "a.ts": `/**\n * @UseCase\n * @logging\n * @Cache\n * @usecase\n */\nfunction makeSave(): SaveUser { return null as any; }\nexport type SaveUser = ActionHandler<string, string>;\n` }, LIST);
   assert.equal(result.functions.length, 1);
   assert.equal(result.errors.length, 4, JSON.stringify(result.errors));
   for (const pattern of [/@logging\b.*write @Logging/, /@usecase\b.*write @UseCase/, /@Cache is not an allowed marker/, /not exported/]) {
@@ -741,7 +744,7 @@ test("a this parameter is no dependency and does not shift the others", async ()
 });
 
 test("a main marker on a class method is a mistake naming class and method when a list of markers is given, and left alone without it", async () => {
-  const files = { "a.ts": `export class Holder {\n  /** @UseCase */\n  static makeIt(): Item { return {} as Item; }\n}\n/** @Config */\nexport function implOk(): Ok { return {} as Ok; }\n` };
+  const files = { "a.ts": `export class Holder {\n  /** @UseCase */\n  static makeIt(): Item { return {} as Item; }\n}\n/** @Config */\nexport function implOk(): Ok { return {} as Ok; }\nexport type Ok = ActionHandler<string, string>;\n` };
   const flagged = await scan(files, []);
   assert.equal(flagged.errors.length, 1, flagged.errors.join("\n"));
   assert.match(flagged.errors[0] ?? "", /Holder\.makeIt \(a\.ts\): is marked @UseCase .*a method.*only top-level function declarations can be components/);
@@ -762,4 +765,149 @@ test("a function marked only @Action is no component and silent without the list
   const listed = await scan(source, LIST);
   assertOneError(listed, /^makeSave \(a\.ts\): /, /has @Action but no main marker/);
   assert.deepEqual(listed.functions, []);
+});
+
+// ---- 4.2: the return type of a use case and of a gateway is a named alias of ActionHandler<Request, Response> ----
+
+const MESSAGE_TAIL = /it must be a type alias of ActionHandler<Request, Response>/;
+
+/** Each case is the file around one action `implSave` returning Save, and what the message must say the declaration of Save is. */
+const REFUSED: [string, string, RegExp][] = [
+  ["an ordinary function type", `export type Save = (ctx: Context, request: string) => Promise<void>;\n`, /an alias of a function type, not of ActionHandler/],
+  ["an object with several methods", `export type Save = { run(): void; stop(): void };\n`, /an alias of an object type, not of ActionHandler/],
+  ["an interface", `export interface Save { run(): void; stop(): void }\n`, /an interface, not a type alias of ActionHandler/],
+  ["a class", `export class Save {}\n`, /a class, not a type alias of ActionHandler/],
+  ["an alias of another alias", `type Handler = ActionHandler<string, string>;\nexport type Save = Handler;\n`, /an alias of Handler, not of ActionHandler/],
+  ["an alias of a generic other than ActionHandler", `export type Save = Promise<string>;\n`, /an alias of Promise, not of ActionHandler/],
+  ["an alias of ActionHandler with one type argument", `export type Save = ActionHandler<string>;\n`, /an alias of ActionHandler with 1 type argument\(s\)/],
+  ["an alias of ActionHandler with no type argument", `export type Save = ActionHandler;\n`, /an alias of ActionHandler with 0 type argument\(s\)/],
+  ["an alias of ActionHandler with three type arguments", `export type Save = ActionHandler<string, string, string>;\n`, /an alias of ActionHandler with 3 type argument\(s\)/],
+  ["an alias of a qualified ActionHandler", `export type Save = skeleto.ActionHandler<string, string>;\n`, /an alias of skeleto\.ActionHandler, not of ActionHandler/],
+  ["a type that is declared nowhere", ``, /a type that cannot be found: it is neither declared in its file nor imported by name/],
+];
+
+for (const marker of ["UseCase", "Gateway"]) {
+  for (const [title, declaration, pattern] of REFUSED) {
+    test(`a @${marker} returning ${title} is a mistake naming the function, the return type and the declaration`, async () => {
+      const result = await scan({ "a.ts": `/** @${marker} */\nexport function implSave(): Save { return null as any; }\n${declaration}` });
+      assertOneError(result, /^implSave \(a\.ts\): /, new RegExp(`is marked @${marker} and returns Save, which is `), pattern, MESSAGE_TAIL);
+      // The component is still listed, so that what depends on it is not reported as needing something unknown.
+      assert.deepEqual(result.functions.map((found) => found.metadata.name), ["Save"]);
+    });
+  }
+
+  const WRITTEN: [string, string, RegExp][] = [
+    ["ActionHandler written directly", "ActionHandler<string, string>", /ActionHandler written directly, not as a named alias of it/],
+    ["a function type written inline", "(ctx: Context, request: string) => Promise<string>", /a function type written inline, not a named alias/],
+    ["an object type written inline", "{ run(): void; stop(): void }", /an object type written inline, not a named alias/],
+    ["a union written inline", "string | number", /a type written inline, not a named alias/],
+    ["a generic type", "Handler<string>", /a generic type, not a named alias/],
+    ["a promise-like type", "PromiseLike<string>", /a generic type, not a named alias/],
+  ];
+  for (const [title, written, pattern] of WRITTEN) {
+    test(`a @${marker} returning ${title} is a mistake naming the function, even when it is a legal type`, async () => {
+      const result = await scan({ "a.ts": `/** @${marker} */\nexport function implSave(): ${written} { return null as any; }\ntype Handler<T> = ActionHandler<T, T>;\n` });
+      assertOneError(result, /^implSave \(a\.ts\): /, new RegExp(`is marked @${marker} and returns `), pattern, MESSAGE_TAIL);
+    });
+  }
+
+  test(`a @${marker} returning a local alias of ActionHandler with two type arguments is accepted, exported or not`, async () => {
+    const result = await scan({
+      "a.ts": `/** @${marker} */\nexport function implSave(): Save { return null as any; }\nexport type Save = ActionHandler<SaveRequest, SaveResponse>;\n`,
+      "b.ts": `/** @${marker} */\nexport function implLoad(): Load { return null as any; }\ntype Load = ActionHandler<string, void>;\n`,
+    });
+    assert.deepEqual(result.errors, []);
+    assert.deepEqual(result.functions.map((found) => found.metadata.name), ["Save", "Load"]);
+  });
+
+  test(`a @${marker} returning an imported alias follows the import, also under another local name and through an index file`, async () => {
+    const result = await scan({
+      "usecase/a.ts": `import type { Save } from "../contract/save.js";\n/** @${marker} */\nexport function implSave(): Save { return null as any; }\n`,
+      "usecase/b.ts": `import type { Load as Fetch } from "../contract";\n/** @${marker} */\nexport function implLoad(): Fetch { return null as any; }\n`,
+      "contract/save.ts": `export type Save = ActionHandler<string, void>;\n`,
+      "contract/index.ts": `export type Load = ActionHandler<string, string>;\n`,
+    });
+    assert.deepEqual(result.errors, []);
+    assert.deepEqual(result.functions.map((found) => found.metadata.name), ["Save", "Fetch"]);
+  });
+
+  const IMPORTED: [string, Record<string, string>, RegExp][] = [
+    ["a file that does not exist", {}, /imported from "\.\/save\.js", which is not a relative path to a \.ts file that can be found/],
+    // A file of that name exists beside it, and is still not the package: only a relative path is followed.
+    ["a package", { "skeleto-contract.ts": `export type Save = ActionHandler<string, void>;\n` }, /imported from "skeleto-contract", which is not a relative path/],
+    ["a file that declares no such type", { "save.ts": `export type Other = ActionHandler<string, string>;\n` }, /imported from a file that declares no type named Save/],
+    ["a file where it is an alias of another alias", { "save.ts": `type Inner = ActionHandler<string, string>;\nexport type Save = Inner;\n` }, /an alias of Inner, not of ActionHandler/],
+    ["a file where it is a function type", { "save.ts": `export type Save = (ctx: Context) => void;\n` }, /an alias of a function type, not of ActionHandler/],
+    ["a file where it is an object type", { "save.ts": `export interface Save { a(): void; b(): void }\n` }, /an interface, not a type alias of ActionHandler/],
+  ];
+  for (const [title, others, pattern] of IMPORTED) {
+    test(`a @${marker} returning an alias imported from ${title} is a mistake naming the function`, async () => {
+      const from = title === "a package" ? "skeleto-contract" : "./save.js";
+      const files = { "a.ts": `import type { Save } from "${from}";\n/** @${marker} */\nexport function implSave(): Save { return null as any; }\n`, ...others };
+      if (title === "a file that does not exist") delete (files as Record<string, string>)["save.ts"];
+      const result = await scan(files);
+      assertOneError(result, /^implSave \(a\.ts\): /, new RegExp(`is marked @${marker} and returns Save, which is `), pattern, MESSAGE_TAIL);
+    });
+  }
+}
+
+test("the form of the return type is checked for a @UseCase and a @Gateway only: a @Config and a @Wrapper may return any type", async () => {
+  const result = await scan({
+    "a.ts": `/** @Config */\nexport function implSettings(): Settings { return null as any; }\n/** @Config */\nexport function implHandler(): ActionHandler<string, string> { return null as any; }\n` +
+      `/** @Wrapper */\nexport function implAudit(): { wrap(): void; other(): void } { return null as any; }\n/** @Wrapper */\nexport function implLog(): (a: string) => void { return null as any; }\n`,
+  });
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.functions.length, 4);
+});
+
+test("an action with no return type annotation gives the one mistake about the missing annotation, not a second one about its form", async () => {
+  const result = await scan({ "a.ts": `/** @UseCase */\nexport function implSave() { return null as any; }\n` });
+  assertOneError(result, /^implSave \(a\.ts\): .*no return type annotation/);
+});
+
+test("an action declared Promise<X> gives the one mistake about the promise, not a second one about the form of X", async () => {
+  const result = await scan({ "a.ts": `/** @Gateway */\nexport async function implSave(): Promise<Save> { return null as any; }\nexport type Save = (a: string) => void;\n` });
+  assertOneError(result, /^implSave \(a\.ts\): .*is marked @Gateway but returns Promise<Save>/);
+});
+
+// What the check reads is the top of the alias and nothing below it: these files are as odd as a file can be under that top, and none is a mistake.
+test("only the top of the alias is read: what Request and Response are, and every field and decorator in them, change nothing", async () => {
+  const odd = [
+    `ActionHandler<NeverDeclared, AlsoNever>`,
+    `ActionHandler<{ /** @Length(3) @Transaction */ name: string; [key: string]: unknown; "quoted-field"?: () => void }, Record<string, Map<string,number>[]>>`,
+    `ActionHandler<Array<[a, b]>, void>`,
+    `ActionHandler<typeof import("./missing.js"), never>`,
+    `ActionHandler<string extends infer U ? U : never, void | undefined>`,
+  ];
+  for (const written of odd) {
+    const result = await scan({ "a.ts": `/** @UseCase */\nexport function implSave(): Save { return null as any; }\nexport type Save = ${written};\n` });
+    assert.deepEqual(result.errors, [], written);
+    assert.deepEqual(result.functions.map((found) => found.metadata.name), ["Save"]);
+  }
+  // Request and Response are imported from files that do not exist, and the alias file itself imports from one: none of them is opened.
+  const result = await scan({
+    "a.ts": `import type { Save } from "./save.js";\n/** @UseCase */\nexport function implSave(): Save { return null as any; }\n`,
+    "save.ts": `import type { Request } from "../shared/request.js";\nimport type { Response } from "./missing.js";\nexport type Save = ActionHandler<Request, Response>;\n`,
+  });
+  assert.deepEqual(result.errors, []);
+});
+
+test("a file that holds the Request is never opened: an unreadable one outside the directory changes nothing", { skip: process.getuid?.() === 0 || process.platform === "win32" }, async () => {
+  await withFixture(
+    {
+      "app/a.ts": `import type { Save } from "./save.js";\n/** @UseCase */\nexport function implSave(): Save { return null as any; }\n`,
+      "app/save.ts": `import type { SaveRequest } from "../shared/request.js";\nexport type Save = ActionHandler<SaveRequest, string>;\n`,
+      "shared/request.ts": `export type SaveRequest = { id: string };\n`,
+    },
+    (directory) => {
+      chmodSync(join(directory, "shared/request.ts"), 0o000);
+      try {
+        const result = scanDirectory(join(directory, "app"));
+        assert.deepEqual(result.errors, []);
+        assert.deepEqual(result.functions.map((found) => found.metadata.name), ["Save"]);
+      } finally {
+        chmodSync(join(directory, "shared/request.ts"), 0o600);
+      }
+    },
+  );
 });

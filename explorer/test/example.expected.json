@@ -1284,7 +1284,11 @@
         "system": "database"
       },
       "problems": [],
-      "returns": "FineGateway"
+      "returns": "FineGateway",
+      "mentions": [
+        "Promise",
+        "Fine"
+      ]
     },
     {
       "name": "implLoanGateway",
@@ -1295,7 +1299,12 @@
         "system": "database"
       },
       "problems": [],
-      "returns": "LoanGateway"
+      "returns": "LoanGateway",
+      "mentions": [
+        "Promise",
+        "Book",
+        "Loan"
+      ]
     },
     {
       "name": "implReminderGateway",
@@ -1306,7 +1315,11 @@
         "system": "email"
       },
       "problems": [],
-      "returns": "ReminderGateway"
+      "returns": "ReminderGateway",
+      "mentions": [
+        "Date",
+        "Promise"
+      ]
     },
     {
       "name": "implReservationGateway",
@@ -1317,7 +1330,11 @@
         "system": "database"
       },
       "problems": [],
-      "returns": "ReservationGateway"
+      "returns": "ReservationGateway",
+      "mentions": [
+        "Promise",
+        "Reservation"
+      ]
     }
   ],
   "entities": [

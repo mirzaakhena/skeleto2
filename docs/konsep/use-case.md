@@ -223,6 +223,18 @@ Transisi yang salah ditulis tidak terlihat oleh `check`, dan di use case berisik
 
 Struktur alur di dalam use case dibaca dari kodenya: panggilan ke dependency, `if`/`else`, `for`/`while`, `throw`, `try`/`catch`, `switch`, dan `continue`/`break`/`return` dini. Komentar `// Step: <kata-kata bisnis>` hanya memberi nama pada pernyataan di bawahnya: judul bingkai, label panggilan, label `throw`, atau catatan pada lifeline kalau pernyataannya tidak memanggil apa pun. Komentarnya harus tepat di atas pernyataan; komentar lain seperti `Decision` boleh berada di antaranya, baris kosong tidak. `Step` yang tidak melekat pada pernyataan adalah salah. Tanpa `Step`, alat memakai teks kodenya, jadi `Step` ditulis untuk langkah yang kodenya tidak menjelaskan bisnisnya. Contohnya ada di berkas use case contoh perpustakaan.
 
+Contoh: setiap `Step` tepat di atas pernyataannya, dengan komentar utang di antara pernyataan:
+
+```ts
+// explorer/example/usecase/approve_loan.ts (excerpt)
+    // Step: Peminjaman harus ada
+    if (loan === undefined) throw new Error(`loan ${loanId} does not exist`);
+    // Recommendation 62R30M: Batasi 3 buku per anggota sekaligus, sama seperti perpustakaan umum lain. Menunggu keputusan pemilik atas (:MHE4PG).
+    // TechDebt MHE4PG: Bolehkah satu anggota meminjam lebih dari 3 buku sekaligus? Belum diputuskan; sekarang tanpa batas.
+    // Step: Mulai masa pinjam dan hitung jatuh tempo
+    const approved = approve(loan, now);
+```
+
 Struktur selalu dari kode sehingga tidak bisa basi, dan `Step` hanya kata-kata; komentar yang melayang tidak punya pernyataan untuk dijelaskan dan menipu pembaca.
 
 ## Hubungan dengan komponen lain

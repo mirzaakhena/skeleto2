@@ -143,11 +143,65 @@ Objek yang dikembalikan `new<Entity>` atau fungsi entity dibandingkan utuh denga
 
 Tipe entity ditandai `@Entity` di JSDoc-nya, dengan data JSON opsional `{"invariants": ["..."]}`: daftar aturan yang selalu benar bagi entity itu, masing-masing satu kalimat bisnis. Aturan ditaruh di entity yang menjaganya (ENT-3), tidak di entity lain dan tidak di dokumen. Judulnya adalah baris pertama JSDoc (KOM-13). Penanda ini hanya untuk tipe; Skeleto tidak membacanya.
 
+Contoh, dari contoh perpustakaan:
+
+```ts
+// explorer/example/entity/loan.ts (excerpt)
+/**
+ * Peminjaman
+ *
+ * Satu anggota meminjam satu buku, dari pengajuan sampai buku kembali.
+ *
+ * @Entity {"invariants": ["Masa pinjam 14 hari sejak disetujui", "Pengembalian hanya untuk peminjaman yang sedang berjalan"]}
+ */
+```
+
 Tanpa penanda, pembaca dan alat tidak tahu mana tipe yang entity. Invariant yang ditulis di dokumen bergeser dari fungsi yang menjaganya, sedangkan yang ditulis di entity terbaca bersama fungsinya.
 
 ### ENT-11. Keadaan sebuah entity ditulis sebagai union bernama yang ditandai `@State`
 
 Union keadaan ditandai `@State {"entity": "<Entity>"}`, dan setiap anggotanya adalah literal string dengan JSDoc sendiri (judulnya, KOM-13). Kunci `entity` wajib: sebuah keadaan selalu punya pemilik, tetapi pemiliknya tidak harus entity yang menyimpannya (disimpan seperti status pembayaran, atau turunan seperti tahap kontrak). Satu entity boleh punya banyak union keadaan. Perubahan karena waktu ditulis di `@State` sebagai `"timed": [{"from": "...", "to": "...", "when": "..."}]`, karena tidak ada use case yang memilikinya (ENT-6). Perpindahan karena use case ditulis di `@UseCase` (UC-18), bukan di sini.
+
+Contoh, keadaan yang dihitung dari tanggal dan bergerak karena waktu:
+
+```ts
+// explorer/example/entity/loan.ts (excerpt)
+  readonly requestedAt: Date;
+  readonly approvedAt?: Date;
+  readonly dueAt?: Date;
+  readonly returnedAt?: Date;
+};
+
+/**
+ * Tahap peminjaman
+ *
+ * Dihitung dari tanggal-tanggal pada peminjaman dan jam sekarang, tidak disimpan.
+ *
+ * @State {
+ *   "entity": "Loan",
+ *   "phases": [
+ *     {"title": "Pengajuan", "members": ["Requested"]},
+ *     {"title": "Masa pinjam", "members": ["Borrowed", "Overdue"]},
+ *     {"title": "Selesai", "members": ["Returned"]}
+ *   ],
+ *   "timed": [{"from": "Borrowed", "to": "Overdue", "when": "tanggal jatuh tempo terlewat tanpa pengembalian"}]
+ * }
+ */
+export type LoanStage =
+  /** Diajukan */
+  | "Requested"
+
+  /** Dipinjam */
+  | "Borrowed"
+
+  /**
+   * Terlambat
+   *
+   * Lewat jatuh tempo dan buku belum kembali.
+   */
+  | "Overdue"
+
+```
 
 Tanpa union bernama, "keadaan" hanya kesepakatan lisan: tidak ada yang bisa menanyakan keadaan apa yang ada, mana yang tidak pernah dicapai, dan mana yang buntu.
 
@@ -161,17 +215,79 @@ Fase yang tidak berjudul tidak bisa dibaca, dan anggota yang tertinggal membuat 
 
 `@State` boleh berisi `"derivedFrom": {"state": "<union sumber>", "map": {"<anggota sumber>": "<anggota ini>", "...": "..."}}`. Transisi keadaan turunan dihitung dari transisi sumber: setiap transisi sumber menjadi transisi antara anggota yang dipetakan, dan dibuang bila kedua ujungnya terpetakan ke anggota yang sama. Kelahiran sumber tidak menggerakkan keadaan turunan. Setiap anggota sumber dipetakan, setiap tujuan ada di union ini, dan union sumber ada. Use case yang tetap menulis transisi pada keadaan turunan salah (UC-18). Peta hanya menyatakan akibat: tidak ada yang memeriksa bahwa kode benar-benar menghitungnya begitu, dan itu urusan tes perpindahan (UC-19).
 
+Contoh, ketersediaan buku diturunkan dari tahap peminjaman:
+
+```ts
+// explorer/example/entity/book.ts (excerpt)
+ *
+ * @State {
+ *   "entity": "Book",
+ *   "derivedFrom": {
+ *     "state": "LoanStage",
+ *     "map": {"Requested": "Available", "Borrowed": "OnLoan", "Overdue": "OnLoan", "Returned": "Available"}
+ *   }
+ * }
+ */
+export type BookAvailability =
+  /** Tersedia */
+  | "Available"
+
+  /** Sedang dipinjam */
+  | "OnLoan";
+```
+
 Ini bentuk tertulis ENT-7: keadaan turunan tidak disimpan dan tidak ditulis dua kali, sehingga tidak ada use case yang bisa lupa menggerakkannya.
 
 ### ENT-14. Relasi antar entity ditulis `@Ref {"entity": "<Entity>"}` di field id
 
 Field yang menyimpan id entity lain ditandai `@Ref {"entity": "<Entity>"}` di JSDoc field itu, dan entity yang disebut ada. Hubungan entity di diagram dibaca dari penanda ini saja; nama field (`...Id`) tidak ditebak.
 
+Contoh:
+
+```ts
+// explorer/example/entity/loan.ts (excerpt)
+  readonly id: string;
+
+  /**
+   * Buku yang dipinjam
+   * @Ref {"entity": "Book"}
+   */
+  readonly bookId: string;
+
+  /**
+   * Anggota yang meminjam
+   * @Ref {"entity": "Member"}
+   */
+  readonly memberId: string;
+```
+
 Tanpa penanda, relasi hanya terbaca dari nama field dan salah ketika namanya tidak mengikuti kebiasaan.
 
 ### ENT-15. Gabungan nilai literal tidak ditulis langsung sebagai tipe field: beri nama sebagai tipe nilai
 
 Field yang hanya boleh berisi beberapa nilai tetap memakai alias bernama untuk gabungannya (`"A" | "B"` diberi nama sendiri, lalu field memakai nama itu), dan tidak pernah gabungan yang ditulis di tempat. Alias gabungan literal tanpa `@State` dibaca sebagai **tipe nilai**, dan setiap nilainya berjudul dari baris pertama JSDoc-nya seperti anggota keadaan (KOM-13). Nama tipe nilai unik. Kalau nilai-nilainya sama dengan anggota sebuah keadaan, field itu sebaiknya diturunkan dari keadaan (ENT-7, ENT-13), bukan disimpan sebagai tipe nilai kedua.
+
+Contoh, field memakai tipe nilai bernama, bukan gabungan yang ditulis di tempat:
+
+```ts
+// explorer/example/entity/reservation.ts (excerpt)
+  /** Cara reservasi ditutup */
+  readonly closedAs?: ClosedAs;
+};
+
+/**
+ * Cara reservasi ditutup
+ *
+ * Nilai yang disimpan ketika reservasi selesai, sebelum atau tanpa kedaluwarsa.
+ */
+export type ClosedAs =
+  /** Dibatalkan */
+  | "Cancelled"
+
+  /** Sudah diambil */
+  | "Fulfilled";
+
+```
 
 Gabungan yang ditulis di field tidak punya nama untuk dirujuk, tidak punya judul untuk ditampilkan, dan salinannya di field lain bergeser sendiri.
 

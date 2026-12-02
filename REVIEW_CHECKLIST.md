@@ -4,8 +4,8 @@ Setiap aturan di [docs/](docs/README.md), dalam satu daftar, untuk siapa pun yan
 
 ## Cara mereview
 
-- Aturan **Mesin** diperiksa Skeleto saat startup dan oleh tes yang dijalankan aplikasi. Nyalakan aplikasi dan jalankan tesnya; reviewer tidak memeriksanya dengan membaca.
-- Aturan **Reviewer** diperiksa dengan membaca perubahan, atau, untuk aturan proses, berkas di repo. Skeleto tidak memeriksa satu pun darinya. Aturan penanda, id, rujukan, judul, dan `Step` bisa dijaga mesin oleh perintah `check` di explorer; barisnya menyebut tiket pemeriksaannya, dan selama pemeriksaan itu belum ada, reviewer yang memeriksanya.
+- Aturan **Mesin** diperiksa Skeleto saat startup, atau perintah `check` di explorer (`skeleto-explorer check src`) yang dijalankan tes aplikasi. Aturan penanda, id, rujukan, judul, dan `Step` termasuk yang kedua; barisnya menyebut apa yang dilaporkan dan tiket pemeriksaannya. Nyalakan aplikasi dan jalankan tesnya; reviewer tidak memeriksanya dengan membaca.
+- Aturan **Reviewer** diperiksa dengan membaca perubahan, atau, untuk aturan proses, berkas di repo. Skeleto dan explorer tidak memeriksanya. Termasuk apakah isi sebuah penanda benar: `check` membaca kunci dan bentuknya, bukan maknanya.
 - Aturan **Proses** diperiksa bersama pemilik, bukan di kode: repo tidak memperlihatkannya, jadi reviewer tidak mencarinya di sana.
 - Perubahan yang melanggar aturan **Wajib** selalu mendapat temuan.
 - Perubahan yang menyimpang dari aturan **Opsional** mendapat temuan hanya kalau tidak menuliskan alasannya di komentar.
@@ -37,12 +37,12 @@ Aturan di [docs/konsep/entity.md](docs/konsep/entity.md).
 | ENT-6 | Keadaan yang bergantung pada waktu diturunkan dari keadaan tersimpan, waktunya, dan waktu sekarang; tidak ada penjadwal yang mengubah keadaan tersimpan | Wajib | Reviewer |
 | ENT-7 | Status turunan tidak pernah disimpan: simpan hasil aksi terakhir dan waktunya, lalu hitung status efektifnya dengan fungsi entity | Wajib | Reviewer |
 | ENT-8 | Tes entity membandingkan objek utuh, bukan field yang dipilih | Wajib | Reviewer |
-| ENT-10 | Entity ditandai `@Entity`, dan invariant-nya ditulis di entity yang menjaganya | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211201) |
-| ENT-11 | Keadaan sebuah entity ditulis sebagai union bernama yang ditandai `@State` | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211201) |
-| ENT-12 | Keadaan dikelompokkan dengan `phases`, yang berjudul, dan setiap anggotanya masuk tepat satu fase | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211201) |
-| ENT-13 | Keadaan yang bisa dihitung dari keadaan lain ditulis dengan `derivedFrom`, dan tidak ditulis ulang oleh use case | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211201) |
-| ENT-14 | Relasi antar entity ditulis `@Ref {"entity": "<Entity>"}` di field id | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211201) |
-| ENT-15 | Gabungan nilai literal tidak ditulis langsung sebagai tipe field: beri nama sebagai tipe nilai | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211202) |
+| ENT-10 | Entity ditandai `@Entity`, dan invariant-nya ditulis di entity yang menjaganya | Wajib | Reviewer: explorer `check` hanya memeriksa kunci datanya (tiket 261201211201); apakah invariant ditulis di entity yang menjaganya dibaca reviewer |
+| ENT-11 | Keadaan sebuah entity ditulis sebagai union bernama yang ditandai `@State` | Wajib | Mesin: explorer `check`, error kalau pemilik (`entity`) bukan entity aplikasi atau anggota tanpa judul (tiket 261201211201 dan 261201211202) |
+| ENT-12 | Keadaan dikelompokkan dengan `phases`, yang berjudul, dan setiap anggotanya masuk tepat satu fase | Wajib | Mesin: explorer `check`, error kalau fase tanpa judul atau anggota di dua fase, peringatan kalau anggota di luar semua fase (tiket 261201211201) |
+| ENT-13 | Keadaan yang bisa dihitung dari keadaan lain ditulis dengan `derivedFrom`, dan tidak ditulis ulang oleh use case | Wajib | Mesin: explorer `check`, error kalau peta `derivedFrom` tidak lengkap atau menunjuk anggota yang tidak ada, peringatan kalau use case menulis transisi pada keadaan turunan (tiket 261201211201); benarnya perhitungan diuji tes perpindahan (UC-19) |
+| ENT-14 | Relasi antar entity ditulis `@Ref {"entity": "<Entity>"}` di field id | Wajib | Reviewer: explorer `check` hanya memeriksa kunci datanya (tiket 261201211201); apakah entity yang disebut ada dan field memang id dibaca reviewer |
+| ENT-15 | Gabungan nilai literal tidak ditulis langsung sebagai tipe field: beri nama sebagai tipe nilai | Wajib | Mesin: explorer `check`, error kalau gabungan literal ditulis di field atau dua tipe nilai bernama sama (tiket 261201211202) |
 | ENT-9 | Biarkan penyimpanan ikut menjaga invariant terpenting | Opsional | Reviewer |
 
 ## Use case
@@ -67,10 +67,10 @@ Aturan di [docs/konsep/use-case.md](docs/konsep/use-case.md).
 | UC-13 | Use case dites dengan memanggil fungsi `impl`-nya bersama fake buatan tangan yang bertipe kontrak gateway, tanpa menyalakan Skeleto dan tanpa pustaka mock | Wajib | Reviewer |
 | UC-14 | Fake menetapkan setiap nilai tak terduga | Wajib | Reviewer |
 | UC-15 | Setiap use case bisa dijalankan sendirian | Wajib | Reviewer |
-| UC-17 | Setiap use case menyatakan satu aktor, dengan `@UseCase {"actor": "..."}` | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211201) |
-| UC-18 | Use case yang mengubah keadaan menulis transisinya di `transitions`, dan tidak menulis keadaan turunan | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211201) |
+| UC-17 | Setiap use case menyatakan satu aktor, dengan `@UseCase {"actor": "..."}` | Wajib | Mesin: explorer `check`, error kalau aktor bukan satu teks atau ditulis dengan dua ejaan, peringatan kalau aktor hanya dipakai satu use case (tiket 261201211201) |
+| UC-18 | Use case yang mengubah keadaan menulis transisinya di `transitions`, dan tidak menulis keadaan turunan | Wajib | Mesin: explorer `check`, error kalau transisi menyebut keadaan atau anggota yang tidak ada, atau keadaan yang tidak pernah dicapai, peringatan kalau menulis keadaan turunan (tiket 261201211201); benarnya perpindahan diuji tes perpindahan (UC-19) |
 | UC-19 | Use case berisiko punya tes perpindahan; yang lain cukup dibaca reviewer | Wajib | Reviewer: use case yang menyentuh uang, saldo, pembayaran, atau pembatalan punya tes perpindahan |
-| UC-20 | Langkah bisnis di dalam use case dijelaskan dengan `// Step: <kata-kata>`, tepat di atas pernyataannya | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211202) |
+| UC-20 | Langkah bisnis di dalam use case dijelaskan dengan `// Step: <kata-kata>`, tepat di atas pernyataannya | Wajib | Mesin: explorer `check`, error kalau `// Step:` tidak tepat di atas pernyataan use case (tiket 261201211202) |
 
 ## Gateway
 
@@ -90,7 +90,7 @@ Aturan di [docs/konsep/gateway.md](docs/konsep/gateway.md).
 | GW-10 | Bentuk setiap efek dipilih menurut boleh tidaknya ia hilang: setelah commit kalau boleh, outbox kalau tidak boleh | Wajib | Reviewer |
 | GW-11 | Penerima pesan yang dikirim lewat outbox tahan terhadap duplikat | Wajib | Reviewer |
 | GW-12 | Gateway hanya bergantung pada config | Wajib | Mesin: Skeleto, saat startup |
-| GW-16 | Gateway menyatakan sistem luar yang dijangkaunya, dengan `@Gateway {"system": "..."}` | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211201) |
+| GW-16 | Gateway menyatakan sistem luar yang dijangkaunya, dengan `@Gateway {"system": "..."}` | Wajib | Reviewer: explorer `check` hanya memeriksa kunci datanya (tiket 261201211201); apakah sistem luar yang disebut benar dibaca reviewer |
 | GW-13 | Pembaruan atomik atau optimisasi yang memindahkan aturan bisnis ke penyimpanan hanya boleh dengan alasan tertulis | Opsional | Reviewer |
 | GW-14 | Selama pengembangan, gateway boleh berupa dummy, di memori atau hardcode, di balik kontrak yang sama dengan yang asli | Opsional | Reviewer |
 | GW-15 | Gateway untuk menyisipkan, menyimpan, mencari satu, dan mencari banyak memakai bentuk standar | Opsional | Reviewer |
@@ -126,8 +126,8 @@ Aturan di [docs/teknis/komponen.md](docs/teknis/komponen.md).
 | KOM-10 | Penanda yang sah disimpan di satu konstanta yang diekspor, dan selalu diberikan ke `Skeleto.start` | Wajib | Reviewer |
 | KOM-11 | Satu tes integrasi menyalakan Skeleto dan membuktikan aplikasinya bisa menyala | Wajib | Reviewer |
 | KOM-12 | Berkas tes dan berkas hasil generator dikecualikan dari pemindaian | Wajib | Reviewer |
-| KOM-13 | Judul tampilan adalah baris pertama JSDoc, dan penjelasan menyusul sesudah satu baris kosong | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211202) |
-| KOM-14 | Data penanda utama kosong atau satu objek JSON, dan setiap kuncinya dikenal | Wajib | Reviewer: Skeleto menolak data yang bukan objek JSON saat startup; kunci dibaca explorer `check` (tiket 261201211201) |
+| KOM-13 | Judul tampilan adalah baris pertama JSDoc, dan penjelasan menyusul sesudah satu baris kosong | Wajib | Mesin: explorer `check`, error kalau judul anggota keadaan, entity, use case, atau gateway kosong, berakhir titik, lebih dari satu baris, atau kembar; peringatan kalau lebih dari 40 karakter (tiket 261201211202) |
+| KOM-14 | Data penanda utama kosong atau satu objek JSON, dan setiap kuncinya dikenal | Wajib | Mesin: Skeleto menolak data yang bukan objek JSON saat startup, dan explorer `check` menolak kunci yang tidak dikenal (tiket 261201211201) |
 
 ## Action
 
@@ -197,13 +197,13 @@ Aturan di [docs/proses/utang-teknis.md](docs/proses/utang-teknis.md).
 | --- | --- | --- | --- |
 | UTG-1 | Utang ditandai di kode, di baris tepat di atas yang bersangkutan, dengan salah satu dari tiga bentuk tetap, dan tidak ada penanda yang merujuk nomor tiket | Wajib | Reviewer: setiap penanda berbentuk salah satu dari tiga bentuk tetap (celah memakai id 6 karakter), dan tidak ada yang menyebut tiket |
 | UTG-2 | Cabang tempat celah tercapai menolak dengan `tech_debt` yang membawa id celahnya | Wajib | Reviewer: `gap` berisi id celahnya yang 6 karakter |
-| UTG-3 | Setiap id celah, keputusan, asumsi, dan rekomendasi unik, dan setiap rujukan `(:<id>)` menunjuk id yang ada | Wajib | Reviewer: dijaga mesin oleh explorer `check`, yang dijalankan tes celah (di bawah tabel ini) |
+| UTG-3 | Setiap id celah, keputusan, asumsi, dan rekomendasi unik, dan setiap rujukan `(:<id>)` menunjuk id yang ada | Wajib | Mesin: explorer `check`, yang juga dijalankan tes celah (di bawah tabel ini); id ganda dan rujukan `(:<id>)` yang menggantung adalah error (tiket 261201211202) |
 | UTG-4 | Kode usang dihapus dalam perubahan yang menggantikannya, bersama penandanya | Wajib | Reviewer: tidak ada kode usang yang tersisa, dan tidak ada penanda yang utangnya sudah lunas |
-| UTG-5 | Kerangka use case boleh ada di area mana pun, asal bertanda `Planned` dan terhitung | Wajib | Reviewer: dijaga mesin oleh explorer `check`: use case yang hanya melempar `BusinessError` `tech_debt` tanpa `gap` dan tidak bertanda `// TechDebt Planned <layer>: <reason>` adalah error |
+| UTG-5 | Kerangka use case boleh ada di area mana pun, asal bertanda `Planned` dan terhitung | Wajib | Mesin: explorer `check`, error kalau use case yang hanya melempar `BusinessError` `tech_debt` tanpa `gap` tidak bertanda `// TechDebt Planned <layer>: <reason>` |
 | UTG-6 | Celah yang dijawab menjadi `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` di tempat yang sama, dan tidak dihapus | Wajib | Reviewer: tidak ada celah yang dijawab lalu dihapus atau dibiarkan terbuka |
 | UTG-7 | Asumsi dan rekomendasi ditulis di kode sebagai `// Assumption <id>: ...` dan `// Recommendation <id>: ...` | Wajib | Reviewer: pilihan agent yang menunggu pemilik ada sebagai penanda di tempatnya, bukan di percakapan |
-| UTG-8 | Id adalah 6 karakter acak dari alfabet 32 karakter, dibuat oleh alat, bukan ditulis tangan, dan unik di kode aplikasi | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211202) |
-| UTG-9 | Rujukan antarbagian ditulis `(:<id>)` di JSDoc, dalam teks biasa | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211202) |
+| UTG-8 | Id adalah 6 karakter acak dari alfabet 32 karakter, dibuat oleh alat, bukan ditulis tangan, dan unik di kode aplikasi | Wajib | Mesin: explorer `check`, error kalau id tidak berbentuk 6 karakter alfabet itu atau dipakai dua kali (tiket 261201211202); bahwa alat yang membuatnya, bukan tangan, tidak terlihat dari kode |
+| UTG-9 | Rujukan antarbagian ditulis `(:<id>)` di JSDoc, dalam teks biasa | Wajib | Mesin: explorer `check`, error kalau `(:<id>)` tidak bertemu penanda, dan peringatan untuk `(<id>)` tanpa titik dua (tiket 261201211202) |
 
 ### Tes celah
 

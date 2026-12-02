@@ -8,7 +8,7 @@ documentation or configuration file of the application, and it never starts the 
 skeleto-explorer read [dir] [--json]   print what is read (default dir: src), as text or JSON; reports no findings
 skeleto-explorer check <dir>           recognised, not available yet (tickets 261201211201 and 261201211202)
 skeleto-explorer build <dir> <out>     recognised, not available yet
-skeleto-explorer id <dir>              recognised, not available yet
+skeleto-explorer id <dir> [--count <n>]  print n new ids (default 1): 6 random characters, unused in the code of dir
 ```
 
 ## The reader

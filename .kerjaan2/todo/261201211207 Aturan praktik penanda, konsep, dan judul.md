@@ -32,3 +32,4 @@ Teks aturan utang, id, penanda, dan konsep (261201133002); aturan proses pengemb
 
 ## Decisions
 - Narrowed to examples + Mesin pointers; waits for 133002 (rule text), 133003 (example) and the check tickets
+- All blockers landed (133002, 133003, 211201, 211202): ready, goes first; examples must be excerpts of explorer/example, as the owner answered on 133002 Q2

@@ -24,6 +24,11 @@ const TABS: Tab[] = [
   { id: "shortcuts", label: "Shortcuts", kinds: ["Shortcut"] },
   { id: "decisions", label: "Decisions", kinds: ["Decision"] },
 ];
+/** The tabs in two labelled groups, so the number in a group label says what it counts: the first group is what waits for the owner. */
+const GROUPS = [
+  { label: "Needs an answer", ids: ["gaps", "assumptions", "recommendations"] },
+  { label: "Notes", ids: ["planned", "shortcuts", "decisions"] },
+];
 const WAITING: CommentMarker["kind"][] = ["Gap", "Assumption", "Recommendation"];
 
 /** How many things wait for the owner: open gaps, assumptions and recommendations. */
@@ -36,7 +41,7 @@ export const queueView: View = {
   cards: (app) => {
     const waiting = waitingCount(app);
     const summary = waiting === 0 ? "Nothing waits for the owner's answer." : `${waiting} open ${waiting === 1 ? "item waits" : "items wait"} for the owner's answer (gaps, assumptions and recommendations). Open the queue to answer.`;
-    return [{ href: "queue.html", label: "Queue", summary, hot: waiting > 0, badge: waiting }];
+    return [{ href: "queue.html", label: "Queue", summary, hot: waiting > 0 }];
   },
   pages: (app) => {
     const ids = new Set(app.markers.flatMap((m) => (m.id === undefined ? [] : [m.id])));
@@ -76,7 +81,11 @@ export const queueView: View = {
     const lists = TABS.map((tab) => ({ tab, list: app.markers.filter((m) => tab.kinds.includes(m.kind)) }));
     const firstFilled = lists.find((l) => l.list.length > 0)?.tab.id;
     const html = `<h1>Queue</h1><p class="sub">Open gaps, assumptions and recommendations wait for an answer from the owner. Planned skeletons, shortcuts and decisions are notes only: nothing waits on them. Read from the comments in the code.</p>
-<div class="tabs" role="tablist">${lists.map(({ tab, list }) => `<button role="tab" data-tab="${tab.id}"${tab.id === firstFilled ? ' data-first="1"' : ""} aria-selected="false">${tab.label}<span class="n">${list.length}</span></button>`).join("")}</div>
+<div class="tabs" role="tablist">${GROUPS.map((g) => {
+      const mine = lists.filter((l) => g.ids.includes(l.tab.id));
+      const label = `${g.label} · ${mine.reduce((sum, l) => sum + l.list.length, 0)}`;
+      return `<div class="tabgroup" role="group" aria-label="${label}"><span class="gl">${label}</span>${mine.map(({ tab, list }) => `<button role="tab" data-tab="${tab.id}"${tab.id === firstFilled ? ' data-first="1"' : ""} aria-selected="false">${tab.label}<span class="n">${list.length}</span></button>`).join("")}</div>`;
+    }).join("")}</div>
 ${lists.map(({ tab, list }) => `<section data-tab="${tab.id}"><h2>${tab.label}</h2>${body(tab, list)}</section>`).join("")}`;
     return [{ key: "queue", file: "queue.html", label: "Queue", title: "Queue", body: html, script: tabScript }];
   },

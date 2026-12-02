@@ -5,6 +5,7 @@ import { checkApp } from "../src/check.js";
 import type { Finding } from "../src/check.js";
 import { readApp } from "../src/read.js";
 
+// A fixture that adds a @Gateway must give it a `kind` (read, write or effect): `check` reports a gateway without one as an error (GW-17), which would fail the test for an unrelated reason.
 /** Writes the files to a temporary directory, reads and checks them, and removes the directory. */
 export function checkFiles(files: Record<string, string>): Finding[] {
   const root = mkdtempSync(join(tmpdir(), "explorer-check-"));

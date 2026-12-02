@@ -155,7 +155,7 @@ export function drawWires(model: WireModel): Drawing {
   for (const e of edges) {
     const [so, si] = SIDES[e.route], toward = e.route === "far" ? -1e9 : e.route === "back" ? 1e9 : null;
     if (e.outDy === undefined) portsOf(e.from)[so].push({ e, end: "out", y: toward ?? box(e.to).y });
-    portsOf(e.to)[si].push({ e, end: "into", y: toward ?? box(e.from).y });
+    portsOf(e.to)[si].push({ e, end: "into", y: toward ?? box(e.from).y + (e.outDy ?? 0) });
   }
   for (const [key, bySide] of ports) {
     for (const side of ["l", "r"] as const) {
@@ -201,14 +201,21 @@ export function drawWires(model: WireModel): Drawing {
     });
     return n;
   };
+  // Local search: move one lane to any other place while that removes crossings (this finds orders that swapping neighbours cannot reach).
   const improve = (lanes: Stretch[]): { lanes: Stretch[]; best: number } => {
     let best = crossings(lanes), better = true, rounds = 0;
-    while (better && rounds++ < 60) {
+    while (better && rounds++ < 40) {
       better = false;
-      for (let i = 0; i < lanes.length - 1; i++) {
-        [lanes[i], lanes[i + 1]] = [must(lanes[i + 1], "lane"), must(lanes[i], "lane")];
-        const n = crossings(lanes);
-        if (n < best) { best = n; better = true; } else [lanes[i], lanes[i + 1]] = [must(lanes[i + 1], "lane"), must(lanes[i], "lane")];
+      for (let i = 0; i < lanes.length; i++) {
+        let bestJ = i;
+        for (let j = 0; j < lanes.length; j++) {
+          if (j === i) continue;
+          const trial = [...lanes];
+          trial.splice(j, 0, ...trial.splice(i, 1));
+          const n = crossings(trial);
+          if (n < best) { best = n; bestJ = j; }
+        }
+        if (bestJ !== i) { lanes.splice(bestJ, 0, ...lanes.splice(i, 1)); better = true; }
       }
     }
     return { lanes, best };

@@ -137,3 +137,16 @@ test("the lanes of the library component map are at least LANE_MIN apart whereve
   }
   assert.ok(checked > 100);
 });
+
+test("the library component map has no bridge that a better lane order could remove: use case to gateway bridges equal the forced crossings of the pin order", () => {
+  const app = readApp(example);
+  const d = drawBoard(app, boardOf(app));
+  const bridges = (from: string, to: string): number => d.wires.filter((w) => w.from.startsWith(from) && w.to.startsWith(to)).reduce((n, w) => n + [...w.hops.values()].reduce((m, h) => m + h.length, 0), 0);
+  const ug = d.wires.filter((w) => w.from.startsWith("u:") && w.to.startsWith("g:"));
+  const out = (w: (typeof ug)[number]): number => (w.pts[0] as Pt)[1], into = (w: (typeof ug)[number]): number => (w.pts[w.pts.length - 1] as Pt)[1];
+  // two wires whose pins are in opposite order at the two ends must cross, whatever the lanes; the lane order reaches exactly that floor
+  const forced = ug.flatMap((p) => ug.filter((q) => out(p) < out(q) && into(p) > into(q))).length;
+  assert.equal(bridges("u:", "g:"), forced);
+  const total = d.wires.reduce((n, w) => n + [...w.hops.values()].reduce((m, h) => m + h.length, 0), 0);
+  assert.ok(total <= 105, `${total} bridges (it was 107 before the lane search moved lanes anywhere)`);
+});

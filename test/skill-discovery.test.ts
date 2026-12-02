@@ -31,9 +31,9 @@ test("docs link leads to this repository's docs, and every link leads to a file"
   assert.equal(realpathSync(`${skill}docs`), realpathSync(`${repo}docs`));
   const targets = [...text.matchAll(/\]\(([^)#]+)\)/g)].map(([, t]) => t ?? "");
   assert.ok(targets.includes("docs/proses/tahap-depan.md"));
+  assert.ok(targets.includes("../../agents/modeler.md"), "SKILL.md must link to the modeler agent");
+  assert.ok(existsSync(`${repo}agents/modeler.md`), "agents/modeler.md must exist at the repo root");
   for (const target of targets) {
-    // agents/modeler.md belongs to the separate agent ticket (261202130903); it may land after this one.
-    if (target.endsWith("agents/modeler.md")) continue;
     assert.ok(existsSync(`${skill}${target}`), `SKILL.md links to ${target}, which does not exist`);
   }
 });

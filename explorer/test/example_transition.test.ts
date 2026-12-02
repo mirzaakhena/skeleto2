@@ -9,6 +9,7 @@ import { reservationStageOf, type Reservation } from "../example/entity/reservat
 import { implFineGateway } from "../example/gateway/fine_gateway.js";
 import { implLoanGateway } from "../example/gateway/loan_gateway.js";
 import { implReservationGateway } from "../example/gateway/reservation_gateway.js";
+import type { Context } from "skeleto";
 import { implCancelReservation } from "../example/usecase/cancel_reservation.js";
 import { implPayFine } from "../example/usecase/pay_fine.js";
 import { implReturnBook } from "../example/usecase/return_book.js";
@@ -18,6 +19,7 @@ import { implReturnBook } from "../example/usecase/return_book.js";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "example");
 const day = 24 * 3600 * 1000;
 const now = new Date("2026-12-10T09:00:00Z");
+const ctx: Context = { data: {}, traceId: "", date: now };
 
 const loan = (id: string, dueInDays: number): Loan => ({ id, bookId: "B1", memberId: "M1", requestedAt: new Date(now.getTime() - 20 * day), approvedAt: new Date(now.getTime() - 10 * day), dueAt: new Date(now.getTime() + dueInDays * day) });
 const fine = (id: string, extra: Partial<Fine> = {}): Fine => ({ id, loanId: "L1", memberId: "M1", amount: 5000, issuedAt: now, ...extra });
@@ -31,7 +33,7 @@ for (const [name, dueInDays] of [["a loan that is borrowed", 4], ["a loan that i
     await assertTransition({
       root, useCase: "implReturnBook", name, state: "LoanStage",
       observe: async () => loanStageOf((await loans.findLoan("L1")) as Loan, now),
-      act: () => returnBook({ loanId: "L1", now: now.toISOString() }),
+      act: () => returnBook(ctx, { loanId: "L1", now: now.toISOString() }),
     });
   });
 }
@@ -44,7 +46,7 @@ test("ReturnBook moves the availability of the book, which is derived from LoanS
   await assertTransition({
     root, useCase: "implReturnBook", name: "the book of a returned loan", state: "BookAvailability",
     observe: async () => bookAvailabilityOf(book, await loans.loansOfBook("B1")),
-    act: () => returnBook({ loanId: "L1", now: now.toISOString() }),
+    act: () => returnBook(ctx, { loanId: "L1", now: now.toISOString() }),
   });
 });
 
@@ -55,7 +57,7 @@ test("PayFine moves FineStatus from Unpaid to Paid", async () => {
   await assertTransition({
     root, useCase: "implPayFine", name: "an unpaid fine", state: "FineStatus",
     observe: async () => fineStatusOf((await fines.findFine("F1")) as Fine),
-    act: () => payFine({ fineId: "F1", now: now.toISOString() }),
+    act: () => payFine(ctx, { fineId: "F1", now: now.toISOString() }),
   });
 });
 
@@ -67,7 +69,7 @@ for (const [name, extra] of [["a waiting reservation", {}], ["a reservation that
     await assertTransition({
       root, useCase: "implCancelReservation", name, state: "ReservationStage",
       observe: async () => reservationStageOf((await reservations.findReservation("R1")) as Reservation, now),
-      act: () => cancel({ reservationId: "R1", now: now.toISOString() }),
+      act: () => cancel(ctx, { reservationId: "R1", now: now.toISOString() }),
     });
   });
 }
@@ -82,7 +84,7 @@ test("PayFine allows paying an unpaid fine: the fine becomes paid", async () => 
     root, useCase: "implPayFine", name: "an unpaid fine is paid", state: "FineStatus", before: "Unpaid", event: "the member pays the fine",
     outcome: "allowed", after: "Paid", effect: "the amount is settled once",
     observe: async () => fineStatusOf((await fines.findFine("F1")) as Fine),
-    act: () => payFine({ fineId: "F1", now: now.toISOString() }),
+    act: () => payFine(ctx, { fineId: "F1", now: now.toISOString() }),
   });
 });
 
@@ -94,7 +96,7 @@ test("PayFine refuses paying a fine that is already paid: nothing changes", asyn
     root, useCase: "implPayFine", name: "a paid fine is paid again", state: "FineStatus", before: "Paid", event: "the member pays the fine again",
     outcome: "refused", after: "Paid", effect: "no second payment is taken",
     observe: async () => fineStatusOf((await fines.findFine("F1")) as Fine),
-    act: () => payFine({ fineId: "F1", now: now.toISOString() }),
+    act: () => payFine(ctx, { fineId: "F1", now: now.toISOString() }),
   });
 });
 
@@ -106,7 +108,7 @@ test("PayFine refuses paying a fine that was waived: it stays waived", async () 
     root, useCase: "implPayFine", name: "a waived fine is paid", state: "FineStatus", before: "Waived", event: "the member pays the fine",
     outcome: "refused", after: "Waived", effect: "nothing is owed, so nothing is taken",
     observe: async () => fineStatusOf((await fines.findFine("F1")) as Fine),
-    act: () => payFine({ fineId: "F1", now: now.toISOString() }),
+    act: () => payFine(ctx, { fineId: "F1", now: now.toISOString() }),
   });
 });
 
@@ -118,6 +120,6 @@ test("CancelReservation refuses cancelling a reservation that is already cancell
     root, useCase: "implCancelReservation", name: "a cancelled reservation is cancelled again", state: "ReservationStage", before: "Cancelled", event: "the member cancels it again",
     outcome: "refused", after: "Cancelled",
     observe: async () => reservationStageOf((await reservations.findReservation("R1")) as Reservation, now),
-    act: () => cancel({ reservationId: "R1", now: now.toISOString() }),
+    act: () => cancel(ctx, { reservationId: "R1", now: now.toISOString() }),
   });
 });

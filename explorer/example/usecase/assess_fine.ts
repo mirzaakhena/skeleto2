@@ -1,10 +1,11 @@
+import type { ActionHandler } from "skeleto";
 import { fineStatusOf, type FineStatus } from "../entity/fine.js";
 import type { FineGateway } from "../gateway/fine_gateway.js";
 import type { LoanGateway } from "../gateway/loan_gateway.js";
 
 export type AssessFineRequest = { readonly fineId: string; readonly loanId: string; readonly now: string };
 export type AssessFineResponse = { readonly fineId: string; readonly status: FineStatus; readonly amount: number };
-export type AssessFine = (request: AssessFineRequest) => Promise<AssessFineResponse>;
+export type AssessFine = ActionHandler<AssessFineRequest, AssessFineResponse>;
 
 /**
  * Sistem menagih denda keterlambatan
@@ -14,7 +15,7 @@ export type AssessFine = (request: AssessFineRequest) => Promise<AssessFineRespo
  * @UseCase {"actor": "Sistem", "transitions": [{"state": "FineStatus", "from": null, "to": "Unpaid", "main": true}]}
  */
 export function implAssessFine(loans: LoanGateway, fines: FineGateway): AssessFine {
-  return async ({ fineId, loanId, now: nowText }) => {
+  return async (ctx, { fineId, loanId, now: nowText }) => {
     const now = new Date(nowText);
     const loan = await loans.findLoan(loanId);
     // Step: Peminjaman harus sudah dikembalikan

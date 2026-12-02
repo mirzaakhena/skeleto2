@@ -1,10 +1,11 @@
+import type { ActionHandler } from "skeleto";
 import type { LoanStage } from "../entity/loan.js";
 import { bookAvailabilityOf } from "../entity/book.js";
 import type { LoanGateway } from "../gateway/loan_gateway.js";
 
 export type RequestLoanRequest = { readonly loanId: string; readonly bookId: string; readonly memberId: string; readonly now: string };
 export type RequestLoanResponse = { readonly loanId: string; readonly stage: LoanStage };
-export type RequestLoan = (request: RequestLoanRequest) => Promise<RequestLoanResponse>;
+export type RequestLoan = ActionHandler<RequestLoanRequest, RequestLoanResponse>;
 
 /**
  * Anggota mengajukan peminjaman
@@ -14,7 +15,7 @@ export type RequestLoan = (request: RequestLoanRequest) => Promise<RequestLoanRe
  * @UseCase {"actor": "Anggota", "transitions": [{"state": "LoanStage", "from": null, "to": "Requested", "main": true}]}
  */
 export function implRequestLoan(loans: LoanGateway): RequestLoan {
-  return async ({ loanId, bookId, memberId, now: nowText }) => {
+  return async (ctx, { loanId, bookId, memberId, now: nowText }) => {
     const now = new Date(nowText);
     const book = await loans.findBook(bookId);
     // Step: Buku harus terdaftar

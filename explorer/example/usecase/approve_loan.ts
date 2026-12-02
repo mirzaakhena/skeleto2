@@ -1,10 +1,11 @@
+import type { ActionHandler } from "skeleto";
 import { approve, loanStageOf, type LoanStage } from "../entity/loan.js";
 import type { LoanGateway } from "../gateway/loan_gateway.js";
 import type { ReminderGateway } from "../gateway/reminder_gateway.js";
 
 export type ApproveLoanRequest = { readonly loanId: string; readonly now: string };
 export type ApproveLoanResponse = { readonly loanId: string; readonly stage: LoanStage; readonly dueAt: string; readonly reminded: boolean };
-export type ApproveLoan = (request: ApproveLoanRequest) => Promise<ApproveLoanResponse>;
+export type ApproveLoan = ActionHandler<ApproveLoanRequest, ApproveLoanResponse>;
 
 /**
  * Pustakawan menyetujui peminjaman
@@ -14,7 +15,7 @@ export type ApproveLoan = (request: ApproveLoanRequest) => Promise<ApproveLoanRe
  * @UseCase {"actor": "Pustakawan", "transitions": [{"state": "LoanStage", "from": "Requested", "to": "Borrowed", "main": true}]}
  */
 export function implApproveLoan(loans: LoanGateway, reminders: ReminderGateway): ApproveLoan {
-  return async ({ loanId, now: nowText }) => {
+  return async (ctx, { loanId, now: nowText }) => {
     const now = new Date(nowText);
     const loan = await loans.findLoan(loanId);
     // Step: Peminjaman harus ada

@@ -1,9 +1,10 @@
+import type { ActionHandler } from "skeleto";
 import type { LoanGateway } from "../gateway/loan_gateway.js";
 import type { FineGateway } from "../gateway/fine_gateway.js";
 
 export type AssessOverdueFinesRequest = { readonly now: string };
 export type AssessOverdueFinesResponse = { readonly assessed: number };
-export type AssessOverdueFines = (request: AssessOverdueFinesRequest) => Promise<AssessOverdueFinesResponse>;
+export type AssessOverdueFines = ActionHandler<AssessOverdueFinesRequest, AssessOverdueFinesResponse>;
 
 /**
  * Sistem menagih semua denda yang tertunda
@@ -13,7 +14,7 @@ export type AssessOverdueFines = (request: AssessOverdueFinesRequest) => Promise
  * @UseCase {"actor": "Sistem", "transitions": [{"state": "FineStatus", "from": null, "to": "Unpaid", "main": true}]}
  */
 export function implAssessOverdueFines(loans: LoanGateway, fines: FineGateway): AssessOverdueFines {
-  return async ({ now: nowText }) => {
+  return async (ctx, { now: nowText }) => {
     const now = new Date(nowText);
     // Step: Ambil peminjaman yang dikembalikan terlambat
     const late = await loans.returnedLateLoans();

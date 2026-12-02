@@ -112,6 +112,9 @@ export function modelOf(app: App, state: State): { model: WireModel; transitions
   const titleOf = (name: string): string => state.members.find((m) => m.name === name)?.title || name;
 
   const wires = new Map<string, WireEdge & { no: number }>();
+  // Every actor with a move that starts or ends at a member, a birth or a stay included: the page of actors fades the others.
+  const touching = new Map<string, Set<string>>();
+  for (const t of transitions) for (const end of [t.from, t.to]) if (end !== null) touching.set(end, (touching.get(end) ?? new Set<string>()).add(t.actor));
   const loops = new Map<string, number>();
   const births = new Set<string>();
   const incoming = new Set<string>();
@@ -122,11 +125,12 @@ export function modelOf(app: App, state: State): { model: WireModel; transitions
     const key = `${t.from}>${t.to}`;
     const wire = wires.get(key) ?? { from: t.from, to: t.to, kind: t.kind, labels: [], no: wires.size + 1 };
     wire.labels.push(`${t.actor}: ${t.label}`);
+    if (!(wire.actors ?? []).includes(t.actor)) wire.actors = [...(wire.actors ?? []), t.actor];
     if (RANK[t.kind] > RANK[wire.kind]) wire.kind = t.kind;
     wires.set(key, wire);
   }
   const nodes: WireNode[] = order.map((name) => ({
-    key: name, title: titleOf(name), sub: name, col: of.get(name) ?? 0,
+    key: name, title: titleOf(name), sub: name, col: of.get(name) ?? 0, actors: [...(touching.get(name) ?? [])],
     badges: [
       ...(births.has(name) ? [{ text: "0 · start", cls: "start" }] : []),
       ...((loops.get(name) ?? 0) > 0 ? [{ text: `↺ ${loops.get(name)}`, cls: "loop" }] : []),

@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 import { run } from "../src/command.js";
 import { assertCombination } from "../src/transition.js";
 import { fineStatusOf, type Fine } from "../example/entity/fine.js";
-import { implFineGateway } from "../example/gateway/fine_gateway.js";
 import type { Context } from "skeleto";
+import { memoryLibrary } from "./memory_library.js";
 import { implPayFine } from "../example/usecase/pay_fine.js";
 
 const ENTITY = `/**\n * Order\n *\n * @Entity {"invariants": []}\n */\nexport type Order = { readonly id: string };\n\n/**\n * Order stage\n *\n * @State {"entity": "Order"}\n */\nexport type OrderStage =\n  /** Open */\n  | "Open"\n\n  /** Paid */\n  | "Paid";\n`;
@@ -102,10 +102,10 @@ test("the library example: combinations of its use cases, by actor and by state,
     // A copy, because the result file of a use case is written by one test file; the example tests own the one next to the example.
     const root = join(base, "app");
     cpSync(example, root, { recursive: true });
-    const fines = implFineGateway();
-    await fines.saveFine({ id: "F1", loanId: "L1", memberId: "M1", amount: 5000, issuedAt: new Date("2026-12-01T00:00:00Z") });
-    const payFine = implPayFine(fines);
-    const status = async (): Promise<Fine["id"] | undefined> => fineStatusOf((await fines.findFine("F1")) as Fine);
+    const library = memoryLibrary();
+    await library.saveFine(ctx, { id: "F1", loanId: "L1", memberId: "M1", amount: 5000, issuedAt: new Date("2026-12-01T00:00:00Z") });
+    const payFine = implPayFine(library.findFine, library.saveFine);
+    const status = async (): Promise<Fine["id"] | undefined> => fineStatusOf((await library.findFine(ctx, "F1")) as Fine);
     const base0 = { root, useCase: "implPayFine", state: "FineStatus", observe: status, act: () => payFine(ctx, { fineId: "F1", now: "2026-12-10T09:00:00Z" }) };
     await assertCombination({ ...base0, name: "unpaid", before: "Unpaid", event: "the member pays", outcome: "allowed", after: "Paid", effect: "settled once" });
     await assertCombination({ ...base0, name: "paid again", before: "Paid", event: "the member pays again", outcome: "refused", after: "Paid", effect: "nothing taken twice" });

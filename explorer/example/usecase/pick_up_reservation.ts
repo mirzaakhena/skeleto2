@@ -1,6 +1,6 @@
 import type { ActionHandler } from "skeleto";
 import { reservationStageOf, type ReservationStage } from "../entity/reservation.js";
-import type { ReservationGateway } from "../gateway/reservation_gateway.js";
+import type { FindReservation, SaveReservation } from "../gateway/reservation.js";
 
 export type PickUpReservationRequest = { readonly reservationId: string; readonly now: string };
 export type PickUpReservationResponse = { readonly reservationId: string; readonly stage: ReservationStage };
@@ -13,13 +13,13 @@ export type PickUpReservation = ActionHandler<PickUpReservationRequest, PickUpRe
  *
  * @UseCase {"actor": "Anggota", "transitions": [{"state": "ReservationStage", "from": "Ready", "to": "Fulfilled", "main": true}]}
  */
-export function implPickUpReservation(reservations: ReservationGateway): PickUpReservation {
+export function implPickUpReservation(findReservation: FindReservation, saveReservation: SaveReservation): PickUpReservation {
   return async (ctx, { reservationId, now: nowText }) => {
     const now = new Date(nowText);
-    const reservation = await reservations.findReservation(reservationId);
+    const reservation = await findReservation(ctx, reservationId);
     if (reservation === undefined || reservationStageOf(reservation, now) !== "Ready") throw new Error(`reservation ${reservationId} is not ready`);
     const fulfilled = { ...reservation, closedAt: now, closedAs: "Fulfilled" as const };
-    await reservations.saveReservation(fulfilled);
+    await saveReservation(ctx, fulfilled);
     return { reservationId, stage: reservationStageOf(fulfilled, now) };
   };
 }

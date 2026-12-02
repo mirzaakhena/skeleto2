@@ -1,4 +1,4 @@
-import type { App, FlowNode, UseCase } from "../type.js";
+import type { App, FlowNode, Gateway, UseCase } from "../type.js";
 import { esc, linkify, type Card, type View } from "./page.js";
 import { actorLabel } from "./index.js";
 import { dark, panZoomCss, panZoomScript } from "./style.js";
@@ -35,6 +35,18 @@ function gatewayOf(app: App, useCase: UseCase, param: string | undefined): App["
   return app.gateways.find((g) => g.returns === type);
 }
 
+/**
+ * The one place that decides which lifeline a gateway call is drawn on. Today it is one column per outside system (the `system` of the `@Gateway` marker),
+ * so `findLoan` and `saveLoan` on the database share a column; a gateway without a system gets a column of its own. To draw one column per gateway function instead,
+ * return `{ key: gateway.name, label: gateway.title, sub: system }` here; nothing else needs to change.
+ */
+export function columnOf(gateway: Gateway | undefined, param: string | undefined): Life {
+  const system = typeof gateway?.data.system === "string" ? gateway.data.system : undefined;
+  if (system !== undefined) return { key: `system:${system}`, label: system, sub: "outside system" };
+  const key = gateway?.name ?? `?${param}`;
+  return { key, label: gateway?.title || param || "?", sub: key };
+}
+
 /** What the use case leaves behind, from the transitions written in its marker. */
 function outcomeOf(useCase: UseCase): string {
   const list = Array.isArray(useCase.data.transitions) ? (useCase.data.transitions as { state?: unknown; from?: unknown; to?: unknown }[]) : [];
@@ -43,7 +55,7 @@ function outcomeOf(useCase: UseCase): string {
 
 function sequence(app: App, useCase: UseCase, flow: FlowNode[], ids: ReadonlySet<string>, variant: "domain" | "plain"): string {
   const domainOf = (name: string): App["domainFunctions"][number] | undefined => app.domainFunctions.find((d) => d.name === name);
-  const keyOf = (call: Extract<FlowNode, { kind: "call" }>): string => (call.domain === true ? `mod:${domainOf(call.method)?.file ?? call.method}` : (gatewayOf(app, useCase, call.param)?.name ?? `?${call.param}`));
+  const keyOf = (call: Extract<FlowNode, { kind: "call" }>): string => (call.domain === true ? `mod:${domainOf(call.method)?.file ?? call.method}` : columnOf(gatewayOf(app, useCase, call.param), call.param).key);
   const lives: Life[] = [
     { key: "actor", label: actorLabel(useCase.data.actor), sub: "actor" },
     { key: "usecase", label: useCase.name.replace(/^impl/, ""), sub: "use case" },
@@ -55,9 +67,7 @@ function sequence(app: App, useCase: UseCase, flow: FlowNode[], ids: ReadonlySet
       const d = domainOf(call.method);
       lives.push({ key, label: d?.module ?? "domain", sub: d?.isEntity ? "entity" : "domain logic", domain: true });
     } else {
-      const g = gatewayOf(app, useCase, call.param);
-      const system = typeof g?.data.system === "string" ? g.data.system : undefined;
-      lives.push({ key, label: g?.title ?? call.param ?? "?", sub: system === undefined ? key : `system: ${system}` });
+      lives.push(columnOf(gatewayOf(app, useCase, call.param), call.param));
     }
   }
   const x = new Map(lives.map((p, i) => [p.key, PAD + i * COL + COL / 2 - 20]));
@@ -77,7 +87,9 @@ function sequence(app: App, useCase: UseCase, flow: FlowNode[], ids: ReadonlySet
       if (n.kind === "call") {
         const d = n.domain === true ? domainOf(n.method) : undefined;
         const tip = d === undefined ? undefined : [d.title, d.description].filter((s) => s !== "").join(" ");
-        msgs.push({ from: "usecase", to: keyOf(n), text: n.step === undefined ? `${n.method}()` : `${n.step} · ${n.method}()`, tip, domain: n.domain, y: row(), solid: true });
+        // a gateway message is named after the gateway function (its title); a domain call after the function it calls
+        const name = n.domain === true ? `${n.method}()` : gatewayOf(app, useCase, n.param)?.title || n.method;
+        msgs.push({ from: "usecase", to: keyOf(n), text: n.step === undefined ? name : `${n.step} · ${name}`, tip, domain: n.domain, y: row(), solid: true });
       } else if (n.kind === "throw") msgs.push({ from: "usecase", to: "actor", text: n.text, y: row(), solid: true, error: true });
       else if (n.kind === "note") notes.push({ text: n.text, y: row() });
       else if (n.kind === "jump") notes.push({ text: `↻ ${n.text}`, y: row(), jump: true });

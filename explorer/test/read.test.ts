@@ -34,17 +34,22 @@ test("the library example has the parts the ticket names, checked apart from the
   const app = readApp(example);
   assert.deepEqual(
     [app.useCases.length, app.gateways.length, app.entities.length, app.states.length, app.valueTypes.length, app.domainFunctions.length],
-    [16, 4, 7, 4, 1, 6],
+    [16, 11, 7, 4, 1, 6],
   );
   const approve = app.useCases.find((u) => u.name === "implApproveLoan");
   assert.equal(approve?.title, "Pustakawan menyetujui peminjaman");
   assert.equal(approve?.data.actor, "Pustakawan");
   assert.deepEqual(approve?.data.transitions, [{ state: "LoanStage", from: "Requested", to: "Borrowed", main: true }]);
-  assert.deepEqual(approve?.calls.map((c) => `${c.param}.${c.method}`), ["loans.findLoan", "loans.saveLoan", "reminders.schedule"]);
+  assert.deepEqual(approve?.calls.map((c) => `${c.param}.${c.method}`), ["findLoan.findLoan", "saveLoan.saveLoan", "scheduleReminder.scheduleReminder"]);
   assert.equal(app.useCases.find((u) => u.name === "implExtendLoan")?.planned, true);
   assert.equal(app.useCases.filter((u) => u.planned).length, 1);
   assert.deepEqual(app.useCases.filter((u) => u.skeleton).map((u) => u.name), ["implExtendLoan"]);
-  assert.equal(app.gateways.find((g) => g.name === "implReminderGateway")?.data.system, "email");
+  assert.equal(app.gateways.find((g) => g.name === "implScheduleReminder")?.data.system, "email");
+  // every gateway is one function with an ActionHandler contract; the entities it mentions come from the type arguments
+  assert.ok(app.gateways.every((g) => /^[A-Z]\w+$/.test(g.returns)));
+  assert.deepEqual(app.gateways.find((g) => g.name === "implLoansOfBook")?.mentions, ["Loan"]);
+  assert.deepEqual(app.gateways.find((g) => g.name === "implFindBook")?.mentions, ["Book"]);
+  assert.deepEqual(app.gateways.find((g) => g.name === "implScheduleReminder")?.mentions, ["Date"]);
   const loan = app.entities.find((e) => e.name === "Loan");
   assert.deepEqual(loan?.fields.find((f) => f.name === "bookId")?.ref, { entity: "Book" });
   assert.equal(loan?.fields.find((f) => f.name === "approvedAt")?.optional, true);

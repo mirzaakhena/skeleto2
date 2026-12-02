@@ -41,7 +41,7 @@ function insideNestedFunction(call: Node, top: Node): boolean {
 }
 
 /**
- * Calls on the dependencies (`loans.findLoan(...)`) and on domain functions (`approve(loan, now)`) inside a node, in the order they run:
+ * Calls on the dependencies (`findLoan(ctx, id)`, a gateway the use case takes as a parameter) and on domain functions (`approve(loan, now)`) inside a node, in the order they run:
  * an inner call finishes before the call it is an argument of, so they are ordered by where they end. Nested functions are not followed.
  */
 function dependencyCalls(node: Node, params: string[], domainNames: string[]): Extract<FlowNode, { kind: "call" }>[] {
@@ -51,8 +51,8 @@ function dependencyCalls(node: Node, params: string[], domainNames: string[]): E
   for (const call of calls) {
     if (call !== node && insideNestedFunction(call, node)) continue;
     const callee = call.getExpression();
-    if (Node.isPropertyAccessExpression(callee) && params.includes(callee.getExpression().getText())) {
-      found.push({ end: call.getEnd(), node: { kind: "call", param: callee.getExpression().getText(), method: callee.getName(), line: call.getStartLineNumber() } });
+    if (Node.isIdentifier(callee) && params.includes(callee.getText())) {
+      found.push({ end: call.getEnd(), node: { kind: "call", param: callee.getText(), method: callee.getText(), line: call.getStartLineNumber() } });
     } else if (Node.isIdentifier(callee) && domainNames.includes(callee.getText())) {
       found.push({ end: call.getEnd(), node: { kind: "call", domain: true, method: callee.getText(), line: call.getStartLineNumber() } });
     }

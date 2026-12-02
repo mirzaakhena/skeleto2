@@ -1,6 +1,6 @@
 import type { ActionHandler } from "skeleto";
 import { reservationStageOf, type ReservationStage } from "../entity/reservation.js";
-import type { ReservationGateway } from "../gateway/reservation_gateway.js";
+import type { FindReservation, SaveReservation } from "../gateway/reservation.js";
 
 export type CancelReservationRequest = { readonly reservationId: string; readonly now: string };
 export type CancelReservationResponse = { readonly reservationId: string; readonly stage: ReservationStage };
@@ -13,14 +13,14 @@ export type CancelReservation = ActionHandler<CancelReservationRequest, CancelRe
  *
  * @UseCase {"actor": "Anggota", "risk": true, "transitions": [{"state": "ReservationStage", "from": ["Waiting", "Ready"], "to": "Cancelled"}]}
  */
-export function implCancelReservation(reservations: ReservationGateway): CancelReservation {
+export function implCancelReservation(findReservation: FindReservation, saveReservation: SaveReservation): CancelReservation {
   return async (ctx, { reservationId, now: nowText }) => {
     const now = new Date(nowText);
-    const reservation = await reservations.findReservation(reservationId);
+    const reservation = await findReservation(ctx, reservationId);
     const stage = reservation === undefined ? undefined : reservationStageOf(reservation, now);
     if (reservation === undefined || (stage !== "Waiting" && stage !== "Ready")) throw new Error(`reservation ${reservationId} cannot be cancelled`);
     const cancelled = { ...reservation, closedAt: now, closedAs: "Cancelled" as const };
-    await reservations.saveReservation(cancelled);
+    await saveReservation(ctx, cancelled);
     return { reservationId, stage: reservationStageOf(cancelled, now) };
   };
 }

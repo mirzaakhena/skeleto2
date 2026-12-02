@@ -1,6 +1,6 @@
 import type { ActionHandler } from "skeleto";
 import { reservationStageOf, type ReservationStage } from "../entity/reservation.js";
-import type { ReservationGateway } from "../gateway/reservation_gateway.js";
+import type { FindReservation, SaveReservation } from "../gateway/reservation.js";
 
 export type MarkReservationReadyRequest = { readonly reservationId: string; readonly now: string };
 export type MarkReservationReadyResponse = { readonly reservationId: string; readonly stage: ReservationStage };
@@ -13,14 +13,14 @@ export type MarkReservationReady = ActionHandler<MarkReservationReadyRequest, Ma
  *
  * @UseCase {"actor": "Pustakawan", "transitions": [{"state": "ReservationStage", "from": "Waiting", "to": "Ready", "main": true}]}
  */
-export function implMarkReservationReady(reservations: ReservationGateway): MarkReservationReady {
+export function implMarkReservationReady(findReservation: FindReservation, saveReservation: SaveReservation): MarkReservationReady {
   return async (ctx, { reservationId, now: nowText }) => {
     const now = new Date(nowText);
-    const reservation = await reservations.findReservation(reservationId);
+    const reservation = await findReservation(ctx, reservationId);
     if (reservation === undefined || reservationStageOf(reservation, now) !== "Waiting") throw new Error(`reservation ${reservationId} is not waiting`);
     // TechDebt YJ0W9V: Berapa lama reservasi yang siap boleh ditahan? Sekarang dua hari tanpa keputusan pemilik.
     const ready = { ...reservation, readyAt: now };
-    await reservations.saveReservation(ready);
+    await saveReservation(ctx, ready);
     return { reservationId, stage: reservationStageOf(ready, now) };
   };
 }

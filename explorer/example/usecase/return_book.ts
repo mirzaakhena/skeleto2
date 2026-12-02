@@ -1,9 +1,10 @@
+import type { ActionHandler } from "skeleto";
 import { giveBack, loanStageOf, type LoanStage } from "../entity/loan.js";
 import type { LoanGateway } from "../gateway/loan_gateway.js";
 
 export type ReturnBookRequest = { readonly loanId: string; readonly now: string };
 export type ReturnBookResponse = { readonly loanId: string; readonly stage: LoanStage };
-export type ReturnBook = (request: ReturnBookRequest) => Promise<ReturnBookResponse>;
+export type ReturnBook = ActionHandler<ReturnBookRequest, ReturnBookResponse>;
 
 /**
  * Anggota mengembalikan buku
@@ -13,7 +14,7 @@ export type ReturnBook = (request: ReturnBookRequest) => Promise<ReturnBookRespo
  * @UseCase {"actor": "Anggota", "risk": true, "transitions": [{"state": "LoanStage", "from": ["Borrowed", "Overdue"], "to": "Returned", "main": true}]}
  */
 export function implReturnBook(loans: LoanGateway): ReturnBook {
-  return async ({ loanId, now: nowText }) => {
+  return async (ctx, { loanId, now: nowText }) => {
     const now = new Date(nowText);
     const loan = await loans.findLoan(loanId);
     if (loan === undefined) throw new Error(`loan ${loanId} does not exist`);

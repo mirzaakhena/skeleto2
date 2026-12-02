@@ -1,8 +1,9 @@
+import type { ActionHandler } from "skeleto";
 import { BusinessError } from "../entity/error.js";
 
 export type ExtendLoanRequest = { readonly loanId: string; readonly now: string };
 export type ExtendLoanResponse = { readonly loanId: string; readonly dueAt: string };
-export type ExtendLoan = (request: ExtendLoanRequest) => Promise<ExtendLoanResponse>;
+export type ExtendLoan = ActionHandler<ExtendLoanRequest, ExtendLoanResponse>;
 
 /**
  * Anggota memperpanjang peminjaman
@@ -13,7 +14,7 @@ export type ExtendLoan = (request: ExtendLoanRequest) => Promise<ExtendLoanRespo
  */
 export function implExtendLoan(): ExtendLoan {
   // TechDebt Planned Loans: perpanjangan belum dibangun; aturan berapa kali dan berapa hari belum diputuskan.
-  return async () => {
+  return async (ctx) => {
     throw new BusinessError("tech_debt", "extending a loan is not built yet");
   };
 }

@@ -10,7 +10,8 @@
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "paths": { "skeleto": ["./src/index.ts"] }
   },
   "include": ["src", "test", "explorer/src", "explorer/test"]
 }

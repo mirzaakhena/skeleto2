@@ -1,3 +1,4 @@
+import type { ActionHandler } from "skeleto";
 import { bookAvailabilityOf } from "../entity/book.js";
 import { reservationStageOf, type ReservationStage } from "../entity/reservation.js";
 import type { LoanGateway } from "../gateway/loan_gateway.js";
@@ -5,7 +6,7 @@ import type { ReservationGateway } from "../gateway/reservation_gateway.js";
 
 export type ReserveBookRequest = { readonly reservationId: string; readonly bookId: string; readonly memberId: string; readonly now: string };
 export type ReserveBookResponse = { readonly reservationId: string; readonly stage: ReservationStage };
-export type ReserveBook = (request: ReserveBookRequest) => Promise<ReserveBookResponse>;
+export type ReserveBook = ActionHandler<ReserveBookRequest, ReserveBookResponse>;
 
 /**
  * Anggota mereservasi buku
@@ -15,7 +16,7 @@ export type ReserveBook = (request: ReserveBookRequest) => Promise<ReserveBookRe
  * @UseCase {"actor": "Anggota", "transitions": [{"state": "ReservationStage", "from": null, "to": "Waiting", "main": true}]}
  */
 export function implReserveBook(loans: LoanGateway, reservations: ReservationGateway): ReserveBook {
-  return async ({ reservationId, bookId, memberId, now: nowText }) => {
+  return async (ctx, { reservationId, bookId, memberId, now: nowText }) => {
     const now = new Date(nowText);
     const book = await loans.findBook(bookId);
     if (book === undefined) throw new Error(`book ${bookId} does not exist`);

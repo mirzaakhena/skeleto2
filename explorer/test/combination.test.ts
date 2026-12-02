@@ -8,11 +8,13 @@ import { run } from "../src/command.js";
 import { assertCombination } from "../src/transition.js";
 import { fineStatusOf, type Fine } from "../example/entity/fine.js";
 import { implFineGateway } from "../example/gateway/fine_gateway.js";
+import type { Context } from "skeleto";
 import { implPayFine } from "../example/usecase/pay_fine.js";
 
 const ENTITY = `/**\n * Order\n *\n * @Entity {"invariants": []}\n */\nexport type Order = { readonly id: string };\n\n/**\n * Order stage\n *\n * @State {"entity": "Order"}\n */\nexport type OrderStage =\n  /** Open */\n  | "Open"\n\n  /** Paid */\n  | "Paid";\n`;
 const PAY = `/**\n * Pay the order\n *\n * @UseCase {"actor": "Customer", "risk": true, "transitions": [{"state": "OrderStage", "from": "Open", "to": "Paid", "main": true}]}\n */\nexport function implPay(): () => void {\n  return () => {};\n}\n`;
 const example = join(dirname(fileURLToPath(import.meta.url)), "..", "example");
+const ctx: Context = { data: {}, traceId: "", date: new Date("2026-12-10T09:00:00Z") };
 
 /** A small application `app` in a temporary folder; the results go next to it, so every case has its own. `build` returns the page of combinations. */
 async function withApp(body: (root: string, build: () => string) => Promise<void>): Promise<void> {
@@ -104,7 +106,7 @@ test("the library example: combinations of its use cases, by actor and by state,
     await fines.saveFine({ id: "F1", loanId: "L1", memberId: "M1", amount: 5000, issuedAt: new Date("2026-12-01T00:00:00Z") });
     const payFine = implPayFine(fines);
     const status = async (): Promise<Fine["id"] | undefined> => fineStatusOf((await fines.findFine("F1")) as Fine);
-    const base0 = { root, useCase: "implPayFine", state: "FineStatus", observe: status, act: () => payFine({ fineId: "F1", now: "2026-12-10T09:00:00Z" }) };
+    const base0 = { root, useCase: "implPayFine", state: "FineStatus", observe: status, act: () => payFine(ctx, { fineId: "F1", now: "2026-12-10T09:00:00Z" }) };
     await assertCombination({ ...base0, name: "unpaid", before: "Unpaid", event: "the member pays", outcome: "allowed", after: "Paid", effect: "settled once" });
     await assertCombination({ ...base0, name: "paid again", before: "Paid", event: "the member pays again", outcome: "refused", after: "Paid", effect: "nothing taken twice" });
     const out = join(base, "out");

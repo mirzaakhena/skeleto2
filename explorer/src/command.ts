@@ -1,6 +1,6 @@
-import { newIds } from "./id.js";
 import { checkApp, printFindings } from "./check.js";
 import { countQueue, printQueue } from "./check/queue.js";
+import { newIds } from "./id.js";
 import { printApp } from "./print.js";
 import { readApp } from "./read.js";
 
@@ -18,8 +18,8 @@ const USAGE = [
 export function run(args: string[]): Outcome {
   const [command, ...rest] = args;
   if (command === "build") return { code: 1, out: "", err: `skeleto-explorer ${command}: not available yet\n` };
+  if (command === "check") return runCheck(rest);
   if (command === "id") return runId(rest);
-  if (command === "check") return check(rest);
   if (command !== "read") return { code: 2, out: "", err: `${USAGE}\n` };
   const json = rest.includes("--json");
   const rest2 = rest.filter((arg) => arg !== "--json");
@@ -30,6 +30,17 @@ export function run(args: string[]): Outcome {
     return { code: 0, out: json ? `${JSON.stringify(app, null, 2)}\n` : printApp(app), err: "" };
   } catch (error) {
     return { code: 1, out: "", err: `skeleto-explorer read: ${error instanceof Error ? error.message : String(error)}\n` };
+  }
+}
+
+function runCheck(args: string[]): Outcome {
+  if (args.length !== 1 || args[0]?.startsWith("-")) return { code: 2, out: "", err: `${USAGE}\n` };
+  try {
+    const app = readApp(args[0] ?? "");
+    const findings = checkApp(app);
+    return { code: findings.some((finding) => finding.severity === "error") ? 1 : 0, out: printFindings(findings) + printQueue(countQueue(app)), err: "" };
+  } catch (error) {
+    return { code: 1, out: "", err: `skeleto-explorer check: ${error instanceof Error ? error.message : String(error)}\n` };
   }
 }
 
@@ -44,16 +55,5 @@ function runId(args: string[]): Outcome {
     return { code: 0, out: `${newIds(taken, Number(countText)).join("\n")}\n`, err: "" };
   } catch (error) {
     return { code: 1, out: "", err: `skeleto-explorer id: ${error instanceof Error ? error.message : String(error)}\n` };
-  }
-}
-
-function check(args: string[]): Outcome {
-  if (args.length !== 1 || args[0]?.startsWith("-")) return { code: 2, out: "", err: `${USAGE}\n` };
-  try {
-    const app = readApp(args[0] ?? "");
-    const findings = checkApp(app);
-    return { code: findings.some((finding) => finding.severity === "error") ? 1 : 0, out: printFindings(findings) + printQueue(countQueue(app)), err: "" };
-  } catch (error) {
-    return { code: 1, out: "", err: `skeleto-explorer check: ${error instanceof Error ? error.message : String(error)}\n` };
   }
 }

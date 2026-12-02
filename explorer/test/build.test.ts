@@ -35,7 +35,7 @@ function buildTo(dir: string): { out: string; files: Record<string, string>; cle
 
 /** What every page must satisfy, whatever the application: both colour schemes, nothing from outside, nothing of fixed width, a bar that marks the open page. */
 function assertFrame(files: Record<string, string>, pages: string[] = []): void {
-  assert.deepEqual(Object.keys(files).sort(), ["actors.html", "combinations.html", "complexity.html", "impact.html", "index.html", "queue.html", "sequence.html", ...pages].sort());
+  assert.deepEqual(Object.keys(files).sort(), ["actors.html", "combinations.html", "complexity.html", "impact.html", "index.html", "queue.html", "rejections.html", "sequence.html", ...pages].sort());
   for (const [name, whole] of Object.entries(files)) {
     // the geometry inside a diagram (`<svg>`) is its own drawing, scaled by the frame around it; only the page around it must not have a fixed width.
     // A script may hold the code that draws it again, whose template writes `width="${...}"` on svg parts; only those are set aside, so the rest of a script is still checked.
@@ -55,7 +55,7 @@ function assertFrame(files: Record<string, string>, pages: string[] = []): void 
     assert.doesNotMatch(html, /(?:^|[^-\w])(?:min-|max-)?width:\s*\d+(?:px)?\s*[;}]/, `${name} has a fixed width`);
     assert.doesNotMatch(html, /\swidth="/, name);
     assert.match(html, /<nav class="top">/, name);
-    for (const target of ["index.html", "queue.html", "sequence.html", "impact.html", "combinations.html", "actors.html"]) assert.match(html, new RegExp(`<a href="${target}"`), `${name} links to ${target}`);
+    for (const target of ["index.html", "queue.html", "rejections.html", "sequence.html", "impact.html", "combinations.html", "actors.html", "rejections.html"]) assert.match(html, new RegExp(`<a href="${target}"`), `${name} links to ${target}`);
     const marked = [...html.matchAll(/<a href="([^"]+)" class="on" aria-current="page"/g)].map((m) => m[1]);
     assert.deepEqual(marked, [name], `${name} marks itself`);
   }
@@ -96,7 +96,7 @@ test("the top bar has one State menu and one button per menu, and no number with
       assert.equal((state.match(/href="state-\w+\.html"/g) ?? []).length, 4, name);
       assert.doesNotMatch(nav.replace(/<details[\s\S]*?<\/details>/g, ""), /state-\w+\.html/, name);
       // the top level of the bar is the three links, the three menus and the theme button
-      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Viewer", "Queue", "Impact", "Complexity", "Combinations", "Actors"], name);
+      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Viewer", "Queue", "Impact", "Complexity", "Combinations", "Actors", "Rejections"], name);
       assert.doesNotMatch(nav, /class="pill"|<span/, `${name} shows a number without a label`);
       // a menu opens under its own button, and opening one closes the others, a click outside or Escape too
       assert.match(whole, /nav\.top details\.menu\{position:relative\}/, name);
@@ -861,4 +861,85 @@ test("the sequence diagram groups gateway calls into one column per outside syst
   assert.equal(alone.key, "implFindLoan");
   assert.equal(alone.label, "Cari peminjaman");
   assert.equal(columnOf(undefined, "lost").key, "?lost");
+});
+
+const RULES = {
+  "rules.ts": `import type { ActionHandler } from "skeleto";
+export type Box = ActionHandler<string, string | undefined>;
+/**
+ * Box
+ *
+ * @Gateway {"system": "disk"}
+ */
+export function implBox(): Box {
+  return async () => undefined;
+}
+/**
+ * Anyone opens the box
+ *
+ * @UseCase {"actor": "anyone"}
+ */
+export function implOpen(box: Box): ActionHandler<string, void> {
+  return async (ctx, id) => {
+    const found = await box(ctx, id);
+    // Step: The box must exist
+    if (found === undefined) throw new Error(\`box \${id} does not exist\`);
+    if (id === "x") {
+      throw new BusinessError("forbidden", "x is closed");
+    } else if (id === "y") {
+      // Step: The y box is sealed
+      throw new Error("sealed");
+    }
+    // Step: Nobody gets past here
+    throw new Error("never");
+  };
+}
+`,
+};
+
+test("the rejections page lists every throw once with its condition, place, error and use case, and counts those without wording", () => {
+  withFixture(RULES, (dir) => {
+    const { files, cleanup } = buildTo(dir);
+    try {
+      assertFrame(files);
+      const page = files["rejections.html"] ?? "";
+      const rows = page.match(/<tr data-actor[\s\S]*?<\/tr>/g) ?? [];
+      assert.equal(rows.length, 4);
+      assert.match(rows[0] ?? "", /<a href="sequence.html#implOpen\/\d+"[^>]*>The box must exist<\/a><\/td><td>The box must exist<\/td><td><code>Error<\/code><\/td><td>Anyone opens the box <span class="muted"><code>implOpen<\/code><\/span><\/td><td><code>rules.ts:\d+<\/code>/);
+      assert.doesNotMatch(rows[0] ?? "", /no business wording yet/);
+      // no Step on the if or the throw: the code's own text is the title, and the rule is flagged
+      assert.match(rows[1] ?? "", /error: x is closed<\/a> <span class="flag">no business wording yet<\/span><\/td><td>id === &quot;x&quot;<\/td><td><code>BusinessError\(forbidden\)<\/code>/);
+      // a Step on the throw inside an else-if, whose own condition is shown
+      assert.match(rows[2] ?? "", />The y box is sealed<\/a><\/td><td>id === &quot;y&quot;<\/td>/);
+      assert.match(rows[3] ?? "", />Nobody gets past here<\/a><\/td><td>always<\/td>/);
+      assert.match(page, /<p class="warn">1 of 4 rules have no business wording yet/);
+      assert.match(page, /id="f-actor"[\s\S]*id="f-entity"[\s\S]*id="f-group"[\s\S]*id="q"|id="q"[\s\S]*id="f-actor"[\s\S]*id="f-entity"[\s\S]*id="f-group"/);
+      assert.match(files["index.html"] ?? "", /<a class="card" href="rejections.html"><b>Rejections<\/b><span>4 rules that refuse · 1 without business wording yet<\/span>/);
+      // the sequence page marks the branch a rule links to
+      assert.match(files["sequence.html"] ?? "", /<g class="msg err" data-line="\d+">/);
+    } finally {
+      cleanup();
+    }
+  });
+});
+
+test("the rejections page of the library example covers each reachable throw once and links to the sequence of its use case", () => {
+  const { files, cleanup } = buildTo(example);
+  try {
+    assertFrame(files, STATE_PAGES);
+    const page = files["rejections.html"] ?? "";
+    const app = readApp(example);
+    const built = app.useCases.filter((u) => !u.planned && !u.skeleton);
+    const expected = built.reduce((n, u) => n + (JSON.stringify(u.flow).match(/"kind":"throw"/g) ?? []).length, 0);
+    const rows = page.match(/<tr data-actor/g) ?? [];
+    assert.equal(rows.length, expected);
+    assert.ok(expected > 0);
+    for (const u of built.filter((x) => JSON.stringify(x.flow).includes('"kind":"throw"'))) assert.match(page, new RegExp(`href="sequence.html#${u.name}/\\d+"`));
+    assert.doesNotMatch(page, /<code>implExtendLoan<\/code>/, "a use case that is not built yet is not a rule");
+    const bare = (page.match(/no business wording yet<\/span>/g) ?? []).length;
+    assert.match(page, new RegExp(`<p class="warn">${bare} of ${expected} rules have no business wording yet`));
+    assert.match(page, /\(\w+\.ts:\d+|<code>usecase\/\w+\.ts:\d+<\/code>/);
+  } finally {
+    cleanup();
+  }
 });

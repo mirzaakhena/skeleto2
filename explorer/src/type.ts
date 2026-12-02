@@ -24,10 +24,10 @@ export type Param = { name: string; type: string };
 export type FlowNode =
   | { kind: "call"; param?: string; domain?: true; method: string; line: number; step?: string }
   | { kind: "note"; text: string }
-  | { kind: "throw"; text: string }
+  | { kind: "throw"; text: string; line: number; /** True when `text` is a `// Step:` on the throw itself. */ worded?: true; /** The class thrown, with the code of a `BusinessError("code", ...)`. */ error?: string }
   | { kind: "jump"; text: string }
   | { kind: "loop"; label: string; body: FlowNode[] }
-  | { kind: "alt"; frameKind?: "try" | "switch"; branches: { label: string; body: FlowNode[] }[] };
+  | { kind: "alt"; frameKind?: "try" | "switch"; branches: { label: string; /** True when `label` is a `// Step:` comment, not the text of the code. */ worded?: true; body: FlowNode[] }[] };
 
 export type UseCase = Located & {
   params: Param[];

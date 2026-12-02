@@ -1,2 +1,5 @@
-goal: Extra viewer pages and transition/combination tests: risky-use-case test helper first, with complexity, impact, per-actor state map, refusal catalogue and component map beside it; combination tests after the helper
+goal: Three extra diagrams: per-actor state map and rejection catalogue now, component map after the single-function gateways land
 order:
+  - 261201204106   # Peta keadaan per aktor penyorot transisi
+  - 261201204102   # Katalog penolakan aturan yang menolak dibaca dari throw
+  - 261201204101   # Peta komponen ketergantungan use case, gateway, dan sistem luar

@@ -57,4 +57,5 @@ Added assertCombination beside assertTransition in explorer/src/transition.ts; b
   note: one-file rule is a silent trap (per-process Map, no detection, only README); not blocking; follow-up written
 
 ## Follow-ups
-- F1 [open] explorer/src/transition.ts: assertTransition/assertCombination keep written cases only in an in-process Map, and node --test uses one process per file. If two test files cover the same use case, the later silently overwrites the earlier result file; nothing detects it, only explorer/README.md warns. Fix: make record() merge with the file on disk by case name, plus a two-process test.
+- F1 [ticketed] explorer/src/transition.ts: assertTransition/assertCombination keep written cases only in an in-process Map, and node --test uses one process per file. If two test files cover the same use case, the later silently overwrites the earlier result file; nothing detects it, only explorer/README.md warns. Fix: make record() merge with the file on disk by case name, plus a two-process test.
+  → 261202154001

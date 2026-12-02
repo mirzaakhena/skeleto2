@@ -1,0 +1,35 @@
+---
+type: task
+priority: high
+lane: standard
+labels: []
+blocked_by: [261202155702]
+related: [261201203304]
+touches: [docs/, REVIEW_CHECKLIST.md, explorer/, agents/, skills/, test/]
+created: 2026-12-02 15:57
+---
+
+## Background
+
+`ActionHandler` adalah building block paling penting di Skeleto, dan pemilik menetapkan (2026-12-02) bahwa setiap use case dan gateway WAJIB memakainya dan bentuk buatan sendiri dilarang keras. Saat ini aturan itu hanya tersirat di `docs/teknis/action.md` (sebagai ciri bersama), tidak punya nomor atau baris di `REVIEW_CHECKLIST.md`, tidak disebut di skill `skeleto` atau agent `modeler`, dan tidak dijaga mesin (inti hanya membaca nama tipe kembalian; `check` tidak menyebut `ActionHandler`). Aturan kontrak murni (UC-21) juga hanya membaca tipe bernama `<UseCase>Request` dan `<UseCase>Response`, sehingga payload bernama lain lolos tanpa pesan. Contoh perpustakaan dibenahi lebih dulu oleh dua tiket sebelumnya, agar `check` tidak menolak contohnya sendiri.
+
+## Request
+
+Tuliskan aturan bernomor yang tegas dan tingkat Mesin: setiap fungsi `@UseCase` dan `@Gateway` mengembalikan tipe yang merupakan alias `ActionHandler<Request, Response>`, dan bentuk lain dilarang. Buat `check` melaporkan setiap pelanggaran sebagai error, dan jadikan aturan kontrak murni membaca dua isian `ActionHandler` itu sehingga tidak ada payload yang terlewat karena namanya. Cantumkan aturan itu di skill `skeleto` dan agent `modeler`.
+
+## Done when
+
+- [ ] Aturan bernomor tertulis di `docs/` dan `REVIEW_CHECKLIST.md` (Wajib, Mesin) dengan kata-kata mandiri tentang kenapa `ActionHandler` satu-satunya bentuk dan apa yang dilarang; tes `readme` dan penomoran mengikuti.
+- [ ] `check` melaporkan sebagai error setiap `@UseCase` dan `@Gateway` yang tipe kembaliannya bukan alias `ActionHandler<Request, Response>`, dengan menyebut komponen, tipe yang dipakai, berkas, dan barisnya; contoh perpustakaan lolos dengan nol error.
+- [ ] Aturan kontrak murni (UC-21) membaca Request dan Response dari dua isian `ActionHandler` pada deklarasi use case, apa pun nama tipenya, sehingga payload bernama lain (mis. `FooInput`) tetap diperiksa; ada tes untuk use case dengan tipe bernama bebas yang melanggar dan yang lolos.
+- [ ] Ada tes untuk setiap pelanggaran (use case berbentuk fungsi biasa, gateway berbentuk objek dengan banyak metode, alias bukan `ActionHandler`) pada contoh yang sengaja dirusak.
+- [ ] Skill `skeleto` dan agent `modeler` menyebut aturan ini (pengingat dengan nomor aturan, tanpa menyalin isinya); seluruh tes lulus.
+
+## Out of scope
+
+Menegakkan aturan ini di inti Skeleto saat startup (perubahan inti butuh keputusan pemilik tersendiri); `skeleto-lab`.
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Decisions
+- Owner decision (2026-12-02): the core Skeleto also refuses non-ActionHandler at startup (ticket 261202161801); this explorer 'check' rule stays as the second layer and as the machine-checked rule in docs.

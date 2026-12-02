@@ -34,3 +34,5 @@ Menelusuri `throw` di dalam fungsi domain (entity) yang dipanggil use case; bole
 
 ## Decisions
 - Amended Done-when to the landed explorer (VIEWS list, English labels, linkify, owner look line); owner answers recorded
+- 2026-12-02 moved to backlog: Not chosen by the owner yet; the owner decides which extra diagrams are built (asked next).
+- Not blocked by 155702: it reads throws in use case flows only, which 155701 already shaped; runs beside 155703 (explorer/src/check, docs) since this touches explorer/src/view and build.ts only

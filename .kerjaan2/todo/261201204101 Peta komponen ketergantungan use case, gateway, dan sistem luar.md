@@ -3,9 +3,9 @@ type: feature
 priority: low
 lane: standard
 labels: []
-blocked_by: []
-related: []
-touches: [explorer/src/view]
+blocked_by: [261202155702]
+related: [261202155702, 261202155703]
+touches: [explorer/src/view, explorer/src/build.ts, explorer/src/read.ts, explorer/src/type.ts]
 created: 2026-12-01 20:41
 ---
 
@@ -17,13 +17,23 @@ Diusulkan sebagai tampilan tambahan untuk viewer baru (2026-12-01), dengan tujua
 
 Diagram komponen: aktor, use case, gateway, dan sistem luar sebagai empat kolom, dengan kabel ketergantungan sebenarnya (dari tipe parameter) dan kabel dari gateway ke sistem luar (`@Gateway {"system"}`). Gateway yang dipakai banyak use case dan gateway yang tidak dipakai siapa pun terlihat jelas; sorotan saat kursor di atas simpul.
 
+Bentuknya (pemilik, 2026-12-02, dari dua sketsa): setiap komponen sebuah kotak seperti chip di papan PCB, dihubungkan garis polos tanpa panah. Garis berarti "memakai"; tidak ada panah pergi dan pulang, karena Skeleto tidak membaca isi request atau response.
+
+- Kotak use case punya satu kaki di kanan untuk setiap gateway yang dipakainya, sesuai urutan parameter; kotaknya makin tinggi kalau kakinya makin banyak. Kaki kiri adalah pintu masuk dari aktor.
+- Kabel yang masuk ke sisi kiri gateway adalah use case yang memakainya.
+- Ukurannya **"digunakan oleh"** (berapa use case yang bergantung pada gateway itu), bukan "dipanggil": satu use case bisa memanggil gateway yang sama berulang kali, dan jumlah panggilan tidak terbaca dari kode.
+- Kabel kusut sudah diselesaikan diagram entity: pakai `explorer/src/view/wires.ts` yang sama (kolom, jalur lurus bersudut bulat, satu lajur per kabel, jembatan di persilangan). Kaki use case adalah baris di dalam kotak, seperti baris field `@Ref` di diagram entity (`outDy`).
+- Panel peringkat di samping papan: gateway yang paling banyak digunakan, gateway yang tidak digunakan, use case dengan gateway terbanyak dan tersedikit. Klik satu baris menyorot kotaknya di papan.
+- Command dan query (`TEMUAN.md` temuan 22): use case ber-`@Transaction` digambar dengan pelindung di sekeliling kotaknya; query tanpa pelindung. Kabel menurut `kind` gateway kalau sudah ada: `read` tipis, `write` tebal, `effect` putus-putus dan keluar menembus pelindung. Penanda tambahan lain tampil sebagai label kecil di badan kotak.
+
 ## Done when
 
-- [ ] Setiap use case, gateway, dan sistem luar tampil dengan kabel ke yang bergantung padanya; satu gateway dengan banyak pemakai tampil dengan jumlahnya.
+- [ ] Setiap use case, gateway (satu kotak per fungsi `@Gateway` dengan kontrak `ActionHandler`, setelah 261202155702), dan sistem luar (nilai `system`) tampil sebagai kotak dengan garis polos tanpa panah; use case punya satu kaki per parameter gateway sesuai urutan parameter (parameter yang bukan gateway tidak menjadi kaki); setiap gateway menampilkan "used by N" (jumlah use case yang bergantung padanya); gateway dikelompokkan ke sistem luar dengan fungsi `columnOf` yang sama dengan diagram sequence, bukan pengelompokan kedua.
+- [ ] Kabel digambar dengan `wires.ts` yang sama dengan diagram entity (kaki use case memakai `outDy`); panel peringkat di samping papan (gateway paling banyak digunakan, tidak digunakan, use case dengan gateway terbanyak dan tersedikit) dan klik barisnya menyorot kotaknya; klik use case membuka sequence-nya, klik gateway atau sistem luar menyorot semua yang bergantung padanya (tidak ada halaman gateway).
 - [ ] Gateway yang tidak dipakai use case mana pun ditandai, dan ketergantungan yang melanggar aturan jenis (use case ke use case, gateway ke gateway) ditandai merah.
-- [ ] Klik simpul use case membuka sequence-nya; klik gateway atau sistem luar menyorot semua yang bergantung padanya (tidak ada halaman gateway).
-- [ ] Tampilan ini adalah satu `View` yang ditambahkan ke daftar `VIEWS` di `explorer/src/build.ts` dan ditautkan dari bilah navigasi; label berbahasa Inggris; dibaca dari kode saja, statis, aplikasi tidak pernah dinyalakan; teks yang memuat `(:<id>)` lewat `linkify`; tidak ada URL eksternal dan tidak ada lebar tetap baru.
-- [ ] Tes pada HTML hasil `build` untuk contoh perpustakaan dan satu contoh kecil kedua, kedua skema warna ada; tanpa peramban tanpa kepala dan tanpa dependensi baru.
+- [ ] Use case ber-`@Transaction` tampil dengan pelindung, query tanpa; pembaca explorer diperluas membaca nama penanda tambahan setiap use case (dari `../src/decorator.ts`) dan penanda tambahan lain tampil sebagai label kecil di kotak; kabel dibedakan menurut `kind` gateway hanya bila kunci itu sudah ada, dan tetap tergambar tanpa pembeda bila belum.
+- [ ] Tampilan ini adalah satu `View` yang ditambahkan ke daftar `VIEWS` di `explorer/src/build.ts` dan ditautkan dari bilah navigasi; label berbahasa Inggris; dibaca dari kode saja, statis, aplikasi tidak pernah dinyalakan; tidak ada URL eksternal dan tidak ada lebar tetap baru.
+- [ ] Tes pada HTML hasil `build` untuk contoh perpustakaan (sebelas gateway satu fungsi) dan satu contoh kecil kedua, kedua skema warna ada; tanpa peramban tanpa kepala dan tanpa dependensi baru.
 - [ ] (owner) Pemilik melihat hasilnya di peramban pada tema terang dan gelap dan pada lebar telepon; `npm run typecheck`, `npm test`, dan `npm run build` lulus.
 
 ## Out of scope
@@ -39,3 +49,7 @@ Config dan wrapper (bukan aktor, use case, atau gateway) kecuali bila mudah dita
 
 ## Decisions
 - Amended Done-when to the landed explorer (VIEWS list, English labels, linkify, owner look line); owner answers recorded
+- 2026-12-02 moved to backlog: Not chosen by the owner yet; the owner decides which extra diagrams are built (asked next).
+- 2026-12-02 owner: shape is PCB-like chip boxes with plain lines (no arrows), one pin per gateway parameter; measure is 'used by' (number of dependent use cases), not call count; wiring reuses wires.ts from the entity diagram; ranking panel beside the board
+- 2026-12-02 owner: @Transaction use cases drawn with a shield (query without); wires by gateway kind read/write/effect (TEMUAN 22); other additional markers as labels on the box
+- Waits for 261202155702 (in review): the boxes are the single-function gateways and the grouping uses its columnOf. Done-when rewritten to the new shapes (7 lines); reader reads additional decorators for the Transaction shield, a small addition to read.ts

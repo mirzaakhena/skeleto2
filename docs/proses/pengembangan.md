@@ -4,7 +4,7 @@ Urutan membangun aplikasi baru di atas Skeleto, dan apa yang disepakati dengan p
 
 ## Batas lingkup
 
-Skeleto dimulai dari **entity dan use case**. Cerita pengguna, klasifikasi area (Core, Supporting, Generic), dan prototipe mockup aplikasi berada **di luar Skeleto**: bentuknya bebas, dan Skeleto hanya mengenakan **batasan minimal** pada prototipe supaya entity dan use case bisa disimpulkan darinya (DEV-16). Prototipe bawaannya aplikasi web, karena cepat dibuat, dilihat, dan diuji.
+Skeleto dimulai dari **entity dan use case**. Cerita pengguna, klasifikasi area (Core, Supporting, Generic), dan prototipe mockup aplikasi berada **di luar Skeleto**: bentuknya bebas, dan Skeleto hanya mengenakan **batasan minimal** pada prototipe supaya entity dan use case bisa disimpulkan darinya (DEV-16). Prototipe bebas bahasa dan kerangka kerjanya (aplikasi web, Flutter, atau lainnya); agent membaca kodenya apa adanya, tanpa perlakuan khusus menurut bahasanya.
 
 Entity dan use case adalah **hasil penyimpulan (inferensi)** agent AI yang membaca dan menganalisis kode prototipe. Agent mengusulkan, dan pemilik yang memutuskan. Skeleto sendiri tidak tahu apa pun tentang HTTP: batas HTTP antara frontend dan backend adalah urusan lapis controller dan artefak kontrak API di luar Skeleto (DEV-17).
 
@@ -40,7 +40,7 @@ Ini pernyataan tentang **letak kerumitan**, bukan tentang **apa yang penting**. 
 Kode adalah satu-satunya sumber kebenaran (keputusan pemilik, 2026-12-01): dokumen yang mengulang isi kode dibuang, karena ia pasti basi. Proses sebelum kode karena itu berbentuk **draft yang sementara**, bukan dokumen yang dipertahankan berdampingan dengan kode (keputusan pemilik, 2026-12-01).
 
 1. **Wawancara dan klasifikasi area** (Core, Supporting, Generic) menghasilkan draft pertama dalam plaintext (DEV-1, DEV-3 sampai DEV-5, DEV-15).
-2. **Prototipe** (di luar Skeleto, bawaannya aplikasi web dengan data contoh) dijelajahi bersama pemilik; hasilnya memperbarui draft, dan keduanya diulang bolak-balik. Dari kode prototipe agent menyimpulkan entity dan use case, dan pemilik memutuskannya (DEV-2, DEV-16, DEV-17, DEV-21).
+2. **Prototipe** (di luar Skeleto, dalam bahasa dan kerangka kerja apa pun, dengan data contoh) dijelajahi bersama pemilik; hasilnya memperbarui draft, dan keduanya diulang bolak-balik. Dari kode prototipe agent menyimpulkan entity dan use case, dan pemilik memutuskannya (DEV-2, DEV-16, DEV-17).
 3. **Titik jenuh**: tidak ada perubahan lagi, setiap layar dan setiap aksinya sudah disepakati (DEV-18).
 4. **Kerangka kode**: entity dan kandidat use case ditulis dengan dokumentasi inline, walaupun isinya masih kosong (DEV-19).
 5. **Arsip draft**: yang tidak punya rumah di kode dipindahkan ke `docs/AREAS.md` dan `docs/GLOSSARY.md`, lalu draft dipindahkan ke `docs/arsip/` (DEV-20). Prototipe tidak diarsipkan.
@@ -238,7 +238,7 @@ Draft yang tidak boleh ditulis dalam bentuk tetap membuat agent bebas menangkap 
 
 ### DEV-16. Prototipe di luar Skeleto, dengan batasan minimal agar entity dan use case bisa disimpulkan
 
-Sesudah draft pertama, agent membuat **prototipe** yang dijelajahi pemilik. Prototipe berada di luar Skeleto dan bentuknya bebas. Bawaannya aplikasi web, karena cepat dibuat, dilihat, dan diuji. Hasil penjelajahan memperbarui draft (DEV-15), dan prototipe serta draft diulang bolak-balik sampai titik jenuh (DEV-18). Agent lalu menyimpulkan entity dan use case dengan membaca dan menganalisis kode prototipe, mengusulkannya, dan pemilik yang memutuskan.
+Sesudah draft pertama, agent membuat **prototipe** yang dijelajahi pemilik. Prototipe berada di luar Skeleto, dan bentuk, bahasa, serta kerangka kerjanya bebas. Hasil penjelajahan memperbarui draft (DEV-15), dan prototipe serta draft diulang bolak-balik sampai titik jenuh (DEV-18). Agent lalu menyimpulkan entity dan use case dengan membaca dan menganalisis kode prototipe apa adanya, dalam bahasa apa pun, mengusulkannya, dan pemilik yang memutuskan.
 
 Agar penyimpulan itu bisa dilakukan, prototipe hanya dikenai batasan minimal ini:
 - Prototipe **hidup di repo aplikasi sejak hari pertama**, bukan berkas yang dibuang, supaya agent bisa membaca kodenya kapan saja.
@@ -271,7 +271,7 @@ Tanpa titik berhenti, putaran prototipe tidak berujung. Tanpa kesepakatan, keran
 
 ### DEV-19. Kerangka kode ditulis dengan dokumentasi inline, walaupun isinya masih kosong
 
-Sesudah titik jenuh, agent mengidentifikasi **entity dan kandidat use case**, lalu menulis kerangkanya dengan semua dokumentasi inline (JSDoc dan penanda), walaupun isinya masih kosong. Kerangka use case bertanda `Planned` dan terhitung (UTG-5). Celah, asumsi, dan rekomendasi yang muncul ditulis di tempat yang bersangkutan di kode, menurut aturan penanda di [utang-teknis.md](utang-teknis.md), bukan di dokumen. Request dan Response disimpulkan dari prototipe dan diputuskan pemilik (DEV-16, DEV-17).
+Sesudah titik jenuh, agent mengidentifikasi **entity dan kandidat use case**, lalu menulis kerangkanya dengan semua dokumentasi inline (JSDoc dan penanda), walaupun isinya masih kosong. Kerangka use case bertanda `Planned` dan terhitung (UTG-5). Celah, asumsi, dan rekomendasi yang muncul ditulis di tempat yang bersangkutan di kode, menurut aturan penanda di [utang-teknis.md](utang-teknis.md), bukan di dokumen. Request dan Response disimpulkan dari kode prototipe dan diputuskan pemilik (DEV-16, DEV-17). Setelah backend ada, tipe di backend menjadi sumber kebenaran untuk kontrak use case, dan prototipe mengikutinya dengan cara bahasanya sendiri; backend menyimpulkan tipenya dari prototipe, bukan sebaliknya.
 
 Dokumentasi inline adalah rumah yang tidak basi: ia berubah bersama kodenya. Kerangka yang kosong tetap bisa dibaca, dan dihitung sebagai pekerjaan yang belum selesai.
 
@@ -281,23 +281,13 @@ Setelah kerangka ada, sebelum draft diarsipkan, isinya diperiksa: yang tidak pun
 
 Arsip pasti basi, dan itu disengaja: ia bukan sumber kebenaran, dan tidak ada yang boleh menganggapnya begitu. Tidak ada duplikat dari kode, dan tidak ada informasi basi yang tampak resmi.
 
-## Aturan opsional
-
-### DEV-21. Prototipe webapp TypeScript memakai tipe kontrak use case lewat `import type`
-
-Ini **bawaan khusus** untuk prototipe aplikasi web yang ditulis dalam TypeScript di repo yang sama dengan backend, bukan syarat umum: prototipe dalam bahasa lain atau di repo lain memakai cara bahasanya sendiri untuk membagi kontrak. Tipe Request dan Response tetap ditulis di berkas use case backend, dan prototipe mengimpornya dengan `import type`. Yang diimpor hanya **tipe murni**: tipe itu tidak menarik entity atau gateway.
-
-Saat kerangka dibuat (DEV-19), Request dan Response disimpulkan dari repository prototipe. Sesudah itu tipe di backend menjadi sumber kebenarannya, dan repository prototipe mengikutinya. Kontrak yang dibagi ini adalah kontrak use case, bukan kontrak API (DEV-17).
-
-Dua salinan tipe yang sama berpisah pada perubahan pertama, dan prototipe yang mengimpor entity atau gateway menarik isi backend ke dalam bundelnya. Prototipe di repo lain memerlukan paket tipe yang dibangkitkan; bentuknya belum diputuskan pemilik.
-
 ## Yang bisa diperiksa reviewer
 
 Sebagian besar proses ini disepakati di percakapan dan tidak terlihat di repo. Yang terlihat, dan harus diperiksa reviewer dengan membaca (`REVIEW_CHECKLIST.md` menyebut yang mana):
 - `docs/AREAS.md` dan `docs/GLOSSARY.md` ada, dengan nama dan di tempat ini, dan tidak ada berkas dokumen hidup ketiga (DEV-5, DEV-6);
 - setiap area bisnis punya baris di `docs/AREAS.md` dengan salah satu dari tiga kelas, alasan, dan keputusan (DEV-5);
 - `docs/GLOSSARY.md` hanya memuat arti bisnis istilah yang tidak jelas dari kode, dan tidak ada dokumen yang mendaftar use case, entity, gateway, stub, atau anggapan (DEV-6, DEV-9);
-- prototipe memenuhi batasan minimalnya, dan entity serta use case yang diusulkan darinya sudah diputuskan pemilik (DEV-16); kontrak API yang diusulkan ada di repo sebagai artefak batas HTTP, terpisah dari kontrak use case (DEV-17); prototipe webapp TypeScript yang memakai `import type` hanya mengimpor tipe murni (DEV-21);
+- prototipe memenuhi batasan minimalnya, dan entity serta use case yang diusulkan darinya sudah diputuskan pemilik (DEV-16); kontrak API yang diusulkan ada di repo sebagai artefak batas HTTP, terpisah dari kontrak use case (DEV-17);
 - draft ada di `docs/arsip/`, tidak berdampingan dengan kode di luar arsip (DEV-20);
 - tidak ada berkas peta atau daftar celah di luar kode, dan setiap kondisi yang hanya diduga ditulis sebagai celah di kodenya (DEV-10);
 - syarat Core selesai (DEV-14), dan aturan utang di [utang-teknis.md](utang-teknis.md): id 6 karakter yang unik, rujukan yang menunjuk id yang ada, celah yang dijawab menjadi keputusan di tempatnya, tidak ada kode usang, dan setiap kerangka use case bertanda `Planned`.

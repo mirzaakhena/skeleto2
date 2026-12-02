@@ -542,7 +542,7 @@ test("docs/ states the development decisions of 2026-12-01: code is the one sour
   assert.match(process, /tanpa berkas ketiga/);
 });
 
-test("docs/ states the scope boundary of 2026-12-02: Skeleto starts at entity and use case, the prototype is outside, and `import type` is a TypeScript webapp default", () => {
+test("docs/ states the scope boundary of 2026-12-02: Skeleto starts at entity and use case, the prototype is outside and free in language, and the `import type` rule is gone", () => {
   const rule = (number: string): Rule => allRules.find((candidate) => candidate.number === number) ?? assert.fail(`${number} does not exist`);
   const process = docs["docs/proses/pengembangan.md"] ?? "";
   const claude = readFileSync(new URL("../CLAUDE.md", import.meta.url), "utf8");
@@ -551,8 +551,12 @@ test("docs/ states the scope boundary of 2026-12-02: Skeleto starts at entity an
   assert.match(claude, /Skeleto dimulai dari \*\*entity dan use case\*\*/);
   assert.match(process, /^## Batas lingkup$/m);
   assert.ok(process.includes(sentence) && temuan.includes(sentence));
-  assert.equal(rule("DEV-21").level, "Opsional");
-  assert.match(process, /bawaan khusus\*\* untuk prototipe aplikasi web yang ditulis dalam TypeScript/);
+  // DEV-21 is retired: its number is not reused, and no practice text asks the prototype for `import type` or a language.
+  assert.equal(allRules.some(({ number }) => number === "DEV-21"), false);
+  assert.doesNotMatch(process, /DEV-21|import type|webapp|TypeScript/);
+  assert.doesNotMatch(checklist, /DEV-21|webapp TypeScript/);
+  assert.match(process, /bebas bahasa dan kerangka kerjanya/);
+  assert.match(process, /tipe di backend menjadi sumber kebenaran untuk kontrak use case, dan prototipe mengikutinya dengan cara bahasanya sendiri/);
   assert.match(temuan, /Arah multi-bahasa/);
 });
 

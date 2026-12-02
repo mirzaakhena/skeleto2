@@ -188,7 +188,6 @@ Aturan di [docs/proses/pengembangan.md](docs/proses/pengembangan.md).
 | DEV-18 | Titik jenuh: setiap layar dan setiap aksinya disepakati | Wajib | Proses |
 | DEV-19 | Kerangka kode ditulis dengan dokumentasi inline, walaupun isinya masih kosong | Wajib | Reviewer: setiap kerangka use case punya JSDoc dan bertanda `Planned` |
 | DEV-20 | Draft diarsipkan ke `docs/arsip/` setelah isinya yang tidak punya rumah dipindahkan | Wajib | Reviewer: draft ada di `docs/arsip/`, dan isinya yang tidak punya rumah di kode ada di `docs/AREAS.md` atau `docs/GLOSSARY.md` |
-| DEV-21 | Prototipe webapp TypeScript memakai tipe kontrak use case lewat `import type` | Opsional | Reviewer: kalau prototipenya webapp TypeScript, Request dan Response ditulis di berkas use case backend dan diimpor dengan `import type` tanpa menarik entity atau gateway |
 
 ## Utang teknis
 

@@ -335,7 +335,7 @@ test("the state map of the example: a page per state with wires, numbered table,
     // the table: the birth is number 0 and first
     const rows = [...loan.matchAll(/<tr><td>([^<]*)<\/td><td>([^<]*)<\/td>/g)].map((m) => [m[1], m[2]]);
     assert.deepEqual(rows[0], ["0", "(birth)"]);
-    assert.match(loan, /<td>System<\/td><td>tanggal jatuh tempo terlewat tanpa pengembalian <span class="muted">· timed<\/span>/);
+    assert.match(loan, /<td>Time<\/td><td>tanggal jatuh tempo terlewat tanpa pengembalian <span class="muted">· timed<\/span>/);
     assert.match(loan, /<i>not built yet<\/i>/, "the skeleton use case is told apart");
     assert.match(loan, /main path/);
     // the derived state shows the transitions of its source, marked, and writes none of its own
@@ -410,7 +410,7 @@ test("the state map of a small application: skeleton and timed transitions, a lo
       assert.doesNotMatch(page, /…/);
       assert.match(page, /<tr><td>0<\/td><td>\(birth\)<\/td><td>A really rather[^<]*<\/td><td>Anyone<\/td><td>Place an order <span class="muted">· main path<\/span>/);
       assert.match(page, /Pay for an order <span class="muted">· <i>not built yet<\/i><\/span>/);
-      assert.match(page, /<td>System<\/td><td>nobody pays in time <span class="muted">· timed/);
+      assert.match(page, /<td>Time<\/td><td>nobody pays in time <span class="muted">· timed/);
       assert.match(page, /<g class="e k-planned"/);
       assert.match(page, /<g class="e k-timed"/);
       assert.match(page, /<a href="queue.html#AAAAAA">AAAAAA<\/a> open/);
@@ -428,23 +428,23 @@ function actorParts(html: string, actor: string): { wires: string[]; boxes: stri
   return { wires, boxes };
 }
 
-test("the actors page of a small application: one diagram per state, Anyone and System as actors, every wire and box tagged, the choice kept in the address", () => {
+test("the actors page of a small application: one diagram per state, Anyone and Time as actors, every wire and box tagged, the choice kept in the address", () => {
   withFixture(SMALL_STATE, (dir) => {
     const { files, cleanup } = buildTo(dir);
     try {
       assertFrame(files, ["entity.html", "state-OrderStage.html"]);
       const page = files["actors.html"] ?? "";
-      for (const actor of ["Anyone", "Customer", "System"]) assert.match(page, new RegExp(`<button type="button" data-actor="${actor}" aria-pressed="false">${actor}</button>`));
+      for (const actor of ["Anyone", "Customer", "Time"]) assert.match(page, new RegExp(`<button type="button" data-actor="${actor}" aria-pressed="false">${actor}</button>`));
       assert.match(page, /<button type="button" data-clear="1" aria-pressed="true">Everyone<\/button>/);
       assert.match(page, /class="picker"[^>]* hidden>/, "without script the picker is not shown");
-      // Anyone places the order (a birth: only its box), the customer pays (a wire), the clock cancels (System: a wire)
+      // Anyone places the order (a birth: only its box), the customer pays (a wire), the clock cancels (Time: a wire)
       const anyone = actorParts(page, "Anyone");
       assert.deepEqual(anyone.wires, []);
       assert.equal(anyone.boxes.length, 1);
       assert.equal(actorParts(page, "Customer").wires.length, 1);
-      assert.equal(actorParts(page, "System").wires.length, 1);
+      assert.equal(actorParts(page, "Time").wires.length, 1);
       assert.ok(actorParts(page, "Customer").boxes.length < (page.match(/<g class="snode"/g) ?? []).length, "a box with no move of the actor is left out, so it fades");
-      assert.match(page, /<tr data-actor="System"><td>[^<]*<\/td><td>[^<]*<\/td><td>System<\/td><td>nobody pays in time<\/td><\/tr>/);
+      assert.match(page, /<tr data-actor="Time"><td>[^<]*<\/td><td>[^<]*<\/td><td>Time<\/td><td>nobody pays in time<\/td><\/tr>/);
       assert.match(page, /<a href="queue.html#AAAAAA">AAAAAA<\/a> open|<td>Place an order<\/td>/);
       assert.match(page, /#actor=/);
       assert.match(page, /replaceState/);
@@ -462,8 +462,9 @@ test("the actors page of the library example: every state drawn, every actor of 
     const page = files["actors.html"] ?? "";
     assert.equal((page.match(/<div class="canvas">/g) ?? []).length, 4);
     const actors = [...page.matchAll(/<button type="button" data-actor="([^"]*)"/g)].map((m) => m[1]);
-    assert.ok(actors.includes("System") && actors.includes("Anggota") && actors.includes("Pustakawan"), actors.join());
+    assert.ok(actors.includes("Sistem") && actors.includes("Time") && !actors.includes("System") && actors.includes("Anggota") && actors.includes("Pustakawan"), actors.join());
     assert.equal(new Set(actors).size, actors.length);
+    assert.equal(new Set(actors.map((a) => String(a).toLowerCase())).size, actors.length, "no two buttons differ only in case");
     assert.match(page, /color-scheme:light dark/);
     assert.match(page, /:root\[data-theme=dark\]\{--bg:#14171c/);
     // a move of one actor is drawn without the other's name on its box
@@ -977,4 +978,18 @@ test("the sequence page has an unchecked checkbox that switches between a column
   } finally {
     cleanup();
   }
+});
+
+test("an application with its own actor named Time: the clock gets another name, so the picker has no two buttons alike", () => {
+  const files = { ...SMALL_STATE, "pay.ts": (SMALL_STATE["pay.ts"] ?? "").replace('"actor": "Customer"', '"actor": "Time"') };
+  withFixture(files, (dir) => {
+    const { files: out, cleanup } = buildTo(dir);
+    try {
+      const actors = [...(out["actors.html"] ?? "").matchAll(/<button type="button" data-actor="([^"]*)"/g)].map((m) => m[1]);
+      assert.deepEqual(actors, ["Anyone", "Time", "Time (clock)"]);
+      assert.equal(new Set(actors.map((a) => String(a).toLowerCase())).size, actors.length);
+    } finally {
+      cleanup();
+    }
+  });
 });

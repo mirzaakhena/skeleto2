@@ -43,6 +43,12 @@ function marker(docs: JSDoc[], name: string): MarkerReading {
   return { present: true, data: {}, problems };
 }
 
+/** The names of the additional markers (`@Transaction`, `@Logging`) in the block above a declaration, in the order written: every marker that is not a main one. */
+function additionalMarkers(docs: JSDoc[]): string[] {
+  const doc = lastDoc(docs);
+  return doc === undefined ? [] : readDecorators(doc.getText()).decorators.map((decorator) => decorator.name).filter((name) => !MAIN_MARKERS.includes(name));
+}
+
 function isLiteralUnion(node: Node | undefined): boolean {
   if (node === undefined || !Node.isUnionTypeNode(node)) return false;
   const types = node.getTypeNodes();
@@ -161,6 +167,8 @@ function readUseCase(fn: FunctionDeclaration, path: string, useCase: MarkerReadi
     data: useCase.data,
     problems: useCase.problems,
     params,
+    returns: fn.getReturnTypeNode()?.getText() ?? "?",
+    additional: additionalMarkers(fn.getJsDocs()),
     calls,
     flow,
     risk: useCase.data.risk === true,
@@ -184,7 +192,7 @@ function isSkeleton(fn: FunctionDeclaration): boolean {
 }
 
 function readGateway(fn: FunctionDeclaration, path: string, gateway: MarkerReading): Gateway {
-  return { name: fn.getName() ?? "", file: path, ...describe(fn.getJsDocs()), data: gateway.data, problems: gateway.problems, returns: fn.getReturnTypeNode()?.getText() ?? "?", mentions: [] };
+  return { name: fn.getName() ?? "", file: path, ...describe(fn.getJsDocs()), data: gateway.data, problems: gateway.problems, params: fn.getParameters().map((p) => ({ name: p.getName(), type: p.getTypeNode()?.getText() ?? "?" })), returns: fn.getReturnTypeNode()?.getText() ?? "?", mentions: [] };
 }
 
 /** The type names written in the type arguments of a gateway contract (`ActionHandler<string, Loan | undefined>` gives `string`, `Loan`, `undefined`). Only the written names; what they stand for is not looked up. */

@@ -71,7 +71,8 @@ Aturan dibaca **per lingkup**: reviewer yang sedang membaca use case cukup mener
 | [teknis/wrapper.md](teknis/wrapper.md) | `@Wrapper`; transaksi; pengamat gateway |
 | [teknis/config.md](teknis/config.md) | `@Config`; config asinkron |
 | [teknis/use-case-gateway-bawaan.md](teknis/use-case-gateway-bawaan.md) | `@UseCase` dan `@Gateway` sebagai jenis bawaan Skeleto |
-| [proses/pengembangan.md](proses/pengembangan.md) | batas lingkup Skeleto dan urutan membangun aplikasi baru: wawancara, draft, prototipe (di luar Skeleto), titik jenuh, kerangka, arsip draft, Core lebih dulu |
+| [proses/tahap-depan.md](proses/tahap-depan.md) | tahap di luar Skeleto: wawancara, klasifikasi area, draft, prototipe, kontrak API, titik jenuh, dan usulan yang diserahkan ke tahap berikutnya (DEV-1 sampai DEV-6, DEV-15 sampai DEV-18) |
+| [proses/pengembangan.md](proses/pengembangan.md) | batas dan urutan membangun dari entity dan use case: kerangka, arsip draft, Core lebih dulu (DEV-7 sampai DEV-14, DEV-19, DEV-20) |
 | [proses/utang-teknis.md](proses/utang-teknis.md) | celah, keputusan, asumsi, rekomendasi, id, stub, jalan pintas, dan kode usang |
 
 ## Cara membaca aturan

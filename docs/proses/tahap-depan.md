@@ -1,0 +1,177 @@
+# Tahap depan: cerita, klasifikasi, dan prototipe
+
+Tahap yang berada di **luar Skeleto**: dari cerita pengguna sampai usulan yang disetujui pemilik. Dokumen ini memuat DEV-1 sampai DEV-6 dan DEV-15 sampai DEV-18. Tahap sesudahnya, dari entity dan use case, ada di [pengembangan.md](pengembangan.md) (DEV-7 sampai DEV-14, DEV-19, DEV-20). Nomor aturan tidak berubah karena pemecahan ini.
+
+## Batas lingkup
+
+Skeleto dimulai dari **entity dan use case**. Cerita pengguna, klasifikasi area (Core, Supporting, Generic), dan prototipe mockup aplikasi berada **di luar Skeleto**: bentuknya bebas, dan Skeleto hanya mengenakan **batasan minimal** pada prototipe supaya entity dan use case bisa disimpulkan darinya (DEV-16). Prototipe bebas bahasa dan kerangka kerjanya (aplikasi web, Flutter, atau lainnya); agent membaca kodenya apa adanya, tanpa perlakuan khusus menurut bahasanya.
+
+Entity dan use case adalah **hasil penyimpulan (inferensi)** agent AI yang membaca dan menganalisis kode prototipe. Agent mengusulkan, dan pemilik yang memutuskan. Skeleto sendiri tidak tahu apa pun tentang HTTP: batas HTTP antara frontend dan backend adalah urusan lapis controller dan artefak kontrak API di luar Skeleto (DEV-17).
+
+Langkah wawancara, klasifikasi, dan prototipe di bawah ini menjelaskan cara agent dan pemilik bekerja di sekitar Skeleto, bukan bagian dari yang dijaga Skeleto.
+
+## Kapan berlaku
+
+Proses ini berlaku untuk **aplikasi baru, atau bagian besar baru dari aplikasi**. Tidak berlaku untuk setiap perubahan: perubahan pada aplikasi yang sudah ada dimulai dari use case yang disentuhnya.
+
+Skeleto tidak memeriksa aturan apa pun di sini. Aturannya disepakati antara agent dan pemilik, dan hasilnya ditinggalkan agent dalam berkas yang bisa dibaca reviewer.
+
+## Yang diserahkan ke tahap berikutnya
+
+Hasil tahap ini adalah **usulan yang disetujui pemilik**: kerangka kode untuk entity dan use case (penanda JSON, dan `Planned` pada use case yang belum dibangun) yang diperiksa pemilik lewat viewer, ditambah satu dokumen teks pendek yang hanya memuat klasifikasi area beserta alasannya (DEV-3, DEV-4, DEV-5) dan draf kontrak API (DEV-17). Tahap berikutnya ([pengembangan.md](pengembangan.md)) mulai dari usulan itu.
+
+## Ringkasan
+
+Kode adalah satu-satunya sumber kebenaran (keputusan pemilik, 2026-12-01): dokumen yang mengulang isi kode dibuang, karena ia pasti basi. Proses sebelum kode karena itu berbentuk **draft yang sementara**, bukan dokumen yang dipertahankan berdampingan dengan kode (keputusan pemilik, 2026-12-01).
+
+1. **Wawancara dan klasifikasi area** (Core, Supporting, Generic) menghasilkan draft pertama dalam plaintext (DEV-1, DEV-3 sampai DEV-5, DEV-15).
+2. **Prototipe** (di luar Skeleto, dalam bahasa dan kerangka kerja apa pun, dengan data contoh) dijelajahi bersama pemilik; hasilnya memperbarui draft, dan keduanya diulang bolak-balik. Dari kode prototipe agent menyimpulkan entity dan use case, dan pemilik memutuskannya (DEV-2, DEV-16, DEV-17).
+3. **Titik jenuh**: tidak ada perubahan lagi, setiap layar dan setiap aksinya sudah disepakati (DEV-18).
+
+| Bagian | Hasil | Aturan |
+| --- | --- | --- |
+| Wawancara dan klasifikasi | draft plaintext; klasifikasi area | DEV-1, DEV-3 sampai DEV-5, DEV-15 |
+| Prototipe, bolak-balik dengan draft | prototipe yang memenuhi batasan minimal; draft yang diperbarui; usulan kontrak API | DEV-2, DEV-16, DEV-17 |
+| Titik jenuh | kesepakatan bahwa draft tidak berubah lagi | DEV-18 |
+
+Ada tiga kegiatan yang harus dibedakan:
+
+| Kegiatan | Bersamaan? |
+| --- | --- |
+| **Menemukan**: calon entity, use case, layar, aksi, celah | ya, bersamaan dan berulang, di draft dan prototipe |
+| **Memutuskan**: kelas area, istilah resmi, titik jenuh | tidak; pemilik yang memutuskan |
+| **Menulis kode** | setelah titik jenuh, menurut DEV-11 dan DEV-13 |
+
+## Aturan wajib
+
+### DEV-1. Mulai dari cerita pengguna, lalu wawancarai sampai area bisnisnya terlihat
+
+Pengguna menceritakan apa yang mau dibangun, siapa pemakainya, dan bagaimana cara kerjanya. Agent lalu mewawancarai pengguna, dengan pertanyaan dalam bahasa bisnis, sampai **area bisnis** bisa disebut: bagian bisnis yang punya tujuan sendiri, misalnya stok, pemesanan, atau tagihan. Agent tidak mulai merancang sebelum bisa menyebutnya.
+
+Cerita pengguna biasanya berbentuk aktivitas yang melibatkan sesuatu: "pelanggan memesan teknisi; kalau teknisi menerima, jadwalnya terkunci". Karena itu **calon entity dan calon use case ditemukan bersamaan**: kata bendanya (*pelanggan, teknisi, pesanan, jadwal*) menjadi calon entity, dan kata kerjanya (*memesan, menerima*) menjadi calon use case. Keduanya dicatat sebagai kandidat istilah, belum resmi. Celah yang muncul ("bagaimana kalau teknisi tidak menjawab?") menjadi pertanyaan wawancara berikutnya.
+
+Klasifikasi (DEV-3) hanya sebaik daftar area yang menjadi dasarnya. Hasil wawancara ditulis sebagai draft (DEV-15), dan kandidat istilahnya belum resmi. Agent yang merancang dari deskripsi pertama mengisi kekosongan dengan tebakan, dan tebakan yang salah tentang bisnis baru terlihat setelah banyak hal dibangun di atasnya.
+
+### DEV-2. Screen adalah petunjuk: terima sebagai bahan, lalu gali use case-nya
+
+Manusia hampir selalu menjelaskan kebutuhannya lewat screen: "saya ingin yang seperti ini". Itu wajar, dan tidak ditolak. Daftar screen menyebut apa yang ditampilkan, sedangkan daftar use case menyebut apa yang dilakukan bisnis: backend yang dibangun ke bawah dari satu screen berbentuk screen itu, dan kehilangan aturan yang kebetulan tidak tampil di screen mana pun. Screen hanya puncak gunung es. Dari setiap screen yang ditunjukkan, agent menggali use case di baliknya:
+- apa yang **diputuskan** ketika tombol ditekan;
+- apa yang bisa **gagal**, dan apa jawabannya;
+- **siapa lagi** yang memanggil operasi yang sama (job, sistem lain);
+- apa yang terjadi kalau dua orang melakukannya **bersamaan**.
+
+**Prototipe** adalah cara utama mempelajari alur bersama pemilik (DEV-16). Prototipe cenderung menarik use case ke arah layar, jadi setiap layar dan setiap aksinya tetap digali menjadi use case seperti di atas, dan UC-6 tetap menjadi penjaganya: Request dan Response dibentuk menurut operasi bisnis, bukan menurut layar. Prototipe menunjukkan bentuk interaksi; state, waktu, dan celah yang tidak tampak di layar ditulis di draft (DEV-15).
+
+Agent juga menjelaskan kepada pemilik, dalam bahasa awam, bahwa screen yang selesai belum berarti aplikasinya selesai. Screen yang use case-nya belum dibangun sengaja belum lengkap, bukan rusak.
+
+### DEV-3. Klasifikasikan setiap area bisnis sebagai Core, Supporting, atau Generic
+
+Satuan klasifikasi adalah **area bisnis**: satu set use case yang saling bergantung. Satu use case mengubah state yang menentukan use case lain bisa bergerak, sehingga semua use case dalam area Core adalah Core. Setengah area yang dibangun dalam-dalam sementara setengahnya dibiarkan sebagai stub tidak akan berjalan.
+
+Kelasnya diukur dari **kapan bagian itu harus ada** (keputusan pemilik, 2026-11-22):
+
+| Kelas | Artinya | Contoh |
+| --- | --- | --- |
+| **Core** | area yang mewujudkan tujuan utama aplikasi dibuat. Kalau tujuan itu belum tercapai, Core belum selesai. | alur aplikasi, state utama, peran pengguna yang terlibat |
+| **Supporting** | kemampuan yang dibutuhkan Core, tetapi versi aslinya bisa menunggu. Selama menunggu, ia berupa stub, dummy, atau versi sederhana (DEV-8), dan dicatat sebagai utang Planned. | algoritma perhitungan biaya, geolokasi yang menentukan alur |
+| **Generic** | kemampuan yang dianggap sudah ada dan tidak perlu diputuskan bersama pemilik; biasanya diambil dari pustaka atau layanan luar ("dianggap sudah ada" di DEV-8). | registrasi, login |
+
+Supporting bisa sangat penting bagi bisnis (cara menghitung harga sering justru pembedanya). Ia Supporting bukan karena kurang penting, tetapi karena bisa **digantikan sementara** sampai Core selesai.
+
+**Kualitas bukan kelas.** Query yang optimal dan keamanan bukan area. Optimisasi dipimpin manusia (GW-13 di [gateway.md](../konsep/gateway.md)). Identitas dan otorisasi belum punya aturan (`TEMUAN.md`, temuan 15).
+
+Dengan ukuran yang sama setiap kali, dua agent berbeda memberi jawaban yang sama.
+
+> Definisi lama (dulu P2) mengikuti subdomain DDD: Core "kalau salah, bisnis kehilangan alasan keberadaannya", Supporting "khas bisnis ini tetapi bukan pembeda", Generic "dimiliki hampir setiap aplikasi". Diganti atas keputusan pemilik (`TEMUAN.md`, temuan 17).
+
+### DEV-4. Pemilik yang memutuskan klasifikasi; agent hanya mengusulkan beserta alasannya
+
+Agent mengusulkan kelas untuk setiap area dan menjelaskan alasannya menurut DEV-3. Ia tidak menganggap usulannya disetujui. Pemilik menerima atau mengubahnya, dan jawaban pemilik adalah klasifikasinya.
+
+Apa yang menjadi tujuan sebuah bisnis hanya diketahui pemiliknya. Kelas yang salah mengirim pekerjaan terdalam ke bagian aplikasi yang salah, dan biayanya baru terlihat belakangan.
+
+### DEV-5. Catat klasifikasi dan keputusan lintas berkas di `docs/AREAS.md`
+
+`docs/AREAS.md` memuat klasifikasi **semua** area bisnis, Core, Supporting, dan Generic, dan hanya itu ditambah yang tidak punya rumah di kode (lihat di bawah).
+
+| Area | Class | Reason | Decision |
+| --- | --- | --- | --- |
+| Stock | Core | The business is moving stock between places without losing track of it | Accepted, owner, 2026-02-03 |
+| Notifications | Generic | Every application tells its users something | Accepted, owner, 2026-02-03 |
+
+- `Class` salah satu dari `Core`, `Supporting`, atau `Generic`.
+- `Reason` alasannya menurut DEV-3, dalam satu baris.
+- `Decision` menyebut pemilik dan tanggal keputusannya, serta apakah pemilik menerima atau mengubah usulannya.
+
+Di bawah tabel, `docs/AREAS.md` memuat isi draft yang tidak bisa dibaca dari kode: visi aplikasi, **keputusan lintas berkas** (keputusan pemilik yang membentuk banyak berkas sekaligus, sehingga tidak punya satu tempat di kode), dan alternatif yang ditolak beserta alasannya. Keputusan yang punya tempat di kode ditulis di sana, bukan di sini.
+
+Nama dan letak berkasnya tetap, supaya planner, reviewer, atau pemeriksaan mesin menemukannya tanpa diberi tahu. Planner atau reviewer membacanya untuk mengurutkan dan menimbang pekerjaan, tanpa harus tahu arti Core.
+
+Klasifikasi yang hanya hidup di percakapan hilang bersama percakapannya. Berkas di repo dibaca siapa pun yang merencanakan atau mereview berikutnya, dan keputusan pemilik di dalamnya adalah satu hal yang tidak boleh direka ulang dari ingatan. Daftar use case, entity, dan gateway sengaja tidak ada di sini: kode memilikinya, dan salinannya pasti basi.
+
+### DEV-6. Catat di `docs/GLOSSARY.md` hanya arti bisnis istilah yang tidak jelas dari kode
+
+Glosarium adalah bentuk tertulis dari **ubiquitous language** dalam Domain-Driven Design: satu bahasa yang dipakai sama oleh pemilik, di kode, dan di percakapan. Ia memuat **arti bisnis istilah yang tidak jelas dari kode**, dengan kata-kata pemilik.
+
+| Term | Meaning |
+| --- | --- |
+| Float | Stock that is counted but not yet on a shelf, because a transfer is still on its way |
+
+- Glosarium **tidak** mendaftar nama entity, use case, gateway, atau area: nama itu dibaca dari kode dan dari `docs/AREAS.md`. Istilah yang artinya jelas dari namanya tidak diberi baris.
+- Kata yang punya dua arti di bisnis mendapat satu istilah untuk setiap arti, dengan kata-kata pemilik, sebelum salah satunya dipakai.
+- Glosarium diubah ketika bahasanya berubah, dan nama di kode ikut diubah.
+
+Istilah yang artinya hanya ada di kepala pemilik dan ditebak agent menyebar ke setiap berkas yang memakainya. Mengganti nama belakangan lebih mahal daripada sepakat lebih dulu, dan dua nama untuk satu hal menjadi dua entity. Daftar nama yang hanya mengulang kode tidak menambah apa pun, dan pasti basi.
+
+> **Belum diputuskan pemilik.** Dalam DDD, ubiquitous language berlaku di dalam satu **bounded context**, dan kata yang sama boleh berarti lain di context lain. Aturan di atas ("satu kata untuk satu hal") berlaku untuk seluruh aplikasi, lebih ketat dari DDD (`TEMUAN.md`, temuan 16).
+
+### DEV-15. Hasil wawancara dan klasifikasi ditulis sebagai draft plaintext
+
+Wawancara dan klasifikasi area (DEV-1, DEV-3 sampai DEV-5) tetap titik awal, dan menghasilkan **draft** pertama dalam plaintext (markdown boleh): area, kandidat istilah, kandidat entity dan use case, layar yang disebut pemilik, aksi yang tidak punya layar (dipicu cronjob atau scheduler), dan pertanyaan yang belum dijawab. Bentuknya bebas dan tidak diperiksa mesin.
+
+Draft adalah bahan kerja, bukan sumber kebenaran: ia diperbarui oleh hasil prototipe (DEV-16), dan diarsipkan sesudah kerangka (DEV-20). Draft tidak dipertahankan berdampingan dengan kode.
+
+Draft yang tidak boleh ditulis dalam bentuk tetap membuat agent bebas menangkap apa saja yang muncul di wawancara, tanpa memikirkan rumah akhirnya lebih dulu.
+
+### DEV-16. Prototipe di luar Skeleto, dengan batasan minimal agar entity dan use case bisa disimpulkan
+
+Sesudah draft pertama, agent membuat **prototipe** yang dijelajahi pemilik. Prototipe berada di luar Skeleto, dan bentuk, bahasa, serta kerangka kerjanya bebas. Hasil penjelajahan memperbarui draft (DEV-15), dan prototipe serta draft diulang bolak-balik sampai titik jenuh (DEV-18). Agent lalu menyimpulkan entity dan use case dengan membaca dan menganalisis kode prototipe apa adanya, dalam bahasa apa pun, mengusulkannya, dan pemilik yang memutuskan.
+
+Agar penyimpulan itu bisa dilakukan, prototipe hanya dikenai batasan minimal ini:
+- Prototipe **hidup di repo aplikasi sejak hari pertama**, bukan berkas yang dibuang, supaya agent bisa membaca kodenya kapan saja.
+- Datanya datang dari lapis **repository**. Repository dummy dan repository API adalah **dua implementasi dari satu antarmuka**: prototipe memakai yang dummy, dan aplikasi sungguhan memakai yang API, yang memanggil backend. Pergantiannya hanya memilih implementasi, jadi aplikasi frontend tidak dikerjakan dua kali.
+- **Satu metode repository sama dengan satu use case**: nama metode dan nama tipe Request dan Response-nya sama dengan use case yang kelak menanganinya.
+- Repository dummy **hanya memutar data contoh per skenario**, tanpa logika bisnis. Perubahan karena waktu atau cronjob diwakili pemilih skenario di prototipe, bukan logika di dummy.
+- Prototipe **tidak diarsipkan** (DEV-20): ia bukan dokumen.
+
+Prototipe hanya menunjukkan jalur bahagia, jadi hasil penyimpulannya perlu ditinjau dan dilengkapi pemilik: aturan, kegagalan, dan keadaan yang tidak tampil di layar tidak bisa dibaca dari prototipe (DEV-2, DEV-10).
+
+Tanpa batasan itu, data tertanam di layar dan agent tidak bisa memisahkan operasi bisnis dari tampilan. Tanpa aturan satu metode satu use case, repository dummy tumbuh menjadi bentuk yang dibentuk layar, yang UC-6 larang di backend.
+
+### DEV-17. Kontrak API dan kontrak use case adalah dua hal, dan kontrak API ada di luar Skeleto
+
+Ada dua kontrak yang berbeda:
+- **Kontrak API** adalah batas HTTP antara frontend dan backend. Sumbernya prototipe frontend.
+- **Kontrak use case** adalah Request dan Response use case. Sumbernya penyimpulan use case (DEV-16).
+
+Kontrak API antara frontend dan backend diusulkan oleh agent AI dari hasil inferensi terhadap prototipe frontend, disetujui pemilik, dan disimpan di repo sebagai artefak batas HTTP di luar Skeleto. Frontend adalah pengguna backend, jadi backend wajib menyediakan apa yang diperlukan frontend. Lapis controller menerjemahkan antara kontrak API dan kontrak use case, dan harus sesuai dengan keduanya.
+
+Prototipe hanya menunjukkan jalur bahagia, sehingga usulan kontrak API perlu ditinjau dan dilengkapi pemilik: kegagalan, validasi, dan kasus tepi tidak terlihat di prototipe.
+
+Dua kontrak yang dicampur membuat bentuk HTTP merembes ke use case, dan Skeleto tidak mengenal HTTP. Backend yang tidak wajib menyediakan apa yang diperlukan frontend membuat prototipe yang disetujui pemilik tidak bisa dijadikan aplikasi.
+
+### DEV-18. Titik jenuh: setiap layar dan setiap aksinya disepakati
+
+Bolak-balik antara prototipe dan draft berhenti di **titik jenuh**: tidak ada perubahan lagi. Titik jenuh tercapai setelah **setiap layar dan setiap aksinya disepakati**, termasuk aksi yang tidak punya layar (dipicu cronjob atau scheduler). Pemilik yang menyatakannya. Titik jenuh tidak perlu berlama-lama: kesempurnaan tidak dikejar, karena kode menjadi sumber kebenaran sesudahnya dan celah yang tersisa ditulis sebagai celah.
+
+Tanpa titik berhenti, putaran prototipe tidak berujung. Tanpa kesepakatan, kerangka ditulis dari tebakan.
+
+## Yang bisa diperiksa reviewer
+
+Sebagian besar tahap ini disepakati di percakapan dan tidak terlihat di repo. Yang terlihat, dan harus diperiksa reviewer dengan membaca (`REVIEW_CHECKLIST.md` menyebut yang mana):
+- `docs/AREAS.md` dan `docs/GLOSSARY.md` ada, dengan nama dan di tempat ini, dan tidak ada berkas dokumen hidup ketiga (DEV-5, DEV-6);
+- setiap area bisnis punya baris di `docs/AREAS.md` dengan salah satu dari tiga kelas, alasan, dan keputusan (DEV-5);
+- `docs/GLOSSARY.md` hanya memuat arti bisnis istilah yang tidak jelas dari kode (DEV-6);
+- prototipe memenuhi batasan minimalnya, dan entity serta use case yang diusulkan darinya sudah diputuskan pemilik (DEV-16); kontrak API yang diusulkan ada di repo sebagai artefak batas HTTP, terpisah dari kontrak use case (DEV-17).
+
+Aturan lainnya diperiksa bersama pemilik, bukan di kode: wawancara, draft, klasifikasi sebagai keputusan pemilik, dan titik jenuh.

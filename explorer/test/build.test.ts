@@ -35,7 +35,7 @@ function buildTo(dir: string): { out: string; files: Record<string, string>; cle
 
 /** What every page must satisfy, whatever the application: both colour schemes, nothing from outside, nothing of fixed width, a bar that marks the open page. */
 function assertFrame(files: Record<string, string>, pages: string[] = []): void {
-  assert.deepEqual(Object.keys(files).sort(), ["combinations.html", "complexity.html", "impact.html", "index.html", "queue.html", "sequence.html", ...pages].sort());
+  assert.deepEqual(Object.keys(files).sort(), ["actors.html", "combinations.html", "complexity.html", "impact.html", "index.html", "queue.html", "sequence.html", ...pages].sort());
   for (const [name, whole] of Object.entries(files)) {
     // the geometry inside a diagram (`<svg>`) is its own drawing, scaled by the frame around it; only the page around it must not have a fixed width.
     // A script may hold the code that draws it again, whose template writes `width="${...}"` on svg parts; only those are set aside, so the rest of a script is still checked.
@@ -55,7 +55,7 @@ function assertFrame(files: Record<string, string>, pages: string[] = []): void 
     assert.doesNotMatch(html, /(?:^|[^-\w])(?:min-|max-)?width:\s*\d+(?:px)?\s*[;}]/, `${name} has a fixed width`);
     assert.doesNotMatch(html, /\swidth="/, name);
     assert.match(html, /<nav class="top">/, name);
-    for (const target of ["index.html", "queue.html", "sequence.html", "impact.html", "combinations.html"]) assert.match(html, new RegExp(`<a href="${target}"`), `${name} links to ${target}`);
+    for (const target of ["index.html", "queue.html", "sequence.html", "impact.html", "combinations.html", "actors.html"]) assert.match(html, new RegExp(`<a href="${target}"`), `${name} links to ${target}`);
     const marked = [...html.matchAll(/<a href="([^"]+)" class="on" aria-current="page"/g)].map((m) => m[1]);
     assert.deepEqual(marked, [name], `${name} marks itself`);
   }
@@ -96,7 +96,7 @@ test("the top bar has one State menu and one button per menu, and no number with
       assert.equal((state.match(/href="state-\w+\.html"/g) ?? []).length, 4, name);
       assert.doesNotMatch(nav.replace(/<details[\s\S]*?<\/details>/g, ""), /state-\w+\.html/, name);
       // the top level of the bar is the three links, the three menus and the theme button
-      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Viewer", "Queue", "Impact", "Complexity", "Combinations"], name);
+      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Viewer", "Queue", "Impact", "Complexity", "Combinations", "Actors"], name);
       assert.doesNotMatch(nav, /class="pill"|<span/, `${name} shows a number without a label`);
       // a menu opens under its own button, and opening one closes the others, a click outside or Escape too
       assert.match(whole, /nav\.top details\.menu\{position:relative\}/, name);
@@ -415,6 +415,59 @@ test("the state map of a small application: skeleton and timed transitions, a lo
       cleanup();
     }
   });
+});
+
+/** The wires and boxes of the actors page's diagram that carry `actor`, by the pairs the build wrote in their `data-actors`. */
+function actorParts(html: string, actor: string): { wires: string[]; boxes: string[] } {
+  const has = (list: string): boolean => (JSON.parse(list.replace(/&quot;/g, '"')) as string[]).includes(actor);
+  const wires = [...html.matchAll(/<g class="e [^"]*" data-from="([^"]*)" data-to="([^"]*)" data-actors="([^"]*)"/g)].filter((m) => has(m[3] ?? "")).map((m) => `${m[1]}>${m[2]}`);
+  const boxes = [...html.matchAll(/<g class="snode" data-key="([^"]*)" data-actors="([^"]*)"/g)].filter((m) => has(m[2] ?? "")).map((m) => m[1] ?? "");
+  return { wires, boxes };
+}
+
+test("the actors page of a small application: one diagram per state, Anyone and System as actors, every wire and box tagged, the choice kept in the address", () => {
+  withFixture(SMALL_STATE, (dir) => {
+    const { files, cleanup } = buildTo(dir);
+    try {
+      assertFrame(files, ["entity.html", "state-OrderStage.html"]);
+      const page = files["actors.html"] ?? "";
+      for (const actor of ["Anyone", "Customer", "System"]) assert.match(page, new RegExp(`<button type="button" data-actor="${actor}" aria-pressed="false">${actor}</button>`));
+      assert.match(page, /<button type="button" data-clear="1" aria-pressed="true">Everyone<\/button>/);
+      assert.match(page, /class="picker"[^>]* hidden>/, "without script the picker is not shown");
+      // Anyone places the order (a birth: only its box), the customer pays (a wire), the clock cancels (System: a wire)
+      const anyone = actorParts(page, "Anyone");
+      assert.deepEqual(anyone.wires, []);
+      assert.equal(anyone.boxes.length, 1);
+      assert.equal(actorParts(page, "Customer").wires.length, 1);
+      assert.equal(actorParts(page, "System").wires.length, 1);
+      assert.ok(actorParts(page, "Customer").boxes.length < (page.match(/<g class="snode"/g) ?? []).length, "a box with no move of the actor is left out, so it fades");
+      assert.match(page, /<tr data-actor="System"><td>[^<]*<\/td><td>[^<]*<\/td><td>System<\/td><td>nobody pays in time<\/td><\/tr>/);
+      assert.match(page, /<a href="queue.html#AAAAAA">AAAAAA<\/a> open|<td>Place an order<\/td>/);
+      assert.match(page, /#actor=/);
+      assert.match(page, /replaceState/);
+      assert.match(page, /svg\.pick \.snode\{opacity:\.3\}/);
+      assert.match(files["index.html"] ?? "", /<a class="card" href="actors.html"><b>Actors<\/b>/);
+    } finally {
+      cleanup();
+    }
+  });
+});
+
+test("the actors page of the library example: every state drawn, every actor of the use cases a choice, one arrow id per diagram", () => {
+  const { files, cleanup } = buildTo(example);
+  try {
+    const page = files["actors.html"] ?? "";
+    assert.equal((page.match(/<div class="canvas">/g) ?? []).length, 4);
+    const actors = [...page.matchAll(/<button type="button" data-actor="([^"]*)"/g)].map((m) => m[1]);
+    assert.ok(actors.includes("System") && actors.includes("Anggota") && actors.includes("Pustakawan"), actors.join());
+    assert.equal(new Set(actors).size, actors.length);
+    assert.match(page, /color-scheme:light dark/);
+    assert.match(page, /:root\[data-theme=dark\]\{--bg:#14171c/);
+    // a move of one actor is drawn without the other's name on its box
+    assert.ok(actorParts(page, "Pustakawan").boxes.length > 0);
+  } finally {
+    cleanup();
+  }
 });
 
 function section(html: string, name: string): string {

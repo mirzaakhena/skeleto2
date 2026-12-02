@@ -19,9 +19,9 @@ Rancang tahap depan bersama pemilik, satu keputusan sekali: (1) bentuk dan isi u
 
 ## Done when
 
-- [ ] Pemilik menyetujui tertulis tiga keputusan rancangan di atas (bentuk usulan, metode inferensi, pembagian aturan), satu per satu.
-- [ ] Keputusan tertulis di `TEMUAN.md` dan, bila menyentuh aturan, di `docs/` dengan kata-kata mandiri dalam bahasa biasa.
-- [ ] Tiket implementasi untuk skill tahap depan, agent inferensi, dan perubahan skill `skeleto` sudah dibuat dan menunjuk keputusan ini.
+- [x] Pemilik menyetujui tertulis tiga keputusan rancangan di atas (bentuk usulan, metode inferensi, pembagian aturan), satu per satu.
+- [x] Keputusan tertulis di `TEMUAN.md` dan, bila menyentuh aturan, di `docs/` dengan kata-kata mandiri dalam bahasa biasa.
+- [x] Tiket implementasi untuk skill tahap depan, agent inferensi, dan perubahan skill `skeleto` sudah dibuat dan menunjuk keputusan ini.
 
 ## Out of scope
 

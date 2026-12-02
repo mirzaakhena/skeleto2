@@ -1,2 +1,4 @@
-goal: Front-stage split: process document in two files and the skeleto skill starting from the approved proposal; the front-stage skill and the inference agent follow after owner answers
+goal: Front stage: the discovery skill and the modeler agent side by side (plugin packaging follows in 261202132701)
 order:
+  - 261202130902   # Skill tahap depan untuk wawancara, klasifikasi, dan prototipe
+  - 261202130903   # Agent inferensi untuk menyimpulkan entity dan use case dari kode prototipe

@@ -52,8 +52,11 @@ function assertFrame(files: Record<string, string>, pages: string[] = []): void 
     assert.match(html, /try \{ localStorage\.setItem\("skeleto-theme", next\); \} catch \(e\) \{\}/, name);
     assert.match(html, /"Dark theme" : "Light theme"/, name);
     assert.doesNotMatch(html, /https?:\/\/|\/\/cdn|<link|src=/i, `${name} reaches outside`);
-    assert.doesNotMatch(html, /(?:^|[^-\w])(?:min-|max-)?width:\s*\d+(?:px)?\s*[;}]/, `${name} has a fixed width`);
+    // zero is not a fixed width: `min-width:0` is how a box is allowed to shrink
+    assert.doesNotMatch(html, /(?:^|[^-\w])(?:min-|max-)?width:\s*[1-9]\d*(?:px)?\s*[;}]/, `${name} has a fixed width`);
     assert.doesNotMatch(html, /\swidth="/, name);
+    // on a phone the open menu is pinned 1em from both edges; its desktop min-width:100% would push it 1em past the right edge, so the phone rule must reset it
+    assert.match(html, /@media \(max-width:40em\)\{nav\.top details\.menu\{position:static\}nav\.top details\.menu>div\{left:1em;right:1em;width:auto;min-width:0;max-width:none\}\}/, `${name} menu stays inside a phone screen`);
     assert.match(html, /<nav class="top">/, name);
     for (const target of ["index.html", "queue.html", "rejections.html", "sequence.html", "impact.html", "combinations.html", "actors.html", "components.html"]) assert.match(html, new RegExp(`<a href="${target}"`), `${name} links to ${target}`);
     const marked = [...html.matchAll(/<a href="([^"]+)" class="on" aria-current="page"/g)].map((m) => m[1]);

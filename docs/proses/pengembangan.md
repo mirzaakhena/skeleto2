@@ -172,7 +172,7 @@ Daftar yang menyalin kode berbeda dari kode begitu kode berubah pertama kali, da
 
 Alur sebuah proses bisnis dibaca dari kode: keadaan dan transisinya (`@State` di [entity.md](../konsep/entity.md), `transitions` di `@UseCase`), langkah di dalam use case (`// Step:` di [use-case.md](../konsep/use-case.md)), dan penolakannya (`BusinessError`). Tidak ada berkas peta di luar kode, dan tidak ada array celah di berkas mana pun (keputusan pemilik, 2026-12-01).
 
-Pertanyaan tentang proses yang belum dijawab pemilik ditulis sebagai celah, di tempat tercapainya: `// TechDebt <id>: <pertanyaan>` dengan id 6 karakter dari alat ([utang-teknis.md](utang-teknis.md), UTG-1, UTG-8). Jawabannya menjadi `// Decision <id>: <keputusan>` di tempat yang sama (UTG-6). Agent tidak boleh mengarang aturan bisnis: kondisi yang hanya diduga ditulis sebagai celah, bukan sebagai cabang.
+Pertanyaan tentang proses yang belum dijawab pemilik ditulis sebagai celah, di tempat tercapainya: `// TechDebt <id>: <pertanyaan>` dengan id 6 karakter dari alat ([utang-teknis.md](utang-teknis.md), UTG-1, UTG-8). Jawabannya menjadi `// Decision <id> (TechDebt): <pertanyaan> => <keputusan>` di tempat yang sama (UTG-6). Agent tidak boleh mengarang aturan bisnis: kondisi yang hanya diduga ditulis sebagai celah, bukan sebagai cabang.
 
 Alur yang ditulis sebagai prosa di dokumen menyembunyikan lubangnya dan berbeda dari kode begitu kode berubah. Celah di tempatnya terlihat oleh pembaca kode, terhitung oleh alat, dan tidak bisa basi tanpa kodenya ikut berubah.
 

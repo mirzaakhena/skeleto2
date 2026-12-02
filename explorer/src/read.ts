@@ -169,7 +169,7 @@ function readGateway(fn: FunctionDeclaration, path: string, gateway: MarkerReadi
 const COMMENT = /^\s*\/\/\s*(?:(Assumption|Recommendation|Decision|TechDebt)\s+|(Step):\s*)(.*)$/;
 
 /**
- * The comment markers: `// Assumption|Recommendation|Decision <id>: text`, `// Step: words`, and the debts `// TechDebt <id>: question`,
+ * The comment markers: `// Assumption|Recommendation <id>: text`, `// Decision <id> (<origin>): question => decision`, `// Step: words`, and the debts `// TechDebt <id>: question`,
  * `// TechDebt Planned <layer>: reason`, `// TechDebt Shortcut: reason`. Only the first line of a comment is read; a marker is one line.
  */
 function readMarkers(file: SourceFile, path: string): CommentMarker[] {
@@ -194,18 +194,28 @@ function readMarkers(file: SourceFile, path: string): CommentMarker[] {
       else if (shortcut) markers.push({ kind: "Shortcut", text: shortcut[1] ?? "", ...where });
       else if (gap) markers.push({ kind: "Gap", id: gap[1], text: gap[2] ?? "", ...where });
       else markers.push({ kind: "Malformed", text: `TechDebt ${rest}`, ...where });
+    } else if (kind === "Decision") {
+      const parsed = /^(\S+)\s+\(([^)]*)\):\s*(.*)$/.exec(rest);
+      if (parsed === null) {
+        markers.push({ kind: "Malformed", text: `Decision ${rest}`, ...where });
+        return;
+      }
+      const arrow = (parsed[3] ?? "").indexOf("=>");
+      const body = parsed[3] ?? "";
+      const text = (arrow < 0 ? body : body.slice(0, arrow)).trim();
+      markers.push({ kind: "Decision", id: parsed[1], origin: parsed[2] ?? "", text, ...(arrow < 0 ? {} : { decision: body.slice(arrow + 2).trim() }), ...where });
     } else {
       const parsed = /^(\S+?):\s*(.*)$/.exec(rest);
-      if (parsed) markers.push({ kind: kind as "Decision" | "Assumption" | "Recommendation", id: parsed[1], text: parsed[2] ?? "", ...where });
+      if (parsed) markers.push({ kind: kind as "Assumption" | "Recommendation", id: parsed[1], text: parsed[2] ?? "", ...where });
       else markers.push({ kind: "Malformed", text: `${kind} ${rest}`, ...where });
     }
   });
   return markers;
 }
 
-/** `(<id>)` where an id is the shape of src/id.ts; a `(` right after a name is a call, not a reference. */
-const REFERENCE = new RegExp(`(?<![\\w$])\\(([${ID_ALPHABET}]{${ID_LENGTH}})\\)`, "g");
+/** `(:<id>)` where an id is the shape of src/id.ts is a reference; the colon keeps `f(ABC123)` from being one. A `(<id>)` after a name is a call and is not read. */
+const REFERENCE = new RegExp(`(?<![\\w$])\\((:?)([${ID_ALPHABET}]{${ID_LENGTH}})\\)`, "g");
 
 function readReferences(file: SourceFile, path: string): Reference[] {
-  return file.getFullText().split("\n").flatMap((line, index) => [...line.matchAll(REFERENCE)].map((match) => ({ id: match[1] ?? "", file: path, line: index + 1 })));
+  return file.getFullText().split("\n").flatMap((line, index) => [...line.matchAll(REFERENCE)].map((match) => ({ id: match[2] ?? "", file: path, line: index + 1, colon: match[1] === ":" })));
 }

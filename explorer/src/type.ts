@@ -64,11 +64,15 @@ export type ValueType = Titled & { name: string; file: string; members: Member[]
 /** A top-level function that is not a component: logic a use case may call. `module` is the title of the entity in its file, or the file name. */
 export type DomainFunction = Titled & { name: string; file: string; module: string; isEntity: boolean };
 
-/** A comment marker. A `TechDebt` is a `Gap` (`<id>: question`), `Planned` (`Planned <layer>: reason`) or `Shortcut` (`Shortcut: reason`). */
+/** A comment marker. A `Decision` is `<id> (<origin>): <question> => <decision>`. A `TechDebt` is a `Gap` (`<id>: question`), `Planned` (`Planned <layer>: reason`) or `Shortcut` (`Shortcut: reason`). */
 export type CommentMarker = {
   kind: "Gap" | "Planned" | "Shortcut" | "Decision" | "Assumption" | "Recommendation" | "Step" | "Malformed";
   id?: string;
   layer?: string;
+  /** Of a `Decision`: what it came from (`TechDebt`, `Assumption` or `Recommendation`, as written); `text` is then that question or statement. */
+  origin?: string;
+  /** Of a `Decision`: the answer after `=>`; absent when the comment has no `=>`. */
+  decision?: string;
   text: string;
   file: string;
   line: number;
@@ -76,8 +80,8 @@ export type CommentMarker = {
   owner?: string;
 };
 
-/** A `(<id>)` written in the code: a reference to a gap, decision, assumption or recommendation. */
-export type Reference = { id: string; file: string; line: number };
+/** A `(:<id>)` written in the code is a reference to a gap, decision, assumption or recommendation; `colon: false` is a `(<id>)` without the colon, which is not a reference. */
+export type Reference = { id: string; file: string; line: number; colon: boolean };
 
 export type App = {
   useCases: UseCase[];

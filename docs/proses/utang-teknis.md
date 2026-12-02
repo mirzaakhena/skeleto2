@@ -42,11 +42,11 @@ Bentuk yang tetap bisa ditemukan dan dihitung oleh pencarian atau alat.
 
 Use case boleh dipanggil, dan menolak dengan jujur bahwa ini utang, bukan aturan. Error-nya `BusinessError` berjenis `tech_debt` dengan field `gap` berisi id celah yang 6 karakter (ENT-5 di [entity.md](../konsep/entity.md)). Dengan begitu utangnya terhitung di dua tempat: oleh id celah saat aplikasi berjalan, dan oleh penanda di kode. Aturan ini tidak berubah ketika celah pindah ke kode: hanya bentuk id yang baru.
 
-### UTG-3. Setiap id celah, keputusan, asumsi, dan rekomendasi unik, dan setiap rujukan `(<id>)` menunjuk id yang ada
+### UTG-3. Setiap id celah, keputusan, asumsi, dan rekomendasi unik, dan setiap rujukan `(:<id>)` menunjuk id yang ada
 
 Id yang sama di dua tempat berarti dua pertanyaan memakai satu nama, dan rujukan tidak bisa lagi menunjuk satu pun. Rujukan ke id yang tidak pernah ada adalah utang yang tidak bisa ditelusuri ke pertanyaan mana pun. Yang dihitung sebagai pasangan adalah penanda `TechDebt`, `Decision`, `Assumption`, dan `Recommendation` (UTG-6, UTG-7); satu id muncul di satu penanda dan boleh dirujuk dari mana saja (UTG-9). Penanda `Planned` dan `Shortcut` tidak punya id dan dibiarkan.
 
-Pemeriksaannya dikerjakan explorer lewat `check`, bukan lagi tes salinan yang membaca peta: id ganda, rujukan menggantung, dan penanda yang bentuknya salah dilaporkan sekaligus dengan tempatnya. Selama pemeriksaan itu belum ada, reviewer memeriksanya dengan mencari.
+Pemeriksaannya dikerjakan explorer lewat `check`, bukan lagi tes salinan yang membaca peta: id ganda, rujukan menggantung, dan penanda yang bentuknya salah dilaporkan sekaligus dengan tempatnya. Id penanda yang ditulis sebagai `(<id>)` tanpa titik dua dilaporkan sebagai peringatan, karena tampak seperti rujukan. Selama pemeriksaan itu belum ada, reviewer memeriksanya dengan mencari.
 
 ### UTG-4. Kode usang dihapus dalam perubahan yang menggantikannya, bersama penandanya
 
@@ -58,9 +58,12 @@ Kerangka use case, yang isinya hanya melempar "not implemented", boleh ditulis d
 
 Aturan ini menggantikan larangan lama yang membatasi kerangka pada area yang sedang dikerjakan. Larangan itu menjaga daftar pendek dan mencegah kerangka yang kelak ditulis ulang setelah Core dikenal. Pemilik memilih mengganti larangan dengan keterlihatan: rencana boleh hidup sebagai kode, bukan sebagai daftar kedua di markdown, dan besarnya utang selalu terlihat sebagai angka. Risiko yang diterima: sebagian kerangka bisa ditulis ulang setelah Core dikenal (UTG-4 menghapus yang usang).
 
-### UTG-6. Celah yang dijawab menjadi `// Decision <id>: <keputusan>` di tempat yang sama, dan tidak dihapus
+### UTG-6. Celah yang dijawab menjadi `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` di tempat yang sama, dan tidak dihapus
 
-Ketika pemilik menjawab celah, baris `// TechDebt <id>: <question>` diganti `// Decision <id>: <keputusan>`, dengan id yang sama dan di tempat yang sama (UTG-1), lalu kodenya mengikuti keputusan itu. Penanda `Decision` tidak dihapus ketika utangnya lunas: ia adalah catatan mengapa kodenya begini, dan rujukan (UTG-9) tetap menunjuk padanya. Yang dihapus hanya penanda `Planned` dan `Shortcut` yang sudah lunas (UTG-4). Keputusan ditulis dengan tanggal dari pemilik kalau pemiliknya yang menjawab.
+Ketika pemilik menjawab celah, baris `// TechDebt <id>: <question>` diganti `// Decision <id> (<asal>): <pertanyaan atau pernyataan asal> => <keputusan>. <siapa dan kapan>`, dengan id yang sama dan di tempat yang sama (UTG-1), lalu kodenya mengikuti keputusan itu. Contoh: `// Decision K7M2QX (TechDebt): Bolehkah buku yang sedang dipinjam diajukan? => Tidak; anggota menunggu. Diputuskan pemilik 2026-12-01.`
+
+- `<asal>` adalah salah satu dari `TechDebt`, `Assumption`, atau `Recommendation`: penanda yang dijawab. Nama penandanya tetap `Decision <id>`, jadi pola penanda berid tetap satu.
+- Teks sebelum `=>` adalah pertanyaan atau pernyataan asal, disalin dari penanda yang diganti, supaya pembaca kelak tahu keputusan ini menjawab apa. Teks sesudahnya adalah keputusannya. Keduanya wajib terisi. Penanda `Decision` tidak dihapus ketika utangnya lunas: ia adalah catatan mengapa kodenya begini, dengan pertanyaannya, dan rujukan (UTG-9) tetap menunjuk padanya. Yang dihapus hanya penanda `Planned` dan `Shortcut` yang sudah lunas (UTG-4). Keputusan ditulis dengan tanggal dari pemilik kalau pemiliknya yang menjawab.
 
 Celah yang dijawab dengan dihapus, bukan diganti, membuat rujukan menggantung dan menghilangkan alasan kode. Celah yang dibiarkan terbuka setelah dijawab membuat penghitungan utang salah.
 
@@ -73,7 +76,7 @@ Agent yang harus memilih tanpa jawaban pemilik menulis pilihannya di tempat yang
 | `// Assumption <id>: <pilihan>` | pilihan yang diambil agent atas bagian yang belum dijawab pemilik |
 | `// Recommendation <id>: <usulan>` | usulan agent yang menunggu pemilik; kodenya belum bergantung padanya |
 
-Tidak ada decorator baru dan tidak ada daftar di luar kode. Alurnya sama dengan celah: yang dikonfirmasi atau diterima pemilik menjadi `// Decision <id>: ...` di tempat yang sama dengan id yang sama (UTG-6); yang dibantah atau ditolak dihapus, karena kodenya tidak lagi bergantung padanya, dan rujukannya ikut diperbaiki (UTG-9). Asumsi dan rekomendasi yang masih terbuka dihitung sebagai antrean menunggu pemilik, bersama celah terbuka.
+Tidak ada decorator baru dan tidak ada daftar di luar kode. Alurnya sama dengan celah: yang dikonfirmasi atau diterima pemilik menjadi `// Decision <id> (Assumption): ... => ...` atau `(Recommendation)` di tempat yang sama dengan id yang sama (UTG-6); yang dibantah atau ditolak dihapus, karena kodenya tidak lagi bergantung padanya, dan rujukannya ikut diperbaiki (UTG-9). Asumsi dan rekomendasi yang masih terbuka dihitung sebagai antrean menunggu pemilik, bersama celah terbuka.
 
 Pilihan yang disimpan dalam percakapan hilang bersamanya, dan reviewer tidak tahu mana yang sudah disetujui. Pilihan yang ditulis di tempatnya bisa dibaca, dihitung, dan ditanyakan.
 
@@ -83,11 +86,11 @@ Id adalah 6 karakter acak dari alfabet 32 karakter `0123456789ABCDEFGHJKMNPQRSTV
 
 Id yang ditulis tangan bisa bentrok, salah ketik, atau memakai bentuk lain, dan rujukan memutus semuanya. Id acak tidak butuh nama proses, penghitung, atau berkas status, dan tidak berubah ketika celah pindah.
 
-### UTG-9. Rujukan antarbagian ditulis `(<id>)` di JSDoc, dalam teks biasa
+### UTG-9. Rujukan antarbagian ditulis `(:<id>)` di JSDoc, dalam teks biasa
 
-Bagian kode yang bergantung pada celah, keputusan, asumsi, atau rekomendasi merujuknya dengan `(<id>)` di dalam JSDoc-nya, misalnya "refunds follow the cancellation rule (K7M2QX)". Tidak ada penanda baru: rujukan adalah teks biasa, dan id yang dirujuk harus ada di penanda `TechDebt`, `Decision`, `Assumption`, atau `Recommendation` (UTG-3). Explorer melaporkan rujukan yang menggantung dan id yang ganda.
+Bagian kode yang bergantung pada celah, keputusan, asumsi, atau rekomendasi merujuknya dengan `(:<id>)` di dalam JSDoc-nya, misalnya "refunds follow the cancellation rule (:K7M2QX)". Titik dua adalah bagian dari bentuknya: tanpa titik dua, `f(K7M2QX)` atau `(K7M2QX)` bukan rujukan. Tidak ada penanda baru: rujukan adalah teks biasa, dan id yang dirujuk harus ada di penanda `TechDebt`, `Decision`, `Assumption`, atau `Recommendation` (UTG-3). Explorer melaporkan rujukan yang menggantung dan id yang ganda.
 
-Teks bebas dengan id tetap cukup untuk ditelusuri alat, dan tidak menambah kosakata penanda yang harus dihafal.
+Teks bebas dengan id tetap cukup untuk ditelusuri alat, dan tidak menambah kosakata penanda yang harus dihafal. Awalan titik dua membuat rujukan tegas, sehingga alat dan viewer dapat menjadikannya tautan tanpa salah mengira panggilan fungsi.
 
 ## Hubungan dengan alat lain
 

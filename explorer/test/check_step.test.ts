@@ -8,7 +8,7 @@ function withBody(lines: string[], name = "implGo"): string {
 const errorsOf = (...lines: string[]): string[] => messages(checkFiles({ "a.ts": withBody(lines) }), "error");
 
 test("a Step directly above a statement is fine, also with other comments between", () => {
-  assert.deepEqual(errorsOf("// Step: first", "const a = 1;", "// Step: second", "// Decision K7M2QX: because", "const b = 2;"), []);
+  assert.deepEqual(errorsOf("// Step: first", "const a = 1;", "// Step: second", "// Decision K7M2QX (Assumption): assumed => because", "const b = 2;"), []);
 });
 
 test("a Step followed by a blank line, or by the end of the block, is an error naming the use case", () => {

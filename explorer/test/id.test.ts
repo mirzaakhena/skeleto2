@@ -42,7 +42,7 @@ function withApp(source: string, body: (dir: string) => void): void {
 }
 
 test("id prints one new id, never one that the code already uses", () => {
-  withApp("// Decision K7M2QX: text\nexport function f(): void {}\n", (dir) => {
+  withApp("// Decision K7M2QX (TechDebt): text? => answer\nexport function f(): void {}\n", (dir) => {
     const outcome = run(["id", dir]);
     assert.equal(outcome.code, 0);
     const lines = outcome.out.trimEnd().split("\n");

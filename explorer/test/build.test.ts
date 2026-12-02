@@ -471,8 +471,8 @@ test("the entity page of a small application: wire between two boxes, escaped ru
       assert.match(page, /class="field ref">shopId</);
       assert.match(page, /class="field">note\?</);
       const shop = section(page, "Shop");
-      assert.match(shop, /<li>A shop has &lt;one&gt; owner \(:<a href="queue.html#AAAAAA">AAAAAA<\/a>\)<\/li>/);
-      assert.match(shop, /Where goods are sold, see \(:<a href="queue.html#AAAAAA">AAAAAA<\/a>\)/);
+      assert.match(shop, /<li>A shop has &lt;one&gt; owner <a href="queue.html#AAAAAA">AAAAAA<\/a><\/li>/);
+      assert.match(shop, /Where goods are sold, see <a href="queue.html#AAAAAA">AAAAAA<\/a>/);
       assert.match(shop, /<abbr title="Kind of shop: Food, Tools">ShopKind<\/abbr>/);
       assert.match(shop, /<h3>Value types<\/h3>[\s\S]*<code>food<\/code> Food/);
       assert.match(shop, /<a href="entity.html#Item">Item<\/a> through <code>shopId<\/code>/);

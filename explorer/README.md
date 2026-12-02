@@ -7,7 +7,7 @@ documentation or configuration file of the application, and it never starts the 
 ```
 skeleto-explorer read [dir] [--json]   print what is read (default dir: src), as text or JSON; reports no findings
 skeleto-explorer check <dir>           report errors and warnings; exit code 1 on errors, warnings do not change it
-skeleto-explorer build <dir> <out>     recognised, not available yet
+skeleto-explorer build <dir> <out>     write the viewer pages (static HTML) into out, read from the code of dir
 skeleto-explorer id <dir> [--count <n>]  print n new ids (default 1): 6 random characters, unused in the code of dir
 ```
 
@@ -57,3 +57,13 @@ Ids and comments (`id.ts`, `step.ts`): an id of a `Decision`, `Assumption`, `Rec
 Queue (`queue.ts`): after the findings `check` prints how many assumptions, recommendations and gaps are still in the code (they wait for the owner) and how many `Planned` skeletons there are. This changes no exit code.
 
 The warnings and the exit code: `check` exits 1 when there is an error, and 0 with only warnings.
+
+## The viewer (`build`)
+
+`build <dir> <out>` reads the code of `dir` and writes static HTML pages into `out`; it never starts the application. Code is in `src/build.ts` (the list of views) and
+`src/view/` (`page.ts` shell and links, `style.ts` colours, top bar, tabs, pan and zoom frame, `index.ts`, `queue.ts`). A view is `{ key, cards, pages }`; a ticket that adds a view appends it to `VIEWS` in `build.ts`.
+
+- `index.html`: a card for every view, and the use cases by actor (a use case links to `sequence.html#<name>` only when that view is built).
+- `queue.html`: tabs for open gaps, assumptions, recommendations, planned skeletons, shortcuts and decisions, each with where it sits and who refers to it. A decision shows its origin, question and answer.
+- Every page has the same top bar, which links to all pages and marks the open one. A `(:<id>)` in a comment becomes a link to its marker on `queue.html`; an id nobody wrote stays plain text.
+- Light and dark colours follow the reader's own setting; no external address, no fixed width.

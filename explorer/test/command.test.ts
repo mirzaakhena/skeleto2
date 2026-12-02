@@ -51,12 +51,9 @@ test("check exits 1 on an error and 0 on a warning only", () => {
   }
 });
 
-test("build is recognised but not available yet; anything else is a usage error", () => {
-  for (const command of ["build"]) {
-    const outcome = run([command, example]);
-    assert.equal(outcome.code, 1);
-    assert.match(outcome.err, new RegExp(`${command}: not available yet`));
-  }
+test("anything that is not a command, or has the wrong arguments, is a usage error", () => {
+  assert.equal(run(["build", example]).code, 2);
+  assert.equal(run(["build", example, "out", "more"]).code, 2);
   assert.equal(run(["check"]).code, 2);
   assert.equal(run(["frobnicate"]).code, 2);
   assert.equal(run([]).code, 2);

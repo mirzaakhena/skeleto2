@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { Node, Project, SyntaxKind } from "ts-morph";
+import { Node, Project, SyntaxKind, ts } from "ts-morph";
 import type { FunctionDeclaration, JSDoc, SourceFile, TypeAliasDeclaration } from "ts-morph";
 import { readDecorators } from "../../src/decorator.js";
 import { ID_ALPHABET, ID_LENGTH } from "./id.js";
@@ -232,4 +232,9 @@ const REFERENCE = new RegExp(`(?<![\\w$])\\((:?)([${ID_ALPHABET}]{${ID_LENGTH}})
 
 function readReferences(file: SourceFile, path: string): Reference[] {
   return file.getFullText().split("\n").flatMap((line, index) => [...line.matchAll(REFERENCE)].map((match) => ({ id: match[2] ?? "", file: path, line: index + 1, colon: match[1] === ":" })));
+}
+
+/** TypeScript text as JavaScript, by the compiler `ts-morph` carries: the one place the viewer needs it, to put a module of its own inside a page. Kept here because only the reader modules import `ts-morph`. */
+export function toJavaScript(text: string): string {
+  return ts.transpileModule(text, { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext } }).outputText;
 }

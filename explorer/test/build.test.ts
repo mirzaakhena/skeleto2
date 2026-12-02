@@ -17,7 +17,7 @@ function withFixture(files: Record<string, string>, body: (dir: string) => void)
   }
 }
 
-const STATE_PAGES = ["state-BookAvailability.html", "state-FineStatus.html", "state-LoanStage.html", "state-ReservationStage.html"];
+const STATE_PAGES = ["entity.html", "state-BookAvailability.html", "state-FineStatus.html", "state-LoanStage.html", "state-ReservationStage.html"];
 const example = join(dirname(fileURLToPath(import.meta.url)), "..", "example");
 
 function buildTo(dir: string): { out: string; files: Record<string, string>; cleanup: () => void } {
@@ -32,8 +32,9 @@ function buildTo(dir: string): { out: string; files: Record<string, string>; cle
 function assertFrame(files: Record<string, string>, pages: string[] = []): void {
   assert.deepEqual(Object.keys(files).sort(), ["index.html", "queue.html", "sequence.html", ...pages].sort());
   for (const [name, whole] of Object.entries(files)) {
-    // the geometry inside a diagram (`<svg>`) is its own drawing, scaled by the frame around it; only the page around it must not have a fixed width
-    const html = whole.replace(/<svg[\s\S]*?<\/svg>/g, "<svg/>");
+    // the geometry inside a diagram (`<svg>`) is its own drawing, scaled by the frame around it; only the page around it must not have a fixed width.
+    // A script may hold the text of that same drawing (a diagram that redraws itself), so it is set aside the same way.
+    const html = whole.replace(/<svg[\s\S]*?<\/svg>/g, "<svg/>").replace(/<script>[\s\S]*?<\/script>/g, "<script/>");
     assert.match(html, /^<!doctype html>/, name);
     assert.match(html, /name="viewport"/, name);
     assert.match(html, /color-scheme:light dark/, name);
@@ -336,7 +337,7 @@ test("the state map of a small application: skeleton and timed transitions, a lo
   withFixture(SMALL_STATE, (dir) => {
     const { files, cleanup } = buildTo(dir);
     try {
-      assertFrame(files, ["state-OrderStage.html"]);
+      assertFrame(files, ["entity.html", "state-OrderStage.html"]);
       const page = files["state-OrderStage.html"] ?? "";
       const longTitle = "A really rather long state title that has to be shown whole and not cut off at all";
       assert.ok(longTitle.length > 40);
@@ -349,6 +350,134 @@ test("the state map of a small application: skeleton and timed transitions, a lo
       assert.match(page, /<g class="e k-planned"/);
       assert.match(page, /<g class="e k-timed"/);
       assert.match(page, /<a href="queue.html#AAAAAA">AAAAAA<\/a> open/);
+    } finally {
+      cleanup();
+    }
+  });
+});
+
+function section(html: string, name: string): string {
+  return new RegExp(`<section class="ent" id="${name}".*?</section>`, "s").exec(html)?.[0] ?? "";
+}
+
+test("the entity page of the example: one diagram, boxes with wires from @Ref rows, a card for every entity", () => {
+  const { files, cleanup } = buildTo(example);
+  try {
+    const page = files["entity.html"] ?? "";
+    assert.match(page, /<h1>Entity<\/h1>/);
+    for (const id of ["prev", "pick", "next", "diagram"]) assert.match(page, new RegExp(`id="${id}"`));
+    assert.match(page, /data-all="fold"/);
+    // the diagram is drawn by the shared wires module: boxes with a field list, a wire from each @Ref row, a bridge where two cross
+    assert.match(page, /<g class="snode" data-key="Loan" transform=/);
+    assert.match(page, /class="field ref">bookId</);
+    assert.match(page, /<g class="e k-use" data-from="Loan" data-to="Book">/);
+    assert.match(page, /marker-end="url\(#sa-use\)"/);
+    // the page carries the code that redraws it (a fold), not a copy of it
+    assert.match(page, /function drawWires\(/);
+    assert.match(page, /function drawEntities\(/);
+    assert.doesNotMatch(page, /import |export /);
+    // one card per entity, hidden until picked
+    const cards = [...page.matchAll(/<section class="ent" id="(\w+)" hidden/g)].map((m) => m[1]);
+    assert.deepEqual(cards.sort(), ["Book", "Branch", "Category", "Fine", "Loan", "Member", "Reservation"].filter((n) => cards.includes(n)).sort());
+    assert.ok(cards.includes("Loan") && cards.includes("Book"));
+    const loan = section(page, "Loan");
+    assert.match(loan, /<h2>Peminjaman <span class="muted id">Loan<\/span><\/h2>/);
+    assert.match(loan, /<code>bookId<\/code>/);
+    assert.match(loan, /→ <a href="entity.html#Book">/);
+    assert.match(loan, /<h3>Rules it keeps<\/h3><ul><li>Masa pinjam 14 hari sejak disetujui<\/li>/);
+    assert.match(loan, /<h3>States it owns<\/h3><ul><li><a href="state-LoanStage.html">Tahap peminjaman<\/a>/);
+    assert.match(section(page, "Book"), /<h3>Referred by<\/h3>[\s\S]*<a href="entity.html#Loan">Peminjaman<\/a> through <code>bookId<\/code>/);
+    // a field typed by a value type shows its values on hover, and the card lists the type with its values
+    assert.match(page, /<abbr title="[^"]+: [^"]+">/);
+    assert.match(page, /<h3>Value types<\/h3>/);
+    // the entity menu is in the bar of every page
+    for (const html of Object.values(files)) assert.match(html, /<a href="entity.html#Loan">Peminjaman<\/a>/);
+    assert.match(files["index.html"] ?? "", /<a class="card" href="entity.html">/);
+    assert.match(page, /--k-use:#4a72b8/);
+    assert.match(page, /prefers-color-scheme:dark\)\{:root\{--paper/);
+  } finally {
+    cleanup();
+  }
+});
+
+test("the order of the boxes is searched once and does not depend on what is folded", () => {
+  const { files, cleanup } = buildTo(example);
+  try {
+    const page = files["entity.html"] ?? "";
+    const order = /order = (\[[^\]]*\])/.exec(page)?.[1] ?? "";
+    assert.equal(JSON.parse(order).length, [...page.matchAll(/<section class="ent"/g)].length);
+  } finally {
+    cleanup();
+  }
+});
+
+const SMALL_ENTITY = {
+  "shop.ts": `/**
+ * Shop
+ *
+ * Where goods are sold, see (:AAAAAA).
+ *
+ * @Entity {"invariants": ["A shop has <one> owner (:AAAAAA)"]}
+ */
+export type Shop = {
+  readonly id: string;
+  /** Kind of shop */
+  readonly kind: ShopKind;
+};
+
+/**
+ * Kind of shop
+ */
+export type ShopKind =
+  /** Food */
+  | "food"
+  /** Tools */
+  | "tools";
+
+/**
+ * Item
+ *
+ * @Entity {}
+ */
+export type Item = {
+  readonly id: string;
+  /**
+   * Where it is sold
+   * @Ref {"entity": "Shop"}
+   */
+  readonly shopId: string;
+  readonly note?: string;
+};
+`,
+  "use.ts": `/**
+ * Anyone does a thing
+ *
+ * @UseCase {"actor": "anyone"}
+ */
+export function implDo(): () => void {
+  // TechDebt AAAAAA: Who owns a shop?
+  return () => {};
+}
+`,
+};
+
+test("the entity page of a small application: wire between two boxes, escaped rule with a linked id, value type values, no state link without states", () => {
+  withFixture(SMALL_ENTITY, (dir) => {
+    const { files, cleanup } = buildTo(dir);
+    try {
+      assertFrame(files, ["entity.html"]);
+      const page = files["entity.html"] ?? "";
+      assert.match(page, /<g class="e k-use" data-from="Item" data-to="Shop">/);
+      assert.match(page, /class="field ref">shopId</);
+      assert.match(page, /class="field">note\?</);
+      const shop = section(page, "Shop");
+      assert.match(shop, /<li>A shop has &lt;one&gt; owner <a href="queue.html#AAAAAA">AAAAAA<\/a><\/li>/);
+      assert.match(shop, /Where goods are sold, see <a href="queue.html#AAAAAA">AAAAAA<\/a>/);
+      assert.match(shop, /<abbr title="Kind of shop: Food, Tools">ShopKind<\/abbr>/);
+      assert.match(shop, /<h3>Value types<\/h3>[\s\S]*<code>food<\/code> Food/);
+      assert.match(shop, /<a href="entity.html#Item">Item<\/a> through <code>shopId<\/code>/);
+      assert.doesNotMatch(shop, /States it owns/);
+      assert.doesNotMatch(section(page, "Item"), /Value types|Rules it keeps|Referred by/);
     } finally {
       cleanup();
     }

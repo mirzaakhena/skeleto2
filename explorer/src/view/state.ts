@@ -170,7 +170,7 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:.4em 1em}dt{font-weigh
   return { key: "states", file: fileOf(state), label: state.title || state.name, title: state.title || state.name, body, css, script: `${focusScript}${panZoomScript}` };
 }
 
-const fileOf = (state: State): string => `state-${state.name}.html`;
+export const fileOf = (state: State): string => `state-${state.name}.html`;
 
 /** The state map: one page per state type, drawn from the code alone. Each page has a card, so the bar and the index list the states without a change to them. */
 export const stateView: View = {

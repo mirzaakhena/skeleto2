@@ -33,3 +33,4 @@ What earlier tickets learned about this project. Newest last; k2 keeps the last 
 - When a dependency rule changes, grep every copy of the kind table across README, CLAUDE.md and all of docs/ (e.g. grep -rn '`@Config`, `@Gateway`' docs), not only the files named in the ticket
 - When removing a concept, grep every document for all its phrasings (e.g. 'action polos', 'tiga jenis action', '@Action', '@action', 'tes arsitektur'), not only the lines already edited
 - Every docs/ code block must be an excerpt of README or src/type.ts (first line '// path (excerpt)') or a whole file at a new path; no bare fences, even ASCII diagrams
+- A module inlined into a page (view/inline.ts) must import only esc and wires: imports are stripped and esc is defined by the page

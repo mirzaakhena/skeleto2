@@ -34,9 +34,9 @@ export function waitingCount(app: App): number {
 export const queueView: View = {
   key: "queue",
   cards: (app) => {
-    const count = (kind: string): number => app.markers.filter((m) => m.kind === kind).length;
     const waiting = waitingCount(app);
-    return [{ href: "queue.html", label: "Queue", summary: `${waiting} waiting for the owner · ${count("Planned")} planned · ${count("Decision")} decisions`, hot: waiting > 0, badge: waiting }];
+    const summary = waiting === 0 ? "Nothing waits for the owner's answer." : `${waiting} open ${waiting === 1 ? "item waits" : "items wait"} for the owner's answer (gaps, assumptions and recommendations). Open the queue to answer.`;
+    return [{ href: "queue.html", label: "Queue", summary, hot: waiting > 0, badge: waiting }];
   },
   pages: (app) => {
     const ids = new Set(app.markers.flatMap((m) => (m.id === undefined ? [] : [m.id])));
@@ -74,14 +74,10 @@ export const queueView: View = {
     }
 
     const lists = TABS.map((tab) => ({ tab, list: app.markers.filter((m) => tab.kinds.includes(m.kind)) }));
-    const waiting = waitingCount(app);
     const firstFilled = lists.find((l) => l.list.length > 0)?.tab.id;
-    const chip = (n: number, text: string, hot = false): string => `<span class="chip${hot ? " hot" : ""}"><b>${n}</b>${text}</span>`;
-    const count = (id: string): number => lists.find((l) => l.tab.id === id)?.list.length ?? 0;
-    const html = `<h1>Waiting for the owner</h1><p class="sub">Read from the comments in the code. There is no other list to keep.</p>
-<div class="summary">${chip(waiting, "waiting for the owner", waiting > 0)}${chip(count("planned"), "skeletons not built yet")}${chip(count("shortcuts"), "shortcuts")}${chip(count("decisions"), "decisions recorded")}</div>
+    const html = `<h1>Queue</h1><p class="sub">Open gaps, assumptions and recommendations wait for an answer from the owner. Planned skeletons, shortcuts and decisions are notes only: nothing waits on them. Read from the comments in the code.</p>
 <div class="tabs" role="tablist">${lists.map(({ tab, list }) => `<button role="tab" data-tab="${tab.id}"${tab.id === firstFilled ? ' data-first="1"' : ""} aria-selected="false">${tab.label}<span class="n">${list.length}</span></button>`).join("")}</div>
 ${lists.map(({ tab, list }) => `<section data-tab="${tab.id}"><h2>${tab.label}</h2>${body(tab, list)}</section>`).join("")}`;
-    return [{ key: "queue", file: "queue.html", label: "Queue", title: "Waiting for the owner", body: html, script: tabScript }];
+    return [{ key: "queue", file: "queue.html", label: "Queue", title: "Queue", body: html, script: tabScript }];
   },
 };

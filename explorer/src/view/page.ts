@@ -19,9 +19,9 @@ export type Links = { has: (key: string) => boolean; cards: Card[] };
 
 const REFERENCE = /\(:([^()\s]+)\)/g;
 
-/** Escapes `text` and turns every `(:<id>)` whose id is in `ids` into a link to its marker on the queue page; an id nobody wrote stays plain text. */
+/** Escapes `text` and shows every `(:<id>)` as the bare id: a link to its marker on the queue page when the id is in `ids`, plain text otherwise. The `(:` and `)` are for the machine in the code. */
 export function linkify(text: string, ids: ReadonlySet<string>): string {
-  return esc(text).replace(REFERENCE, (whole, id: string) => (ids.has(id) ? `(:<a href="queue.html#${id}">${id}</a>)` : whole));
+  return esc(text).replace(REFERENCE, (whole, id: string) => (ids.has(id) ? `<a href="queue.html#${id}">${id}</a>` : id));
 }
 
 /** The bar that stays at the top of every page. It links to every page, so moving between views never needs the Back button, and marks the open one. */

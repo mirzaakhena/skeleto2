@@ -1,6 +1,6 @@
 ---
 name: skeleto
-description: Membangun, mengubah, atau mereview aplikasi TypeScript di atas Skeleto, framework binding yang merangkai fungsi bertanda JSDoc @Config, @Wrapper, @UseCase, dan @Gateway. Pakai saat pengguna ingin memulai aplikasi baru dengan Skeleto dari sebuah cerita, sedang mewawancarai atau merancang area bisnis, use case, entity, gateway, glosarium, atau peta skenario untuk aplikasi Skeleto, menulis atau mengubah kode di repo yang memakai paket `skeleto`, atau mereview perubahan di repo seperti itu.
+description: Membangun, mengubah, atau mereview aplikasi TypeScript di atas Skeleto, framework binding yang merangkai fungsi bertanda JSDoc @Config, @Wrapper, @UseCase, dan @Gateway. Pakai saat pengguna ingin memulai aplikasi baru dengan Skeleto dari sebuah cerita, sedang mewawancarai atau merancang area bisnis, use case, entity, gateway, atau glosarium untuk aplikasi Skeleto, menulis atau mengubah kode di repo yang memakai paket `skeleto`, atau mereview perubahan di repo seperti itu.
 ---
 
 # Skeleto
@@ -11,9 +11,9 @@ Skeleto memberi kode buatan AI **satu struktur standar yang dijaga mesin**, supa
 | --- | --- |
 | [docs/README.md](docs/README.md) | peta dokumen aturan; baca lebih dulu |
 | [docs/](docs/) | **satu-satunya rangkaian aturan** untuk aplikasi; setiap aturan bernomor (`DEV-1`, `UC-9`, `GW-6`, ...) |
-| [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md) | semua aturan dalam satu daftar, tingkatnya, siapa yang memeriksanya, |
+| [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md) | semua aturan dalam satu daftar, tingkatnya, dan siapa yang memeriksanya (mesin, reviewer, pemilik); juga tes celah untuk disalin |
 | [README.md](README.md) | API Skeleto dan **satu-satunya contoh lengkap yang bisa dijalankan** (bagian *Example*) |
-| [scripts/install.sh](scripts/install.sh) | memasang paket Skeleto ke aplikasi |
+| [scripts/install.sh](scripts/install.sh) | memasang Skeleto dan `skeleto-explorer` ke aplikasi |
 
 Kalau isi skill ini berbeda dengan `docs/`, yang berlaku `docs/`.
 
@@ -44,15 +44,25 @@ Aturan dibaca **per lingkup**: yang menulis use case membaca aturan use case, di
 
 ## Yang tidak boleh dilupakan
 
-Ringkasan ini hanya pengingat; aturannya, alasannya, dan contohnya ada di dokumen yang disebut.
+Ringkasan ini hanya pengingat dan penunjuk; aturannya, alasannya, dan contohnya ada di dokumen yang disebut. Yang dijaga mesin (`check`, startup) tidak diulang di sini.
+
+**Proses**
 
 - **Pemilik yang memutuskan.** Agent mengusulkan; klasifikasi area dan istilah baru berlaku setelah pemilik menerimanya, dan keputusannya dicatat di berkas, bukan di percakapan (DEV-4, DEV-5, DEV-9).
-- **Jangan mengarang aturan bisnis.** Kondisi yang belum dijawab pemilik ditulis sebagai **celah** di kode (`// TechDebt <id>: ...`) dan menjadi pertanyaan wawancara berikutnya, bukan cabang tebakan (DEV-10). Celah yang dijawab menjadi `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` di tempat yang sama, dan bagian lain merujuknya dengan `(:<id>)` (UTG-6, UTG-9).
-- **Screen hanya petunjuk.** Terima screen dan mockup sebagai bahan, lalu gali use case di baliknya (DEV-2).
-- **Core lebih dulu, satu use case setiap kali** (DEV-7, DEV-11, DEV-13). Area lain hanya sejauh dibutuhkan utang Core yang tercatat (DEV-12).
-- **Satu garis lurus:** controller -> use case -> gateway -> config. Use case hanya bergantung pada gateway, gateway hanya pada config. Skeleto menolak yang lain saat startup.
+- **Urutan kerja:** wawancara dari cerita pengguna (DEV-1, DEV-2), klasifikasi area (DEV-3), draft plaintext (DEV-15), mockup (DEV-16), titik jenuh (DEV-18), kerangka kode berdokumentasi inline (DEV-19, DEV-14), lalu draft diarsipkan (DEV-20). **Belum ada kode** sebelum titik jenuh (DEV-11).
+- **Core lebih dulu, satu use case setiap kali** (DEV-7, DEV-13). Area lain hanya sejauh dibutuhkan utang Core yang tercatat (DEV-12).
 - **Berkas di repo aplikasi**, dengan nama dan letak tetap: `docs/AREAS.md`, `docs/GLOSSARY.md`, `docs/arsip/` (draft).
-- **Ikuti contoh di [README.md](README.md)** untuk bentuk berkas, nama (`impl<Nama>`), letak (`src/entity/`, `src/gateway/`, `src/usecase/<area>/`, `src/wrappers.ts`, `main.ts`), dan tes (`main.test.ts`).
+
+**Kode** (bentuknya, contohnya, dan contoh lengkap yang bisa dijalankan ada di aturan dan [README.md](README.md))
+
+- **Satu garis lurus:** controller -> use case -> gateway -> config (UC-4, GW-12). Skeleto menolak yang lain saat startup.
+- **Penanda JSON.** `@UseCase` menyatakan satu aktor, atau `anyone` (UC-17), dan transisinya (UC-18); `@Gateway` menyatakan sistem luarnya (GW-16); `@Entity` memuat invariant (ENT-10); `@State` memuat fase, waktu, dan `derivedFrom` (ENT-11, ENT-12, ENT-13, ENT-6); `@Ref` menunjuk entity lewat field id (ENT-14). Data penanda kosong atau satu objek JSON dengan kunci yang dikenal (KOM-14); penanda ditulis setelah deskripsi, satu per baris (KOM-9).
+- **Judul** tampilan adalah baris pertama JSDoc, penjelasan sesudah satu baris kosong (KOM-13).
+- **Tipe nilai bernama:** gabungan literal diberi nama, tidak ditulis di field (ENT-15); dependency selalu alias bernama (KOM-4).
+- **Langkah bisnis** di use case ditulis `// Step: <kata-kata>` tepat di atas pernyataannya (UC-20).
+- **Jangan mengarang aturan bisnis.** Kondisi yang belum dijawab pemilik menjadi **celah** `// TechDebt <id>: <pertanyaan>` (DEV-10, UTG-1) dan cabangnya menolak dengan `tech_debt` yang membawa id itu (UTG-2). Celah yang dijawab menjadi `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` di tempat yang sama (UTG-6); asumsi dan rekomendasi memakai bentuk di UTG-7; bagian lain merujuknya dengan `(:<id>)` di JSDoc (UTG-9).
+- **Kerangka `Planned`:** use case yang belum diisi hanya berisi tepat satu `throw new BusinessError("tech_debt", ...)` tanpa `gap`, dan bertanda `// TechDebt Planned <layer>: <alasan>` (UTG-5).
+- **Id 6 karakter dibuat alat, tidak ditulis tangan:** `npx skeleto-explorer id src` (UTG-8; alfabetnya ada di sana).
 - **Kutip aturan dengan nomornya** saat menjelaskan keputusan kepada pemilik atau menulis temuan review.
 
 ## Memasang Skeleto ke aplikasi
@@ -63,10 +73,19 @@ Jalankan dari akar repo aplikasi, setelah titik jenuh tercapai (DEV-11):
 sh ~/.claude/skills/skeleto/scripts/install.sh
 ```
 
-Skrip itu membangun Skeleto dari repo tempat skill ini berada, mengemasnya ke `vendor/skeleto-<versi>.tgz`, memasangnya, lalu memasang `tsx`, `typescript`, dan `@types/node` sebagai devDependency. Aplikasi dijalankan dengan `tsx`, karena Skeleto memindai berkas `.ts` apa adanya (README, bagian *Runtime*). Pakai TypeScript `strict`, ESM, dan `module`/`moduleResolution` `NodeNext`, seperti contoh di README.
+Skrip itu membangun Skeleto dan `skeleto-explorer` dari repo tempat skill ini berada, mengemas keduanya ke `vendor/` (`skeleto-<versi>.tgz`, `skeleto-explorer-<versi>.tgz`), memasangnya, lalu memasang `tsx`, `typescript`, dan `@types/node` sebagai devDependency. Aplikasi dijalankan dengan `tsx`, karena Skeleto memindai berkas `.ts` apa adanya (README, bagian *Runtime*). Pakai TypeScript `strict`, ESM, dan `module`/`moduleResolution` `NodeNext`, seperti contoh di README.
+
+## Explorer
+
+Perintah `skeleto-explorer` (teks keluarannya berbahasa Inggris secara bawaan):
+
+- `skeleto-explorer id <dir>`: id baru untuk celah, keputusan, asumsi, dan rekomendasi. Jalankan setiap kali butuh id.
+- `skeleto-explorer check <dir>`: laporan error dan peringatan dari kode. Jalankan sebelum menyatakan selesai; error diperbaiki, peringatan dilaporkan kepada pemilik.
+- `skeleto-explorer build <dir> <out>`: halaman viewer statis yang dibaca pemilik; jalankan bila pemilik ingin melihat hasilnya.
+- Tes celah di [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md) (bagian *Tes celah*) disalin ke aplikasi dan hanya menjalankan `check`.
 
 ## Sebelum menyatakan selesai
 
 - Aplikasi menyala: `Skeleto.start` melaporkan semua kesalahan struktur sekaligus, sebelum berkas aplikasi diimpor. Kesalahan itu diperbaiki, bukan diakali.
-- Tes lulus, termasuk tes integrasi (KOM-11) dan pemeriksaan penanda dan id di explorer `check` bila sudah ada.
+- `skeleto-explorer check src` tanpa error, dan tes lulus, termasuk tes integrasi (KOM-11) dan tes celah.
 - Setiap celah dan stub yang ditinggalkan punya penanda utang ([docs/proses/utang-teknis.md](docs/proses/utang-teknis.md)).

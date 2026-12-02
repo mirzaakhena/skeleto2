@@ -683,11 +683,11 @@ test("docs/ states the debt, decision, assumption and id rules of 2026-12-01 in 
   assert.match(debt, /`\/\/ Decision <id>: <keputusan>`/);
   assert.match(debt, /`\/\/ Assumption <id>: /);
   assert.match(debt, /`\/\/ Recommendation <id>: /);
-  assert.match(debt, /12 digit/);
-  assert.match(debt, /YYMMDDHHMM/);
+  assert.match(debt, /6 karakter acak dari alfabet 32 karakter `0123456789ABCDEFGHJKMNPQRSTVWXYZ`/);
+  assert.doesNotMatch(debt, /12 digit|YYMMDDHHMM|zona waktu/);
   assert.match(debt, /\(<id>\)/);
   assert.match(rule("UTG-2").text, /`tech_debt` yang membawa id celahnya/);
-  assert.match(debt.slice(debt.indexOf("### UTG-2.")), /id celah yang 12 digit/);
+  assert.match(debt.slice(debt.indexOf("### UTG-2.")), /id celah yang 6 karakter/);
   for (const number of ["UTG-6", "UTG-7", "UTG-8", "UTG-9"]) assert.equal(rule(number).level, "Wajib");
 });
 

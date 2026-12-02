@@ -96,7 +96,7 @@ Controller harus bisa membedakan "input kamu melanggar aturan", "itu tidak ada",
 Batas `tech_debt`:
 - Jangan dipakai untuk aturan yang melarang. Kalau bisnis sudah memutuskan operasinya ditolak, penolakannya `validation`, `not_found`, atau `conflict`.
 - Jangan dipakai untuk menghindari memilih di antara tiga jenis lainnya. `tech_debt` untuk keputusan yang belum dibuat, bukan keputusan yang belum ditulis.
-- Penolakan `tech_debt` yang berasal dari celah (UTG-1) membawa id celahnya yang 12 digit di field tersendiri (`gap`), bukan di dalam pesan. Field ini hanya diisi untuk jenis ini, jadi tetap ada satu tipe error dan satu pemeriksaan `instanceof`. Lihat [utang-teknis.md](../proses/utang-teknis.md).
+- Penolakan `tech_debt` yang berasal dari celah (UTG-1) membawa id celahnya yang 6 karakter di field tersendiri (`gap`), bukan di dalam pesan. Field ini hanya diisi untuk jenis ini, jadi tetap ada satu tipe error dan satu pemeriksaan `instanceof`. Lihat [utang-teknis.md](../proses/utang-teknis.md).
 
 ```ts
 // src/entity/error.ts (excerpt)

@@ -172,7 +172,7 @@ Daftar yang menyalin kode berbeda dari kode begitu kode berubah pertama kali, da
 
 Alur sebuah proses bisnis dibaca dari kode: keadaan dan transisinya (`@State` di [entity.md](../konsep/entity.md), `transitions` di `@UseCase`), langkah di dalam use case (`// Step:` di [use-case.md](../konsep/use-case.md)), dan penolakannya (`BusinessError`). Tidak ada berkas peta di luar kode, dan tidak ada array celah di berkas mana pun (keputusan pemilik, 2026-12-01).
 
-Pertanyaan tentang proses yang belum dijawab pemilik ditulis sebagai celah, di tempat tercapainya: `// TechDebt <id>: <pertanyaan>` dengan id 12 digit dari alat ([utang-teknis.md](utang-teknis.md), UTG-1, UTG-8). Jawabannya menjadi `// Decision <id>: <keputusan>` di tempat yang sama (UTG-6). Agent tidak boleh mengarang aturan bisnis: kondisi yang hanya diduga ditulis sebagai celah, bukan sebagai cabang.
+Pertanyaan tentang proses yang belum dijawab pemilik ditulis sebagai celah, di tempat tercapainya: `// TechDebt <id>: <pertanyaan>` dengan id 6 karakter dari alat ([utang-teknis.md](utang-teknis.md), UTG-1, UTG-8). Jawabannya menjadi `// Decision <id>: <keputusan>` di tempat yang sama (UTG-6). Agent tidak boleh mengarang aturan bisnis: kondisi yang hanya diduga ditulis sebagai celah, bukan sebagai cabang.
 
 Alur yang ditulis sebagai prosa di dokumen menyembunyikan lubangnya dan berbeda dari kode begitu kode berubah. Celah di tempatnya terlihat oleh pembaca kode, terhitung oleh alat, dan tidak bisa basi tanpa kodenya ikut berubah.
 
@@ -274,6 +274,6 @@ Sebagian besar proses ini disepakati di percakapan dan tidak terlihat di repo. Y
 - mockup ada di repo aplikasi dengan repository dummy dan repository API sebagai dua implementasi satu antarmuka, satu metode satu use case, dan frontend mengimpor Request dan Response dengan `import type` (DEV-16, DEV-17);
 - draft ada di `docs/arsip/`, tidak berdampingan dengan kode di luar arsip (DEV-20);
 - tidak ada berkas peta atau daftar celah di luar kode, dan setiap kondisi yang hanya diduga ditulis sebagai celah di kodenya (DEV-10);
-- syarat Core selesai (DEV-14), dan aturan utang di [utang-teknis.md](utang-teknis.md): id 12 digit yang unik, rujukan yang menunjuk id yang ada, celah yang dijawab menjadi keputusan di tempatnya, tidak ada kode usang, dan setiap kerangka use case bertanda `Planned`.
+- syarat Core selesai (DEV-14), dan aturan utang di [utang-teknis.md](utang-teknis.md): id 6 karakter yang unik, rujukan yang menunjuk id yang ada, celah yang dijawab menjadi keputusan di tempatnya, tidak ada kode usang, dan setiap kerangka use case bertanda `Planned`.
 
 Aturan lainnya diperiksa bersama pemilik, bukan di kode: wawancara, draft, klasifikasi sebagai keputusan pemilik, titik jenuh, penanganan kebutuhan Core, urutan kerja termasuk urutan lapisnya (DEV-12), dan satu area satu sesi AI (DEV-13).

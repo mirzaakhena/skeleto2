@@ -581,3 +581,24 @@ test("the entity page of a small application: wire between two boxes, escaped ru
     }
   });
 });
+
+test("no page has a duplicate id, and every marker-end refers to a marker in its own diagram", () => {
+  const { files, cleanup } = buildTo(example);
+  try {
+    assert.ok(Object.keys(files).length >= 8);
+    for (const [name, html] of Object.entries(files)) {
+      const html0 = html.replace(/<script>[\s\S]*?<\/script>/g, "");
+      const ids = [...html0.matchAll(/\sid="([^"]*)"/g)].map((m) => m[1]);
+      const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
+      assert.deepEqual(dup, [], `${name} repeats ids ${dup.join(", ")}`);
+      for (const svg of html0.match(/<svg[\s\S]*?<\/svg>/g) ?? []) {
+        for (const m of svg.matchAll(/marker-end="url\(#([^)]+)\)"/g)) assert.ok(svg.includes(`<marker id="${m[1]}"`), `${name}: marker ${m[1]} is not in its own diagram`);
+      }
+    }
+    const seq = sequenceOf(files);
+    assert.ok([...seq.matchAll(/<marker id="arrow-impl/g)].length >= 16);
+    assert.ok([...seq.matchAll(/marker-end="url\(#arrow-impl/g)].length > 100);
+  } finally {
+    cleanup();
+  }
+});

@@ -3,8 +3,8 @@ type: task
 priority: medium
 lane: standard
 labels: []
-blocked_by: [261201133003]
-related: []
+blocked_by: [261201133003, 261201133006]
+related: [261201211201, 261201133006]
 touches: [explorer/]
 created: 2026-12-01 21:12
 ---
@@ -19,11 +19,18 @@ Perintah `check` memeriksa judul, tipe nilai, id, rujukan, komentar `Step`, dan 
 
 ## Done when
 
-- [ ] `check` melaporkan: judul (baris pertama JSDoc) yang hilang, berakhir titik, terlalu panjang, atau ganda untuk anggota keadaan, entity, use case, gateway, dan tipe nilai (field hanya peringatan); gabungan nilai literal yang ditulis langsung pada field; nama tipe nilai ganda.
-- [ ] `check` melaporkan: id bukan 12 digit atau ganda, rujukan `(<id>)` yang tidak punya `Decision`, `TechDebt`, `Assumption`, atau `Recommendation`, penanda komentar yang bentuknya salah, dan komentar `// Step:` yang tidak melekat pada pernyataan.
+- [ ] `check` melaporkan sebagai kesalahan: judul (baris pertama JSDoc) yang hilang, kosong, berakhir titik, lebih dari satu baris, atau ganda dalam satu tipe keadaan, untuk anggota keadaan, entity, use case, dan gateway; gabungan nilai literal yang ditulis langsung pada field; nama tipe nilai ganda.
+- [ ] `check` melaporkan sebagai peringatan (tiga dari enam yang ditetapkan pemilik 2026-12-02; tiga lainnya di 261201211201): field tanpa judul; tipe nilai atau nilai tanpa judul; judul lebih dari 40 karakter setelah di-trim (tepat 40 sah), untuk jenis apa pun.
+- [ ] `check` melaporkan sebagai kesalahan: id yang bukan 6 karakter dari alfabet id atau ganda di kode, rujukan `(<id>)` yang tidak punya `Decision`, `TechDebt`, `Assumption`, atau `Recommendation`, penanda komentar yang bentuknya salah, dan komentar `// Step:` yang tidak melekat pada pernyataan (komentar lain seperti `Decision` boleh berada di antaranya, baris kosong tidak). Alfabet dan panjang id **tidak ditulis ulang di sini**: dipakai dari satu definisi di kode yang sama dengan pembuat id (tiket 261201133006).
 - [ ] `check` menghitung asumsi, rekomendasi, dan celah yang masih terbuka (antrean menunggu pemilik) dan kerangka `Planned`.
 - [ ] Setiap pemeriksaan di atas punya tes yang menyebut fungsi, entity, atau tipe yang bermasalah, dan hasil pada contoh perpustakaan adalah nol kesalahan.
+- [ ] `check` keluar dengan status bukan nol bila ada kesalahan; peringatan tidak mengubah status keluar. Pemeriksaannya ada di berkas sendiri per kelompok, terpisah dari tiket 261201211201.
 
 ## Out of scope
 
 Pemeriksaan penanda, aktor, dan `@State` (tiket 261201211201).
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Decisions
+- Waits for 133006: the id alphabet and length live in one definition in code, written by 133006, which this ticket's id-shape check imports; Done-when changed from 12 digits to 6 random characters (owner 2026-12-02)

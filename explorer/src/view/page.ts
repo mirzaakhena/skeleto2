@@ -10,7 +10,7 @@ export function esc(text: unknown): string {
 export type Page = { key: string; file: string; label: string; title: string; body: string; css?: string; script?: string };
 
 /** One entry of the card list on the index (and of the top bar): what the page is called and a line about what it holds. */
-export type Card = { href: string; label: string; summary: string; hot?: boolean; under?: { menu: string; group: string }; menu?: { group: string; items: { href: string; label: string }[] }[] };
+export type Card = { href: string; label: string; summary: string; hot?: boolean; under?: { menu: string; group: string; /** the first link of the menu, shown under this card's own label instead of "All of ..." */ first?: boolean }; menu?: { group: string; items: { href: string; label: string }[] }[] };
 
 /** A view reads the app and returns its pages. Tickets that add a view append it to `VIEWS` in `build.ts`; nothing else in the shell changes. */
 export type View = { key: string; pages: (app: App, links: Links) => Page[]; cards: (app: App, unproven: Unproven[], results: Map<string, TransitionResult>) => Card[] };
@@ -31,7 +31,7 @@ export function linkify(text: string, ids: ReadonlySet<string>): string {
 /** The bar that stays at the top of every page. It links to every page, so moving between views never needs the Back button, and marks the open one. */
 export function navBar(cards: Card[], current: string): string {
   type Group = { group: string; items: { href: string; label: string }[] };
-  type Entry = { label: string; href?: string; groups: Group[] };
+  type Entry = { label: string; href?: string; home?: string; groups: Group[] };
   // A menu is one button (its label and arrow together) over a drop-down. A card with a `menu` is a menu of its own, whose first link is its own page;
   // cards with the same `under` share one menu, grouped by heading, so a family of pages (the state maps) takes one place in the bar instead of one each.
   const entries: (Card | Entry)[] = [];
@@ -39,6 +39,7 @@ export function navBar(cards: Card[], current: string): string {
     if (card.under === undefined) { entries.push(card.menu === undefined ? card : { label: card.label, href: card.href, groups: card.menu }); continue; }
     let entry = entries.find((x): x is Entry => "groups" in x && x.label === card.under?.menu);
     if (entry === undefined) { entry = { label: card.under.menu, groups: [] }; entries.push(entry); }
+    if (card.under.first === true) { entry.href = card.href; entry.home = card.label; continue; }
     const group = card.under.group, item = { href: card.href, label: card.label };
     const found = entry.groups.find((g) => g.group === group);
     if (found === undefined) entry.groups.push({ group, items: [item] }); else found.items.push(item);
@@ -47,7 +48,7 @@ export function navBar(cards: Card[], current: string): string {
   const link = (href: string, label: string): string => `<a href="${esc(href)}"${href === current ? ' class="on" aria-current="page"' : ""}>${esc(label)}</a>`;
   const menu = (entry: Entry): string => {
     const open = entry.href === current || entry.groups.some((g) => g.items.some((i) => i.href === current));
-    const home = entry.href === undefined ? "" : link(entry.href, `All of ${entry.label}`);
+    const home = entry.href === undefined ? "" : link(entry.href, entry.home ?? `All of ${entry.label}`);
     return `<details class="menu"><summary${open ? ' class="on"' : ""}>${esc(entry.label)}</summary><div>${home}${entry.groups.map((g) => `${heading(g.group)}${g.items.map((i) => link(i.href, i.label)).join("")}`).join("")}</div></details>`;
   };
   const html = entries.map((x) => ("groups" in x ? menu(x) : link(x.href, x.label))).join("");

@@ -6,7 +6,7 @@ import type { ScheduleReminder } from "../reminder.js";
  *
  * Mengirim pengingat jatuh tempo ke anggota lewat surel.
  *
- * @Gateway {"system": "email"}
+ * @Gateway {"system": "email", "kind": "effect"}
  */
 export function implScheduleReminder(store: LibraryStore): ScheduleReminder {
   return async (ctx, { loanId, at }) => {

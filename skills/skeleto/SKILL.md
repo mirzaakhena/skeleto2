@@ -62,7 +62,7 @@ Ringkasan ini hanya pengingat dan penunjuk; aturannya, alasannya, dan contohnya 
 **Kode** (bentuknya, contohnya, dan contoh lengkap yang bisa dijalankan ada di aturan dan [README.md](README.md))
 
 - **Satu garis lurus:** controller -> use case -> gateway -> config (UC-4, GW-12). Skeleto menolak yang lain saat startup.
-- **Penanda JSON.** `@UseCase` menyatakan satu aktor, atau `anyone` (UC-17), dan transisinya (UC-18); `@Gateway` menyatakan sistem luarnya (GW-16); `@Entity` memuat invariant (ENT-10); `@State` memuat fase, waktu, dan `derivedFrom` (ENT-11, ENT-12, ENT-13, ENT-6); `@Ref` menunjuk entity lewat field id (ENT-14). Data penanda kosong atau satu objek JSON dengan kunci yang dikenal (KOM-14); penanda ditulis setelah deskripsi, satu per baris (KOM-9).
+- **Penanda JSON.** `@UseCase` menyatakan satu aktor, atau `anyone` (UC-17), dan transisinya (UC-18); `@Gateway` menyatakan sistem luarnya (GW-16) dan jenisnya `read`, `write`, atau `effect` (GW-17); `@Entity` memuat invariant (ENT-10); `@State` memuat fase, waktu, dan `derivedFrom` (ENT-11, ENT-12, ENT-13, ENT-6); `@Ref` menunjuk entity lewat field id (ENT-14). Data penanda kosong atau satu objek JSON dengan kunci yang dikenal (KOM-14); penanda ditulis setelah deskripsi, satu per baris (KOM-9).
 - **Judul** tampilan adalah baris pertama JSDoc, penjelasan sesudah satu baris kosong (KOM-13).
 - **Tipe nilai bernama:** gabungan literal diberi nama, tidak ditulis di field (ENT-15); dependency selalu alias bernama (KOM-4).
 - **Langkah bisnis** di use case ditulis `// Step: <kata-kata>` tepat di atas pernyataannya (UC-20).

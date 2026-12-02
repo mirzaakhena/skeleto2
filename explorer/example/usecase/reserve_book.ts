@@ -15,6 +15,7 @@ export type ReserveBook = ActionHandler<ReserveBookRequest, ReserveBookResponse>
  * Anggota mengantre untuk buku yang sedang dipinjam orang lain.
  *
  * @UseCase {"actor": "Anggota", "transitions": [{"state": "ReservationStage", "from": null, "to": "Waiting", "main": true}]}
+ * @Transaction
  */
 export function implReserveBook(findBook: FindBook, loansOfBook: LoansOfBook, saveReservation: SaveReservation): ReserveBook {
   return async (ctx, { reservationId, bookId, memberId, now: nowText }) => {

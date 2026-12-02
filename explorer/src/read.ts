@@ -208,8 +208,14 @@ function isSkeleton(fn: FunctionDeclaration): boolean {
   return gap === undefined && kind !== undefined && Node.isStringLiteral(kind) && kind.getLiteralValue() === "tech_debt";
 }
 
+/** The `kind` of a gateway marker: the text when it is one, the printed form of any other value, nothing when the key is absent. */
+function kindOf(data: Record<string, unknown>): { kind?: string } {
+  const kind = data.kind;
+  return kind === undefined ? {} : { kind: typeof kind === "string" ? kind : JSON.stringify(kind) };
+}
+
 function readGateway(fn: FunctionDeclaration, path: string, gateway: MarkerReading, aliases: Map<string, TypeAliasDeclaration>): Gateway {
-  return { name: fn.getName() ?? "", file: path, ...describe(fn.getJsDocs()), data: gateway.data, problems: gateway.problems, params: fn.getParameters().map((p) => ({ name: p.getName(), type: p.getTypeNode()?.getText() ?? "?" })), returns: fn.getReturnTypeNode()?.getText() ?? "?", mentions: [], ...returnProblem(fn, aliases) };
+  return { name: fn.getName() ?? "", file: path, ...describe(fn.getJsDocs()), data: gateway.data, problems: gateway.problems, params: fn.getParameters().map((p) => ({ name: p.getName(), type: p.getTypeNode()?.getText() ?? "?" })), returns: fn.getReturnTypeNode()?.getText() ?? "?", mentions: [], ...kindOf(gateway.data), ...returnProblem(fn, aliases) };
 }
 
 /** The type names written in the type arguments of a gateway contract (`ActionHandler<string, Loan | undefined>` gives `string`, `Loan`, `undefined`). Only the written names; what they stand for is not looked up. */

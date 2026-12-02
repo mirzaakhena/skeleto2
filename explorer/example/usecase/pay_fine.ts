@@ -12,6 +12,7 @@ export type PayFine = ActionHandler<PayFineRequest, PayFineResponse>;
  * Denda yang belum dibayar menjadi lunas.
  *
  * @UseCase {"actor": "Anggota", "risk": true, "transitions": [{"state": "FineStatus", "from": "Unpaid", "to": "Paid", "main": true}]}
+ * @Transaction
  */
 export function implPayFine(findFine: FindFine, saveFine: SaveFine): PayFine {
   return async (ctx, { fineId, now: nowText }) => {

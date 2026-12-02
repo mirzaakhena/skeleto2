@@ -12,6 +12,7 @@ export type WaiveFine = ActionHandler<WaiveFineRequest, WaiveFineResponse>;
  * Tagihan dihapus tanpa pembayaran.
  *
  * @UseCase {"actor": "Pustakawan", "risk": true, "transitions": [{"state": "FineStatus", "from": "Unpaid", "to": "Waived"}]}
+ * @Transaction
  */
 export function implWaiveFine(findFine: FindFine, saveFine: SaveFine): WaiveFine {
   return async (ctx, { fineId, now: nowText }) => {

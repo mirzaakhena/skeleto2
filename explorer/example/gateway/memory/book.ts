@@ -6,7 +6,7 @@ import type { FindBook } from "../book.js";
  *
  * Membaca satu buku dari penyimpanan.
  *
- * @Gateway {"system": "database"}
+ * @Gateway {"system": "database", "kind": "read"}
  */
 export function implFindBook(store: LibraryStore): FindBook {
   return async (ctx, id) => store.books.get(id);

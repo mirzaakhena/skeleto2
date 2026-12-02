@@ -117,7 +117,7 @@ Gateway tidak bergantung pada koneksi. Ia bergantung pada config yang, jika dibe
     const transaction = database(ctx);
 ```
 
-Gateway yang memegang koneksi bisa membaca atau menulis di samping transaksi use case-nya, dan tidak ada yang menunjukkannya sampai dua panggilan saling mengganggu. Lewat context, gateway di dalam use case penulis selalu bekerja di dalam transaksinya, dan gateway di query (tanpa `@Transaction`, UC-16) membaca tanpa transaksi. Use case penulis yang lupa `@Transaction` tidak gagal: gateway-nya menulis tanpa transaksi, dan reviewer yang menangkapnya. Config-nya ada di [config.md](../teknis/config.md) (CFG-2).
+Gateway yang memegang koneksi bisa membaca atau menulis di samping transaksi use case-nya, dan tidak ada yang menunjukkannya sampai dua panggilan saling mengganggu. Lewat context, gateway di dalam use case penulis selalu bekerja di dalam transaksinya, dan gateway di query (tanpa `@Transaction`, UC-16) membaca tanpa transaksi. Use case penulis yang lupa `@Transaction` tidak gagal saat berjalan: gateway-nya menulis tanpa transaksi. Yang menangkapnya `check` di explorer, lewat `kind` gateway (GW-17, UC-16). Config-nya ada di [config.md](../teknis/config.md) (CFG-2).
 
 ### GW-6. Perlindungan dari perubahan bersamaan milik gateway dan teknologinya, dan terlihat di kontraknya
 
@@ -222,6 +222,18 @@ Data `@Gateway` adalah satu objek JSON, dan `system` adalah nama sistem di luar 
 
 Gambaran sistem luar yang disentuh aplikasi, dan use case mana yang menyentuhnya, dibaca dari penanda ini. Tanpanya, pembaca harus membuka setiap implementasi untuk tahu ke mana gateway itu pergi.
 
+### GW-17. Gateway menyatakan jenisnya, dengan `@Gateway {"kind": "..."}`
+
+Setiap gateway menulis satu `kind` di data `@Gateway`-nya, di samping `system` (GW-16). Ada tiga nilai:
+
+- `read`: tidak mengubah apa pun, misalnya mencari satu atau banyak entity.
+- `write`: mengubah data di dalam transaksi use case, misalnya Insert, Save, dan Lock (GW-15).
+- `effect`: mengubah sesuatu di luar transaksi, misalnya mengirim email, menerbitkan event, atau menagih pembayaran. Efek terjadi setelah commit atau lewat outbox (GW-9, GW-10).
+
+Ke mana gateway pergi tetap dinyatakan `system` (GW-16). Cara mencapainya (HTTP, layanan lain) bukan jenis: gateway ke layanan pembayaran lewat HTTP yang menagih adalah `effect`, dan yang hanya menanyakan saldo adalah `read`.
+
+`kind` wajib di setiap gateway. Gateway tanpa `kind` tidak memberi tahu pembaca maupun mesin apakah use case yang memakainya mengubah sesuatu, jadi use case yang menulis bisa lolos sebagai query. Mesin memeriksanya: `check` di explorer melaporkan sebagai error gateway tanpa `kind` dan nilai `kind` selain tiga di atas, dengan menyebut gateway-nya. Pemeriksaan yang memakainya ada di UC-16.
+
 ## Aturan opsional
 
 ### GW-13. Pembaruan atomik atau optimisasi yang memindahkan aturan bisnis ke penyimpanan hanya boleh dengan alasan tertulis
@@ -271,4 +283,5 @@ Entity baru dari `new<Entity>` selalu lewat Insert, tidak pernah lewat Save. Sav
 | `@Gateway` sebagai jenis bawaan | terealisasi |
 | Penolakan gateway yang bergantung pada use case, saat startup | terealisasi, dijaga Skeleto |
 | Optimisasi | dipimpin manusia (keputusan pemilik) |
+| `kind` setiap gateway, dan `@Transaction` pada use case yang bergantung pada gateway `write` atau `effect` (GW-17, UC-16) | terealisasi, dijaga `check` di explorer |
 | Aturan lain di dokumen ini | dijaga reviewer |

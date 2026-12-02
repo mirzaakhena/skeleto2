@@ -6,7 +6,7 @@ import type { FindReservation, SaveReservation } from "../reservation.js";
  *
  * Membaca satu reservasi dari penyimpanan.
  *
- * @Gateway {"system": "database"}
+ * @Gateway {"system": "database", "kind": "read"}
  */
 export function implFindReservation(store: LibraryStore): FindReservation {
   return async (ctx, id) => store.reservations.get(id);
@@ -17,7 +17,7 @@ export function implFindReservation(store: LibraryStore): FindReservation {
  *
  * Menulis satu reservasi ke penyimpanan.
  *
- * @Gateway {"system": "database"}
+ * @Gateway {"system": "database", "kind": "write"}
  */
 export function implSaveReservation(store: LibraryStore): SaveReservation {
   return async (ctx, reservation) => {

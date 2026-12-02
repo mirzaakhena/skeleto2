@@ -13,6 +13,7 @@ export type ApproveLoan = ActionHandler<ApproveLoanRequest, ApproveLoanResponse>
  * Buku diserahkan, masa pinjam dimulai, dan pengingat jatuh tempo dijadwalkan.
  *
  * @UseCase {"actor": "Pustakawan", "transitions": [{"state": "LoanStage", "from": "Requested", "to": "Borrowed", "main": true}]}
+ * @Transaction
  */
 export function implApproveLoan(findLoan: FindLoan, saveLoan: SaveLoan, scheduleReminder: ScheduleReminder): ApproveLoan {
   return async (ctx, { loanId, now: nowText }) => {

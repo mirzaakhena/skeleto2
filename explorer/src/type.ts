@@ -56,6 +56,8 @@ export type Gateway = Located & {
   returns: string;
   /** Type names written in the type arguments of the `ActionHandler` contract type `returns` names, when the application declares it. Names only; the bodies of the gateway are not read. */
   mentions: string[];
+  /** The `kind` the marker says (`read`, `write`, `effect`, GW-17) as written; undefined when it says none. A value of another type is kept as the text it would print, so the check can name it. */
+  kind?: string;
   /** As on a use case: only when the return type is not a type alias of `ActionHandler<Request, Response>` (ACT-4). */
   returnProblem?: { line: number; problem: string };
 };

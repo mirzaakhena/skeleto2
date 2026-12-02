@@ -6,7 +6,7 @@ import type { FindLoan, LoansOfBook, ReturnedLateLoans, SaveLoan } from "../loan
  *
  * Membaca satu peminjaman dari penyimpanan.
  *
- * @Gateway {"system": "database"}
+ * @Gateway {"system": "database", "kind": "read"}
  */
 export function implFindLoan(store: LibraryStore): FindLoan {
   return async (ctx, id) => store.loans.get(id);
@@ -17,7 +17,7 @@ export function implFindLoan(store: LibraryStore): FindLoan {
  *
  * Membaca semua peminjaman satu buku dari penyimpanan.
  *
- * @Gateway {"system": "database"}
+ * @Gateway {"system": "database", "kind": "read"}
  */
 export function implLoansOfBook(store: LibraryStore): LoansOfBook {
   return async (ctx, bookId) => [...store.loans.values()].filter((loan) => loan.bookId === bookId);
@@ -28,7 +28,7 @@ export function implLoansOfBook(store: LibraryStore): LoansOfBook {
  *
  * Menulis satu peminjaman ke penyimpanan.
  *
- * @Gateway {"system": "database"}
+ * @Gateway {"system": "database", "kind": "write"}
  */
 export function implSaveLoan(store: LibraryStore): SaveLoan {
   return async (ctx, loan) => {
@@ -41,7 +41,7 @@ export function implSaveLoan(store: LibraryStore): SaveLoan {
  *
  * Membaca peminjaman yang dikembalikan setelah jatuh tempo.
  *
- * @Gateway {"system": "database"}
+ * @Gateway {"system": "database", "kind": "read"}
  */
 export function implReturnedLateLoans(store: LibraryStore): ReturnedLateLoans {
   return async () => [...store.loans.values()].filter((loan) => loan.returnedAt !== undefined && loan.dueAt !== undefined && loan.returnedAt.getTime() > loan.dueAt.getTime());

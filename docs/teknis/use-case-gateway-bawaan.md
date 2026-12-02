@@ -22,7 +22,7 @@
 | Penanda | Data yang sah | Artinya |
 | --- | --- | --- |
 | `@UseCase` | kosong, atau satu objek JSON | `{"actor", "transitions", "risk"}`: satu aktor (UC-17), transisi keadaan (UC-18), dan penanda berisiko (UC-22) |
-| `@Gateway` | kosong, atau satu objek JSON | `{"system"}`: sistem luar yang dijangkau (GW-16) |
+| `@Gateway` | kosong, atau satu objek JSON | `{"system", "kind"}`: sistem luar yang dijangkau (GW-16) dan jenisnya, `read`, `write`, atau `effect` (GW-17) |
 | `@Config`, `@Wrapper` | tidak ada | |
 
 Skeleto hanya memeriksa bentuk objeknya dan menyimpannya di `mainDecorator.data`; arti kunci di dalamnya dibaca dan diperiksa explorer (KOM-14). Data lain, termasuk data apa pun pada `@Config` dan `@Wrapper`, menghentikan startup.

@@ -32,7 +32,7 @@ export const checkKeys: Check = (app) => {
     judge(useCase.file, useCase.name, "UseCase", useCase.data, ["actor", "transitions", "risk"], useCase.problems);
     if (useCase.data.risk !== undefined && typeof useCase.data.risk !== "boolean") findings.push({ severity: "error", file: useCase.file, message: `${useCase.name}: @UseCase "risk" must be true or false` });
   }
-  for (const gateway of app.gateways) judge(gateway.file, gateway.name, "Gateway", gateway.data, ["system"], gateway.problems);
+  for (const gateway of app.gateways) judge(gateway.file, gateway.name, "Gateway", gateway.data, ["system", "kind"], gateway.problems);
   for (const entity of app.entities) {
     judge(entity.file, entity.name, "Entity", entity.data, ["invariants"], entity.problems);
     for (const field of entity.fields) judge(entity.file, `${entity.name}.${field.name}`, "Ref", field.ref ?? {}, ["entity"], field.problems);

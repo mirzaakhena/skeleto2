@@ -43,6 +43,7 @@ test("the library example has the parts the ticket names, checked apart from the
   assert.deepEqual(approve?.calls.map((c) => `${c.param}.${c.method}`), ["loans.findLoan", "loans.saveLoan", "reminders.schedule"]);
   assert.equal(app.useCases.find((u) => u.name === "implExtendLoan")?.planned, true);
   assert.equal(app.useCases.filter((u) => u.planned).length, 1);
+  assert.deepEqual(app.useCases.filter((u) => u.skeleton).map((u) => u.name), ["implExtendLoan"]);
   assert.equal(app.gateways.find((g) => g.name === "implReminderGateway")?.data.system, "email");
   const loan = app.entities.find((e) => e.name === "Loan");
   assert.deepEqual(loan?.fields.find((f) => f.name === "bookId")?.ref, { entity: "Book" });

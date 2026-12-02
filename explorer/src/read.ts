@@ -158,8 +158,22 @@ function readUseCase(fn: FunctionDeclaration, path: string, useCase: MarkerReadi
     calls,
     flow,
     planned: /TechDebt Planned/.test(fn.getText()),
+    skeleton: isSkeleton(fn),
     unusedSteps,
   };
+}
+
+/** The function a use case returns has exactly one statement, `throw new BusinessError("tech_debt", ...)` with no third argument (`gap`). Found by class name and kind, not by the message. */
+function isSkeleton(fn: FunctionDeclaration): boolean {
+  const returned = fn.getDescendantsOfKind(SyntaxKind.ReturnStatement).map((r) => r.getExpression()).find((e) => e !== undefined && (Node.isArrowFunction(e) || Node.isFunctionExpression(e)));
+  if (returned === undefined || !(Node.isArrowFunction(returned) || Node.isFunctionExpression(returned))) return false;
+  const body = returned.getBody();
+  const statements = Node.isBlock(body) ? body.getStatements() : [];
+  const only = statements.length === 1 ? statements[0] : undefined;
+  const thrown = only !== undefined && Node.isThrowStatement(only) ? only.getExpression() : undefined;
+  if (thrown === undefined || !Node.isNewExpression(thrown) || thrown.getExpression().getText() !== "BusinessError") return false;
+  const [kind, , gap] = thrown.getArguments();
+  return gap === undefined && kind !== undefined && Node.isStringLiteral(kind) && kind.getLiteralValue() === "tech_debt";
 }
 
 function readGateway(fn: FunctionDeclaration, path: string, gateway: MarkerReading): Gateway {

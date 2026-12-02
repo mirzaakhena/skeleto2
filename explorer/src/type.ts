@@ -36,6 +36,8 @@ export type UseCase = Located & {
   flow: FlowNode[];
   /** True when a `// TechDebt Planned` comment sits inside: the use case is a skeleton, not built yet. */
   planned: boolean;
+  /** True when the returned function only throws `BusinessError("tech_debt", ...)` without `gap`: a skeleton, which must be `Planned`. */
+  skeleton: boolean;
   /** `// Step:` comments that did not land on a statement. */
   unusedSteps: number;
 };

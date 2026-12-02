@@ -4,7 +4,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { readApp } from "../src/read.js";
 import { modelOf } from "../src/view/state.js";
-import { drawWires, wrap, type Drawing, type Pt, type WireKind, type WireModel } from "../src/view/wires.js";
+import { boardOf, drawBoard } from "../src/view/component.js";
+import { drawWires, gutterWidth, LANE_MIN, wrap, type Drawing, type Pt, type WireKind, type WireModel } from "../src/view/wires.js";
 
 const example = join(dirname(fileURLToPath(import.meta.url)), "..", "example");
 const R = 9, H = 5;
@@ -90,4 +91,49 @@ test("a long box title is wrapped on the box and never cut", () => {
   assert.equal(lines.slice(0, -1).join(" "), title);
   assert.deepEqual(wrap("short", 26), ["short"]);
   assert.deepEqual(wrap("abcdefghij", 4), ["abcd", "efgh", "ij"]);
+});
+
+test("the width of a gutter follows the number of lanes by one written formula", () => {
+  assert.equal(LANE_MIN, 10); // 8 clear + half of the thickest wire (3.6), rounded up
+  assert.equal(gutterWidth(0), 250);
+  assert.equal(gutterWidth(1), 250);
+  assert.equal(gutterWidth(12), 250); // 72 + 11 * 10 = 182: still inside the usual gutter
+  assert.equal(gutterWidth(30), 72 + 29 * LANE_MIN);
+  assert.equal(gutterWidth(60), 72 + 59 * LANE_MIN);
+  assert.equal(gutterWidth(5, 0), 72 + 4 * LANE_MIN);
+});
+
+/** `n` boxes in column 0, each wired to its own box in column 1, so the one gutter between holds n lanes. */
+function fan(n: number): WireModel {
+  const nodes = Array.from({ length: 2 * n }, (_, i) => ({ key: `${i < n ? "a" : "b"}${i % n}`, title: "X", sub: "", col: i < n ? 0 : 1, badges: [] }));
+  const edges = Array.from({ length: n }, (_, i) => ({ from: `a${i}`, to: `b${n - 1 - i}`, kind: "use" as WireKind, labels: [] }));
+  return { nodes, edges, columns: [{ title: "" }, { title: "" }] };
+}
+
+test("every wire has a lane of its own in the gutter, at least LANE_MIN from its neighbours, for a few and for many wires", () => {
+  for (const n of [2, 5, 12, 40, 80]) {
+    const d = drawWires(fan(n));
+    const xs = d.wires.map((w) => (w.pts[1] as Pt)[0]).sort((p, q) => p - q);
+    assert.equal(new Set(xs).size, n, `${n} wires, ${n} lanes`);
+    for (let i = 1; i < xs.length; i++) assert.ok((xs[i] as number) - (xs[i - 1] as number) >= LANE_MIN - 1e-9, `${n} wires: lanes ${i - 1} and ${i} are ${(xs[i] as number) - (xs[i - 1] as number)} apart`);
+    const a = d.boxes.get("a0") as { x: number; w: number }, b = d.boxes.get("b0") as { x: number };
+    assert.equal(b.x - (a.x + a.w), gutterWidth(n), `${n} wires: the gutter is as wide as the formula says`);
+    assert.ok((xs[0] as number) - (a.x + a.w) >= 36 && b.x - (xs[n - 1] as number) >= 36, `${n} wires: lanes keep clear of the boxes`);
+  }
+});
+
+test("the lanes of the library component map are at least LANE_MIN apart wherever two vertical runs share a height", () => {
+  const app = readApp(example);
+  const d = drawBoard(app, boardOf(app));
+  const vs: { x: number; y0: number; y1: number; w: number }[] = [];
+  d.wires.forEach((w, wi) => w.pts.slice(1).forEach((b, i) => { const a = w.pts[i] as Pt; if (a[0] === b[0] && a[1] !== b[1]) vs.push({ x: a[0], y0: Math.min(a[1], b[1]), y1: Math.max(a[1], b[1]), w: wi }); }));
+  let checked = 0;
+  for (const [i, p] of vs.entries()) {
+    for (const q of vs.slice(i + 1)) {
+      if (p.w === q.w || Math.min(p.y1, q.y1) <= Math.max(p.y0, q.y0)) continue;
+      checked++;
+      assert.ok(Math.abs(p.x - q.x) >= LANE_MIN - 1e-9, `two runs ${Math.abs(p.x - q.x)} apart`);
+    }
+  }
+  assert.ok(checked > 100);
 });

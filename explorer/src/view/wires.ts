@@ -26,7 +26,16 @@ type Laid = WireEdge & { route: Route; ga: number; gb: number; lane: number; y: 
 type Stretch = { e: Laid; key: "x" | "xa" | "xb"; stubs: { s: "L" | "R"; y: number }[]; lo: number; hi: number };
 type Seg = { i: number; a: Pt; b: Pt };
 
-const COL_W = 220, COL_GAP = 250, ROW_GAP = 40, LEFT = 60, PORT_GAP = 24, R = 9, H = 5, INSET = 36, NEAR = 8;
+/** The thickest wire any page draws (a written gateway in the component map), and the clear space kept between two neighbouring lanes besides half of it. */
+export const THICK = 3.6, LANE_AIR = 8;
+/** The least distance between the centres of two lanes in a gutter: a thin wire and a thick one beside each other still have LANE_AIR of clear space. */
+export const LANE_MIN = Math.ceil(LANE_AIR + THICK / 2);
+const COL_W = 220, COL_GAP = 250, ROW_GAP = 40, PORT_GAP = 24, R = 9, H = 5, INSET = 36, NEAR = 8, LANE_STEP = 15, MARGIN = 10;
+
+/** The width of a gutter holding `lanes` vertical lanes: never narrower than `floor`, and wide enough for INSET at both edges and LANE_MIN between neighbours. */
+export function gutterWidth(lanes: number, floor: number = COL_GAP): number {
+  return Math.max(floor, 2 * INSET + Math.max(0, lanes - 1) * LANE_MIN);
+}
 const SIDES: Record<Route, [Side, Side]> = { next: ["r", "l"], far: ["r", "l"], prev: ["l", "r"], back: ["l", "r"], down: ["r", "r"], up: ["l", "l"] };
 
 /** The actors a wire or box belongs to, for a page that lights up one actor's part of the diagram; nothing when none is given. */
@@ -65,15 +74,27 @@ export function drawWires(model: WireModel): Drawing {
   const byKey = new Map(nodes.map((n) => [n.key, n]));
   const order = new Map(nodes.map((n, i) => [n.key, i]));
   const colOf = (key: string): number => must(byKey.get(key), `unknown box ${key}`).col;
-  const colX = (i: number): number => LEFT + i * (COL_W + COL_GAP);
-  const gutter = (g: number): [number, number] => (g < 0 ? [10, LEFT] : [colX(g) + COL_W, colX(g) + COL_W + COL_GAP]); // the free strip right of column g
+  const corridor = (r: Route): boolean => r === "far" || r === "back";
   const edges: Laid[] = model.edges.map((e) => {
     const a = colOf(e.from), b = colOf(e.to);
     // inside one column the boxes stack in discovery order, so whether a wire goes down or up is known before they are placed
     const route: Route = b === a + 1 ? "next" : b > a ? "far" : b === a - 1 ? "prev" : b < a ? "back" : (order.get(e.to) ?? 0) > (order.get(e.from) ?? 0) ? "down" : "up";
     return { ...e, route, ga: 0, gb: 0, lane: 0, y: 0, out: [0, 0], into: [0, 0], x: 0, xa: 0, xb: 0, pts: [], hops: new Map() };
   });
-  const corridor = (r: Route): boolean => r === "far" || r === "back";
+
+  // Every wire takes one lane in each gutter its vertical runs pass through, so the gutters are counted from the routes alone, before anything is placed.
+  const lanesIn = new Map<number, number>();
+  for (const e of edges) {
+    const a = colOf(e.from), b = colOf(e.to);
+    const gs = e.route === "next" || e.route === "down" ? [a] : e.route === "up" ? [a - 1] : e.route === "prev" ? [b] : e.route === "far" ? [a, b - 1] : [a - 1, b];
+    for (const g of gs) lanesIn.set(g, (lanesIn.get(g) ?? 0) + 1);
+  }
+  const wide = (g: number): number => gutterWidth(lanesIn.get(g) ?? 0);
+  const LEFT = lanesIn.has(-1) ? MARGIN + gutterWidth(lanesIn.get(-1) ?? 0, 0) : 60; // the margin left of column 0 holds the lanes of wires that loop up there
+  const colXs: number[] = [];
+  columns.forEach((_, i) => colXs.push(i === 0 ? LEFT : (colXs[i - 1] ?? 0) + COL_W + wide(i - 1)));
+  const colX = (i: number): number => must(colXs[i], "column");
+  const gutter = (g: number): [number, number] => (g < 0 ? [MARGIN, LEFT] : [colX(g) + COL_W, colX(g) + COL_W + wide(g)]); // the free strip right of column g
 
   // Wires that skip a column run above the boxes, wires that go back run below them; one lane each, shorter runs nearer the boxes, so that runs nest instead of crossing.
   const runLanes = (route: Route): number => {
@@ -199,7 +220,7 @@ export function drawWires(model: WireModel): Drawing {
     // from a few sensible starting orders, swap neighbours while that removes crossings; keep the best result
     const { lanes } = starts.map((f) => improve([...list].sort(f))).reduce((a, b) => (b.best < a.best ? b : a));
     // No lane runs close to a box: every wire keeps a straight run of INSET before its arrow head or after leaving the box.
-    const [l, r] = gutter(g), step = Math.min(15, (r - l - 2 * INSET) / Math.max(1, lanes.length - 1));
+    const [l, r] = gutter(g), step = Math.min(LANE_STEP, (r - l - 2 * INSET) / Math.max(1, lanes.length - 1));
     lanes.forEach((st, i) => { st.e[st.key] = l + INSET + i * step; });
   }
 
@@ -291,7 +312,7 @@ export function drawWires(model: WireModel): Drawing {
     out += `<g class="snode" data-key="${esc(n.key)}"${actorsAttr(n.actors)}><rect x="${p.x + 3}" y="${p.y + 4}" width="${p.w}" height="${p.h}" rx="10" class="shadow"/><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="10" class="box"/>`
       + `${title}<text x="${p.x + 12}" y="${p.y + 38 + (lines.length - 1) * 15}" class="sb">${esc(n.sub)}</text>${badges}</g>`;
   }
-  const width = colX(columns.length - 1) + COL_W + COL_GAP, height = bottom + 40 + bottomLanes * 15;
+  const width = colX(columns.length - 1) + COL_W + wide(columns.length - 1), height = bottom + 40 + bottomLanes * 15;
   return {
     svg: `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Diagram">${out}</svg>`,
     width,

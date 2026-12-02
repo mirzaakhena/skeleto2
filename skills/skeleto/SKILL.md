@@ -47,7 +47,7 @@ Aturan dibaca **per lingkup**: yang menulis use case membaca aturan use case, di
 Ringkasan ini hanya pengingat; aturannya, alasannya, dan contohnya ada di dokumen yang disebut.
 
 - **Pemilik yang memutuskan.** Agent mengusulkan; klasifikasi area dan istilah baru berlaku setelah pemilik menerimanya, dan keputusannya dicatat di berkas, bukan di percakapan (DEV-4, DEV-5, DEV-9).
-- **Jangan mengarang aturan bisnis.** Kondisi yang belum dijawab pemilik ditulis sebagai **celah** di kode (`// TechDebt <id>: ...`) dan menjadi pertanyaan wawancara berikutnya, bukan cabang tebakan (DEV-10).
+- **Jangan mengarang aturan bisnis.** Kondisi yang belum dijawab pemilik ditulis sebagai **celah** di kode (`// TechDebt <id>: ...`) dan menjadi pertanyaan wawancara berikutnya, bukan cabang tebakan (DEV-10). Celah yang dijawab menjadi `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` di tempat yang sama, dan bagian lain merujuknya dengan `(:<id>)` (UTG-6, UTG-9).
 - **Screen hanya petunjuk.** Terima screen dan mockup sebagai bahan, lalu gali use case di baliknya (DEV-2).
 - **Core lebih dulu, satu use case setiap kali** (DEV-7, DEV-11, DEV-13). Area lain hanya sejauh dibutuhkan utang Core yang tercatat (DEV-12).
 - **Satu garis lurus:** controller -> use case -> gateway -> config. Use case hanya bergantung pada gateway, gateway hanya pada config. Skeleto menolak yang lain saat startup.

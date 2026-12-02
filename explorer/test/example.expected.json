@@ -1312,7 +1312,7 @@
       "description": "Satu eksemplar fisik di rak perpustakaan.",
       "data": {
         "invariants": [
-          "Satu buku hanya dipinjam satu orang pada satu waktu (N7FR0Z)"
+          "Satu buku hanya dipinjam satu orang pada satu waktu (:N7FR0Z)"
         ]
       },
       "problems": [],
@@ -1948,7 +1948,7 @@
     {
       "kind": "Recommendation",
       "id": "62R30M",
-      "text": "Batasi 3 buku per anggota sekaligus, sama seperti perpustakaan umum lain. Menunggu keputusan pemilik atas MHE4PG.",
+      "text": "Batasi 3 buku per anggota sekaligus, sama seperti perpustakaan umum lain. Menunggu keputusan pemilik atas (:MHE4PG).",
       "file": "usecase/approve_loan.ts",
       "line": 21,
       "owner": "implApproveLoan"
@@ -2106,7 +2106,9 @@
     {
       "kind": "Decision",
       "id": "N7FR0Z",
-      "text": "Buku yang sedang dipinjam tidak bisa diajukan; anggota menunggu sampai buku dikembalikan. Diputuskan pemilik 2026-12-01.",
+      "origin": "TechDebt",
+      "text": "Bolehkah buku yang sedang dipinjam diajukan peminjamannya?",
+      "decision": "Tidak bisa diajukan; anggota menunggu sampai buku dikembalikan. Diputuskan pemilik 2026-12-01.",
       "file": "usecase/request_loan.ts",
       "line": 21,
       "owner": "implRequestLoan"
@@ -2136,7 +2138,9 @@
     {
       "kind": "Decision",
       "id": "Z8ZGV1",
-      "text": "Hanya buku yang sedang dipinjam yang bisa direservasi; buku yang tersedia langsung diajukan peminjamannya. Diputuskan pemilik 2026-12-01.",
+      "origin": "Recommendation",
+      "text": "Buku yang tersedia sebaiknya tidak direservasi, tetapi langsung diajukan peminjamannya.",
+      "decision": "Hanya buku yang sedang dipinjam yang bisa direservasi; buku yang tersedia langsung diajukan peminjamannya. Diputuskan pemilik 2026-12-01.",
       "file": "usecase/reserve_book.ts",
       "line": 21,
       "owner": "implReserveBook"
@@ -2146,7 +2150,14 @@
     {
       "id": "N7FR0Z",
       "file": "entity/book.ts",
-      "line": 8
+      "line": 8,
+      "colon": true
+    },
+    {
+      "id": "MHE4PG",
+      "file": "usecase/approve_loan.ts",
+      "line": 21,
+      "colon": true
     }
   ]
 }

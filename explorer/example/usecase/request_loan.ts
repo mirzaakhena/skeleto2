@@ -18,7 +18,7 @@ export function implRequestLoan(loans: LoanGateway): RequestLoan {
     const book = await loans.findBook(bookId);
     // Step: Buku harus terdaftar
     if (book === undefined) throw new Error(`book ${bookId} does not exist`);
-    // Decision N7FR0Z: Buku yang sedang dipinjam tidak bisa diajukan; anggota menunggu sampai buku dikembalikan. Diputuskan pemilik 2026-12-01.
+    // Decision N7FR0Z (TechDebt): Bolehkah buku yang sedang dipinjam diajukan peminjamannya? => Tidak bisa diajukan; anggota menunggu sampai buku dikembalikan. Diputuskan pemilik 2026-12-01.
     // Step: Buku yang sedang dipinjam tidak bisa diajukan
     if (bookAvailabilityOf(book, await loans.loansOfBook(bookId)) === "OnLoan") throw new Error(`book ${bookId} is on loan`);
     // Assumption 6DFXYT: Waktu datang dari Request, bukan dari konteks, karena use case tidak membaca konteks (UC-11). Menunggu konfirmasi pemilik.

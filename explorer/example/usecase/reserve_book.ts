@@ -18,7 +18,7 @@ export function implReserveBook(loans: LoanGateway, reservations: ReservationGat
   return async ({ reservationId, bookId, memberId, now }) => {
     const book = await loans.findBook(bookId);
     if (book === undefined) throw new Error(`book ${bookId} does not exist`);
-    // Decision Z8ZGV1: Hanya buku yang sedang dipinjam yang bisa direservasi; buku yang tersedia langsung diajukan peminjamannya. Diputuskan pemilik 2026-12-01.
+    // Decision Z8ZGV1 (Recommendation): Buku yang tersedia sebaiknya tidak direservasi, tetapi langsung diajukan peminjamannya. => Hanya buku yang sedang dipinjam yang bisa direservasi; buku yang tersedia langsung diajukan peminjamannya. Diputuskan pemilik 2026-12-01.
     if (bookAvailabilityOf(book, await loans.loansOfBook(bookId)) === "Available") throw new Error(`book ${bookId} is available, request a loan instead`);
     const reservation = { id: reservationId, bookId, memberId, requestedAt: now };
     await reservations.saveReservation(reservation);

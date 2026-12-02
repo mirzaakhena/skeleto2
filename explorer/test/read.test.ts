@@ -131,9 +131,9 @@ test("only the JSDoc block right above a declaration counts", () => {
 });
 
 test("a plain comment that merely starts with Step is not a Step marker", () => {
-  withFixture({ "u.ts": `// Step by step we go.\n// Step: a real one\nexport const x = 1;\n// Decision QPFBCV: chosen\n// Decision without an id\n` }, (directory) => {
+  withFixture({ "u.ts": `// Step by step we go.\n// Step: a real one\nexport const x = 1;\n// Decision QPFBCV (TechDebt): asked? => chosen\n// Decision without an id\n// Decision QPFBCV2: old form\n` }, (directory) => {
     const kinds = readApp(directory).markers.map((m) => `${m.kind}:${m.text}`);
-    assert.deepEqual(kinds, ["Step:a real one", "Decision:chosen", "Malformed:Decision without an id"]);
+    assert.deepEqual(kinds, ["Step:a real one", "Decision:asked?", "Malformed:Decision without an id", "Malformed:Decision QPFBCV2: old form"]);
   });
 });
 
@@ -152,4 +152,13 @@ test("a union of string literals is a value type unless it is a state", () => {
 test("only the reader modules import ts-morph", () => {
   const importing = readdirSync(join(here, "..", "src"), { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".ts") && /from "ts-morph"/.test(readFileSync(join(here, "..", "src", name), "utf8")));
   assert.deepEqual(importing.sort(), ["flow.ts", "read.ts"]);
+});
+
+test("a Decision is read as id, origin, the question and the decision; a bare (<id>) is read as a reference without a colon", () => {
+  withFixture({ "u.ts": `// Decision QPFBCV (Assumption): Is it so? => Yes => and more. Owner 2026-12-02.\n// see (:QPFBCV) and (QPFBCV) and f(QPFBCV)\nexport const x = 1;\n` }, (directory) => {
+    const app = readApp(directory);
+    const [marker] = app.markers;
+    assert.deepEqual({ id: marker?.id, origin: marker?.origin, text: marker?.text, decision: marker?.decision }, { id: "QPFBCV", origin: "Assumption", text: "Is it so?", decision: "Yes => and more. Owner 2026-12-02." });
+    assert.deepEqual(app.references.map((reference) => reference.colon), [true, false]);
+  });
 });

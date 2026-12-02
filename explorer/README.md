@@ -21,7 +21,7 @@ skeleto-explorer id <dir> [--count <n>]  print n new ids (default 1): 6 random c
 - Titles: the first line of a JSDoc description is the title, the rest is the explanation.
 - Output: use cases (actor, transitions, title, flow), gateways (system), entities (fields, types, `@Ref`, invariants), states (members, phases, timed, derived), value types
   (a union of string literals without `@State`), domain functions (top-level functions that are not components), and comment markers
-  (`TechDebt`: `<id>: question` / `Planned <layer>: reason` / `Shortcut: reason`; `Decision`, `Assumption`, `Recommendation`: `<id>: text`; `// Step: words`).
+  (`TechDebt`: `<id>: question` / `Planned <layer>: reason` / `Shortcut: reason`; `Assumption`, `Recommendation`: `<id>: text`; `Decision`: `<id> (<origin>): question => decision`; `// Step: words`).
 - Keys are kept as written. The data of a marker is `data`; what could not be read (invalid JSON, data that is not an object) is `problems` of that component. Nothing is judged here.
 
 `example/` is a library-loan application, copied from the prototype (skeleto-lab, commit `ede93f5`). It is only ever read, never started, and it is the input of the tests;
@@ -52,7 +52,7 @@ Known keys; any other key is an error:
 
 Titles (`title.ts`): the title is the first line of the JSDoc. For a state member, an entity, a use case and a gateway a missing or empty title, a title ending with a full stop, a title that runs over more than one line (the line after it must be blank), and two members of one state with the same title are errors. A field, a value type or a value without a title, and a title over 40 characters (any kind, domain functions included), are warnings.
 Values (`value.ts`): literal values written on a field (`kind: "a" | "b"`) and two value types with one name are errors.
-Ids and comments (`id.ts`, `step.ts`): an id of a `Decision`, `Assumption`, `Recommendation` or `TechDebt` comment must have the shape of `src/id.ts` and be used once in the code; a `(<id>)` anywhere in the code (a call such as `f(ABC123)` is not one) must meet such a comment; a comment that is not of the shape of a marker is an error; a `// Step:` must be directly above a statement of a use case (other comments may stand between, a blank line may not).
+Ids and comments (`id.ts`, `step.ts`): an id of a `Decision`, `Assumption`, `Recommendation` or `TechDebt` comment must have the shape of `src/id.ts` and be used once in the code; a `Decision` must have an origin of `TechDebt`, `Assumption` or `Recommendation`, a `=>`, and a non-empty question and decision; a `(:<id>)` anywhere in the code must meet such a comment (a `(<id>)` without the colon is not a reference, but is a warning when its id belongs to a marker); a comment that is not of the shape of a marker is an error; a `// Step:` must be directly above a statement of a use case (other comments may stand between, a blank line may not).
 Queue (`queue.ts`): after the findings `check` prints how many assumptions, recommendations and gaps are still in the code (they wait for the owner) and how many `Planned` skeletons there are. This changes no exit code.
 
 The warnings and the exit code: `check` exits 1 when there is an error, and 0 with only warnings.

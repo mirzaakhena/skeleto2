@@ -6,7 +6,7 @@ import { withFixture } from "./check_dir.js";
 
 test("the queue counts open assumptions, recommendations, gaps and Planned skeletons, and not decisions or shortcuts", () => {
   const text = [
-    "// Decision K7M2QX: closed",
+    "// Decision K7M2QX (TechDebt): open? => closed",
     "// Assumption 4F9T2W: one",
     "// Assumption 5G0V3X: two",
     "// Recommendation ABC123: three",

@@ -4,7 +4,7 @@ priority: low
 lane: standard
 labels: []
 blocked_by: []
-related: [261201211201, 261201133003]
+related: [261202154301]
 touches: []
 created: 2026-12-02 07:41
 ---
@@ -26,3 +26,8 @@ Rancang, dengan persetujuan pemilik, bagaimana `check` memperlakukan penanda tam
 ## Out of scope
 
 Menambah penanda baru ke inti; inti tetap hanya mencatat penanda tambahan.
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Decisions
+- 2026-12-02 owner (TEMUAN 22): the hint for checking UC-16 is a required gateway kind (read, write, effect); its implementation is ticket 261202154301. Other markers (authorization, idempotency, retry, cache, timeout) remain open here

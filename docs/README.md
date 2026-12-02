@@ -8,6 +8,10 @@ Folder ini adalah **satu-satunya rangkaian aturan** untuk aplikasi yang dibangun
 
 Aturan di sini untuk aplikasi yang Anda bangun, bukan aturan framework. Yang dijaga Skeleto sendiri saat startup (jenis komponen dan dependency-nya, urutan lapisan wrapper) ditandai **Mesin** di checklist; selebihnya Skeleto tidak memeriksanya, dan aplikasi yang tersusun lain tetap menyala.
 
+## Lingkup
+
+Skeleto dimulai dari **entity dan use case**. Cerita pengguna, klasifikasi area (Core, Supporting, Generic), dan prototipe mockup aplikasi berada di luar Skeleto; prototipe hanya dikenai batasan minimal supaya entity dan use case bisa disimpulkan darinya (DEV-16). Entity dan use case adalah hasil penyimpulan agent AI yang membaca kode prototipe: agent mengusulkan, pemilik memutuskan. Kontrak API antara frontend dan backend adalah artefak batas HTTP di luar Skeleto, dan berbeda dari kontrak use case (DEV-17).
+
 ## Tujuan
 
 Skeleto memberi kode buatan AI satu struktur standar yang dijaga mesin, supaya manusia bisa mereview dengan cepat dan bisnis bisa dibangun dari bagian yang paling penting lebih dulu.
@@ -67,7 +71,7 @@ Aturan dibaca **per lingkup**: reviewer yang sedang membaca use case cukup mener
 | [teknis/wrapper.md](teknis/wrapper.md) | `@Wrapper`; transaksi; pengamat gateway |
 | [teknis/config.md](teknis/config.md) | `@Config`; config asinkron |
 | [teknis/use-case-gateway-bawaan.md](teknis/use-case-gateway-bawaan.md) | `@UseCase` dan `@Gateway` sebagai jenis bawaan Skeleto |
-| [proses/pengembangan.md](proses/pengembangan.md) | urutan membangun aplikasi baru: wawancara, draft, mockup, titik jenuh, kerangka, arsip draft, Core lebih dulu |
+| [proses/pengembangan.md](proses/pengembangan.md) | batas lingkup Skeleto dan urutan membangun aplikasi baru: wawancara, draft, prototipe (di luar Skeleto), titik jenuh, kerangka, arsip draft, Core lebih dulu |
 | [proses/utang-teknis.md](proses/utang-teknis.md) | celah, keputusan, asumsi, rekomendasi, id, stub, jalan pintas, dan kode usang |
 
 ## Cara membaca aturan
@@ -138,3 +142,5 @@ DEV-5, DEV-6, DEV-9, dan DEV-11 diubah, dan DEV-15 sampai DEV-20 ditambahkan (ke
 Riwayat, sudah digantikan oleh paragraf di bawah: DEV-10 pernah diubah (keputusan pemilik, 2026-11-25, atas permintaan nukitu): nama berkas peta boleh berawalan indeks urutan `NN-` yang bukan bagian dari nama proses, dan id celah tetap seumur hidupnya, unik di seluruh aplikasi, dan dipertahankan ketika celah pindah ke peta lain; nama proses hanya membentuk id saat celah dibuat.
 
 DEV-10, UTG-1, UTG-2, dan UTG-3 diubah, dan ENT-10 sampai ENT-15, UC-17 sampai UC-20, GW-16, KOM-13, KOM-14, serta UTG-6 sampai UTG-9 ditambahkan (keputusan pemilik, 2026-12-01, `TEMUAN.md` bagian 21): celah tidak lagi didefinisikan sebagai id di peta skenario, dan peta JSON bukan sumber lagi. Celah terbuka `// TechDebt <id>`, dijawab `// Decision <id>` di tempat yang sama, asumsi dan rekomendasi ditulis di kode, id 6 karakter acak dari alat (keputusan pemilik, 2026-12-02), dan alur serta konsep dibaca dari penanda JSON, `@Entity`, `@State`, `@Ref`, judul dari baris pertama JSDoc, dan `// Step:`. UTG-2 tetap, dengan id 6 karakter. Peta uang dibuang tanpa aturan pengganti, dan urutan kotak di diagram adalah urusan explorer, bukan aturan. DEV-10 sebelumnya mengatur peta skenario; nomornya tidak dipakai ulang dan isinya diganti.
+
+DEV-16 dan DEV-17 diubah dan DEV-21 ditambahkan (keputusan pemilik, 2026-12-02, `TEMUAN.md` bagian 21): Skeleto dimulai dari entity dan use case, dan prototipe di luar Skeleto hanya dikenai batasan minimal (DEV-16); DEV-17 yang dulu mewajibkan `import type` kini menyatakan dua kontrak yang berbeda, kontrak API dan kontrak use case; `import type` menjadi bawaan opsional khusus prototipe webapp TypeScript (DEV-21). Nomornya tidak dipakai ulang untuk isi lain.

@@ -183,11 +183,12 @@ Aturan di [docs/proses/pengembangan.md](docs/proses/pengembangan.md).
 | DEV-13 | Di dalam satu area, kerja berputar satu use case setiap kali, dan satu area dikerjakan satu sesi AI | Wajib | Proses |
 | DEV-14 | Kerangka Core dan Core selesai | Wajib | Reviewer: setiap celah punya penanda `TechDebt` atau sudah menjadi `Decision` di kode, dan setiap cabang punya tes |
 | DEV-15 | Hasil wawancara dan klasifikasi ditulis sebagai draft plaintext | Wajib | Proses |
-| DEV-16 | Mockup dibuat dengan repository dummy, dan hidup di repo aplikasi sejak hari pertama | Wajib | Reviewer: repository dummy dan repository API adalah dua implementasi satu antarmuka, satu metode satu use case, dan mockup tidak ada di `docs/arsip/` |
-| DEV-17 | Contract type dipakai bersama backend dan frontend lewat `import type` | Wajib | Reviewer: Request dan Response ditulis di berkas use case backend, dan frontend mengimpornya dengan `import type` tanpa menarik entity atau gateway |
+| DEV-16 | Prototipe di luar Skeleto, dengan batasan minimal agar entity dan use case bisa disimpulkan | Wajib | Reviewer: repository dummy dan repository API adalah dua implementasi satu antarmuka, satu metode satu use case, dan prototipe tidak ada di `docs/arsip/` |
+| DEV-17 | Kontrak API dan kontrak use case adalah dua hal, dan kontrak API ada di luar Skeleto | Wajib | Reviewer: kontrak API yang disetujui pemilik ada di repo sebagai artefak batas HTTP, dan controller sesuai dengan kontrak API dan kontrak use case |
 | DEV-18 | Titik jenuh: setiap layar dan setiap aksinya disepakati | Wajib | Proses |
 | DEV-19 | Kerangka kode ditulis dengan dokumentasi inline, walaupun isinya masih kosong | Wajib | Reviewer: setiap kerangka use case punya JSDoc dan bertanda `Planned` |
 | DEV-20 | Draft diarsipkan ke `docs/arsip/` setelah isinya yang tidak punya rumah dipindahkan | Wajib | Reviewer: draft ada di `docs/arsip/`, dan isinya yang tidak punya rumah di kode ada di `docs/AREAS.md` atau `docs/GLOSSARY.md` |
+| DEV-21 | Prototipe webapp TypeScript memakai tipe kontrak use case lewat `import type` | Opsional | Reviewer: kalau prototipenya webapp TypeScript, Request dan Response ditulis di berkas use case backend dan diimpor dengan `import type` tanpa menarik entity atau gateway |
 
 ## Utang teknis
 

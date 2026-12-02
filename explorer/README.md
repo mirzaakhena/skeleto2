@@ -71,7 +71,7 @@ await assertTransition({ root, useCase: "implPayFine", name: "an unpaid fine", s
 - `root` is the directory of the application code (the one `check` and `build` read); `useCase` is the function name; `state` is the union that moves, and may be a derived state.
 - `observe` reads the current value of that state from the in-memory gateways the test set up (`undefined` when the thing does not exist yet); `act` runs the use case. The helper observes, acts, observes again, and asserts that the move is one the marker writes: `before` is in `from` (a missing `from` is a birth), `after` is `to`. A use case that changes nothing is `from` equal to `to`.
 - A derived state is checked through the transitions written on its source: `from` and `to` go through the `derivedFrom` map.
-- Every transition of the marker needs at least one passing case. The cases of one use case run in one test file; a second test file for the same use case would overwrite the first.
+- Every transition of the marker needs at least one passing case. The result file of a use case is merged by case name, so its tests may be spread over any number of test files.
 
 Where the result goes, without configuration: `<root>/../.skeleto/transitions/<useCase>.json`, next to the directory read and outside it (it is git-ignored). Its shape:
 
@@ -102,7 +102,7 @@ await assertCombination({ root, useCase: "implPayFine", name: "a paid fine is pa
 - `before` and `after` are values of `state`, read through `observe` (`undefined` when the thing does not exist). The helper reads the state and fails when it is not `before`, runs `act`, and fails when the use case did not do what `outcome` says (`allowed`: `act` finishes; `refused`: `act` throws or rejects) or when the state is not `after` (for a refusal usually `before`).
 - `effect` is free text for what follows that the state does not hold (what happens to the money); it is recorded, not checked. Change the consequence in the code and the test fails.
 - The actor is not given: it is read from `actor` in the marker of the use case. Combinations are shown per actor and per state.
-- The result goes into the file of the use case, `<root>/../.skeleto/transitions/<useCase>.json`, under `combinations` (a refusal keeps its message; a failed case is written too, then thrown). The transition tests and the combination tests of one use case live in one test file, or the second file overwrites the first. Run the tests, then `build`.
+- The result goes into the file of the use case, `<root>/../.skeleto/transitions/<useCase>.json`, under `combinations` (a refusal keeps its message; a failed case is written too, then thrown). The helpers merge into the file already on disk by case name (the same name is replaced, others are kept), so the tests of one use case may live in several test files; a file written for an older marker is dropped. Run the tests, then `build`.
 - What the screen shows for a combination (the column "what the user sees" of the old lists) belongs to the frontend and is out of scope: nothing here records or checks it.
 
 `test/example_transition.test.ts` holds three combinations of `PayFine` (an unpaid fine is paid; a paid fine and a waived fine are refused) and one of `CancelReservation`; `test/combination.test.ts` tests the helper and the page.

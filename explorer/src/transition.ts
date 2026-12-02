@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readApp } from "./read.js";
 import { resultsDir, type CombinationCase, type TransitionCase, type TransitionResult } from "./result.js";
@@ -43,9 +43,6 @@ function expected(transitions: unknown[], state: string, derived: { state: strin
   return found;
 }
 
-/** Cases of one result file in this process, so the file always holds all of them: one test file per use case writes it. */
-const written = new Map<string, TransitionResult>();
-
 /**
  * Reads the value of the state, runs the use case, reads it again, and asserts that the move is one the marker of the use case writes
  * (`from` holds the value before, `to` is the value after; a use case that changes nothing is `from` equal to `to`).
@@ -82,16 +79,57 @@ export async function assertTransition(check: TransitionCheck): Promise<void> {
   assert.equal(problem, undefined, problem);
 }
 
-/** Updates the result file of a use case through `change` and writes it; both helpers go through here, so they share one file and one memory of what was written. */
+/** Runs `body` while holding a lock folder next to the result file: node runs one process per test file, and two of them may merge into the same file at once. */
+function locked(file: string, body: () => void): void {
+  const lock = `${file}.lock`;
+  const deadline = Date.now() + 10_000;
+  for (;;) {
+    try {
+      mkdirSync(lock);
+      break;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+      // A lock older than the wait is left by a process that died; take it over.
+      if (Date.now() > deadline) rmSync(lock, { recursive: true, force: true });
+      else Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
+    }
+  }
+  try {
+    body();
+  } finally {
+    rmSync(lock, { recursive: true, force: true });
+  }
+}
+
+/** The result already on disk for this use case, or `undefined` when there is none, it cannot be read, or the marker changed since it was written (then it is stale and dropped). */
+function existing(file: string, transitions: unknown): TransitionResult | undefined {
+  if (!existsSync(file)) return undefined;
+  try {
+    const result = JSON.parse(readFileSync(file, "utf8")) as TransitionResult;
+    const fresh = typeof result.useCase === "string" && Array.isArray(result.cases) && JSON.stringify(result.transitions ?? null) === JSON.stringify(transitions ?? null);
+    return fresh ? result : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Updates the result file of a use case through `change` and writes it; both helpers go through here. The cases already on disk are kept, whichever process wrote them,
+ * so the transition tests and the combination tests of one use case may live in any number of test files; `change` replaces the case of the same name.
+ */
 function record(root: string, useCase: string, transitions: unknown, change: (result: TransitionResult) => void): void {
   const dir = resultsDir(root);
   const file = join(dir, `${useCase}.json`);
-  const result = written.get(file) ?? { useCase, transitions, cases: [] };
-  result.transitions = transitions;
-  change(result);
-  written.set(file, result);
   mkdirSync(dir, { recursive: true });
-  writeFileSync(file, `${JSON.stringify(result, null, 2)}\n`);
+  locked(file, () => {
+    const result = existing(file, transitions) ?? { useCase, transitions, cases: [] };
+    result.transitions = transitions;
+    change(result);
+    // Written beside and renamed, so a reader (`build`) never sees half a file.
+    const temp = `${file}.${process.pid}.tmp`;
+    writeFileSync(temp, `${JSON.stringify(result, null, 2)}\n`);
+    renameSync(temp, file);
+  });
 }
 
 /** What the test says about one combination: a state before, an event, and what the use case does with it. */
@@ -122,7 +160,7 @@ export type CombinationCheck = {
 
 /**
  * One combination, one test: reads the state, checks it is `before`, runs the use case, checks that it was allowed or refused as written and that the state is `after`.
- * Written into the same result file as `assertTransition` (`<root>/../.skeleto/transitions/<useCase>.json`, key `combinations`), so the tests of one use case belong in one test file.
+ * Written into the same result file as `assertTransition` (`<root>/../.skeleto/transitions/<useCase>.json`, key `combinations`).
  * What the screen shows for the combination is the frontend's and is not part of this.
  */
 export async function assertCombination(check: CombinationCheck): Promise<void> {

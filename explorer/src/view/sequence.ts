@@ -9,6 +9,7 @@ const TOP = 24;
 const BOX_H = 50;
 const STEP = 44;
 
+export type Grouping = "system" | "function";
 type Life = { key: string; label: string; sub: string; domain?: true };
 type Msg = { from: string; to: string; text: string; y: number; solid: boolean; error?: true; domain?: true; tip?: string; line?: number };
 type Frame = { kind: string; top: number; bottom: number; depth: number; label: string };
@@ -36,12 +37,13 @@ function gatewayOf(app: App, useCase: UseCase, param: string | undefined): App["
 }
 
 /**
- * The one place that decides which lifeline a gateway call is drawn on. Today it is one column per outside system (the `system` of the `@Gateway` marker),
- * so `findLoan` and `saveLoan` on the database share a column; a gateway without a system gets a column of its own. To draw one column per gateway function instead,
- * return `{ key: gateway.name, label: gateway.title, sub: system }` here; nothing else needs to change.
+ * The one place that decides which lifeline a gateway call is drawn on. By default it is one column per outside system (the `system` of the `@Gateway` marker),
+ * so `findLoan` and `saveLoan` on the database share a column; a gateway without a system gets a column of its own. With `by = "function"` every gateway function
+ * gets its own column, titled with the function and under it the system. The page draws both and lets the reader switch.
  */
-export function columnOf(gateway: Gateway | undefined, param: string | undefined): Life {
+export function columnOf(gateway: Gateway | undefined, param: string | undefined, by: Grouping = "system"): Life {
   const system = typeof gateway?.data.system === "string" ? gateway.data.system : undefined;
+  if (by === "function" && gateway !== undefined) return { key: gateway.name, label: gateway.title || gateway.name, sub: system ?? "gateway" };
   if (system !== undefined) return { key: `system:${system}`, label: system, sub: "outside system" };
   const key = gateway?.name ?? `?${param}`;
   return { key, label: gateway?.title || param || "?", sub: key };
@@ -53,9 +55,9 @@ function outcomeOf(useCase: UseCase): string {
   return list.map((t) => `${String(t.state)}: ${t.from === null || t.from === undefined ? "(born)" : ([] as unknown[]).concat(t.from).join("/")} → ${String(t.to)}`).join("; ");
 }
 
-function sequence(app: App, useCase: UseCase, flow: FlowNode[], ids: ReadonlySet<string>, variant: "domain" | "plain"): string {
+function sequence(app: App, useCase: UseCase, flow: FlowNode[], ids: ReadonlySet<string>, variant: "domain" | "plain", by: Grouping): string {
   const domainOf = (name: string): App["domainFunctions"][number] | undefined => app.domainFunctions.find((d) => d.name === name);
-  const keyOf = (call: Extract<FlowNode, { kind: "call" }>): string => (call.domain === true ? `mod:${domainOf(call.method)?.file ?? call.method}` : columnOf(gatewayOf(app, useCase, call.param), call.param).key);
+  const keyOf = (call: Extract<FlowNode, { kind: "call" }>): string => (call.domain === true ? `mod:${domainOf(call.method)?.file ?? call.method}` : columnOf(gatewayOf(app, useCase, call.param), call.param, by).key);
   const lives: Life[] = [
     { key: "actor", label: actorLabel(useCase.data.actor), sub: "actor" },
     { key: "usecase", label: useCase.name.replace(/^impl/, ""), sub: "use case" },
@@ -67,7 +69,7 @@ function sequence(app: App, useCase: UseCase, flow: FlowNode[], ids: ReadonlySet
       const d = domainOf(call.method);
       lives.push({ key, label: d?.module ?? "domain", sub: d?.isEntity ? "entity" : "domain logic", domain: true });
     } else {
-      lives.push(columnOf(gatewayOf(app, useCase, call.param), call.param));
+      lives.push(columnOf(gatewayOf(app, useCase, call.param), call.param, by));
     }
   }
   const x = new Map(lives.map((p, i) => [p.key, PAD + i * COL + COL / 2 - 20]));
@@ -87,8 +89,8 @@ function sequence(app: App, useCase: UseCase, flow: FlowNode[], ids: ReadonlySet
       if (n.kind === "call") {
         const d = n.domain === true ? domainOf(n.method) : undefined;
         const tip = d === undefined ? undefined : [d.title, d.description].filter((s) => s !== "").join(" ");
-        // a gateway message is named after the gateway function (its title); a domain call after the function it calls
-        const name = n.domain === true ? `${n.method}()` : gatewayOf(app, useCase, n.param)?.title || n.method;
+        // a gateway message is named after the gateway function (its title); a domain call after the function it calls. A column per function already carries the title, so the message gives the name the use case calls it by.
+        const name = n.domain === true ? `${n.method}()` : by === "function" ? n.method : gatewayOf(app, useCase, n.param)?.title || n.method;
         msgs.push({ from: "usecase", to: keyOf(n), text: n.step === undefined ? name : `${n.step} · ${name}`, tip, domain: n.domain, y: row(), solid: true });
       } else if (n.kind === "throw") msgs.push({ from: "usecase", to: "actor", text: n.text, y: row(), solid: true, error: true, line: n.line });
       else if (n.kind === "note") notes.push({ text: n.text, y: row() });
@@ -141,9 +143,9 @@ function sequence(app: App, useCase: UseCase, flow: FlowNode[], ids: ReadonlySet
   const arrows = msgs.map((m) => {
     const a = at(m.from);
     const b = at(m.to);
-    return `<g class="msg${m.solid ? "" : " ret"}${m.error === true ? " err" : ""}${m.domain === true ? " dom" : ""}"${m.line === undefined ? "" : ` data-line="${m.line}"`}>${m.tip === undefined ? "" : `<title>${esc(m.tip)}</title>`}<path d="M${a},${m.y}L${b + (b > a ? -2 : 2)},${m.y}" marker-end="url(#arrow-${esc(useCase.name)}-${variant})"/><text x="${(a + b) / 2}" y="${m.y - 7}" text-anchor="middle">${linkify(m.text, ids)}</text></g>`;
+    return `<g class="msg${m.solid ? "" : " ret"}${m.error === true ? " err" : ""}${m.domain === true ? " dom" : ""}"${m.line === undefined ? "" : ` data-line="${m.line}"`}>${m.tip === undefined ? "" : `<title>${esc(m.tip)}</title>`}<path d="M${a},${m.y}L${b + (b > a ? -2 : 2)},${m.y}" marker-end="url(#arrow-${esc(useCase.name)}-${variant}-${by})"/><text x="${(a + b) / 2}" y="${m.y - 7}" text-anchor="middle">${linkify(m.text, ids)}</text></g>`;
   });
-  return `<svg viewBox="0 0 ${width} ${height}" data-w="${width}" data-h="${height}" role="img" aria-label="${esc(useCase.title)}"><defs><marker id="arrow-${esc(useCase.name)}-${variant}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs>${boxes.join("")}${frameSvg.join("")}${sepSvg.join("")}${noteSvg.join("")}${arrows.join("")}</svg>`;
+  return `<svg viewBox="0 0 ${width} ${height}" data-w="${width}" data-h="${height}" role="img" aria-label="${esc(useCase.title)}"><defs><marker id="arrow-${esc(useCase.name)}-${variant}-${by}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs>${boxes.join("")}${frameSvg.join("")}${sepSvg.join("")}${noteSvg.join("")}${arrows.join("")}</svg>`;
 }
 
 /** What a use case touches, so the page can be filtered by it: its actor, the entities whose states it moves, and the states, gateways and systems it uses. */
@@ -173,6 +175,7 @@ svg text{fill:var(--fg);font:12px system-ui,sans-serif}.node path{fill:var(--nod
 .msg path{fill:none;stroke:var(--accent);stroke-width:1.8}.msg text{fill:var(--accent)}.msg.ret path{stroke:var(--muted);stroke-dasharray:5 4}.msg.ret text{fill:var(--muted)}
 .msg.hit path{stroke-width:4}.msg.hit text{font-weight:700}
 .node.dom path{stroke:var(--dom)}.msg.dom path{stroke:var(--dom)}.msg.dom text{fill:var(--dom)}.msg.err path{stroke:var(--timed)}.msg.err text{fill:var(--timed)}
+.stage .g-fn{display:none}body.bygateway .g-fn{display:block}body.bygateway .g-sys:not(:only-child){display:none}
 .stage .v-plain{display:none}body.nodomain .v-plain{display:block}body.nodomain .v-domain:not(:only-child){display:none}
 .filters{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;margin:0 0 1em;position:sticky;top:2.9em;background:var(--bg);padding:.5em 0;z-index:3}
 .filters input,.filters select,.filters button,.filterbox summary{font:inherit;border:1px solid var(--line);background:var(--node);color:var(--fg);border-radius:.5em;padding:.25em .7em}
@@ -217,6 +220,7 @@ const sequenceScript = `
   pick.addEventListener("input", () => go(pick.value));
   prev.addEventListener("click", () => go(neighbour(-1)));
   next.addEventListener("click", () => go(neighbour(1)));
+  document.getElementById("f-bygw").addEventListener("input", (e) => { document.body.classList.toggle("bygateway", e.target.checked); fit(); });
   document.getElementById("f-domain").addEventListener("input", (e) => { document.body.classList.toggle("nodomain", !e.target.checked); fit(); });
   // a link from the menu or from another page picks a use case; if the filters hide it, they are cleared
   window.addEventListener("hashchange", () => { const el = sections.find((x) => x.id === wanted()); if (!el) return; if (!passes(el)) { q.value = ""; fields.forEach((e) => { e.value = ""; }); } current = el.id; render(); window.scrollTo(0, 0); });
@@ -246,6 +250,7 @@ export const sequenceView: View = {
     const select = (id: string, all: string, options: string[]): string => `<select id="${id}" aria-label="${esc(all)}"><option value="">${esc(all)}</option>${options.join("")}</select>`;
     const filters = `<div class="filters"><button id="prev" title="Previous use case">←</button><select id="pick" title="Pick a use case"></select><button id="next" title="Next use case">→</button>
 <details class="filterbox"><summary id="filter-label">Filter</summary><div><input id="q" type="search" placeholder="Search use cases">${select("f-actor", "All actors", distinct((f) => [f.actor]).map((a) => option(a)))}${select("f-entity", "All entities", distinct((f) => f.entities).map((e) => option(e, titleOf(app.entities, e))))}${select("f-state", "All states", distinct((f) => f.states).map((s) => option(s, titleOf(app.states, s))))}${select("f-system", "All outside systems", distinct((f) => f.systems).map((s) => option(s)))}${select("f-status", "All statuses", [option("built", "Built"), option("planned", "Not built yet")])}</div></details>
+<label class="muted"><input id="f-bygw" type="checkbox"> one column per gateway function</label>
 <label class="muted"><input id="f-domain" type="checkbox" checked> domain logic</label><span id="count" class="muted"></span></div>`;
 
     const section = (u: UseCase): string => {
@@ -253,9 +258,11 @@ export const sequenceView: View = {
       const unbuilt = u.planned || u.skeleton;
       const reasons = app.markers.filter((m) => m.kind === "Planned" && m.owner === u.name).map((m) => `<p>${linkify(m.text, ids)}</p>`).join("");
       const hasDomain = callsOf(u.flow).some((c) => c.domain === true);
+      // a use case that calls no gateway reads the same either way, so it is drawn once
+      const groupings: Grouping[] = callsOf(u.flow).some((c) => c.domain !== true) ? ["system", "function"] : ["system"];
       const diagram = unbuilt
         ? `<div class="skeleton"><b>Not built yet.</b> This use case is a skeleton: its code does not do the work, so there is no flow to draw.${reasons}</div>`
-        : `<div class="canvas" data-maxh="1100"><div class="stage"><div class="v-domain">${sequence(app, u, u.flow, ids, "domain")}</div>${hasDomain ? `<div class="v-plain">${sequence(app, u, withoutDomain(u.flow), ids, "plain")}</div>` : ""}</div></div>`;
+        : `<div class="canvas" data-maxh="1100"><div class="stage">${groupings.map((by) => `<div class="${by === "system" ? "g-sys" : "g-fn"}"><div class="v-domain">${sequence(app, u, u.flow, ids, "domain", by)}</div>${hasDomain ? `<div class="v-plain">${sequence(app, u, withoutDomain(u.flow), ids, "plain", by)}</div>` : ""}</div>`).join("")}</div></div>`;
       const notes = `${!unbuilt && u.calls.length === 0 ? '<p class="muted">Calls no gateway.</p>' : ""}${u.unusedSteps > 0 ? `<p class="warn">${u.unusedSteps} <code>// Step:</code> comment(s) did not land on a statement; one must sit right above its statement, without a blank line.</p>` : ""}`;
       return `<section class="seq" id="${esc(u.name)}" hidden data-actor="${esc(f.actor)}" data-entities="${esc(f.entities.join("|"))}" data-states="${esc(f.states.join("|"))}" data-systems="${esc(f.systems.join("|"))}" data-status="${unbuilt ? "planned" : "built"}" data-title="${esc(u.title)}" data-text="${esc(`${u.title} ${u.name} ${u.description}`)}"><h2>${esc(u.title)} <span class="muted id">${esc(u.name)}</span></h2><p class="sub">${linkify(u.description, ids)}${unbuilt ? ' <b class="plan">(not built yet)</b>' : ""}</p>${diagram}${notes}</section>`;
     };

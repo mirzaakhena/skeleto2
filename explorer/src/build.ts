@@ -4,6 +4,7 @@ import { readApp } from "./read.js";
 import { readResults, resultsDir, unprovenRisky } from "./result.js";
 import { navBar, renderPage, type Page, type View } from "./view/page.js";
 import { actorView } from "./view/actor.js";
+import { componentView } from "./view/component.js";
 import { combinationView } from "./view/combination.js";
 import { complexityView } from "./view/complexity.js";
 import { entityView } from "./view/entity.js";
@@ -15,7 +16,7 @@ import { sequenceView } from "./view/sequence.js";
 import { stateView } from "./view/state.js";
 
 /** Every view, in the order of the top bar. A ticket that adds a view (state map, sequence, entity diagram) appends it here and nothing else in the shell changes. */
-const VIEWS: View[] = [indexView, queueView, stateView, sequenceView, entityView, impactView, complexityView, combinationView, actorView, rejectionView];
+const VIEWS: View[] = [indexView, queueView, stateView, sequenceView, entityView, impactView, complexityView, combinationView, actorView, rejectionView, componentView];
 
 /** Reads the code of `root` and writes one static HTML page per page of every view into `out`. It never starts the application; returns the files written. */
 export function buildViewer(root: string, out: string): string[] {

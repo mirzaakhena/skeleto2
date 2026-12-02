@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { DEFAULT_EXCLUDE } from "../src/index.js";
@@ -619,9 +619,40 @@ test("REVIEW_CHECKLIST.md shows the form of a finding, and its example cites a r
   assert.match(example.files[path]?.split("\n")[Number(line) - 1] ?? "", /^export function implStockTransfer\(/, `${path}:${line} is not the line the example finding is about`);
 });
 
-test("REVIEW_CHECKLIST.md shows no file to copy: the gap test that read scenario maps is gone", () => {
-  assert.deepEqual(Object.keys(example.checklist), []);
-  assert.doesNotMatch(checklist, /gaps\.test|docs\/scenarios|tes celah/);
+test("REVIEW_CHECKLIST.md shows the gap test to copy: it only runs the explorer check, and holds no check of its own", () => {
+  assert.deepEqual(Object.keys(example.checklist), ["test/gaps.test.ts"]);
+  assert.doesNotMatch(checklist, /docs\/scenarios|peta skenario/);
+  const gapTest = example.checklist["test/gaps.test.ts"] ?? "";
+  assert.match(gapTest, /"skeleto-explorer", "check", "src"/);
+  assert.doesNotMatch(gapTest, /readFileSync|readdirSync|RegExp|\.match\(|\.test\(|Skeleto\.start/);
+  for (const text of [checklist, ...Object.values(docs), readme]) assert.doesNotMatch(text, /not implemented/i, "a skeleton throws BusinessError tech_debt without a gap, not 'not implemented'");
+  assert.match(allRules.find((rule) => rule.number === "UTG-5")?.text ?? "", /Planned/);
+  assert.match(docs["docs/proses/utang-teknis.md"] ?? "", /`throw new BusinessError\("tech_debt", \.\.\.\)` tanpa argumen `gap`/);
+});
+
+/** Runs the copied gap test in a small application, with the explorer installed as the command `skeleto-explorer`. */
+async function gapTestOn(source: string): Promise<Run> {
+  let result: Run | undefined;
+  const explorer = `#!/bin/sh\nexec ${repo}node_modules/.bin/tsx ${repo}explorer/src/cli.ts "$@"\n`;
+  await withFixture({ "package.json": JSON.stringify({ type: "module" }), "test/gaps.test.ts": example.checklist["test/gaps.test.ts"] ?? "", "src/go.ts": source }, async (directory) => {
+    mkdirSync(`${directory}/node_modules/.bin`, { recursive: true });
+    writeFileSync(`${directory}/node_modules/.bin/skeleto-explorer`, explorer, { mode: 0o755 });
+    result = await run("tsx", ["--test", "test/gaps.test.ts"], directory);
+  });
+  return result ?? assert.fail("the gap test did not run");
+}
+
+const goUseCase = (body: string): string => `/**\n * Go on\n *\n * @UseCase {"actor": "Ann"}\n */\nexport function implGo(): () => void {\n${body}\n}\n`;
+const skeleton = (gap: string): string => `  return () => {\n    throw new BusinessError("tech_debt", "later"${gap});\n  };`;
+
+test("the copied gap test passes on code without errors, counts nothing itself, and fails when check reports an error", async () => {
+  const planned = await gapTestOn(goUseCase(`  // TechDebt Planned Go: not built\n${skeleton("")}`));
+  assert.equal(planned.code, 0, planned.stdout + planned.stderr);
+  const refusal = await gapTestOn(goUseCase(skeleton(', "K7M2QX"')));
+  assert.equal(refusal.code, 0, refusal.stdout + refusal.stderr);
+  const unmarked = await gapTestOn(goUseCase(skeleton("")));
+  assert.notEqual(unmarked.code, 0);
+  assert.match(unmarked.stdout + unmarked.stderr, /implGo/);
 });
 
 /** The README example with every file the other documents add, and the checklist's tests, as an application would hold them. */

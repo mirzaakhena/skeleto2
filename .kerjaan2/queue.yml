@@ -1,4 +1,2 @@
 goal: Viewer wave 4: viewer shell, index and queue, beside the gap test that only runs check
 order:
-  - 261201133005   # Explorer baru kerangka tampilan, navigasi, indeks, dan antrean
-  - 261201133004   # Tes celah membaca penanda di kode

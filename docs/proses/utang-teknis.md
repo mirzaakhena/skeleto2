@@ -46,7 +46,7 @@ Use case boleh dipanggil, dan menolak dengan jujur bahwa ini utang, bukan aturan
 
 Id yang sama di dua tempat berarti dua pertanyaan memakai satu nama, dan rujukan tidak bisa lagi menunjuk satu pun. Rujukan ke id yang tidak pernah ada adalah utang yang tidak bisa ditelusuri ke pertanyaan mana pun. Yang dihitung sebagai pasangan adalah penanda `TechDebt`, `Decision`, `Assumption`, dan `Recommendation` (UTG-6, UTG-7); satu id muncul di satu penanda dan boleh dirujuk dari mana saja (UTG-9). Penanda `Planned` dan `Shortcut` tidak punya id dan dibiarkan.
 
-Pemeriksaannya dikerjakan explorer lewat `check`, bukan lagi tes salinan yang membaca peta: id ganda, rujukan menggantung, dan penanda yang bentuknya salah dilaporkan sekaligus dengan tempatnya. Id penanda yang ditulis sebagai `(<id>)` tanpa titik dua dilaporkan sebagai peringatan, karena tampak seperti rujukan. Selama pemeriksaan itu belum ada, reviewer memeriksanya dengan mencari.
+Pemeriksaannya dikerjakan explorer lewat `check`, bukan lagi tes salinan yang membaca peta: id ganda, rujukan menggantung, dan penanda yang bentuknya salah dilaporkan sekaligus dengan tempatnya. Id penanda yang ditulis sebagai `(<id>)` tanpa titik dua dilaporkan sebagai peringatan, karena tampak seperti rujukan. Aplikasi menjalankannya lewat tes celah, satu berkas yang hanya menjalankan `check` dan gagal bila ada error (REVIEW_CHECKLIST.md); tes itu tidak memuat pemeriksaan sendiri.
 
 ### UTG-4. Kode usang dihapus dalam perubahan yang menggantikannya, bersama penandanya
 
@@ -54,7 +54,7 @@ Kode usang tidak disimpan dengan tenggat dan tidak ditandai. Perubahan yang meng
 
 ### UTG-5. Kerangka use case boleh ada di area mana pun, asal bertanda `Planned` dan terhitung
 
-Kerangka use case, yang isinya hanya melempar "not implemented", boleh ditulis di area bisnis mana pun, termasuk yang belum dikerjakan (keputusan pemilik, 2026-12-01). Setiap kerangka wajib bertanda `// TechDebt Planned <layer>: <reason>` (UTG-1), dan jumlahnya dilaporkan lewat pencarian atas penanda itu, misalnya "52 use case belum dibangun". Kerangka tanpa penanda adalah pelanggaran. Celah bukan kerangka: celah hidup di dalam cabang sebuah use case, sebagai penanda dan penolakan `tech_debt`, bukan di badan yang kosong.
+Kerangka use case, yang fungsi hasilnya hanya berisi satu pernyataan `throw new BusinessError("tech_debt", ...)` tanpa argumen `gap`, boleh ditulis di area bisnis mana pun, termasuk yang belum dikerjakan (keputusan pemilik, 2026-12-01). Setiap kerangka wajib bertanda `// TechDebt Planned <layer>: <reason>` (UTG-1), dan jumlahnya dilaporkan lewat pencarian atas penanda itu, misalnya "52 use case belum dibangun". Kerangka tanpa penanda adalah pelanggaran, dan `check` melaporkannya sebagai error; ia mengenali kerangka dari nama kelas dan jenisnya, bukan dari teks pesan. Kerangka menjawab "belum tersedia" lewat controller (ENT-5), tanpa kelas error baru. Celah bukan kerangka: celah hidup di dalam cabang sebuah use case, sebagai penanda dan penolakan `tech_debt` yang membawa `gap` (UTG-2), bukan di badan yang kosong.
 
 Aturan ini menggantikan larangan lama yang membatasi kerangka pada area yang sedang dikerjakan. Larangan itu menjaga daftar pendek dan mencegah kerangka yang kelak ditulis ulang setelah Core dikenal. Pemilik memilih mengganti larangan dengan keterlihatan: rencana boleh hidup sebagai kode, bukan sebagai daftar kedua di markdown, dan besarnya utang selalu terlihat sebagai angka. Risiko yang diterima: sebagian kerangka bisa ditulis ulang setelah Core dikenal (UTG-4 menghapus yang usang).
 
@@ -103,4 +103,4 @@ Teks bebas dengan id tetap cukup untuk ditelusuri alat, dan tidak menambah kosak
 
 ## Status implementasi
 
-Tidak ada yang diperiksa Skeleto. Pemeriksaan id, rujukan, dan bentuk penanda (UTG-1, UTG-3, UTG-8, UTG-9) dikerjakan explorer `check`; sampai ada, reviewer memeriksanya. Aturan lain dijaga reviewer. Penghitungan kerangka (UTG-5) dilaporkan `check`.
+Tidak ada yang diperiksa Skeleto. Pemeriksaan id, rujukan, dan bentuk penanda (UTG-1, UTG-3, UTG-8, UTG-9) dikerjakan explorer `check`; sampai ada, reviewer memeriksanya. Aturan lain dijaga reviewer. Kerangka tanpa `Planned` (UTG-5) adalah error `check`, dan jumlah kerangka `Planned` dilaporkan `check`.

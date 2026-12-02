@@ -197,10 +197,26 @@ Aturan di [docs/proses/utang-teknis.md](docs/proses/utang-teknis.md).
 | --- | --- | --- | --- |
 | UTG-1 | Utang ditandai di kode, di baris tepat di atas yang bersangkutan, dengan salah satu dari tiga bentuk tetap, dan tidak ada penanda yang merujuk nomor tiket | Wajib | Reviewer: setiap penanda berbentuk salah satu dari tiga bentuk tetap (celah memakai id 6 karakter), dan tidak ada yang menyebut tiket |
 | UTG-2 | Cabang tempat celah tercapai menolak dengan `tech_debt` yang membawa id celahnya | Wajib | Reviewer: `gap` berisi id celahnya yang 6 karakter |
-| UTG-3 | Setiap id celah, keputusan, asumsi, dan rekomendasi unik, dan setiap rujukan `(:<id>)` menunjuk id yang ada | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211202) |
+| UTG-3 | Setiap id celah, keputusan, asumsi, dan rekomendasi unik, dan setiap rujukan `(:<id>)` menunjuk id yang ada | Wajib | Reviewer: dijaga mesin oleh explorer `check`, yang dijalankan tes celah (di bawah tabel ini) |
 | UTG-4 | Kode usang dihapus dalam perubahan yang menggantikannya, bersama penandanya | Wajib | Reviewer: tidak ada kode usang yang tersisa, dan tidak ada penanda yang utangnya sudah lunas |
-| UTG-5 | Kerangka use case boleh ada di area mana pun, asal bertanda `Planned` dan terhitung | Wajib | Reviewer: setiap use case yang hanya melempar "not implemented" bertanda `// TechDebt Planned <layer>: <reason>` |
+| UTG-5 | Kerangka use case boleh ada di area mana pun, asal bertanda `Planned` dan terhitung | Wajib | Reviewer: dijaga mesin oleh explorer `check`: use case yang hanya melempar `BusinessError` `tech_debt` tanpa `gap` dan tidak bertanda `// TechDebt Planned <layer>: <reason>` adalah error |
 | UTG-6 | Celah yang dijawab menjadi `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` di tempat yang sama, dan tidak dihapus | Wajib | Reviewer: tidak ada celah yang dijawab lalu dihapus atau dibiarkan terbuka |
 | UTG-7 | Asumsi dan rekomendasi ditulis di kode sebagai `// Assumption <id>: ...` dan `// Recommendation <id>: ...` | Wajib | Reviewer: pilihan agent yang menunggu pemilik ada sebagai penanda di tempatnya, bukan di percakapan |
 | UTG-8 | Id adalah 6 karakter acak dari alfabet 32 karakter, dibuat oleh alat, bukan ditulis tangan, dan unik di kode aplikasi | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211202) |
 | UTG-9 | Rujukan antarbagian ditulis `(:<id>)` di JSDoc, dalam teks biasa | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211202) |
+
+### Tes celah
+
+Satu berkas tes di akar aplikasi, disalin apa adanya. Ia hanya menjalankan `skeleto-explorer check src` dan gagal bila `check` melaporkan error; ia tidak menyalakan aplikasi dan tidak memuat pemeriksaan sendiri. Id ganda, rujukan menggantung, penanda yang bentuknya salah, dan kerangka tanpa `Planned` (UTG-3, UTG-5) semuanya diperiksa `check`, di satu tempat.
+
+```ts
+// test/gaps.test.ts
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { test } from "node:test";
+
+test("the explorer check finds no error in the code of the application", () => {
+  const checked = spawnSync("npx", ["skeleto-explorer", "check", "src"], { encoding: "utf8" });
+  assert.equal(checked.status, 0, checked.stdout + checked.stderr);
+});
+```

@@ -28,7 +28,7 @@ export function printApp(app: App): string {
   section("Use cases", app.useCases.length);
   for (const useCase of app.useCases) {
     lines.push(`  ${useCase.name}: ${useCase.title}${useCase.planned ? " [planned]" : ""}`);
-    lines.push(`    actor: ${useCase.data.actor === undefined ? "-" : text(useCase.data.actor)}  file: ${useCase.file}  calls in flow: ${countCalls(useCase.flow)} calls`);
+    lines.push(`    actor: ${useCase.data.actor === undefined ? "-" : text(useCase.data.actor)}  file: ${useCase.file}  calls in flow: ${countCalls(useCase.flow)}`);
     for (const raw of list(useCase.data.transitions)) {
       const t = (typeof raw === "object" && raw !== null ? raw : {}) as Record<string, unknown>;
       const from = list(t.from).length > 0 ? list(t.from).map(text).join(" | ") : t.from === undefined || t.from === null ? "(birth)" : text(t.from);

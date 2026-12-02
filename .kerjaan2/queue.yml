@@ -1,2 +1,4 @@
-goal: Viewer groundwork: JSON marker data in the core (wave 1), then the development-process rules; 133003 and 133002 join once their open questions are answered
+goal: Viewer wave 2: explorer package and reader beside the debt, id and marker rule text (133001 and 211206 landed)
 order:
+  - 261201133003   # Explorer baru paket dan pembaca kode
+  - 261201133002   # Aturan praktik celah, keputusan, asumsi, dan id

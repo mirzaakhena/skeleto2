@@ -15,3 +15,9 @@
 {"t":"2026-12-01 22:21:01","event":"answer","key":"Q4","session":"e29e852a-1014-4fc9-945f-1ad72f958820"}
 {"t":"2026-12-01 22:21:58","event":"answer","key":"Q5","session":"e29e852a-1014-4fc9-945f-1ad72f958820"}
 {"t":"2026-12-01 22:22:51","event":"answer","key":"Q10","session":"e29e852a-1014-4fc9-945f-1ad72f958820"}
+{"t":"2026-12-02 06:37:53","event":"answer","key":"Q6","session":"e29e852a-1014-4fc9-945f-1ad72f958820"}
+{"t":"2026-12-02 07:34:25","event":"answer","key":"Q7","session":"e29e852a-1014-4fc9-945f-1ad72f958820"}
+{"t":"2026-12-02 07:36:18","event":"answer","key":"Q7","session":"e29e852a-1014-4fc9-945f-1ad72f958820"}
+{"t":"2026-12-02 07:36:18","event":"answer","key":"Q8","session":"e29e852a-1014-4fc9-945f-1ad72f958820"}
+{"t":"2026-12-02 07:39:40","event":"answer","key":"Q9","session":"e29e852a-1014-4fc9-945f-1ad72f958820"}
+{"t":"2026-12-02 07:42:18","event":"moved","to":"todo","session":"e29e852a-1014-4fc9-945f-1ad72f958820","by":"planner:ae5ef12156f985117"}

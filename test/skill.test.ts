@@ -47,10 +47,28 @@ test("SKILL.md and README.md point to each other's subject: the skill, the explo
   assert.ok(!text.includes("peta skenario"), "SKILL.md must not mention the retired scenario map");
 });
 
-test("install.sh packs both packages, and installing into a fresh application gives a working skeleto-explorer command", { timeout: 540_000 }, () => {
+test("install.sh packs both packages", () => {
+  // Needs no network, so it always runs; the real installation below is skipped when the registry is out of reach.
   const script = readFileSync(`${skill}scripts/install.sh`, "utf8");
   assert.ok(script.includes("skeleto-$version.tgz") && script.includes("skeleto-explorer-$explorer.tgz"), "install.sh must install both skeleto and skeleto-explorer");
+});
 
+/** True when the npm registry answers within a few seconds. SKELETO_TEST_OFFLINE=1 simulates a missing network. */
+async function registryReachable(): Promise<boolean> {
+  if (process.env["SKELETO_TEST_OFFLINE"] === "1") return false;
+  try {
+    await fetch("https://registry.npmjs.org/", { method: "HEAD", signal: AbortSignal.timeout(3000) });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+test("installing into a fresh application gives a working skeleto-explorer command", { timeout: 540_000 }, async (t) => {
+  if (!(await registryReachable())) {
+    t.skip("the npm registry is not reachable, so install.sh cannot download its packages");
+    return;
+  }
   const app = mkdtempSync(`${tmpdir()}/skeleto-install-`);
   try {
     // The child must not inherit the context of this test run, or a nested node:test run would print nothing.

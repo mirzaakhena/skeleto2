@@ -6,6 +6,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { run } from "../src/command.js";
 import { readApp } from "../src/read.js";
+import { columnOf } from "../src/view/sequence.js";
+import type { Gateway } from "../src/type.js";
 import { layersOf } from "../src/view/entity-diagram.js";
 import { bridges, factsOf, orderOf, type Facts } from "../src/view/entity.js";
 import { linkify } from "../src/view/page.js";
@@ -224,10 +226,14 @@ test("the sequence page shows one use case at a time, with the flow read from th
     }
     // approve_loan: gateways as lifelines, the system, the try/catch frame and the Step wording
     const approve = /<section class="seq" id="implApproveLoan".*?<\/section>/s.exec(page)?.[0] ?? "";
-    assert.match(approve, /system: email/);
+    assert.match(approve, /<text [^>]*class="title">email<\/text><text [^>]*class="id">outside system<\/text>/);
     assert.match(approve, /<g class="frame try">/);
-    assert.match(approve, /Jadwalkan pengingat jatuh tempo · schedule\(\)/);
-    assert.match(approve, /findLoan\(\)/);
+    assert.match(approve, /Jadwalkan pengingat jatuh tempo · Jadwalkan pengingat/);
+    // messages are named after the gateway function (its title), and the three gateway functions share two columns: database and email
+    assert.match(approve, /<text [^>]*>Cari peminjaman<\/text>/);
+    assert.match(approve, /<text [^>]*>Simpan peminjaman<\/text>/);
+    const plain = /<div class="v-plain">.*?<\/svg>/s.exec(approve)?.[0] ?? "";
+    assert.deepEqual([...plain.matchAll(/class="title">([^<]*)</g)].map((m) => m[1]), ["Pustakawan", "ApproveLoan", "database", "email"], "one column per outside system, not per gateway function");
     assert.match(approve, /class="msg err"/, "a throw is drawn as an error message");
     assert.match(approve, /LoanStage: Requested → Borrowed/);
     assert.match(approve, /<g class="msg dom">/, "domain calls are marked");
@@ -255,26 +261,27 @@ test("a use case that is a skeleton is marked as not built instead of drawn", ()
 });
 
 const BRANCHY = {
-  "flow.ts": `export type Box = { open(id: string): Promise<void> };
+  "flow.ts": `import type { ActionHandler } from "skeleto";
+export type Box = ActionHandler<string, void>;
 /**
  * Box
  *
  * @Gateway {"system": "disk"}
  */
 export function implBox(): Box {
-  return { async open() {} };
+  return async () => {};
 }
 /**
  * Anyone sorts things
  *
  * @UseCase {"actor": "anyone"}
  */
-export function implSort(box: Box): () => Promise<void> {
-  return async () => {
+export function implSort(box: Box): ActionHandler<void, void> {
+  return async (ctx) => {
     for (const id of ["a", "b"]) {
       if (id === "a") continue;
       // Step: Open what is left
-      await box.open(id);
+      await box(ctx, id);
     }
     while (Math.random() > 2) {
       break;
@@ -299,7 +306,7 @@ test("a small application: loops, branches, switch, jumps and a throw are drawn;
       assert.match(page, /<g class="frame loop">/);
       assert.match(page, /<g class="frame switch">/);
       assert.match(page, /↻/);
-      assert.match(page, /Open what is left · open\(\)/);
+      assert.match(page, /Open what is left · Box/);
       assert.match(page, /class="msg err"/);
       assert.match(page, /<option value="disk">disk<\/option>/);
       assert.match(page, /<option value="Anyone">Anyone<\/option>/);
@@ -620,8 +627,9 @@ test("the impact matrix of the library example: kinds told apart, grouped by sta
     assert.match(page, /<th colspan="3" scope="colgroup" class="grp"><span class="muted">No state type<\/span><\/th>/);
     // columns: Book, Fine, Loan, Reservation, then the entities without a state type
     assert.deepEqual(cellsOf(page, "Anggota mengajukan peminjaman").slice(0, 4), ["ƒ", "", "+", ""]);
-    assert.deepEqual(cellsOf(page, "Pustakawan menyetujui peminjaman").slice(0, 4), ["○", "", "→ƒ", ""]);
-    assert.deepEqual(cellsOf(page, "Anggota melihat peminjamannya").slice(0, 4), ["○", "", "ƒ", ""]);
+    assert.deepEqual(cellsOf(page, "Pustakawan menyetujui peminjaman").slice(0, 4), ["", "", "→ƒ", ""]);
+    assert.deepEqual(cellsOf(page, "Anggota melihat peminjamannya").slice(0, 4), ["", "", "ƒ", ""]);
+    assert.deepEqual(cellsOf(page, "Anggota mereservasi buku").slice(0, 4), ["ƒ", "", "○", "+ƒ"], "a gateway function that only reads marks the entities in its types (Loan: only the read of LoansOfBook)");
     assert.match(page, /<a class="cell" href="sequence.html#implApproveLoan"/);
     assert.match(page, /<a class="go" href="entity.html#Loan">card<\/a>/);
     assert.match(page, /no use case creates it/);
@@ -661,30 +669,39 @@ export function pay(order: Order): Order {
 `,
   "gateway.ts": `import type { Order } from "./order.js";
 import type { Shop } from "./shop.js";
+import type { ActionHandler } from "skeleto";
 
 /**
- * Orders store
+ * Find a shop
  *
  * @Gateway {}
  */
-export function implOrders(): OrderGateway {
-  return { async findShop(id) { return undefined; }, async save(order) {} };
+export function implFindShop(): FindShop {
+  return async () => undefined;
 }
 
-export type OrderGateway = {
-  findShop(id: string): Promise<Shop | undefined>;
-  save(order: Order): Promise<void>;
-};
+export type FindShop = ActionHandler<string, Shop | undefined>;
+
+/**
+ * Save an order
+ *
+ * @Gateway {}
+ */
+export function implSaveOrder(): SaveOrder {
+  return async () => {};
+}
+
+export type SaveOrder = ActionHandler<Order, void>;
 `,
   "usecase.ts": `import { pay } from "./order.js";
-import type { OrderGateway } from "./gateway.js";
+import type { FindShop, SaveOrder } from "./gateway.js";
 
 /**
  * Place an order (:AAAAAA)
  *
  * @UseCase {"actor": "anyone", "transitions": [{"state": "OrderStage", "from": null, "to": "Placed"}]}
  */
-export function implPlace(orders: OrderGateway): () => void {
+export function implPlace(saveOrder: SaveOrder, findShop: FindShop): () => void {
   // TechDebt AAAAAA: Is a deposit needed?
   return () => {};
 }
@@ -694,7 +711,7 @@ export function implPlace(orders: OrderGateway): () => void {
  *
  * @UseCase {"actor": "anyone", "transitions": [{"state": "OrderStage", "from": "Placed", "to": "Paid"}]}
  */
-export function implPay(orders: OrderGateway): () => void {
+export function implPay(saveOrder: SaveOrder, findShop: FindShop): () => void {
   return () => { pay({ id: "1", shopId: "2" }); };
 }
 
@@ -703,8 +720,8 @@ export function implPay(orders: OrderGateway): () => void {
  *
  * @UseCase {"actor": "anyone"}
  */
-export function implLook(orders: OrderGateway): () => void {
-  return () => { orders.findShop("1"); };
+export function implLook(findShop: FindShop): () => void {
+  return () => { findShop({ data: {}, traceId: "", date: new Date() }, "1"); };
 }
 
 /**
@@ -727,7 +744,7 @@ test("the impact matrix of a small application: reads only without a stronger ki
       // columns: Order (state type OrderStage), then Shop (no state type)
       assert.deepEqual(cellsOf(page, "Place an order"), ["+", "○"]);
       assert.deepEqual(cellsOf(page, "Pay &lt;now&gt;"), ["→ƒ", "○"]);
-      assert.deepEqual(cellsOf(page, "Look at a shop"), ["○", "○"]);
+      assert.deepEqual(cellsOf(page, "Look at a shop"), ["", "○"]);
       assert.deepEqual(cellsOf(page, "Do nothing"), ["", ""]);
       assert.match(page, /Place an order <a href="queue.html#AAAAAA">AAAAAA<\/a>/);
       assert.match(page, /Pay &lt;now&gt;/);
@@ -774,4 +791,21 @@ test("the complexity of a small application is the plain sum of branches, loops,
       cleanup();
     }
   });
+});
+
+test("the sequence diagram groups gateway calls into one column per outside system, decided in one function", () => {
+  const app = readApp(example);
+  const gateway = (name: string) => app.gateways.find((g) => g.name === name);
+  const find = columnOf(gateway("implFindLoan"), "findLoan");
+  const save = columnOf(gateway("implSaveLoan"), "saveLoan");
+  const mail = columnOf(gateway("implScheduleReminder"), "scheduleReminder");
+  assert.deepEqual(find, save, "two gateway functions on the database share a column");
+  assert.deepEqual(find, { key: "system:database", label: "database", sub: "outside system" });
+  assert.notEqual(mail.key, find.key);
+  assert.equal(mail.label, "email");
+  // a gateway that names no system keeps a column of its own, named after the function
+  const alone = columnOf({ ...(gateway("implFindLoan") as Gateway), data: {} }, "findLoan");
+  assert.equal(alone.key, "implFindLoan");
+  assert.equal(alone.label, "Cari peminjaman");
+  assert.equal(columnOf(undefined, "lost").key, "?lost");
 });

@@ -13,7 +13,7 @@ const example = join(here, "..", "example");
 test("read prints what is read as text, with a section per kind", () => {
   const outcome = run(["read", example]);
   assert.equal(outcome.code, 0);
-  for (const heading of ["Use cases (16)", "Gateways (4)", "Entities (7)", "States (4)", "Value types (1)", "Domain functions (6)", "Comment markers ("]) assert.ok(outcome.out.includes(heading), heading);
+  for (const heading of ["Use cases (16)", "Gateways (11)", "Entities (7)", "States (4)", "Value types (1)", "Domain functions (6)", "Comment markers ("]) assert.ok(outcome.out.includes(heading), heading);
   assert.ok(outcome.out.includes("implApproveLoan: Pustakawan menyetujui peminjaman"));
   assert.ok(outcome.out.includes("transition: LoanStage Requested -> Borrowed (main)"));
   assert.ok(outcome.out.includes("TechDebt Planned Loans:"));

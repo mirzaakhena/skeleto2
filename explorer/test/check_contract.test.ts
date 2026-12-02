@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { checkFiles, messages } from "./check_fixture.js";
 
 const ENTITY = `/**\n * Loan\n *\n * @Entity\n */\nexport type Loan = {\n  /** Id */\n  id: string;\n};\n`;
-const GATEWAY = `/**\n * Loan gateway\n *\n * @Gateway\n */\nexport function implLoanGateway(): LoanGateway {\n  return { find: async () => undefined };\n}\nexport type LoanGateway = { find(id: string): Promise<undefined> };\n`;
+const GATEWAY = `import type { ActionHandler } from "skeleto";\n/**\n * Find a loan\n *\n * @Gateway\n */\nexport function implFindLoan(): FindLoan {\n  return async () => undefined;\n}\nexport type FindLoan = ActionHandler<string, undefined>;\n`;
 const KIND = `/** Kind */\nexport type Kind =\n  /** Short */\n  | "short"\n  /** Long */\n  | "long";\n`;
 
 /** A use case file with the given lines above it (types of the contract) and a Response of `response`. */
@@ -19,7 +19,7 @@ function contractErrors(response: string, extra = ""): string[] {
 test("each form that is not plain is an error naming the use case, the type, the field, the line and what it is", () => {
   const cases: [string, string, string][] = [
     ["an entity", "{ loan: Loan }", "Loan, an entity"],
-    ["a gateway", "{ loans: LoanGateway }", "LoanGateway, a gateway"],
+    ["a gateway", "{ loans: FindLoan }", "FindLoan, a gateway"],
     ["a Date", "{ dueAt: Date }", "Date, a built-in object"],
     ["a Map", "{ byId: Map<string, string> }", "Map, a built-in object"],
     ["a Set", "{ ids: Set<string> }", "Set, a built-in object"],

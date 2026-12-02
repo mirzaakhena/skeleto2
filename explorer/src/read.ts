@@ -148,9 +148,8 @@ function readUseCase(fn: FunctionDeclaration, path: string, useCase: MarkerReadi
     .getDescendantsOfKind(SyntaxKind.CallExpression)
     .flatMap((call) => {
       const target = call.getExpression();
-      return Node.isPropertyAccessExpression(target) && names.includes(target.getExpression().getText())
-        ? [{ start: call.getStart(), param: target.getExpression().getText(), method: target.getName(), line: call.getStartLineNumber() }]
-        : [];
+      // A gateway is a function the use case takes as a parameter and calls as `findLoan(ctx, id)`.
+      return Node.isIdentifier(target) && names.includes(target.getText()) ? [{ start: call.getStart(), param: target.getText(), method: target.getText(), line: call.getStartLineNumber() }] : [];
     })
     .sort((a, b) => a.start - b.start)
     .map(({ param, method, line }) => ({ param, method, line }));
@@ -188,26 +187,14 @@ function readGateway(fn: FunctionDeclaration, path: string, gateway: MarkerReadi
   return { name: fn.getName() ?? "", file: path, ...describe(fn.getJsDocs()), data: gateway.data, problems: gateway.problems, returns: fn.getReturnTypeNode()?.getText() ?? "?", mentions: [] };
 }
 
-/** The type names in the parameter and return types of the methods of a gateway contract (`findLoan(id: string): Promise<Loan | undefined>` gives `Promise`, `Loan`). Only the written names; what they stand for is not looked up. */
+/** The type names written in the type arguments of a gateway contract (`ActionHandler<string, Loan | undefined>` gives `string`, `Loan`, `undefined`). Only the written names; what they stand for is not looked up. */
 function contractMentions(alias: TypeAliasDeclaration): string[] {
-  const literal = alias.getTypeNode();
-  if (literal === undefined || !Node.isTypeLiteral(literal)) return [];
+  const reference = alias.getTypeNode();
+  if (reference === undefined || !Node.isTypeReference(reference) || reference.getTypeName().getText() !== "ActionHandler") return [];
   const names = new Set<string>();
-  const take = (node: TypeNode | undefined): void => {
-    if (node === undefined) return;
-    if (Node.isIdentifier(node)) names.add(node.getText());
-    for (const id of node.getDescendantsOfKind(SyntaxKind.Identifier)) names.add(id.getText());
-  };
-  const signature = (parameters: { getTypeNode(): TypeNode | undefined }[], returns: TypeNode | undefined): void => {
-    parameters.forEach((p) => take(p.getTypeNode()));
-    take(returns);
-  };
-  for (const member of literal.getMembers()) {
-    if (Node.isMethodSignature(member)) signature(member.getParameters(), member.getReturnTypeNode());
-    else if (Node.isPropertySignature(member)) {
-      const type = member.getTypeNode();
-      if (type !== undefined && Node.isFunctionTypeNode(type)) signature(type.getParameters(), type.getReturnTypeNode());
-    }
+  for (const argument of reference.getTypeArguments()) {
+    // type names only: the property names of an object type (`{ loanId: string }`) are not types
+    for (const reference of [argument, ...argument.getDescendantsOfKind(SyntaxKind.TypeReference)]) if (Node.isTypeReference(reference)) names.add(reference.getTypeName().getText());
   }
   return [...names];
 }

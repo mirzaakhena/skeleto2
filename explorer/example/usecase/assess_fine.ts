@@ -1,7 +1,7 @@
 import type { ActionHandler } from "skeleto";
 import { fineStatusOf, type FineStatus } from "../entity/fine.js";
-import type { FineGateway } from "../gateway/fine_gateway.js";
-import type { LoanGateway } from "../gateway/loan_gateway.js";
+import type { FindLoan } from "../gateway/loan.js";
+import type { SaveFine } from "../gateway/fine.js";
 
 export type AssessFineRequest = { readonly fineId: string; readonly loanId: string; readonly now: string };
 export type AssessFineResponse = { readonly fineId: string; readonly status: FineStatus; readonly amount: number };
@@ -14,10 +14,10 @@ export type AssessFine = ActionHandler<AssessFineRequest, AssessFineResponse>;
  *
  * @UseCase {"actor": "Sistem", "transitions": [{"state": "FineStatus", "from": null, "to": "Unpaid", "main": true}]}
  */
-export function implAssessFine(loans: LoanGateway, fines: FineGateway): AssessFine {
+export function implAssessFine(findLoan: FindLoan, saveFine: SaveFine): AssessFine {
   return async (ctx, { fineId, loanId, now: nowText }) => {
     const now = new Date(nowText);
-    const loan = await loans.findLoan(loanId);
+    const loan = await findLoan(ctx, loanId);
     // Step: Peminjaman harus sudah dikembalikan
     if (loan === undefined || loan.returnedAt === undefined || loan.dueAt === undefined) throw new Error(`loan ${loanId} was not returned`);
     // Step: Hitung hari keterlambatan
@@ -27,7 +27,7 @@ export function implAssessFine(loans: LoanGateway, fines: FineGateway): AssessFi
     // TechDebt Shortcut: tarif denda tetap Rp1.000 per hari untuk semua buku.
     const fine = { id: fineId, loanId, memberId: loan.memberId, amount: lateDays * 1000, issuedAt: now };
     // Step: Simpan denda
-    await fines.saveFine(fine);
+    await saveFine(ctx, fine);
     return { fineId, status: fineStatusOf(fine), amount: fine.amount };
   };
 }

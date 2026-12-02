@@ -1,6 +1,6 @@
 import type { ActionHandler } from "skeleto";
 import { loanStageOf } from "../entity/loan.js";
-import type { LoanGateway } from "../gateway/loan_gateway.js";
+import type { FindLoan } from "../gateway/loan.js";
 
 export type GetLoanAdviceRequest = { readonly loanId: string; readonly now: string };
 export type GetLoanAdviceResponse = { readonly loanId: string; readonly advice: string };
@@ -13,10 +13,10 @@ export type GetLoanAdvice = ActionHandler<GetLoanAdviceRequest, GetLoanAdviceRes
  *
  * @UseCase {"actor": "Pustakawan"}
  */
-export function implGetLoanAdvice(loans: LoanGateway): GetLoanAdvice {
+export function implGetLoanAdvice(findLoan: FindLoan): GetLoanAdvice {
   return async (ctx, { loanId, now: nowText }) => {
     const now = new Date(nowText);
-    const loan = await loans.findLoan(loanId);
+    const loan = await findLoan(ctx, loanId);
     // Step: Peminjaman harus ada
     if (loan === undefined) throw new Error(`loan ${loanId} does not exist`);
     let advice: string;

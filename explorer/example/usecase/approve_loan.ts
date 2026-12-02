@@ -1,7 +1,7 @@
 import type { ActionHandler } from "skeleto";
 import { approve, loanStageOf, type LoanStage } from "../entity/loan.js";
-import type { LoanGateway } from "../gateway/loan_gateway.js";
-import type { ReminderGateway } from "../gateway/reminder_gateway.js";
+import type { FindLoan, SaveLoan } from "../gateway/loan.js";
+import type { ScheduleReminder } from "../gateway/reminder.js";
 
 export type ApproveLoanRequest = { readonly loanId: string; readonly now: string };
 export type ApproveLoanResponse = { readonly loanId: string; readonly stage: LoanStage; readonly dueAt: string; readonly reminded: boolean };
@@ -14,21 +14,21 @@ export type ApproveLoan = ActionHandler<ApproveLoanRequest, ApproveLoanResponse>
  *
  * @UseCase {"actor": "Pustakawan", "transitions": [{"state": "LoanStage", "from": "Requested", "to": "Borrowed", "main": true}]}
  */
-export function implApproveLoan(loans: LoanGateway, reminders: ReminderGateway): ApproveLoan {
+export function implApproveLoan(findLoan: FindLoan, saveLoan: SaveLoan, scheduleReminder: ScheduleReminder): ApproveLoan {
   return async (ctx, { loanId, now: nowText }) => {
     const now = new Date(nowText);
-    const loan = await loans.findLoan(loanId);
+    const loan = await findLoan(ctx, loanId);
     // Step: Peminjaman harus ada
     if (loan === undefined) throw new Error(`loan ${loanId} does not exist`);
     // Recommendation 62R30M: Batasi 3 buku per anggota sekaligus, sama seperti perpustakaan umum lain. Menunggu keputusan pemilik atas (:MHE4PG).
     // TechDebt MHE4PG: Bolehkah satu anggota meminjam lebih dari 3 buku sekaligus? Belum diputuskan; sekarang tanpa batas.
     // Step: Mulai masa pinjam dan hitung jatuh tempo
     const approved = approve(loan, now);
-    await loans.saveLoan(approved);
+    await saveLoan(ctx, approved);
     let reminded = true;
     try {
       // Step: Jadwalkan pengingat jatuh tempo
-      await reminders.schedule(loanId, approved.dueAt as Date);
+      await scheduleReminder(ctx, { loanId, at: approved.dueAt as Date });
     } catch {
       // Step: Pengingat gagal, persetujuan tetap berlaku
       reminded = false;

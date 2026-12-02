@@ -31,7 +31,7 @@ export type FlowNode =
 
 export type UseCase = Located & {
   params: Param[];
-  /** Calls on the dependencies, in the order written (branches are not followed; see `flow` for that). */
+  /** Calls on the dependencies (`method` is the name of the function the use case takes), in the order written (branches are not followed; see `flow` for that). */
   calls: { param: string; method: string; line: number }[];
   flow: FlowNode[];
   /** True when the marker says `"risk": true`: the use case touches money, a balance, a payment or a cancellation, and needs a transition test (UC-19, UC-22). */
@@ -46,7 +46,7 @@ export type UseCase = Located & {
 
 export type Gateway = Located & {
   returns: string;
-  /** Type names written in the parameter and return types of the methods of the contract type `returns` names, when the application declares it. Names only; the bodies of the gateway are not read. */
+  /** Type names written in the type arguments of the `ActionHandler` contract type `returns` names, when the application declares it. Names only; the bodies of the gateway are not read. */
   mentions: string[];
 };
 

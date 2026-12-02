@@ -33,7 +33,7 @@ svg.pick .e{opacity:.1}svg.pick .e.mine{opacity:1}svg.pick .e.mine .wire{stroke-
 tr.faded{opacity:.35}
 `;
 
-/** Actors of every move of every state, in the order they first appear; Anyone and System are actors like the others. */
+/** Actors of every move of every state, in the order they first appear; Anyone and Time are actors like the others. */
 function actorsOf(app: App): string[] {
   return [...new Set(app.states.flatMap((s) => modelOf(app, s).transitions.map((t) => t.actor)))].sort();
 }
@@ -53,7 +53,7 @@ export const actorView: View = {
 <div class="scroll"><table><thead><tr><th>From</th><th>To</th><th>Actor</th><th>Use case or cause</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     }).join("");
     const picker = `<div class="picker" role="group" aria-label="Actor" hidden><button type="button" data-clear="1" aria-pressed="true">Everyone</button>${actors.map((a) => `<button type="button" data-actor="${esc(a)}" aria-pressed="false">${esc(a)}</button>`).join("")}</div>`;
-    const body = `<h1>Actors</h1><p class="sub">Pick an actor to light up the moves it can make and fade every other move and every state it cannot reach or leave. Read from the code; Anyone and System are actors like the rest. Drag to pan; +, - or pinch to zoom.</p>${actors.length === 0 ? `<p class="muted">No state with a move yet.</p>` : picker}${sections}`;
+    const body = `<h1>Actors</h1><p class="sub">Pick an actor to light up the moves it can make and fade every other move and every state it cannot reach or leave. Read from the code; Anyone is an actor like the rest, and Time stands for moves the clock makes. Drag to pan; +, - or pinch to zoom.</p>${actors.length === 0 ? `<p class="muted">No state with a move yet.</p>` : picker}${sections}`;
     return [{ key: "actors", file: "actors.html", label: "Actors", title: "Actors", body, css: `${panZoomCss}${wireCss}${actorCss}`, script: `${panZoomScript}${actorScript}` }];
   },
 };

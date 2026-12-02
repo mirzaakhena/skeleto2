@@ -28,6 +28,14 @@ function ends(value: unknown): (string | null)[] {
   return list.filter((v): v is string | null => typeof v === "string" || v === null || v === undefined).map((v) => v ?? null);
 }
 
+/** What the clock is called as an actor: "Time", or "Time (clock)" when the application itself has an actor named "Time", so the two never share a button. */
+export function timedActor(app: App): string {
+  const taken = new Set(app.useCases.map((u) => actorLabel(u.data.actor)));
+  let name = "Time";
+  while (taken.has(name)) name += " (clock)";
+  return name;
+}
+
 function written(app: App, state: State): Transition[] {
   const found: Transition[] = [];
   for (const useCase of app.useCases) {
@@ -43,7 +51,7 @@ function written(app: App, state: State): Transition[] {
   for (const t of Array.isArray(state.data.timed) ? state.data.timed : []) {
     if (!isObject(t)) continue;
     for (const from of ends(t.from)) {
-      for (const to of textsOf(t.to)) found.push({ from, to, label: typeof t.when === "string" ? t.when : "", actor: "System", kind: "timed", main: false, timed: true, planned: false });
+      for (const to of textsOf(t.to)) found.push({ from, to, label: typeof t.when === "string" ? t.when : "", actor: timedActor(app), kind: "timed", main: false, timed: true, planned: false });
     }
   }
   return found;
@@ -163,7 +171,7 @@ function pageOf(app: App, state: State, ids: ReadonlySet<string>): Page | undefi
   const entity = typeof state.data.entity === "string" ? state.data.entity : "?";
   const body = `<h1>${esc(state.title || state.name)}</h1><p class="sub">${linkify(state.description, ids)}${state.description === "" ? "" : " · "}of <b>${esc(entity)}</b> · read from <code>${esc(state.file)}</code></p>
 <div class="canvas"><div class="stage">${drawing.svg}</div></div>
-<div class="legend"><span><i class="k-main"></i>main path</span><span><i class="k-use"></i>other transition</span><span><i class="k-timed"></i>timed (System)</span><span><i class="k-planned"></i>not built yet</span>
+<div class="legend"><span><i class="k-main"></i>main path</span><span><i class="k-use"></i>other transition</span><span><i class="k-timed"></i>timed (clock)</span><span><i class="k-planned"></i>not built yet</span>
 <span>A number on a wire is its row in the table (0 is a birth, ↺ stays in the same state). Point at a state to light up its wires. Drag to pan; +, - or pinch to zoom.</span></div>
 <h2>Transitions</h2><div class="scroll"><table><thead><tr><th>#</th><th>From</th><th>To</th><th>Actor</th><th>Use case or cause</th></tr></thead><tbody>${rows}</tbody></table></div>
 ${notes === "" ? "" : `<h2>The states</h2><dl>${notes}</dl>`}`;

@@ -1,3 +1,2 @@
 goal: Extra viewer pages and transition/combination tests: risky-use-case test helper first, with complexity, impact, per-actor state map, refusal catalogue and component map beside it; combination tests after the helper
 order:
-  - 261201203302   # Tes kombinasi menggantikan dokumen kombinasi

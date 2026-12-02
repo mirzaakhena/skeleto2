@@ -33,7 +33,7 @@ function buildTo(dir: string): { out: string; files: Record<string, string>; cle
 
 /** What every page must satisfy, whatever the application: both colour schemes, nothing from outside, nothing of fixed width, a bar that marks the open page. */
 function assertFrame(files: Record<string, string>, pages: string[] = []): void {
-  assert.deepEqual(Object.keys(files).sort(), ["complexity.html", "impact.html", "index.html", "queue.html", "sequence.html", ...pages].sort());
+  assert.deepEqual(Object.keys(files).sort(), ["combinations.html", "complexity.html", "impact.html", "index.html", "queue.html", "sequence.html", ...pages].sort());
   for (const [name, whole] of Object.entries(files)) {
     // the geometry inside a diagram (`<svg>`) is its own drawing, scaled by the frame around it; only the page around it must not have a fixed width.
     // A script may hold the code that draws it again, whose template writes `width="${...}"` on svg parts; only those are set aside, so the rest of a script is still checked.
@@ -53,7 +53,7 @@ function assertFrame(files: Record<string, string>, pages: string[] = []): void 
     assert.doesNotMatch(html, /(?:^|[^-\w])(?:min-|max-)?width:\s*\d+(?:px)?\s*[;}]/, `${name} has a fixed width`);
     assert.doesNotMatch(html, /\swidth="/, name);
     assert.match(html, /<nav class="top">/, name);
-    for (const target of ["index.html", "queue.html", "sequence.html", "impact.html"]) assert.match(html, new RegExp(`<a href="${target}"`), `${name} links to ${target}`);
+    for (const target of ["index.html", "queue.html", "sequence.html", "impact.html", "combinations.html"]) assert.match(html, new RegExp(`<a href="${target}"`), `${name} links to ${target}`);
     const marked = [...html.matchAll(/<a href="([^"]+)" class="on" aria-current="page"/g)].map((m) => m[1]);
     assert.deepEqual(marked, [name], `${name} marks itself`);
   }
@@ -94,7 +94,7 @@ test("the top bar has one State menu and one button per menu, and no number with
       assert.equal((state.match(/href="state-\w+\.html"/g) ?? []).length, 4, name);
       assert.doesNotMatch(nav.replace(/<details[\s\S]*?<\/details>/g, ""), /state-\w+\.html/, name);
       // the top level of the bar is the three links, the three menus and the theme button
-      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Viewer", "Queue", "Impact", "Complexity"], name);
+      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Viewer", "Queue", "Impact", "Complexity", "Combinations"], name);
       assert.doesNotMatch(nav, /class="pill"|<span/, `${name} shows a number without a label`);
       // a menu opens under its own button, and opening one closes the others, a click outside or Escape too
       assert.match(whole, /nav\.top details\.menu\{position:relative\}/, name);

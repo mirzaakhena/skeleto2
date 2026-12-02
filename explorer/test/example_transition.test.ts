@@ -1,7 +1,7 @@
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { assertTransition } from "skeleto-explorer/transition";
+import { assertCombination, assertTransition } from "skeleto-explorer/transition";
 import { bookAvailabilityOf } from "../example/entity/book.js";
 import { fineStatusOf, type Fine } from "../example/entity/fine.js";
 import { loanStageOf, type Loan } from "../example/entity/loan.js";
@@ -71,3 +71,53 @@ for (const [name, extra] of [["a waiting reservation", {}], ["a reservation that
     });
   });
 }
+
+// Combination tests: one state before, one event, what the use case allows or refuses and what follows. Same helper module, same result file as the transition tests above,
+// so the tests of one use case stay in this one file. What the screen shows for a combination belongs to the frontend and is not tested here.
+test("PayFine allows paying an unpaid fine: the fine becomes paid", async () => {
+  const fines = implFineGateway();
+  await fines.saveFine(fine("F1"));
+  const payFine = implPayFine(fines);
+  await assertCombination({
+    root, useCase: "implPayFine", name: "an unpaid fine is paid", state: "FineStatus", before: "Unpaid", event: "the member pays the fine",
+    outcome: "allowed", after: "Paid", effect: "the amount is settled once",
+    observe: async () => fineStatusOf((await fines.findFine("F1")) as Fine),
+    act: () => payFine({ fineId: "F1", now: now.toISOString() }),
+  });
+});
+
+test("PayFine refuses paying a fine that is already paid: nothing changes", async () => {
+  const fines = implFineGateway();
+  await fines.saveFine(fine("F1", { paidAt: now }));
+  const payFine = implPayFine(fines);
+  await assertCombination({
+    root, useCase: "implPayFine", name: "a paid fine is paid again", state: "FineStatus", before: "Paid", event: "the member pays the fine again",
+    outcome: "refused", after: "Paid", effect: "no second payment is taken",
+    observe: async () => fineStatusOf((await fines.findFine("F1")) as Fine),
+    act: () => payFine({ fineId: "F1", now: now.toISOString() }),
+  });
+});
+
+test("PayFine refuses paying a fine that was waived: it stays waived", async () => {
+  const fines = implFineGateway();
+  await fines.saveFine(fine("F1", { waivedAt: now }));
+  const payFine = implPayFine(fines);
+  await assertCombination({
+    root, useCase: "implPayFine", name: "a waived fine is paid", state: "FineStatus", before: "Waived", event: "the member pays the fine",
+    outcome: "refused", after: "Waived", effect: "nothing is owed, so nothing is taken",
+    observe: async () => fineStatusOf((await fines.findFine("F1")) as Fine),
+    act: () => payFine({ fineId: "F1", now: now.toISOString() }),
+  });
+});
+
+test("CancelReservation refuses cancelling a reservation that is already cancelled", async () => {
+  const reservations = implReservationGateway();
+  await reservations.saveReservation(reservation("R1", { closedAt: now, closedAs: "Cancelled" }));
+  const cancel = implCancelReservation(reservations);
+  await assertCombination({
+    root, useCase: "implCancelReservation", name: "a cancelled reservation is cancelled again", state: "ReservationStage", before: "Cancelled", event: "the member cancels it again",
+    outcome: "refused", after: "Cancelled",
+    observe: async () => reservationStageOf((await reservations.findReservation("R1")) as Reservation, now),
+    act: () => cancel({ reservationId: "R1", now: now.toISOString() }),
+  });
+});

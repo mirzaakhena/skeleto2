@@ -150,6 +150,6 @@ test("a union of string literals is a value type unless it is a state", () => {
 });
 
 test("only the reader modules import ts-morph", () => {
-  const importing = readdirSync(join(here, "..", "src")).filter((name) => /from "ts-morph"/.test(readFileSync(join(here, "..", "src", name), "utf8")));
+  const importing = readdirSync(join(here, "..", "src"), { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".ts") && /from "ts-morph"/.test(readFileSync(join(here, "..", "src", name), "utf8")));
   assert.deepEqual(importing.sort(), ["flow.ts", "read.ts"]);
 });

@@ -33,4 +33,5 @@ Riwayat perubahan (git) atau metrik kode di luar alur use case.
 <!-- k2:record — written by k2 only; do not edit by hand -->
 
 ## Questions
-- Q1 [blocking] The complexity score needs a formula before work starts. Recommended: plain sum, weight 1 each, of branches, loops, gateway calls, domain calls, throws, open Assumption and TechDebt; default threshold 15. Confirm or give weights.
+- Q1 [answered] The complexity score needs a formula before work starts. Recommended: plain sum, weight 1 each, of branches, loops, gateway calls, domain calls, throws, open Assumption and TechDebt; default threshold 15. Confirm or give weights.
+  → Agreed (owner, 2026-12-02): the complexity score is a plain sum, weight 1 each, of branches (if, switch), loops, gateway calls, domain calls, throws, open Assumption and TechDebt; default threshold 15 marks a use case complex. Start simple; weights can change later in one place. (owner, 2026-12-02)

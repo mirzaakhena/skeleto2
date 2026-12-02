@@ -33,4 +33,5 @@ Membaca hubungan dari isi fungsi gateway (membaca atau menulis menurut nama meto
 <!-- k2:record — written by k2 only; do not edit by hand -->
 
 ## Questions
-- Q1 [blocking] 'Only reads through a gateway': no marker says which entity a gateway serves, and the ticket forbids guessing. Options: (a) from entity type names in the gateway's parameter and return types; (b) drop that relation. Recommended: (a), it is read, not guessed.
+- Q1 [answered] 'Only reads through a gateway': no marker says which entity a gateway serves, and the ticket forbids guessing. Options: (a) from entity type names in the gateway's parameter and return types; (b) drop that relation. Recommended: (a), it is read, not guessed.
+  → Option (a) (owner, 2026-12-02): the relation 'only reads through a gateway' is read from the entity type names in the gateway's parameter and return types (read, not guessed). (owner, 2026-12-02)

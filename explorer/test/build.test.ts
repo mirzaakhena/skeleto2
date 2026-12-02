@@ -54,6 +54,8 @@ test("build on the example writes the index and the queue, framed alike", () => 
     assertFrame(files, STATE_PAGES);
     const index = files["index.html"] ?? "";
     assert.match(index, /<a class="card hot" href="queue.html">/);
+    assert.match(index, /<a class="card hot" href="queue.html"><b>Queue<\/b><span>\d+ open items? waits? for the owner's answer \(gaps, assumptions and recommendations\)\. Open the queue to answer\.<\/span>/);
+    assert.doesNotMatch(index, /planned ·|decisions<\/span>| · \d+ planned/);
     assert.match(index, /Use cases by actor/);
     assert.match(index, /<h3>Pustakawan <span/);
     assert.match(index, /<h3>Anggota <span class="muted">9</);
@@ -118,6 +120,7 @@ test("a small application is framed alike; an unknown reference is not a link an
       assert.doesNotMatch(queue, /<a href="queue.html#CCCCCC"/);
       assert.doesNotMatch(queue, /class="summary"|class="chip/);
       assert.match(queue, /<h1>Queue<\/h1>/);
+      assert.match(files["index.html"] ?? "", /<b>Queue<\/b><span>\d+ open items? waits? for the owner's answer/);
       assert.match(queue, /nothing waits on them/);
       for (const [name, page] of Object.entries(files)) if (name.endsWith(".html")) assert.doesNotMatch(page, /\(:[A-Z0-9]{6}\)/, name);
       assert.match(queue, /Is it &lt;fast&gt; enough/);

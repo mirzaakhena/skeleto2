@@ -34,9 +34,9 @@ export function waitingCount(app: App): number {
 export const queueView: View = {
   key: "queue",
   cards: (app) => {
-    const count = (kind: string): number => app.markers.filter((m) => m.kind === kind).length;
     const waiting = waitingCount(app);
-    return [{ href: "queue.html", label: "Queue", summary: `${waiting} waiting for the owner · ${count("Planned")} planned · ${count("Decision")} decisions`, hot: waiting > 0, badge: waiting }];
+    const summary = waiting === 0 ? "Nothing waits for the owner's answer." : `${waiting} open ${waiting === 1 ? "item waits" : "items wait"} for the owner's answer (gaps, assumptions and recommendations). Open the queue to answer.`;
+    return [{ href: "queue.html", label: "Queue", summary, hot: waiting > 0, badge: waiting }];
   },
   pages: (app) => {
     const ids = new Set(app.markers.flatMap((m) => (m.id === undefined ? [] : [m.id])));

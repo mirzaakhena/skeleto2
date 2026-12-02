@@ -25,8 +25,8 @@ test("read --json prints the same data as JSON", () => {
   assert.equal(app.states.length, 4);
 });
 
-test("check, build and id are recognised but not available yet; anything else is a usage error", () => {
-  for (const command of ["check", "build", "id"]) {
+test("check and build are recognised but not available yet; anything else is a usage error", () => {
+  for (const command of ["check", "build"]) {
     const outcome = run([command, example]);
     assert.equal(outcome.code, 1);
     assert.match(outcome.err, new RegExp(`${command}: not available yet`));

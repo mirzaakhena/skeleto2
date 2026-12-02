@@ -8,7 +8,7 @@ const KIND = `/** Kind */\nexport type Kind =\n  /** Short */\n  | "short"\n  /*
 
 /** A use case file with the given lines above it (types of the contract) and a Response of `response`. */
 function usecase(response: string, extra = ""): Record<string, string> {
-  const text = `${extra}export type DoItRequest = { readonly id: string };\nexport type DoItResponse = ${response};\n\n/**\n * Do it\n *\n * @UseCase {"actor": "Ann"}\n */\nexport function implDoIt(): () => void {\n  return () => {};\n}\n`;
+  const text = `${extra}export type DoItRequest = { readonly id: string };\nexport type DoItResponse = ${response};\nexport type DoIt = ActionHandler<DoItRequest, DoItResponse>;\n\n/**\n * Do it\n *\n * @UseCase {"actor": "Ann"}\n */\nexport function implDoIt(): DoIt {\n  return () => {};\n}\n`;
   return { "usecase/do_it.ts": text, "entity/loan.ts": ENTITY, "gateway/loan.ts": GATEWAY, "entity/kind.ts": KIND, "entity/thing.ts": `export class Thing {}\n` };
 }
 
@@ -67,8 +67,31 @@ test("the plain forms pass: text, number, boolean, lists, nested objects, option
   for (const response of plain) assert.deepEqual(contractErrors(response, extra), [], response);
 });
 
-test("a type that is not a use case contract is not judged, and a use case without contract types is fine", () => {
-  const files = usecase("{ ok: boolean }");
-  files["usecase/do_it.ts"] = (files["usecase/do_it.ts"] ?? "").replace("export type DoItRequest", "export type Helper = { at: Date };\nexport type Unrelated");
+test("a type no use case takes as its Request or Response is not judged, and a use case with inline arguments is fine", () => {
+  const files = usecase("{ ok: boolean }", "export type Helper = { at: Date };\n");
   assert.deepEqual(messages(checkFiles(files), "error").filter((message) => message.includes("UC-21")), []);
+  files["usecase/do_it.ts"] = (files["usecase/do_it.ts"] ?? "").replace("ActionHandler<DoItRequest, DoItResponse>", "ActionHandler<{ id: string }, boolean>");
+  assert.deepEqual(messages(checkFiles(files), "error"), []);
+});
+
+/** A use case whose Request and Response have free names, with no `<UseCase>Request` or `<UseCase>Response` anywhere. */
+function freeNames(input: string, output: string): Record<string, string> {
+  const text = `export type FooInput = ${input};\nexport type FooOutput = ${output};\nexport type Foo = ActionHandler<FooInput, FooOutput>;\n\n/**\n * Foo it\n *\n * @UseCase {"actor": "Ann"}\n */\nexport function implFoo(): Foo {\n  return () => {};\n}\n`;
+  return { "usecase/foo.ts": text, "entity/loan.ts": ENTITY };
+}
+
+test("the Request and the Response are the two arguments of the ActionHandler, whatever they are named", () => {
+  const errors = messages(checkFiles(freeNames("{ at: Date }", "{ loan: Loan }")), "error").filter((message) => message.includes("UC-21"));
+  assert.equal(errors.length, 2, errors.join("\n"));
+  assert.ok(errors.some((message) => message.startsWith("implFoo: FooInput.at (line 1) holds Date")), errors.join("\n"));
+  assert.ok(errors.some((message) => message.startsWith("implFoo: FooOutput.loan (line 2) holds Loan, an entity")), errors.join("\n"));
+  assert.deepEqual(messages(checkFiles(freeNames("{ id: string }", "{ ok: boolean }")), "error"), []);
+});
+
+test("an argument that is not a name is judged too, under the alias and its role", () => {
+  const files = freeNames("string", "string");
+  files["usecase/foo.ts"] = (files["usecase/foo.ts"] ?? "").replace("ActionHandler<FooInput, FooOutput>", "ActionHandler<{ at: Date }, Map<string, string>>");
+  const errors = messages(checkFiles(files), "error").filter((message) => message.includes("UC-21"));
+  assert.ok(errors.some((message) => message.startsWith("implFoo: Foo Request.at") && message.includes("Date")), errors.join("\n"));
+  assert.ok(errors.some((message) => message.startsWith("implFoo: Foo Response") && message.includes("Map")), errors.join("\n"));
 });

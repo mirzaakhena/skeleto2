@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkFiles, messages } from "./check_fixture.js";
+import { actionAlias, checkFiles, messages } from "./check_fixture.js";
 
 function withBody(lines: string[], name = "implGo"): string {
-  return `/**\n * Go on\n *\n * @UseCase {\"actor\": \"Ann\"}\n */\nexport function ${name}(): () => void {\n  return () => {\n${lines.map((line) => `    ${line}`).join("\n")}\n  };\n}\n`;
+  return `/**\n * Go on\n *\n * @UseCase {\"actor\": \"Ann\"}\n */\nexport function ${name}(): ${name}Action {\n  return () => {\n${lines.map((line) => `    ${line}`).join("\n")}\n  };\n}\n${actionAlias(name)}`;
 }
 const errorsOf = (...lines: string[]): string[] => messages(checkFiles({ "a.ts": withBody(lines) }), "error");
 

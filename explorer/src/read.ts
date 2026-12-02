@@ -85,18 +85,18 @@ export function readApp(directory: string): App {
   const domainNames = domainFunctions.map((fn) => fn.name);
 
   const app: App = { useCases: [], gateways: [], entities: [], states: [], valueTypes: [], domainFunctions, markers: [], references: [], contracts: [] };
+  const aliases = new Map(files.flatMap(({ file }) => file.getTypeAliases().map((alias) => [alias.getName(), alias] as const)));
   for (const { path, file } of files) {
     for (const alias of file.getTypeAliases()) readAlias(alias, path, app);
     for (const fn of file.getFunctions()) {
       const useCase = marker(fn.getJsDocs(), "UseCase");
-      if (useCase.present) app.useCases.push(readUseCase(fn, path, useCase, domainNames));
+      if (useCase.present) app.useCases.push(readUseCase(fn, path, useCase, domainNames, aliases));
       const gateway = marker(fn.getJsDocs(), "Gateway");
-      if (gateway.present) app.gateways.push(readGateway(fn, path, gateway));
+      if (gateway.present) app.gateways.push(readGateway(fn, path, gateway, aliases));
     }
     app.markers.push(...readMarkers(file, path));
     app.references.push(...readReferences(file, path));
   }
-  const aliases = new Map(files.flatMap(({ file }) => file.getTypeAliases().map((alias) => [alias.getName(), alias] as const)));
   for (const gateway of app.gateways) {
     const alias = aliases.get(gateway.returns);
     if (alias !== undefined) gateway.mentions = contractMentions(alias);
@@ -141,7 +141,7 @@ function readFields(alias: TypeAliasDeclaration): Field[] {
   return fields;
 }
 
-function readUseCase(fn: FunctionDeclaration, path: string, useCase: MarkerReading, domainNames: string[]): UseCase {
+function readUseCase(fn: FunctionDeclaration, path: string, useCase: MarkerReading, domainNames: string[], aliases: Map<string, TypeAliasDeclaration>): UseCase {
   const params = fn.getParameters().map((p) => ({ name: p.getName(), type: p.getTypeNode()?.getText() ?? "?" }));
   const names = params.map((p) => p.name);
   const calls = fn
@@ -167,7 +167,24 @@ function readUseCase(fn: FunctionDeclaration, path: string, useCase: MarkerReadi
     planned: /TechDebt Planned/.test(fn.getText()),
     skeleton: isSkeleton(fn),
     unusedSteps,
+    ...returnProblem(fn, aliases),
   };
+}
+
+/** Why the return type of an action is not a type alias of `ActionHandler<Request, Response>` (ACT-4), with the line it is written on; nothing when it is one. Only the written form is read. */
+function returnProblem(fn: FunctionDeclaration, aliases: Map<string, TypeAliasDeclaration>): { returnProblem?: { line: number; problem: string } } {
+  const node = fn.getReturnTypeNode();
+  const bad = (problem: string) => ({ returnProblem: { line: (node ?? fn).getStartLineNumber(), problem } });
+  if (node === undefined) return bad("no return type is written");
+  if (!Node.isTypeReference(node)) return bad(`${Node.isFunctionTypeNode(node) ? "a function type" : Node.isTypeLiteral(node) ? "an object type" : "a type"} written inline, not a named alias`);
+  const name = node.getTypeName().getText();
+  if (name === "ActionHandler") return bad("ActionHandler written inline, not as a named alias of it");
+  const alias = node.getTypeArguments().length === 0 ? aliases.get(name) : undefined;
+  if (alias === undefined) return bad(`a type that is not a type alias of ActionHandler declared in this application`);
+  const target = alias.getTypeNode();
+  if (target === undefined || !Node.isTypeReference(target) || target.getTypeName().getText() !== "ActionHandler") return bad(`an alias of ${target?.getText() ?? "nothing"}, not of ActionHandler`);
+  const count = target.getTypeArguments().length;
+  return count === 2 ? {} : bad(`an alias of ActionHandler with ${count} type argument(s), which must be the Request and the Response`);
 }
 
 /** The function a use case returns has exactly one statement, `throw new BusinessError("tech_debt", ...)` with no third argument (`gap`). Found by class name and kind, not by the message. */
@@ -183,8 +200,8 @@ function isSkeleton(fn: FunctionDeclaration): boolean {
   return gap === undefined && kind !== undefined && Node.isStringLiteral(kind) && kind.getLiteralValue() === "tech_debt";
 }
 
-function readGateway(fn: FunctionDeclaration, path: string, gateway: MarkerReading): Gateway {
-  return { name: fn.getName() ?? "", file: path, ...describe(fn.getJsDocs()), data: gateway.data, problems: gateway.problems, returns: fn.getReturnTypeNode()?.getText() ?? "?", mentions: [] };
+function readGateway(fn: FunctionDeclaration, path: string, gateway: MarkerReading, aliases: Map<string, TypeAliasDeclaration>): Gateway {
+  return { name: fn.getName() ?? "", file: path, ...describe(fn.getJsDocs()), data: gateway.data, problems: gateway.problems, returns: fn.getReturnTypeNode()?.getText() ?? "?", mentions: [], ...returnProblem(fn, aliases) };
 }
 
 /** The type names written in the type arguments of a gateway contract (`ActionHandler<string, Loan | undefined>` gives `string`, `Loan`, `undefined`). Only the written names; what they stand for is not looked up. */

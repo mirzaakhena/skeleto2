@@ -19,8 +19,13 @@ export function checkFiles(files: Record<string, string>): Finding[] {
   }
 }
 
+/** The alias of ActionHandler a use case or gateway of a fixture returns (ACT-4); the Request and the Response are not what the fixture is about. */
+export function actionAlias(name: string): string {
+  return `export type ${name}Action = ActionHandler<void, void>;\n`;
+}
+
 export function useCase(name: string, data: string): string {
-  return `/**\n * Title of ${name}\n *\n * @UseCase ${data}\n */\nexport function ${name}(): () => void {\n  return () => {};\n}\n`;
+  return `/**\n * Title of ${name}\n *\n * @UseCase ${data}\n */\nexport function ${name}(): ${name}Action {\n  return () => {};\n}\n${actionAlias(name)}`;
 }
 
 export function messages(findings: Finding[], severity: Finding["severity"]): string[] {

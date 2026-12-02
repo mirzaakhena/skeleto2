@@ -641,7 +641,7 @@ test("REVIEW_CHECKLIST.md lists every rule of docs/ exactly once, with its headi
   // A machine checks what Skeleto at startup checks and what the explorer `check` reports (markers, states, titles, values, ids, steps); everything else is left to the reviewer, or, for the process, to the owner.
   assert.deepEqual(
     rows.filter(({ checker }) => checker === "Mesin").map(({ number }) => number),
-    ["ENT-11", "ENT-12", "ENT-13", "ENT-15", "UC-1", "UC-4", "UC-17", "UC-18", "UC-20", "UC-21", "UC-22", "GW-1", "GW-12", "KOM-13", "KOM-14", "WRP-5", "UTG-3", "UTG-5", "UTG-8", "UTG-9"],
+    ["ENT-11", "ENT-12", "ENT-13", "ENT-15", "UC-1", "UC-4", "UC-17", "UC-18", "UC-20", "UC-21", "UC-22", "GW-1", "GW-12", "KOM-13", "KOM-14", "ACT-4", "WRP-5", "UTG-3", "UTG-5", "UTG-8", "UTG-9"],
   );
   // A Mesin row that the explorer guards says which check does it; a row of Skeleto itself says so.
   for (const { number } of rows.filter(({ checker }) => checker === "Mesin")) {
@@ -684,7 +684,7 @@ async function gapTestOn(source: string): Promise<Run> {
   return result ?? assert.fail("the gap test did not run");
 }
 
-const goUseCase = (body: string): string => `/**\n * Go on\n *\n * @UseCase {"actor": "Ann"}\n */\nexport function implGo(): () => void {\n${body}\n}\n`;
+const goUseCase = (body: string): string => `/**\n * Go on\n *\n * @UseCase {"actor": "Ann"}\n */\nexport function implGo(): Go {\n${body}\n}\nexport type Go = ActionHandler<void, void>;\n`;
 const skeleton = (gap: string): string => `  return () => {\n    throw new BusinessError("tech_debt", "later"${gap});\n  };`;
 
 test("the copied gap test passes on code without errors, counts nothing itself, and fails when check reports an error", async () => {

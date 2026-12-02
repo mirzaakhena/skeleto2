@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkFiles, messages } from "./check_fixture.js";
+import { actionAlias, checkFiles, messages } from "./check_fixture.js";
 
 function entity(name: string, doc: string): string {
   return `/**\n${doc}\n *\n * @Entity\n */\nexport type ${name} = {\n  /** Id */\n  id: string;\n};\n`;
 }
 function useCase(name: string, doc: string): string {
-  return `/**\n${doc}\n *\n * @UseCase {\"actor\": \"Ann\"}\n */\nexport function ${name}(): () => void {\n  return () => {};\n}\n`;
+  return `/**\n${doc}\n *\n * @UseCase {\"actor\": \"Ann\"}\n */\nexport function ${name}(): ${name}Action {\n  return () => {};\n}\n${actionAlias(name)}`;
 }
 function gateway(name: string, doc: string): string {
-  return `/**\n${doc}\n *\n * @Gateway\n */\nexport function ${name}(): () => void {\n  return () => {};\n}\n`;
+  return `/**\n${doc}\n *\n * @Gateway\n */\nexport function ${name}(): ${name}Action {\n  return () => {};\n}\n${actionAlias(name)}`;
 }
 function state(members: [string, string][]): string {
   return `/**\n * Stage\n *\n * @State {"entity": "Loan"}\n */\nexport type Stage =\n${members.map(([name, doc]) => `  ${doc === "" ? "" : `/** ${doc} */\n  `}| "${name}"`).join("\n")};\n`;

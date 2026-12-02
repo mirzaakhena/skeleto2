@@ -28,7 +28,7 @@ function violations(shape: Shape, path: string, file: string): { path: string; l
   }
 }
 
-/** UC-21: the Request and the Response of a use case are plain data: text, number, boolean, lists, nested plain objects, and named values. */
+/** UC-21: the Request and the Response of a use case (the two arguments of its `ActionHandler`, whatever they are named) are plain data: text, number, boolean, lists, nested plain objects, and named values. */
 export const checkContracts: Check = (app) => {
   const findings: Finding[] = [];
   for (const contract of app.contracts) {

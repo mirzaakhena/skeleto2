@@ -37,7 +37,7 @@ test("check on the example finds no error, exits 0 and ends with the queue", () 
 test("check exits 1 on an error and 0 on a warning only", () => {
   const root = mkdtempSync(join(tmpdir(), "explorer-command-"));
   try {
-    const usecase = (name: string, actor: string): string => `/**\n * T\n *\n * @UseCase {"actor": "${actor}"}\n */\nexport function ${name}(): () => void {\n  return () => {};\n}\n`;
+    const usecase = (name: string, actor: string): string => `/**\n * T\n *\n * @UseCase {"actor": "${actor}"}\n */\nexport function ${name}(): ${name}Action {\n  return () => {};\n}\nexport type ${name}Action = ActionHandler<void, void>;\n`;
     writeFileSync(join(root, "a.ts"), usecase("implA", "Ann") + usecase("implB", "Ann") + usecase("implC", "Bob"));
     const warned = run(["check", root]);
     assert.equal(warned.code, 0);

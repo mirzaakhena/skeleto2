@@ -5,7 +5,7 @@ import type { App, Contract, Shape } from "./type.js";
 /** What the reader needs to know to say what a type name stands for; the judging is `check/contract.ts`. */
 type Index = { aliases: Map<string, { file: string; source: SourceFile; node: TypeNode }>; classes: Set<string>; kinds: Map<string, "entity" | "gateway" | "value"> };
 
-/** The `<UseCase>Request` and `<UseCase>Response` type aliases of each use case, found next to it in its file (the naming of docs/teknis/komponen.md), as the shape they are written in. */
+/** The Request and the Response of each use case, the two type arguments of the `ActionHandler` alias it returns (ACT-4), as the shape they are written in. Their names are free. */
 export function readContracts(files: { path: string; file: SourceFile }[], app: App): Contract[] {
   const index: Index = { aliases: new Map(), classes: new Set(), kinds: new Map() };
   for (const { path, file } of files) {
@@ -20,13 +20,23 @@ export function readContracts(files: { path: string; file: SourceFile }[], app: 
   for (const named of [...app.states, ...app.valueTypes]) index.kinds.set(named.name, "value");
   const contracts: Contract[] = [];
   for (const useCase of app.useCases) {
-    const file = files.find((candidate) => candidate.path === useCase.file)?.file;
-    const base = useCase.name.replace(/^impl/, "");
-    for (const role of ["Request", "Response"] as const) {
-      const alias = file?.getTypeAlias(`${base}${role}`);
-      const node = alias?.getTypeNode();
-      if (alias === undefined || node === undefined) continue;
-      contracts.push({ useCase: useCase.name, name: alias.getName(), role, file: useCase.file, line: alias.getStartLineNumber(), shape: shapeOf(node, index, new Set([alias.getName()])) });
+    if (useCase.returnProblem !== undefined) continue;
+    const returned = files.find((candidate) => candidate.path === useCase.file)?.file.getFunction(useCase.name)?.getReturnTypeNode();
+    const alias = returned !== undefined && Node.isTypeReference(returned) ? index.aliases.get(returned.getTypeName().getText()) : undefined;
+    const handler = alias?.node;
+    if (alias === undefined || returned === undefined || handler === undefined || !Node.isTypeReference(handler)) continue;
+    const arguments_ = handler.getTypeArguments();
+    for (const [at, role] of (["Request", "Response"] as const).entries()) {
+      const node = arguments_[at];
+      if (node === undefined) continue;
+      // A name the application declares is read through its declaration, so the finding points at where the Request or the Response is written.
+      const name = Node.isTypeReference(node) && node.getTypeArguments().length === 0 ? node.getText() : undefined;
+      const declared = name === undefined || index.kinds.has(name) || index.classes.has(name) ? undefined : index.aliases.get(name);
+      if (name !== undefined && declared !== undefined) {
+        contracts.push({ useCase: useCase.name, name, role, file: declared.file, line: declared.node.getParentOrThrow().getStartLineNumber(), shape: shapeOf(declared.node, index, new Set([name])) });
+      } else {
+        contracts.push({ useCase: useCase.name, name: name ?? `${returned.getText()} ${role}`, role, file: alias.file, line: node.getStartLineNumber(), shape: shapeOf(node, index, new Set()) });
+      }
     }
   }
   return contracts;

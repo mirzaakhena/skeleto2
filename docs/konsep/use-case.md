@@ -243,7 +243,7 @@ Request dan Response adalah kontrak antara use case dan semua yang memanggilnya,
 
 Tanggal dan waktu ditulis sebagai teks berformat ISO 8601, misalnya `2026-12-02T09:30:00Z`. Use case yang butuh tanggal sungguhan mengubah teks itu di dalamnya sebelum memberikannya ke fungsi entity, dan mengubah tanggal hasilnya kembali menjadi teks sebelum menjawab. Perubahan itu ada di satu tempat, use case, bukan di setiap pemanggil.
 
-Mesin memeriksanya: `check` di explorer melaporkan setiap Request atau Response (`<UseCase>Request`, `<UseCase>Response`, di berkas use case-nya) yang memuat bentuk tidak sah, dengan menyebut use case, tipe dan jalur field-nya, berkas, dan barisnya. Tipe biasa buatan aplikasi yang dipakai di dalamnya ikut diperiksa isinya.
+Mesin memeriksanya: `check` di explorer melaporkan setiap Request atau Response, yaitu dua argumen `ActionHandler` yang dikembalikan use case (ACT-4, apa pun namanya), yang memuat bentuk tidak sah, dengan menyebut use case, tipe dan jalur field-nya, berkas, dan barisnya. Tipe biasa buatan aplikasi yang dipakai di dalamnya ikut diperiksa isinya.
 
 Kontrak yang membawa entity atau `Date` hanya bisa dipakai pemanggil yang memakai bahasa dan model data yang sama, dan setiap perubahan internal merambat ke pemanggil.
 

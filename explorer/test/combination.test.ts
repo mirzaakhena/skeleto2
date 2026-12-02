@@ -12,7 +12,7 @@ import { memoryLibrary } from "./memory_library.js";
 import { implPayFine } from "../example/usecase/pay_fine.js";
 
 const ENTITY = `/**\n * Order\n *\n * @Entity {"invariants": []}\n */\nexport type Order = { readonly id: string };\n\n/**\n * Order stage\n *\n * @State {"entity": "Order"}\n */\nexport type OrderStage =\n  /** Open */\n  | "Open"\n\n  /** Paid */\n  | "Paid";\n`;
-const PAY = `/**\n * Pay the order\n *\n * @UseCase {"actor": "Customer", "risk": true, "transitions": [{"state": "OrderStage", "from": "Open", "to": "Paid", "main": true}]}\n */\nexport function implPay(): () => void {\n  return () => {};\n}\n`;
+const PAY = `/**\n * Pay the order\n *\n * @UseCase {"actor": "Customer", "risk": true, "transitions": [{"state": "OrderStage", "from": "Open", "to": "Paid", "main": true}]}\n */\nexport function implPay(): implPayAction {\n  return () => {};\n}\nexport type implPayAction = ActionHandler<void, void>;\n`;
 const example = join(dirname(fileURLToPath(import.meta.url)), "..", "example");
 const ctx: Context = { data: {}, traceId: "", date: new Date("2026-12-10T09:00:00Z") };
 

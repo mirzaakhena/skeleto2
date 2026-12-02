@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const ENTITY = `/**\n * Order\n *\n * @Entity {"invariants": []}\n */\nexport type Order = { readonly id: string };\n\n/**\n * Order stage\n *\n * @State {"entity": "Order"}\n */\nexport type OrderStage =\n  /** Open */\n  | "Open"\n\n  /** Paid */\n  | "Paid";\n`;
 const pay = (transition: string): string =>
-  `/**\n * Pay the order\n *\n * @UseCase {"actor": "Customer", "risk": true, "transitions": [${transition}]}\n */\nexport function implPay(): () => void {\n  return () => {};\n}\n`;
+  `/**\n * Pay the order\n *\n * @UseCase {"actor": "Customer", "risk": true, "transitions": [${transition}]}\n */\nexport function implPay(): implPayAction {\n  return () => {};\n}\nexport type implPayAction = ActionHandler<void, void>;\n`;
 const OPEN_PAID = `{"state": "OrderStage", "from": "Open", "to": "Paid", "main": true}`;
 
 /** One test file's process: writes one case and exits, like node's one process per test file. */

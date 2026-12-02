@@ -4,10 +4,10 @@ import { run } from "../src/command.js";
 import { countQueue } from "../src/check/queue.js";
 import { readApp } from "../src/read.js";
 import { withFixture } from "./check_dir.js";
-import { checkFiles, messages } from "./check_fixture.js";
+import { actionAlias, checkFiles, messages } from "./check_fixture.js";
 
 function useCaseWith(body: string, name = "implGo"): string {
-  return `/**\n * Go on\n *\n * @UseCase {"actor": "Ann"}\n */\nexport function ${name}(): () => void {\n${body}\n}\n`;
+  return `/**\n * Go on\n *\n * @UseCase {"actor": "Ann"}\n */\nexport function ${name}(): ${name}Action {\n${body}\n}\n${actionAlias(name)}`;
 }
 const returning = (...lines: string[]): string => `  return () => {\n${lines.map((line) => `    ${line}`).join("\n")}\n  };`;
 const errorsOf = (body: string): string[] => messages(checkFiles({ "a.ts": useCaseWith(body) }), "error");

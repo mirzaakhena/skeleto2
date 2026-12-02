@@ -42,12 +42,16 @@ export type UseCase = Located & {
   skeleton: boolean;
   /** `// Step:` comments that did not land on a statement. */
   unusedSteps: number;
+  /** Only when the return type is not a type alias of `ActionHandler<Request, Response>` (ACT-4): the line it is written on and what is wrong with it. */
+  returnProblem?: { line: number; problem: string };
 };
 
 export type Gateway = Located & {
   returns: string;
   /** Type names written in the type arguments of the `ActionHandler` contract type `returns` names, when the application declares it. Names only; the bodies of the gateway are not read. */
   mentions: string[];
+  /** As on a use case: only when the return type is not a type alias of `ActionHandler<Request, Response>` (ACT-4). */
+  returnProblem?: { line: number; problem: string };
 };
 
 export type Field = Titled & {
@@ -105,7 +109,7 @@ export type Shape = { line: number } & (
   | { kind: "other"; text: string }
 );
 
-/** The `<UseCase>Request` or `<UseCase>Response` type of a use case. `line` is where it is declared. */
+/** The Request or the Response of a use case: the first or the second type argument of the `ActionHandler` it returns. `name` is the argument as written (or the alias and the role when it is not a name), `line` where it is written. */
 export type Contract = { useCase: string; name: string; role: "Request" | "Response"; file: string; line: number; shape: Shape };
 
 export type App = {

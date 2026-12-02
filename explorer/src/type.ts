@@ -85,6 +85,23 @@ export type CommentMarker = {
 /** A `(:<id>)` written in the code is a reference to a gap, decision, assumption or recommendation; `colon: false` is a `(<id>)` without the colon, which is not a reference. */
 export type Reference = { id: string; file: string; line: number; colon: boolean };
 
+/** The form a type is written in, as far as `check` judges a use case contract (UC-21). Names and kinds only; nothing of how the compiler sees the type. */
+export type Shape = { line: number } & (
+  | { kind: "plain"; text: string }
+  | { kind: "list"; item: Shape }
+  | { kind: "object"; fields: { name: string; line: number; shape: Shape }[] }
+  | { kind: "either"; members: Shape[] }
+  | { kind: "function" }
+  /** A name of a plain type declared in the application, written out: `file` is where it is declared. */
+  | { kind: "alias"; name: string; file: string; shape: Shape }
+  /** `declared` is what the name stands for in the application: an entity, a gateway contract, a named value (state or value type), a class, a type that refers back to itself, or nothing the reader knows. */
+  | { kind: "name"; name: string; declared: "entity" | "gateway" | "value" | "class" | "recursive" | "unknown" }
+  | { kind: "other"; text: string }
+);
+
+/** The `<UseCase>Request` or `<UseCase>Response` type of a use case. `line` is where it is declared. */
+export type Contract = { useCase: string; name: string; role: "Request" | "Response"; file: string; line: number; shape: Shape };
+
 export type App = {
   useCases: UseCase[];
   gateways: Gateway[];
@@ -94,4 +111,6 @@ export type App = {
   domainFunctions: DomainFunction[];
   markers: CommentMarker[];
   references: Reference[];
+  /** Request and Response types of the use cases, in the order of the use cases. */
+  contracts: Contract[];
 };

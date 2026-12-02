@@ -143,7 +143,7 @@ test("the queue has one tab per kind and shows a decision with its origin, quest
     assert.doesNotMatch(queue, /<td><code>[A-Z0-9]{6}<\/code>/);
     assert.match(queue, /code\.id\{white-space:nowrap;overflow-wrap:normal\}/);
     assert.match(queue, /\.scroll\{overflow-x:auto\}/);
-    assert.match(queue, /referred to 1×: <code>[^<]*approve_loan.ts:21<\/code>/);
+    assert.match(queue, /referred to 1×: <code>[^<]*approve_loan.ts:22<\/code>/);
     assert.match(queue, /<td>Loans<\/td>/);
   } finally {
     cleanup();

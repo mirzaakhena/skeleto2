@@ -237,6 +237,16 @@ Contoh: setiap `Step` tepat di atas pernyataannya, dengan komentar utang di anta
 
 Struktur selalu dari kode sehingga tidak bisa basi, dan `Step` hanya kata-kata; komentar yang melayang tidak punya pernyataan untuk dijelaskan dan menipu pembaca.
 
+### UC-21. Request dan Response hanya memuat data murni: teks, angka, boolean, daftar, objek sederhana, dan nilai bernama; tanggal ditulis teks berformat ISO
+
+Request dan Response adalah kontrak antara use case dan semua yang memanggilnya, dan pemanggil itu bisa ditulis dalam bahasa apa pun. Kontrak yang hanya memakai bahasa primitif dikenali dan dipahami kedua belah pihak tanpa menerjemahkan apa pun. Yang sah: teks, angka, boolean, daftar, objek sederhana yang bersarang dari yang sah, dan nilai bernama berupa gabungan teks tertentu (union keadaan atau tipe nilai, ENT-11, ENT-15). Bidang boleh opsional atau kosong. Yang tidak sah: entity, kontrak gateway, objek bawaan bahasa seperti `Date`, `Map`, dan `Set`, kelas apa pun, dan fungsi. Entity adalah bentuk internal bisnis (UC-5) dan gateway adalah urusan infrastruktur; objek bawaan dan kelas tidak punya padanan di bahasa lain, dan fungsi tidak bisa dikirim.
+
+Tanggal dan waktu ditulis sebagai teks berformat ISO 8601, misalnya `2026-12-02T09:30:00Z`. Use case yang butuh tanggal sungguhan mengubah teks itu di dalamnya sebelum memberikannya ke fungsi entity, dan mengubah tanggal hasilnya kembali menjadi teks sebelum menjawab. Perubahan itu ada di satu tempat, use case, bukan di setiap pemanggil.
+
+Mesin memeriksanya: `check` di explorer melaporkan setiap Request atau Response (`<UseCase>Request`, `<UseCase>Response`, di berkas use case-nya) yang memuat bentuk tidak sah, dengan menyebut use case, tipe dan jalur field-nya, berkas, dan barisnya. Tipe biasa buatan aplikasi yang dipakai di dalamnya ikut diperiksa isinya.
+
+Kontrak yang membawa entity atau `Date` hanya bisa dipakai pemanggil yang memakai bahasa dan model data yang sama, dan setiap perubahan internal merambat ke pemanggil.
+
 ## Hubungan dengan komponen lain
 
 | Dengan | Hubungannya |
@@ -255,4 +265,5 @@ Struktur selalu dari kode sehingga tidak bisa basi, dan `Step` hanya kata-kata; 
 | `@UseCase` sebagai jenis bawaan | terealisasi |
 | Penolakan use case yang bergantung pada use case, saat startup | terealisasi, dijaga Skeleto |
 | Penanda JSON dan `Step` (UC-17, UC-18, UC-20) | dibaca dan diperiksa explorer lewat `check` (tiket 261201211201 untuk aktor dan transisi, 261201211202 untuk `Step`); Skeleto hanya memeriksa bahwa datanya satu objek JSON |
+| Kontrak murni (UC-21) | diperiksa explorer lewat `check` (tiket 261201203304) |
 | Aturan lain di dokumen ini | dijaga reviewer |

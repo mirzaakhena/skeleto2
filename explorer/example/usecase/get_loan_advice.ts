@@ -1,7 +1,7 @@
 import { loanStageOf } from "../entity/loan.js";
 import type { LoanGateway } from "../gateway/loan_gateway.js";
 
-export type GetLoanAdviceRequest = { readonly loanId: string; readonly now: Date };
+export type GetLoanAdviceRequest = { readonly loanId: string; readonly now: string };
 export type GetLoanAdviceResponse = { readonly loanId: string; readonly advice: string };
 export type GetLoanAdvice = (request: GetLoanAdviceRequest) => Promise<GetLoanAdviceResponse>;
 
@@ -13,7 +13,8 @@ export type GetLoanAdvice = (request: GetLoanAdviceRequest) => Promise<GetLoanAd
  * @UseCase {"actor": "Pustakawan"}
  */
 export function implGetLoanAdvice(loans: LoanGateway): GetLoanAdvice {
-  return async ({ loanId, now }) => {
+  return async ({ loanId, now: nowText }) => {
+    const now = new Date(nowText);
     const loan = await loans.findLoan(loanId);
     // Step: Peminjaman harus ada
     if (loan === undefined) throw new Error(`loan ${loanId} does not exist`);

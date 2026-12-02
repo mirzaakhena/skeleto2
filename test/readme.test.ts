@@ -537,10 +537,23 @@ test("docs/ states the development decisions of 2026-12-01: code is the one sour
   for (const number of ["DEV-15", "DEV-16", "DEV-17", "DEV-18", "DEV-19", "DEV-20"]) assert.equal(rule(number).level, "Wajib");
   assert.match(process, /dua implementasi dari satu antarmuka/);
   assert.match(process, /Satu metode repository sama dengan satu use case/);
-  assert.match(process, /`import type`/);
-  assert.match(process, /Mockup \*\*tidak diarsipkan\*\*|Mockup tidak diarsipkan/);
+  assert.match(process, /Prototipe \*\*tidak diarsipkan\*\*/);
   assert.match(process, /`docs\/arsip\/`/);
   assert.match(process, /tanpa berkas ketiga/);
+});
+
+test("docs/ states the scope boundary of 2026-12-02: Skeleto starts at entity and use case, the prototype is outside, and `import type` is a TypeScript webapp default", () => {
+  const rule = (number: string): Rule => allRules.find((candidate) => candidate.number === number) ?? assert.fail(`${number} does not exist`);
+  const process = docs["docs/proses/pengembangan.md"] ?? "";
+  const claude = readFileSync(new URL("../CLAUDE.md", import.meta.url), "utf8");
+  const temuan = readFileSync(new URL("../TEMUAN.md", import.meta.url), "utf8");
+  const sentence = "Kontrak API antara frontend dan backend diusulkan oleh agent AI dari hasil inferensi terhadap prototipe frontend, disetujui pemilik, dan disimpan di repo sebagai artefak batas HTTP di luar Skeleto. Frontend adalah pengguna backend, jadi backend wajib menyediakan apa yang diperlukan frontend. Lapis controller menerjemahkan antara kontrak API dan kontrak use case, dan harus sesuai dengan keduanya.";
+  assert.match(claude, /Skeleto dimulai dari \*\*entity dan use case\*\*/);
+  assert.match(process, /^## Batas lingkup$/m);
+  assert.ok(process.includes(sentence) && temuan.includes(sentence));
+  assert.equal(rule("DEV-21").level, "Opsional");
+  assert.match(process, /bawaan khusus\*\* untuk prototipe aplikasi web yang ditulis dalam TypeScript/);
+  assert.match(temuan, /Arah multi-bahasa/);
 });
 
 test("every code block of docs/ is a verbatim excerpt of the README example or of src/type.ts, or a whole file that type-checks and passes with the example", async () => {

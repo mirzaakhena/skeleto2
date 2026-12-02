@@ -81,6 +81,7 @@ Membengkokkan use case yang sudah ada supaya memberi satu screen data yang diing
 | Context | dibuat controller dengan `newContext()`, beserta apa yang mengenali panggilan, misalnya trace id |
 | Container | dibaca sekali oleh awal aplikasi (CTL-5) |
 | Skeleto | tidak mengenal controller |
+| Kontrak API | controller menerjemahkan antara kontrak API (batas HTTP, di luar Skeleto) dan kontrak use case, dan sesuai dengan keduanya (DEV-17) |
 
 ## Status implementasi
 

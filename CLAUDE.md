@@ -30,7 +30,7 @@ Skeleto ada untuk:
 
 Hanya butir 1, 5, dan 11 yang dikerjakan kode `src/`. Sisanya dikerjakan dokumen praktik di `docs/`, satu-satunya rangkaian aturan untuk aplikasi (`docs/README.md` mengatur cara membacanya; `REVIEW_CHECKLIST.md` memuat semua aturannya untuk reviewer). Saat menimbang perubahan, ukurannya bukan hanya "apakah ini binding?", tetapi juga "apakah ini membuat struktur lebih seragam dan lebih cepat direview?".
 
-**Lingkup:** Skeleto menangani **low level design**, yaitu struktur di dalam satu aplikasi (komponen, nama, berkas, dependency, transaksi). **High level design** (pembagian sistem, layanan, broker pesan, deployment) di luar lingkupnya.
+**Lingkup:** Skeleto dimulai dari **entity dan use case**. Cerita pengguna, klasifikasi Core, Supporting, dan Generic, serta prototipe mockup aplikasi berada di luar Skeleto dan hanya dikenai batasan minimal yang dijelaskan aturannya; entity dan use case adalah hasil penyimpulan agent AI dari kode prototipe, diusulkan agent dan diputuskan pemilik (2026-12-02). Skeleto menangani **low level design**, yaitu struktur di dalam satu aplikasi (komponen, nama, berkas, dependency, transaksi). **High level design** (pembagian sistem, layanan, broker pesan, deployment) di luar lingkupnya.
 
 Hasil peninjauan konsep dan keputusan pemilik yang belum masuk dokumen ada di `TEMUAN.md`.
 

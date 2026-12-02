@@ -3,7 +3,7 @@ type: task
 priority: low
 lane: standard
 labels: []
-blocked_by: [261202155702]
+blocked_by: [261201204101]
 related: [261202155702]
 touches: [explorer/]
 created: 2026-12-02 16:13
@@ -26,3 +26,8 @@ Selidiki dan buktikan dengan prototipe kecil: tombol atau pilihan di halaman Seq
 ## Out of scope
 
 Membangun tombol itu sebagai fitur final; mengubah pembaca atau bentuk contoh.
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Decisions
+- Blocker landed; investigation only, runs after the three diagrams in order; touches explorer/src/view/sequence.ts which 204101 also uses columnOf from, so it waits for 204101 to avoid reworking the grouping function twice

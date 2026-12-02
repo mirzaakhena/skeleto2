@@ -3,7 +3,7 @@ type: feature
 priority: low
 lane: standard
 labels: []
-blocked_by: [261202155702]
+blocked_by: []
 related: [261202155702, 261202155703]
 touches: [explorer/src/view, explorer/src/build.ts, explorer/src/read.ts, explorer/src/type.ts]
 created: 2026-12-01 20:41
@@ -53,3 +53,4 @@ Config dan wrapper (bukan aktor, use case, atau gateway) kecuali bila mudah dita
 - 2026-12-02 owner: shape is PCB-like chip boxes with plain lines (no arrows), one pin per gateway parameter; measure is 'used by' (number of dependent use cases), not call count; wiring reuses wires.ts from the entity diagram; ranking panel beside the board
 - 2026-12-02 owner: @Transaction use cases drawn with a shield (query without); wires by gateway kind read/write/effect (TEMUAN 22); other additional markers as labels on the box
 - Waits for 261202155702 (in review): the boxes are the single-function gateways and the grouping uses its columnOf. Done-when rewritten to the new shapes (7 lines); reader reads additional decorators for the Transaction shield, a small addition to read.ts
+- 155702 landed (main 044eb21): blocker cleared, Done-when already written to the single-function gateway shape

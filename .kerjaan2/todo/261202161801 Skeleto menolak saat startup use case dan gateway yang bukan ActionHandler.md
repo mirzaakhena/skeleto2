@@ -33,3 +33,4 @@ Pemeriksaan di `check` explorer (tiket 261202155703); mengubah perilaku `@Config
 
 ## Decisions
 - Owner decision (2026-12-02): Skeleto itself must refuse, at startup, any use case or gateway that does not use ActionHandler; the core may read one extra thing, the declaration of the return type alias, only to check it is ActionHandler<...>, and nothing more.
+- Stays behind 155703 (blocked_by kept): the core refusal copies the form the numbered rule defines; lane strict, owner line on CLAUDE.md wording

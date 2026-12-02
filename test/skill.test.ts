@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -34,4 +36,36 @@ test("SKILL.md names the skill and says when to use it", () => {
   const front = /^---\nname: skeleto\ndescription: (.+)\n---\n/.exec(text);
   assert.ok(front, "SKILL.md must start with front matter holding name: skeleto and a description");
   assert.ok((front[1] ?? "").length > 0);
+});
+
+test("SKILL.md and README.md point to each other's subject: the skill, the explorer commands, and the install script", () => {
+  const readme = readFileSync(`${repo}README.md`, "utf8");
+  assert.ok(readme.includes("skills/skeleto/SKILL.md"), "README.md must refer to the skill");
+  for (const command of ["skeleto-explorer id", "skeleto-explorer check", "skeleto-explorer build"]) {
+    assert.ok(text.includes(command), `SKILL.md must name \`${command}\``);
+  }
+  assert.ok(!text.includes("peta skenario"), "SKILL.md must not mention the retired scenario map");
+});
+
+test("install.sh packs both packages, and installing into a fresh application gives a working skeleto-explorer command", { timeout: 540_000 }, () => {
+  const script = readFileSync(`${skill}scripts/install.sh`, "utf8");
+  assert.ok(script.includes("skeleto-$version.tgz") && script.includes("skeleto-explorer-$explorer.tgz"), "install.sh must install both skeleto and skeleto-explorer");
+
+  const app = mkdtempSync(`${tmpdir()}/skeleto-install-`);
+  try {
+    // The child must not inherit the context of this test run, or a nested node:test run would print nothing.
+    const env = { ...process.env };
+    delete env["NODE_TEST_CONTEXT"];
+    const installed = spawnSync("sh", [`${skill}scripts/install.sh`], { cwd: app, encoding: "utf8", env });
+    assert.equal(installed.status, 0, installed.stdout + installed.stderr);
+    mkdirSync(`${app}/src`);
+    writeFileSync(`${app}/src/a.ts`, "export const x = 1;\n");
+    const id = spawnSync("npx", ["skeleto-explorer", "id", "src"], { cwd: app, encoding: "utf8", env });
+    assert.equal(id.status, 0, id.stdout + id.stderr);
+    assert.match(id.stdout, /^[A-Z0-9]{6}\n$/);
+    const checked = spawnSync("npx", ["skeleto-explorer", "check", "src"], { cwd: app, encoding: "utf8", env });
+    assert.equal(checked.status, 0, checked.stdout + checked.stderr);
+  } finally {
+    rmSync(app, { recursive: true, force: true });
+  }
 });

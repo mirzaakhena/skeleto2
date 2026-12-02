@@ -1,5 +1,5 @@
 import type { App } from "../type.js";
-import { baseCss } from "./style.js";
+import { baseCss, themeHead, themeScript } from "./style.js";
 
 export function esc(text: unknown): string {
   return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -30,9 +30,9 @@ export function navBar(cards: Card[], current: string): string {
   const dropdown = (card: Card): string =>
     card.menu === undefined ? "" : `<details class="menu"><summary aria-label="${esc(card.label)} menu">▾</summary><div>${card.menu.map((g) => `<h4>${esc(g.group)}</h4>${g.items.map((i) => `<a href="${esc(i.href)}">${esc(i.label)}</a>`).join("")}`).join("")}</div></details>`;
   const link = (card: Card): string => `<a href="${esc(card.href)}"${card.href === current ? ' class="on" aria-current="page"' : ""}>${esc(card.label)}${card.badge ? `<span class="pill">${card.badge}</span>` : ""}</a>${dropdown(card)}`;
-  return `<nav class="top">${cards.map(link).join("")}</nav>`;
+  return `<nav class="top">${cards.map(link).join("")}<button type="button" class="theme" hidden>Theme</button></nav><script>${themeScript}</script>`;
 }
 
 export function renderPage(page: Page, nav: string): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(page.title)}</title><style>${baseCss}${page.css ?? ""}</style></head><body>${nav}<main>${page.body}</main>${page.script === undefined ? "" : `<script>${page.script}</script>`}</body></html>\n`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(page.title)}</title><script>${themeHead}</script><style>${baseCss}${page.css ?? ""}</style></head><body>${nav}<main>${page.body}</main>${page.script === undefined ? "" : `<script>${page.script}</script>`}</body></html>\n`;
 }

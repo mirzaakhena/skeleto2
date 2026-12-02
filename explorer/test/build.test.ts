@@ -943,3 +943,35 @@ test("the rejections page of the library example covers each reachable throw onc
     cleanup();
   }
 });
+
+test("the sequence page has an unchecked checkbox that switches between a column per outside system and a column per gateway function", () => {
+  const app = readApp(example);
+  const gateway = (name: string) => app.gateways.find((g) => g.name === name) as Gateway;
+  const byFunction = columnOf(gateway("implFindLoan"), "findLoan", "function");
+  assert.deepEqual(byFunction, { key: "implFindLoan", label: "Cari peminjaman", sub: "database" });
+  assert.notEqual(byFunction.key, columnOf(gateway("implSaveLoan"), "saveLoan", "function").key, "two functions on one system get two columns");
+  assert.equal(columnOf(gateway("implFindLoan"), "findLoan").key, "system:database", "the default stays one column per system");
+  assert.equal(columnOf({ ...gateway("implFindLoan"), data: {} }, "findLoan", "function").sub, "gateway");
+  assert.equal(columnOf(undefined, "lost", "function").key, "?lost");
+
+  const { files, cleanup } = buildTo(example);
+  try {
+    const page = sequenceOf(files);
+    assert.match(page, /<label class="muted"><input id="f-bygw" type="checkbox"> one column per gateway function<\/label>/, "a labelled checkbox, not checked by default");
+    assert.doesNotMatch(page, /id="f-bygw"[^>]*checked/);
+    const section = [...page.matchAll(/<section class="seq" id="implApproveLoan".*?<\/section>/gs)][0]?.[0] ?? "";
+    const columns = (html: string): string[] => [...html.matchAll(/<g class="node[^"]*"><path[^>]*\/><text[^>]*class="title">([^<]*)</g)].map((m) => m[1] ?? "");
+    // the first svg after g-sys / g-fn is the variant with domain logic
+    const [sys = "", fn = ""] = section.split('<div class="g-fn">').map((h) => h.split('<div class="v-plain">')[0] ?? "");
+    assert.ok(columns(sys).includes("database"), "per system: a column named after the system");
+    assert.ok(columns(fn).includes("Cari peminjaman"), "per function: a column named after the gateway function");
+    assert.ok(columns(fn).length > columns(sys).length, "per function has more columns than per system");
+    // the message does not repeat the column title
+    const messages = (html: string): string[] => [...html.matchAll(/<g class="msg[^"]*"[^>]*>(?:<title>[^<]*<\/title>)?<path[^>]*\/><text[^>]*>(.*?)<\/text>/g)].map((m) => m[1] ?? "");
+    assert.ok(messages(sys).some((t) => t.includes("Cari peminjaman")), "per system the message carries the function title");
+    assert.ok(!messages(fn).some((t) => t.includes("Cari peminjaman")), "per function the message does not repeat the column title");
+    assert.match(page, /body\.bygateway \.g-fn\{display:block\}/);
+  } finally {
+    cleanup();
+  }
+});

@@ -1,5 +1,3 @@
 goal: Viewer wave 5: state map with shared wires beside the sequence view; then the entity diagram on those wires
 order:
-  - 261201211203   # Explorer baru peta keadaan dan kabel bersama
-  - 261201211204   # Explorer baru sequence dari alur di dalam use case
   - 261201211205   # Explorer baru diagram entity

@@ -78,6 +78,11 @@ test("the queue has one tab per kind and shows a decision with its origin, quest
     // the recommendation points at an open gap: that is a link to the gap's row
     assert.match(queue, /\(:<a href="queue.html#MHE4PG">MHE4PG<\/a>\)/);
     assert.match(queue, /<tr id="MHE4PG">/);
+    // An id is what people search for and copy: its cell must never be broken over two lines, so a narrow table scrolls instead.
+    assert.match(queue, /<td><code class="id">MHE4PG<\/code>/);
+    assert.doesNotMatch(queue, /<td><code>[A-Z0-9]{6}<\/code>/);
+    assert.match(queue, /code\.id\{white-space:nowrap;overflow-wrap:normal\}/);
+    assert.match(queue, /\.scroll\{overflow-x:auto\}/);
     assert.match(queue, /referred to 1×: <code>[^<]*approve_loan.ts:21<\/code>/);
     assert.match(queue, /<td>Loans<\/td>/);
   } finally {

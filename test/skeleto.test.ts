@@ -32,7 +32,9 @@ function component(kind: Kind, name: string, dependencies: string[] = [], result
     Wrapper: `(handler: any, metadata: any) => { ${S}.seen.push(["${name}", metadata]); return async (ctx: any, request: any) => { ctx.data.trace.push("${name}"); return handler(ctx, request); }; }`,
   };
   const call = `${S}.calls.push(["${name}", [${dependencies.map((_, index) => `p${index}`).join(", ")}]]);`;
-  return `/** ${marker} */\nexport function make${name.replace(/\W/g, "")}(${parameters}): ${name} {\n  ${call}\n  const made: any = ${result ?? defaults[kind]};\n  ${S}.raw["${name}"] = made;\n  return made;\n}\n`;
+  // An action returns a named alias of ActionHandler, the only form startup accepts for it.
+  const alias = kind === "UseCase" || kind === "Gateway" ? `export type ${name} = ActionHandler<string, string>;\n` : "";
+  return `/** ${marker} */\nexport function make${name.replace(/\W/g, "")}(${parameters}): ${name} {\n  ${call}\n  const made: any = ${result ?? defaults[kind]};\n  ${S}.raw["${name}"] = made;\n  return made;\n}\n${alias}`;
 }
 
 /**
@@ -208,7 +210,7 @@ test("a component that needs itself is a cycle", async () => {
 test("all mistakes are thrown as one error before any application file is imported", async () => {
   const boom = `throw new Error("module was imported");\n`;
   const error = await failure({
-    "a.ts": boom + `/** @Gateway */\nfunction makeHidden(): Hidden { return null as any; }\n`,
+    "a.ts": boom + `/** @Gateway */\nfunction makeHidden(): Hidden { return null as any; }\nexport type Hidden = ActionHandler<string, string>;\n`,
     "b.ts": boom + component("Config", "Settings", ["SaveUser"]) + component("Gateway", "SaveUser", ["Nowhere"]),
   });
   assert.doesNotMatch(error.message, /module was imported/);
@@ -218,6 +220,22 @@ test("all mistakes are thrown as one error before any application file is import
   assert.match(lines[0] ?? "", /makeHidden \(a\.ts\): .*not exported/);
   assert.match(lines[1] ?? "", /Settings: is a @Config and depends on SaveUser, which is a @Gateway/);
   assert.match(lines[2] ?? "", /SaveUser: dependency Nowhere is not a known component/);
+});
+
+test("a use case and a gateway that do not return an alias of ActionHandler stop startup in the one error, with the other mistakes and before any import", async () => {
+  const boom = `throw new Error("module was imported");\n`;
+  const error = await failure({
+    "a.ts": boom + `/** @UseCase */\nexport function makeSave(): Save { return null as any; }\nexport type Save = { run(): void; stop(): void };\n`,
+    "b.ts": boom + `import type { Store } from "./store.js";\n/** @Gateway */\nexport function makeStore(): Store { return null as any; }\n` + component("Gateway", "Other", ["Nowhere"]),
+    "store.ts": boom + `export type Store = ActionHandler<string>;\n`,
+  });
+  assert.doesNotMatch(error.message, /module was imported/);
+  assert.equal(error.cause, undefined);
+  const lines = problems(error);
+  assert.equal(lines.length, 3, error.message);
+  assert.match(lines[0] ?? "", /makeSave \(a\.ts\): is marked @UseCase and returns Save, which is an alias of an object type, not of ActionHandler/);
+  assert.match(lines[1] ?? "", /makeStore \(b\.ts\): is marked @Gateway and returns Store, which is an alias of ActionHandler with 1 type argument/);
+  assert.match(lines[2] ?? "", /Other: dependency Nowhere is not a known component/);
 });
 
 test("a marker outside options.decorators stops startup, and without the option any marker is accepted", async () => {
@@ -897,7 +915,7 @@ for (const kind of ["Wrapper", "Gateway"] as const) {
     const error = await failure({
       "a.ts": boom + late,
       // Whatever needs Late is not reported a second time as needing something unknown.
-      "b.ts": boom + component("UseCase", "SaveUser", ["Late", "Nowhere"]) + `/** @Gateway */\nfunction makeHidden(): Hidden { return null as any; }\n`,
+      "b.ts": boom + component("UseCase", "SaveUser", ["Late", "Nowhere"]) + `/** @Gateway */\nfunction makeHidden(): Hidden { return null as any; }\nexport type Hidden = ActionHandler<string, string>;\n`,
     });
     assert.doesNotMatch(error.message, /module was imported/);
     assert.equal(error.cause, undefined);

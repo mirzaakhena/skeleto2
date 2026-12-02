@@ -1,7 +1,7 @@
 import { readdirSync, statSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { Node, Project } from "ts-morph";
-import type { FunctionDeclaration, JSDocableNode, ModuleDeclaration, SourceFile } from "ts-morph";
+import type { FunctionDeclaration, JSDocableNode, ModuleDeclaration, SourceFile, TypeNode } from "ts-morph";
 import { readDecorators } from "./decorator.js";
 import { DEFAULT_EXCLUDE } from "./type.js";
 import type { Decorator, FuncMetadata } from "./type.js";
@@ -61,7 +61,7 @@ export function scanDirectory(directory: string, allowedDecorators?: string[], e
     for (const declaration of declarations) {
       const functionName = declaration.getName() ?? "(anonymous)";
       const where = `${functionName} (${relative(root, filePath)})`;
-      const read = readFunction(declaration, allowedDecorators, (message) => errors.push(`${where}: ${message}`));
+      const read = readFunction(declaration, project, allowedDecorators, (message) => errors.push(`${where}: ${message}`));
       if (!read) continue;
       const { metadata, awaited } = read;
       const first = firstByName.get(metadata.name);
@@ -99,6 +99,7 @@ function listFiles(root: string, folder: string, exclude: readonly string[], err
 /** Returns undefined for a function that is not a component. A component with mistakes is still returned, so that all its mistakes are found. */
 function readFunction(
   declaration: FunctionDeclaration,
+  project: Project,
   allowedDecorators: string[] | undefined,
   report: (message: string) => void,
 ): { metadata: FuncMetadata; awaited: boolean } | undefined {
@@ -153,6 +154,9 @@ function readFunction(
   if (name === "") report(`is marked @${mainDecorator.name} but has no return type annotation`);
   if (awaited && mainDecorator.name !== "Config") {
     report(`is marked @${mainDecorator.name} but returns ${returnType?.getText()}; only a @Config may be asynchronous, a @${mainDecorator.name} must return ${name} itself`);
+  } else if (returnType && (mainDecorator.name === "UseCase" || mainDecorator.name === "Gateway")) {
+    const problem = actionProblem(returnType, project);
+    if (problem) report(`is marked @${mainDecorator.name} and returns ${name}, which is ${problem}; it must be a type alias of ActionHandler<Request, Response>`);
   }
 
   const dependencies: string[] = [];
@@ -164,6 +168,48 @@ function readFunction(
     else dependencies.push(type);
   }
   return { metadata: { name, dependencies, mainDecorator, additionalDecorators }, awaited: awaited && mainDecorator.name === "Config" };
+}
+
+/**
+ * Why the declaration behind the return type of an action is not `type Name = ActionHandler<Request, Response>`; undefined when it is. This is the
+ * one place where a type declaration is opened, and only to see whether the top of an alias is `ActionHandler` with two type arguments. What
+ * Request and Response are is never read, nor is any field, and an alias is not followed further, so an alias of an alias is refused.
+ */
+function actionProblem(returnType: TypeNode, project: Project): string | undefined {
+  if (!Node.isTypeReference(returnType)) {
+    return `${Node.isFunctionTypeNode(returnType) ? "a function type" : Node.isTypeLiteral(returnType) ? "an object type" : "a type"} written inline, not a named alias`;
+  }
+  const name = returnType.getTypeName().getText();
+  if (name === "ActionHandler") return "ActionHandler written directly, not as a named alias of it";
+  if (returnType.getTypeArguments().length > 0) return "a generic type, not a named alias";
+  const file = returnType.getSourceFile();
+  let declaredIn = file;
+  let declaredName = name;
+  if (!findType(file, name)) {
+    const imported = file.getImportDeclarations().flatMap((entry) => entry.getNamedImports().map((named) => ({ entry, named }))).find(({ named }) => (named.getAliasNode()?.getText() ?? named.getName()) === name);
+    if (!imported) return "a type that cannot be found: it is neither declared in its file nor imported by name";
+    const from = imported.entry.getModuleSpecifierValue();
+    const base = resolve(dirname(file.getFilePath()), from.replace(/\.js$/, ""));
+    // Only a relative path is followed, as a .ts file, in the way TypeScript writes it with NodeNext (`./x.js` for x.ts).
+    const target = from.startsWith(".") ? [`${base}.ts`, join(base, "index.ts")].map((path) => project.addSourceFileAtPathIfExists(path)).find(Boolean) : undefined;
+    if (!target) return `imported from ${JSON.stringify(from)}, which is not a relative path to a .ts file that can be found`;
+    declaredIn = target;
+    declaredName = imported.named.getName();
+  }
+  const declaration = findType(declaredIn, declaredName);
+  if (!declaration) return `imported from a file that declares no type named ${declaredName}`;
+  if (!Node.isTypeAliasDeclaration(declaration)) return `${Node.isInterfaceDeclaration(declaration) ? "an interface" : Node.isClassDeclaration(declaration) ? "a class" : "an enum"}, not a type alias of ActionHandler`;
+  const target = declaration.getTypeNode();
+  if (!target || !Node.isTypeReference(target)) {
+    return `an alias of ${target === undefined ? "nothing" : Node.isFunctionTypeNode(target) ? "a function type" : Node.isTypeLiteral(target) ? "an object type" : "a type"}, not of ActionHandler`;
+  }
+  if (target.getTypeName().getText() !== "ActionHandler") return `an alias of ${target.getTypeName().getText()}, not of ActionHandler`;
+  const count = target.getTypeArguments().length;
+  return count === 2 ? undefined : `an alias of ActionHandler with ${count} type argument(s), which must be the Request and the Response`;
+}
+
+function findType(file: SourceFile, name: string): Node | undefined {
+  return file.getTypeAlias(name) ?? file.getInterface(name) ?? file.getClass(name) ?? file.getEnum(name);
 }
 
 /**

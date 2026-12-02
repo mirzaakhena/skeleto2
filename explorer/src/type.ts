@@ -42,7 +42,11 @@ export type UseCase = Located & {
   unusedSteps: number;
 };
 
-export type Gateway = Located & { returns: string };
+export type Gateway = Located & {
+  returns: string;
+  /** Type names written in the parameter and return types of the methods of the contract type `returns` names, when the application declares it. Names only; the bodies of the gateway are not read. */
+  mentions: string[];
+};
 
 export type Field = Titled & {
   name: string;

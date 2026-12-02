@@ -89,6 +89,24 @@ test ran (the result holds the `transitions` it read), when a case failed, or wh
 `test/example_transition.test.ts` runs `ReturnBook`, `PayFine` and `CancelReservation` of the example on its own in-memory gateways (the example is still never started as an application); `WaiveFine` is marked
 risky on purpose and has no test, so the viewer shows both kinds.
 
+## Combination tests
+
+A combination is one row of the old combination lists: a state before, an event, what the use case allows or refuses, and what follows. It is a test, one combination one test, and it uses the same module as the transition tests
+(`skeleto-explorer/transition`) and the same result file; the function is `assertCombination`:
+
+```
+await assertCombination({ root, useCase: "implPayFine", name: "a paid fine is paid again", state: "FineStatus", before: "Paid", event: "the member pays the fine again",
+  outcome: "refused", after: "Paid", effect: "no second payment is taken", observe, act });
+```
+
+- `before` and `after` are values of `state`, read through `observe` (`undefined` when the thing does not exist). The helper reads the state and fails when it is not `before`, runs `act`, and fails when the use case did not do what `outcome` says (`allowed`: `act` finishes; `refused`: `act` throws or rejects) or when the state is not `after` (for a refusal usually `before`).
+- `effect` is free text for what follows that the state does not hold (what happens to the money); it is recorded, not checked. Change the consequence in the code and the test fails.
+- The actor is not given: it is read from `actor` in the marker of the use case. Combinations are shown per actor and per state.
+- The result goes into the file of the use case, `<root>/../.skeleto/transitions/<useCase>.json`, under `combinations` (a refusal keeps its message; a failed case is written too, then thrown). The transition tests and the combination tests of one use case live in one test file, or the second file overwrites the first. Run the tests, then `build`.
+- What the screen shows for a combination (the column "what the user sees" of the old lists) belongs to the frontend and is out of scope: nothing here records or checks it.
+
+`test/example_transition.test.ts` holds three combinations of `PayFine` (an unpaid fine is paid; a paid fine and a waived fine are refused) and one of `CancelReservation`; `test/combination.test.ts` tests the helper and the page.
+
 ## The viewer (`build`)
 
 `build <dir> <out>` reads the code of `dir` and writes static HTML pages into `out`; it never starts the application. Code is in `src/build.ts` (the list of views) and
@@ -97,5 +115,6 @@ risky on purpose and has no test, so the viewer shows both kinds.
 - `index.html`: a card for every view, and the use cases by actor (a use case links to `sequence.html#<name>` only when that view is built).
 - `queue.html`: tabs for open gaps, assumptions, recommendations, planned skeletons, shortcuts, decisions and the risky use cases that no passing transition test proves, each with where it sits and who refers to it. A decision shows its origin, question and answer.
 - `entity.html`: one diagram of every entity (boxes with their fields, a wire from each `@Ref` row to the entity it points at, boxes can be folded) and one card at a time: fields, value types with their values, rules it keeps, states it owns, and who refers to it. `src/view/entity.ts` searches the order of the boxes; `entity-diagram.ts` and `wires.ts` are also put inside the page as text (`inline.ts`) so that folding redraws with the same code.
+- `combinations.html`: the combination tests that ran (`src/view/combination.ts`), by actor or by state, each with its event, allowed or refused, the state after and the effect; a combination whose test failed is marked. Without result files it says that the tests have not run.
 - Every page has the same top bar, which links to all pages and marks the open one. A `(:<id>)` in a comment becomes a link to its marker on `queue.html`; an id nobody wrote stays plain text.
 - Light and dark colours follow the reader's own setting; no external address, no fixed width.

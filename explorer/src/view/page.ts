@@ -1,3 +1,4 @@
+import type { TransitionResult } from "../result.js";
 import type { App, UseCase } from "../type.js";
 import { baseCss, menuScript, themeHead, themeScript } from "./style.js";
 
@@ -12,13 +13,13 @@ export type Page = { key: string; file: string; label: string; title: string; bo
 export type Card = { href: string; label: string; summary: string; hot?: boolean; under?: { menu: string; group: string }; menu?: { group: string; items: { href: string; label: string }[] }[] };
 
 /** A view reads the app and returns its pages. Tickets that add a view append it to `VIEWS` in `build.ts`; nothing else in the shell changes. */
-export type View = { key: string; pages: (app: App, links: Links) => Page[]; cards: (app: App, unproven: Unproven[]) => Card[] };
+export type View = { key: string; pages: (app: App, links: Links) => Page[]; cards: (app: App, unproven: Unproven[], results: Map<string, TransitionResult>) => Card[] };
 
 /** A risky use case (`"risk": true`) without a passing transition test, and why it counts as unproven. Read from the result files by `build`; `check` never sees them. */
 export type Unproven = { useCase: UseCase; reason: string };
 
 /** What a page may link to: the pages that exist in this build (a link to a page that is not built would be dead), and the cards of all views. */
-export type Links = { has: (key: string) => boolean; cards: Card[]; unproven: Unproven[] };
+export type Links = { has: (key: string) => boolean; cards: Card[]; unproven: Unproven[]; results: Map<string, TransitionResult> };
 
 const REFERENCE = /\(:([^()\s]+)\)/g;
 

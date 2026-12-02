@@ -33,7 +33,7 @@ function buildTo(dir: string): { out: string; files: Record<string, string>; cle
 
 /** What every page must satisfy, whatever the application: both colour schemes, nothing from outside, nothing of fixed width, a bar that marks the open page. */
 function assertFrame(files: Record<string, string>, pages: string[] = []): void {
-  assert.deepEqual(Object.keys(files).sort(), ["index.html", "queue.html", "sequence.html", ...pages].sort());
+  assert.deepEqual(Object.keys(files).sort(), ["impact.html", "index.html", "queue.html", "sequence.html", ...pages].sort());
   for (const [name, whole] of Object.entries(files)) {
     // the geometry inside a diagram (`<svg>`) is its own drawing, scaled by the frame around it; only the page around it must not have a fixed width.
     // A script may hold the code that draws it again, whose template writes `width="${...}"` on svg parts; only those are set aside, so the rest of a script is still checked.
@@ -53,7 +53,7 @@ function assertFrame(files: Record<string, string>, pages: string[] = []): void 
     assert.doesNotMatch(html, /(?:^|[^-\w])(?:min-|max-)?width:\s*\d+(?:px)?\s*[;}]/, `${name} has a fixed width`);
     assert.doesNotMatch(html, /\swidth="/, name);
     assert.match(html, /<nav class="top">/, name);
-    for (const target of ["index.html", "queue.html", "sequence.html"]) assert.match(html, new RegExp(`<a href="${target}"`), `${name} links to ${target}`);
+    for (const target of ["index.html", "queue.html", "sequence.html", "impact.html"]) assert.match(html, new RegExp(`<a href="${target}"`), `${name} links to ${target}`);
     const marked = [...html.matchAll(/<a href="([^"]+)" class="on" aria-current="page"/g)].map((m) => m[1]);
     assert.deepEqual(marked, [name], `${name} marks itself`);
   }
@@ -94,7 +94,7 @@ test("the top bar has one State menu and one button per menu, and no number with
       assert.equal((state.match(/href="state-\w+\.html"/g) ?? []).length, 4, name);
       assert.doesNotMatch(nav.replace(/<details[\s\S]*?<\/details>/g, ""), /state-\w+\.html/, name);
       // the top level of the bar is the two links, the three menus and the theme button
-      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Viewer", "Queue"], name);
+      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Viewer", "Queue", "Impact"], name);
       assert.doesNotMatch(nav, /class="pill"|<span/, `${name} shows a number without a label`);
       // a menu opens under its own button, and opening one closes the others, a click outside or Escape too
       assert.match(whole, /nav\.top details\.menu\{position:relative\}/, name);
@@ -601,4 +601,142 @@ test("no page has a duplicate id, and every marker-end refers to a marker in its
   } finally {
     cleanup();
   }
+});
+
+function cellsOf(page: string, title: string): string[] {
+  const row = [...page.matchAll(/<tr data-r="\d+">[\s\S]*?<\/tr>/g)].map((m) => m[0]).find((tr) => tr.includes(title)) ?? "";
+  return [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => [...(m[1] ?? "").matchAll(/<span class="t-\w+">(.)<\/span>/g)].map((x) => x[1]).join(""));
+}
+
+test("the impact matrix of the library example: kinds told apart, grouped by state type, flags and links", () => {
+  const { files, cleanup } = buildTo(example);
+  try {
+    assertFrame(files, STATE_PAGES);
+    const page = files["impact.html"] ?? "";
+    assert.match(page, /<a href="impact.html" class="on" aria-current="page">Impact<\/a>/);
+    assert.match(files["index.html"] ?? "", /<a class="card" href="impact.html">/);
+    for (const word of ["creates the entity", "moves its state", "calls a domain function", "only reads"]) assert.match(page, new RegExp(word));
+    assert.match(page, /<th colspan="1" scope="colgroup" class="grp">Tahap peminjaman<\/th>/);
+    assert.match(page, /<th colspan="3" scope="colgroup" class="grp"><span class="muted">No state type<\/span><\/th>/);
+    // columns: Book, Fine, Loan, Reservation, then the entities without a state type
+    assert.deepEqual(cellsOf(page, "Anggota mengajukan peminjaman").slice(0, 4), ["ƒ", "", "+", ""]);
+    assert.deepEqual(cellsOf(page, "Pustakawan menyetujui peminjaman").slice(0, 4), ["○", "", "→ƒ", ""]);
+    assert.deepEqual(cellsOf(page, "Anggota melihat peminjamannya").slice(0, 4), ["○", "", "ƒ", ""]);
+    assert.match(page, /<a class="cell" href="sequence.html#implApproveLoan"/);
+    assert.match(page, /<a class="go" href="entity.html#Loan">card<\/a>/);
+    assert.match(page, /no use case creates it/);
+    assert.match(page, /4 entities are created by no use case/);
+    assert.match(page, /\(not built yet\)/);
+    assert.match(page, /addEventListener\("mouseover"/);
+  } finally {
+    cleanup();
+  }
+});
+
+const SMALL_IMPACT = {
+  "shop.ts": `/**
+ * Shop
+ *
+ * @Entity {}
+ */
+export type Shop = { id: string };
+`,
+  "order.ts": `/**
+ * Order
+ *
+ * @Entity {}
+ */
+export type Order = { id: string; shopId: string };
+
+/**
+ * Order stage
+ *
+ * @State {"entity": "Order"}
+ */
+export type OrderStage = "Placed" | "Paid";
+
+export function pay(order: Order): Order {
+  return order;
+}
+`,
+  "gateway.ts": `import type { Order } from "./order.js";
+import type { Shop } from "./shop.js";
+
+/**
+ * Orders store
+ *
+ * @Gateway {}
+ */
+export function implOrders(): OrderGateway {
+  return { async findShop(id) { return undefined; }, async save(order) {} };
+}
+
+export type OrderGateway = {
+  findShop(id: string): Promise<Shop | undefined>;
+  save(order: Order): Promise<void>;
+};
+`,
+  "usecase.ts": `import { pay } from "./order.js";
+import type { OrderGateway } from "./gateway.js";
+
+/**
+ * Place an order (:AAAAAA)
+ *
+ * @UseCase {"actor": "anyone", "transitions": [{"state": "OrderStage", "from": null, "to": "Placed"}]}
+ */
+export function implPlace(orders: OrderGateway): () => void {
+  // TechDebt AAAAAA: Is a deposit needed?
+  return () => {};
+}
+
+/**
+ * Pay <now>
+ *
+ * @UseCase {"actor": "anyone", "transitions": [{"state": "OrderStage", "from": "Placed", "to": "Paid"}]}
+ */
+export function implPay(orders: OrderGateway): () => void {
+  return () => { pay({ id: "1", shopId: "2" }); };
+}
+
+/**
+ * Look at a shop
+ *
+ * @UseCase {"actor": "anyone"}
+ */
+export function implLook(orders: OrderGateway): () => void {
+  return () => { orders.findShop("1"); };
+}
+
+/**
+ * Do nothing
+ *
+ * @UseCase {"actor": "anyone"}
+ */
+export function implIdle(): () => void {
+  return () => {};
+}
+`,
+};
+
+test("the impact matrix of a small application: reads only without a stronger kind, empty rows and columns flagged, escaped titles, a linked reference", () => {
+  withFixture(SMALL_IMPACT, (dir) => {
+    const { files, cleanup } = buildTo(dir);
+    try {
+      assertFrame(files, ["entity.html", "state-OrderStage.html"]);
+      const page = files["impact.html"] ?? "";
+      // columns: Order (state type OrderStage), then Shop (no state type)
+      assert.deepEqual(cellsOf(page, "Place an order"), ["+", "○"]);
+      assert.deepEqual(cellsOf(page, "Pay &lt;now&gt;"), ["→ƒ", "○"]);
+      assert.deepEqual(cellsOf(page, "Look at a shop"), ["○", "○"]);
+      assert.deepEqual(cellsOf(page, "Do nothing"), ["", ""]);
+      assert.match(page, /Place an order <a href="queue.html#AAAAAA">AAAAAA<\/a>/);
+      assert.match(page, /Pay &lt;now&gt;/);
+      assert.match(page, /<br><span class="warn">touches no entity<\/span>/);
+      assert.match(page, /<th colspan="1" scope="colgroup" class="grp">Order stage<\/th>/);
+      assert.match(page, /Shop<br><a class="go" href="entity.html#Shop">card<\/a><br><span class="warn">no use case creates it<\/span>/);
+      assert.doesNotMatch(page, /Order<br><a class="go" href="entity.html#Order">card<\/a><br><span class="warn">/);
+    } finally {
+      cleanup();
+    }
+  });
 });

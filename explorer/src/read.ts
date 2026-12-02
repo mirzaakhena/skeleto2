@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import { Node, Project, SyntaxKind, ts } from "ts-morph";
-import type { FunctionDeclaration, JSDoc, SourceFile, TypeAliasDeclaration } from "ts-morph";
+import type { FunctionDeclaration, JSDoc, SourceFile, TypeAliasDeclaration, TypeNode } from "ts-morph";
 import { readDecorators } from "../../src/decorator.js";
 import { ID_ALPHABET, ID_LENGTH } from "./id.js";
 import { readContracts } from "./contract.js";
@@ -96,6 +96,11 @@ export function readApp(directory: string): App {
     app.markers.push(...readMarkers(file, path));
     app.references.push(...readReferences(file, path));
   }
+  const aliases = new Map(files.flatMap(({ file }) => file.getTypeAliases().map((alias) => [alias.getName(), alias] as const)));
+  for (const gateway of app.gateways) {
+    const alias = aliases.get(gateway.returns);
+    if (alias !== undefined) gateway.mentions = contractMentions(alias);
+  }
   app.contracts = readContracts(files, app);
   return app;
 }
@@ -180,7 +185,31 @@ function isSkeleton(fn: FunctionDeclaration): boolean {
 }
 
 function readGateway(fn: FunctionDeclaration, path: string, gateway: MarkerReading): Gateway {
-  return { name: fn.getName() ?? "", file: path, ...describe(fn.getJsDocs()), data: gateway.data, problems: gateway.problems, returns: fn.getReturnTypeNode()?.getText() ?? "?" };
+  return { name: fn.getName() ?? "", file: path, ...describe(fn.getJsDocs()), data: gateway.data, problems: gateway.problems, returns: fn.getReturnTypeNode()?.getText() ?? "?", mentions: [] };
+}
+
+/** The type names in the parameter and return types of the methods of a gateway contract (`findLoan(id: string): Promise<Loan | undefined>` gives `Promise`, `Loan`). Only the written names; what they stand for is not looked up. */
+function contractMentions(alias: TypeAliasDeclaration): string[] {
+  const literal = alias.getTypeNode();
+  if (literal === undefined || !Node.isTypeLiteral(literal)) return [];
+  const names = new Set<string>();
+  const take = (node: TypeNode | undefined): void => {
+    if (node === undefined) return;
+    if (Node.isIdentifier(node)) names.add(node.getText());
+    for (const id of node.getDescendantsOfKind(SyntaxKind.Identifier)) names.add(id.getText());
+  };
+  const signature = (parameters: { getTypeNode(): TypeNode | undefined }[], returns: TypeNode | undefined): void => {
+    parameters.forEach((p) => take(p.getTypeNode()));
+    take(returns);
+  };
+  for (const member of literal.getMembers()) {
+    if (Node.isMethodSignature(member)) signature(member.getParameters(), member.getReturnTypeNode());
+    else if (Node.isPropertySignature(member)) {
+      const type = member.getTypeNode();
+      if (type !== undefined && Node.isFunctionTypeNode(type)) signature(type.getParameters(), type.getReturnTypeNode());
+    }
+  }
+  return [...names];
 }
 
 const COMMENT = /^\s*\/\/\s*(?:(Assumption|Recommendation|Decision|TechDebt)\s+|(Step):\s*)(.*)$/;

@@ -31,6 +31,14 @@ Penanda utang yang tidak pernah dihapus menjadi janji palsu. Penanda yang dituli
 | Shortcut | `// TechDebt Shortcut: <reason>` |
 
 - `<id>` adalah id celah, 6 karakter acak yang dibuat alat (UTG-8), misalnya `K7M2QX`. Id tetap seumur hidup celahnya, juga ketika celah dijawab (UTG-6), dan unik di seluruh aplikasi. Penandanya berada di use case yang bersangkutan, di cabang tempat celah itu tercapai. Celah tidak lagi didefinisikan di peta mana pun.
+
+Contoh, rekomendasi yang merujuk celah dengan `(:<id>)`, dan celahnya:
+
+```ts
+// explorer/example/usecase/approve_loan.ts (excerpt)
+    // Recommendation 62R30M: Batasi 3 buku per anggota sekaligus, sama seperti perpustakaan umum lain. Menunggu keputusan pemilik atas (:MHE4PG).
+    // TechDebt MHE4PG: Bolehkah satu anggota meminjam lebih dari 3 buku sekaligus? Belum diputuskan; sekarang tanpa batas.
+```
 - `<question>` adalah pertanyaan terbukanya dalam satu baris, dengan kata-kata bisnis.
 - `<layer>` adalah lapis yang melunasi utangnya, misalnya `Notifications`. `Planned` dan `Shortcut` adalah kata khusus, supaya id celah tidak pernah tertukar dengan jenis.
 - `<reason>` menyatakan dalam satu baris apa yang hilang atau disederhanakan.
@@ -61,6 +69,13 @@ Aturan ini menggantikan larangan lama yang membatasi kerangka pada area yang sed
 ### UTG-6. Celah yang dijawab menjadi `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` di tempat yang sama, dan tidak dihapus
 
 Ketika pemilik menjawab celah, baris `// TechDebt <id>: <question>` diganti `// Decision <id> (<asal>): <pertanyaan atau pernyataan asal> => <keputusan>. <siapa dan kapan>`, dengan id yang sama dan di tempat yang sama (UTG-1), lalu kodenya mengikuti keputusan itu. Contoh: `// Decision K7M2QX (TechDebt): Bolehkah buku yang sedang dipinjam diajukan? => Tidak; anggota menunggu. Diputuskan pemilik 2026-12-01.`
+
+Contoh dari contoh perpustakaan, dengan asal `TechDebt`:
+
+```ts
+// explorer/example/usecase/request_loan.ts (excerpt)
+    // Decision N7FR0Z (TechDebt): Bolehkah buku yang sedang dipinjam diajukan peminjamannya? => Tidak bisa diajukan; anggota menunggu sampai buku dikembalikan. Diputuskan pemilik 2026-12-01.
+```
 
 - `<asal>` adalah salah satu dari `TechDebt`, `Assumption`, atau `Recommendation`: penanda yang dijawab. Nama penandanya tetap `Decision <id>`, jadi pola penanda berid tetap satu.
 - Teks sebelum `=>` adalah pertanyaan atau pernyataan asal, disalin dari penanda yang diganti, supaya pembaca kelak tahu keputusan ini menjawab apa. Teks sesudahnya adalah keputusannya. Keduanya wajib terisi. Penanda `Decision` tidak dihapus ketika utangnya lunas: ia adalah catatan mengapa kodenya begini, dengan pertanyaannya, dan rujukan (UTG-9) tetap menunjuk padanya. Yang dihapus hanya penanda `Planned` dan `Shortcut` yang sudah lunas (UTG-4). Keputusan ditulis dengan tanggal dari pemilik kalau pemiliknya yang menjawab.

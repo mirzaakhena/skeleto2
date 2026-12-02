@@ -18,6 +18,12 @@ const docs: Record<string, string> = {};
 for (const folder of ["konsep", "proses", "teknis"]) for (const name of readdirSync(`${repo}docs/${folder}`)) docs[`docs/${folder}/${name}`] = readFileSync(`${repo}docs/${folder}/${name}`, "utf8");
 docs["docs/README.md"] = readFileSync(`${repo}docs/README.md`, "utf8");
 
+/** The library-loan example of the explorer, by path from the repository root: the source of the excerpts that show markers and comments the explorer reads (`// explorer/example/<path>.ts (excerpt)`). */
+const explorerExample: Record<string, string> = {};
+for (const entry of readdirSync(`${repo}explorer/example`, { recursive: true, encoding: "utf8" })) {
+  if (entry.endsWith(".ts")) explorerExample[`explorer/example/${entry}`] = readFileSync(`${repo}explorer/example/${entry}`, "utf8");
+}
+
 type Blocks = {
   /** Full example files, by the path each block names in its first line. */
   files: Record<string, string>;
@@ -85,7 +91,7 @@ function readExample(readmeText: string, documents: Record<string, string>, chec
   for (const [document, text] of Object.entries(documents)) {
     const shown = readBlocks(document, text);
     assert.deepEqual([...shown.commands, ...shown.outputs], [], `${document} may show code only, not commands or output`);
-    checkExcerpts(document, shown, { ...files, "src/type.ts": typeSource });
+    checkExcerpts(document, shown, { ...files, "src/type.ts": typeSource, ...explorerExample });
     // A whole file there is added to the example at a path of its own; a README path would be a second, unchecked version of it.
     for (const [path, body] of Object.entries(shown.files)) {
       assert.ok(!(path in files), `${document} shows ${path} in full, which is a README example file; show an excerpt of it instead`);
@@ -604,8 +610,16 @@ test("REVIEW_CHECKLIST.md lists every rule of docs/ exactly once, with its headi
   for (const { number, text, level } of rows) assert.deepEqual({ text, level }, { text: allRules.find((rule) => rule.number === number)?.text, level: allRules.find((rule) => rule.number === number)?.level }, `REVIEW_CHECKLIST.md states ${number} differently from docs/`);
   // One table for each rule document of docs/.
   for (const [path] of RULE_FILES) assert.ok(checklist.includes(`](${path})`), `REVIEW_CHECKLIST.md has no table for ${path}`);
-  // A machine checks only what Skeleto at startup checks; the marker, id and title checks of the explorer are pointed at by Reviewer rows until they exist; everything else is left to the reviewer, or, for the process, to the owner.
-  assert.deepEqual(rows.filter(({ checker }) => checker === "Mesin").map(({ number }) => number), ["UC-1", "UC-4", "GW-1", "GW-12", "WRP-5"]);
+  // A machine checks what Skeleto at startup checks and what the explorer `check` reports (markers, states, titles, values, ids, steps); everything else is left to the reviewer, or, for the process, to the owner.
+  assert.deepEqual(
+    rows.filter(({ checker }) => checker === "Mesin").map(({ number }) => number),
+    ["ENT-11", "ENT-12", "ENT-13", "ENT-15", "UC-1", "UC-4", "UC-17", "UC-18", "UC-20", "GW-1", "GW-12", "KOM-13", "KOM-14", "WRP-5", "UTG-3", "UTG-5", "UTG-8", "UTG-9"],
+  );
+  // A Mesin row that the explorer guards says which check does it; a row of Skeleto itself says so.
+  for (const { number } of rows.filter(({ checker }) => checker === "Mesin")) {
+    const cell = new RegExp(`^\\| ${number} \\|.*\\| Mesin: (.*) \\|$`, "m").exec(checklist)?.[1] ?? "";
+    assert.match(cell, /Skeleto|explorer `check`/, `${number} is a Mesin row that names no checker`);
+  }
   assert.deepEqual(rows.filter(({ checker }) => checker === "Proses").map(({ number }) => number).filter((number) => !number.startsWith("DEV-")), []);
   // The rule that a gateway depends on configs only is listed, and so are the rules of 2026-11-22.
   for (const number of ["GW-12", "UC-16", "WRP-7"]) assert.ok(rows.some((row) => row.number === number), `REVIEW_CHECKLIST.md lacks ${number}`);
@@ -737,6 +751,13 @@ test("docs/ states the rules of markers and concepts of 2026-12-01: one actor, a
   assert.match(rule("ENT-15").text, /beri nama sebagai tipe nilai/);
   assert.match(rule("KOM-13").text, /baris pertama JSDoc/);
   assert.match(component, /satu objek JSON/);
-  // The rule text adds no code block of its own: the examples are excerpts of an example file, or wait for the example of the explorer.
-  assert.doesNotMatch(`${entity}${useCase}`, /```[a-z]*\n[^`]*@(?:Entity|State|Ref)\b/);
+  // The examples of markers and comments are excerpts of the explorer example (checked verbatim by readExample); each concept shows its own.
+  for (const [document, needles] of [
+    ["docs/konsep/entity.md", ["@Entity {", "@State {", "@Ref {", '"derivedFrom"', "export type ClosedAs"]],
+    ["docs/konsep/use-case.md", ["// Step: "]],
+    ["docs/proses/utang-teknis.md", ["// TechDebt MHE4PG", "// Recommendation 62R30M", "// Decision N7FR0Z"]],
+  ] as const) {
+    const shown = readBlocks(document, docs[document] ?? "").excerpts.filter(({ path }) => path.startsWith("explorer/example/")).map(({ body }) => body).join("\n");
+    for (const needle of needles) assert.ok(shown.includes(needle), `${document} shows no excerpt of the explorer example with ${needle}`);
+  }
 });

@@ -65,5 +65,6 @@ The warnings and the exit code: `check` exits 1 when there is an error, and 0 wi
 
 - `index.html`: a card for every view, and the use cases by actor (a use case links to `sequence.html#<name>` only when that view is built).
 - `queue.html`: tabs for open gaps, assumptions, recommendations, planned skeletons, shortcuts and decisions, each with where it sits and who refers to it. A decision shows its origin, question and answer.
+- `entity.html`: one diagram of every entity (boxes with their fields, a wire from each `@Ref` row to the entity it points at, boxes can be folded) and one card at a time: fields, value types with their values, rules it keeps, states it owns, and who refers to it. `src/view/entity.ts` searches the order of the boxes; `entity-diagram.ts` and `wires.ts` are also put inside the page as text (`inline.ts`) so that folding redraws with the same code.
 - Every page has the same top bar, which links to all pages and marks the open one. A `(:<id>)` in a comment becomes a link to its marker on `queue.html`; an id nobody wrote stays plain text.
 - Light and dark colours follow the reader's own setting; no external address, no fixed width.

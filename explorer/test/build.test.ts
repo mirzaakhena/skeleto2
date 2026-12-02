@@ -33,7 +33,7 @@ function buildTo(dir: string): { out: string; files: Record<string, string>; cle
 
 /** What every page must satisfy, whatever the application: both colour schemes, nothing from outside, nothing of fixed width, a bar that marks the open page. */
 function assertFrame(files: Record<string, string>, pages: string[] = []): void {
-  assert.deepEqual(Object.keys(files).sort(), ["index.html", "queue.html", "sequence.html", ...pages].sort());
+  assert.deepEqual(Object.keys(files).sort(), ["complexity.html", "index.html", "queue.html", "sequence.html", ...pages].sort());
   for (const [name, whole] of Object.entries(files)) {
     // the geometry inside a diagram (`<svg>`) is its own drawing, scaled by the frame around it; only the page around it must not have a fixed width.
     // A script may hold the code that draws it again, whose template writes `width="${...}"` on svg parts; only those are set aside, so the rest of a script is still checked.
@@ -93,8 +93,8 @@ test("the top bar has one State menu and one button per menu, and no number with
       const state = /<details class="menu"><summary[^>]*>State<\/summary><div>([\s\S]*?)<\/div><\/details>/.exec(nav)?.[1] ?? "";
       assert.equal((state.match(/href="state-\w+\.html"/g) ?? []).length, 4, name);
       assert.doesNotMatch(nav.replace(/<details[\s\S]*?<\/details>/g, ""), /state-\w+\.html/, name);
-      // the top level of the bar is the two links, the three menus and the theme button
-      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Viewer", "Queue"], name);
+      // the top level of the bar is the three links, the three menus and the theme button
+      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Viewer", "Queue", "Complexity"], name);
       assert.doesNotMatch(nav, /class="pill"|<span/, `${name} shows a number without a label`);
       // a menu opens under its own button, and opening one closes the others, a click outside or Escape too
       assert.match(whole, /nav\.top details\.menu\{position:relative\}/, name);
@@ -601,4 +601,39 @@ test("no page has a duplicate id, and every marker-end refers to a marker in its
   } finally {
     cleanup();
   }
+});
+
+test("the complexity page ranks the use cases of the library example, states its formula and is framed like the others", () => {
+  const { files, cleanup } = buildTo(example);
+  try {
+    const page = files["complexity.html"] ?? "";
+    const app = readApp(example);
+    const scores = [...page.matchAll(/<tr data-actor="[^"]*" data-entities="[^"]*" data-score="(\d+)"/g)].map((m) => Number(m[1]));
+    assert.equal(scores.length, app.useCases.length);
+    assert.deepEqual(scores, [...scores].sort((a, b) => b - a));
+    assert.match(page, /<b>Score<\/b> = 1 × branches \+ 1 × loops/);
+    assert.match(page, /id="limit" type="number" min="0" value="15"/);
+    assert.match(page, /id="f-actor"/);
+    assert.match(page, /id="f-entity"/);
+    assert.match(page, /<a class="bar" href="sequence.html#\w+"/);
+    assert.match(files["index.html"] ?? "", /<a class="card" href="complexity.html">/);
+  } finally {
+    cleanup();
+  }
+});
+
+test("the complexity of a small application is the plain sum of branches, loops, calls, throws and open notes", () => {
+  withFixture(BRANCHY, (dir) => {
+    const { files, cleanup } = buildTo(dir);
+    try {
+      const page = files["complexity.html"] ?? "";
+      // 2 loops (for, while) + 1 if + 1 switch + 1 gateway call + 1 throw = 6; no marker inside
+      assert.match(page, /data-score="6"/);
+      assert.match(page, /(<td class="num" data-v="\d+">\d+<\/td>){6}/);
+      for (const [n, label] of [[2, "Branches"], [2, "Loops"], [1, "Gateway calls"], [0, "Domain calls"], [1, "Rejections"], [0, "Open notes"]] as const) assert.match(page, new RegExp(label));
+      assert.match(page, /data-v="2">2<\/td><td class="num" data-v="2">2<\/td><td class="num" data-v="1">1<\/td><td class="num" data-v="0">0<\/td><td class="num" data-v="1">1<\/td><td class="num" data-v="0">0<\/td>/);
+    } finally {
+      cleanup();
+    }
+  });
 });

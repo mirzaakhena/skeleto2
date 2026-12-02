@@ -74,14 +74,10 @@ export const queueView: View = {
     }
 
     const lists = TABS.map((tab) => ({ tab, list: app.markers.filter((m) => tab.kinds.includes(m.kind)) }));
-    const waiting = waitingCount(app);
     const firstFilled = lists.find((l) => l.list.length > 0)?.tab.id;
-    const chip = (n: number, text: string, hot = false): string => `<span class="chip${hot ? " hot" : ""}"><b>${n}</b>${text}</span>`;
-    const count = (id: string): number => lists.find((l) => l.tab.id === id)?.list.length ?? 0;
-    const html = `<h1>Waiting for the owner</h1><p class="sub">Read from the comments in the code. There is no other list to keep.</p>
-<div class="summary">${chip(waiting, "waiting for the owner", waiting > 0)}${chip(count("planned"), "skeletons not built yet")}${chip(count("shortcuts"), "shortcuts")}${chip(count("decisions"), "decisions recorded")}</div>
+    const html = `<h1>Queue</h1><p class="sub">Open gaps, assumptions and recommendations wait for an answer from the owner. Planned skeletons, shortcuts and decisions are notes only: nothing waits on them. Read from the comments in the code.</p>
 <div class="tabs" role="tablist">${lists.map(({ tab, list }) => `<button role="tab" data-tab="${tab.id}"${tab.id === firstFilled ? ' data-first="1"' : ""} aria-selected="false">${tab.label}<span class="n">${list.length}</span></button>`).join("")}</div>
 ${lists.map(({ tab, list }) => `<section data-tab="${tab.id}"><h2>${tab.label}</h2>${body(tab, list)}</section>`).join("")}`;
-    return [{ key: "queue", file: "queue.html", label: "Queue", title: "Waiting for the owner", body: html, script: tabScript }];
+    return [{ key: "queue", file: "queue.html", label: "Queue", title: "Queue", body: html, script: tabScript }];
   },
 };

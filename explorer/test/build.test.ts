@@ -79,7 +79,7 @@ test("the queue has one tab per kind and shows a decision with its origin, quest
     assert.match(queue, /Tidak bisa diajukan; anggota menunggu/);
     assert.match(queue, /<span class="muted">Recommendation<\/span>/);
     // the recommendation points at an open gap: that is a link to the gap's row
-    assert.match(queue, /\(:<a href="queue.html#MHE4PG">MHE4PG<\/a>\)/);
+    assert.match(queue, /<a href="queue.html#MHE4PG">MHE4PG<\/a>/);
     assert.match(queue, /<tr id="MHE4PG">/);
     // An id is what people search for and copy: its cell must never be broken over two lines, so a narrow table scrolls instead.
     assert.match(queue, /<td><code class="id">MHE4PG<\/code>/);
@@ -113,11 +113,15 @@ test("a small application is framed alike; an unknown reference is not a link an
     try {
       assertFrame(files);
       const queue = files["queue.html"] ?? "";
-      assert.match(queue, /\(:<a href="queue.html#BBBBBB">BBBBBB<\/a>\)/);
-      assert.match(queue, /\(:CCCCCC\)/);
+      assert.match(queue, /<a href="queue.html#BBBBBB">BBBBBB<\/a>/);
+      assert.match(queue, /see <a href="queue.html#BBBBBB">BBBBBB<\/a> and CCCCCC\./);
       assert.doesNotMatch(queue, /<a href="queue.html#CCCCCC"/);
+      assert.doesNotMatch(queue, /class="summary"|class="chip/);
+      assert.match(queue, /<h1>Queue<\/h1>/);
+      assert.match(queue, /nothing waits on them/);
+      for (const [name, page] of Object.entries(files)) if (name.endsWith(".html")) assert.doesNotMatch(page, /\(:[A-Z0-9]{6}\)/, name);
       assert.match(queue, /Is it &lt;fast&gt; enough/);
-      assert.match(queue, /as \(:<a href="queue.html#AAAAAA">AAAAAA<\/a>\) says &amp; more/);
+      assert.match(queue, /as <a href="queue.html#AAAAAA">AAAAAA<\/a> says &amp; more/);
       assert.match(files["index.html"] ?? "", /<h3>Anyone <span/);
     } finally {
       cleanup();
@@ -126,7 +130,7 @@ test("a small application is framed alike; an unknown reference is not a link an
 });
 
 test("linkify links known ids only and escapes the rest", () => {
-  assert.equal(linkify("a <b> (:X1) (:Y2) (Y2)", new Set(["Y2"])), 'a &lt;b&gt; (:X1) (:<a href="queue.html#Y2">Y2</a>) (Y2)');
+  assert.equal(linkify("a <b> (:X1) (:Y2) (Y2)", new Set(["Y2"])), 'a &lt;b&gt; X1 <a href="queue.html#Y2">Y2</a> (Y2)');
 });
 
 test("build writes nothing it should not: a missing folder is created, a missing source is an error", () => {
@@ -341,7 +345,7 @@ test("the state map of a small application: skeleton and timed transitions, a lo
       assert.match(page, /<td>System<\/td><td>nobody pays in time <span class="muted">· timed/);
       assert.match(page, /<g class="e k-planned"/);
       assert.match(page, /<g class="e k-timed"/);
-      assert.match(page, /\(:<a href="queue.html#AAAAAA">AAAAAA<\/a>\) open/);
+      assert.match(page, /<a href="queue.html#AAAAAA">AAAAAA<\/a> open/);
     } finally {
       cleanup();
     }

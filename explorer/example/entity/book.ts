@@ -5,7 +5,7 @@ import type { Loan } from "./loan.js";
  *
  * Satu eksemplar fisik di rak perpustakaan.
  *
- * @Entity {"invariants": ["Satu buku hanya dipinjam satu orang pada satu waktu (261201150001)"]}
+ * @Entity {"invariants": ["Satu buku hanya dipinjam satu orang pada satu waktu (N7FR0Z)"]}
  */
 export type Book = {
   readonly id: string;

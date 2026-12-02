@@ -16,7 +16,7 @@ export function implMarkReservationReady(reservations: ReservationGateway): Mark
   return async ({ reservationId, now }) => {
     const reservation = await reservations.findReservation(reservationId);
     if (reservation === undefined || reservationStageOf(reservation, now) !== "Waiting") throw new Error(`reservation ${reservationId} is not waiting`);
-    // TechDebt 261201163002: Berapa lama reservasi yang siap boleh ditahan? Sekarang dua hari tanpa keputusan pemilik.
+    // TechDebt YJ0W9V: Berapa lama reservasi yang siap boleh ditahan? Sekarang dua hari tanpa keputusan pemilik.
     const ready = { ...reservation, readyAt: now };
     await reservations.saveReservation(ready);
     return { reservationId, stage: reservationStageOf(ready, now) };

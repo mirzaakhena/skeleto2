@@ -18,8 +18,8 @@ export function implApproveLoan(loans: LoanGateway, reminders: ReminderGateway):
     const loan = await loans.findLoan(loanId);
     // Step: Peminjaman harus ada
     if (loan === undefined) throw new Error(`loan ${loanId} does not exist`);
-    // Recommendation 261201150004: Batasi 3 buku per anggota sekaligus, sama seperti perpustakaan umum lain. Menunggu keputusan pemilik atas 261201150003.
-    // TechDebt 261201150003: Bolehkah satu anggota meminjam lebih dari 3 buku sekaligus? Belum diputuskan; sekarang tanpa batas.
+    // Recommendation 62R30M: Batasi 3 buku per anggota sekaligus, sama seperti perpustakaan umum lain. Menunggu keputusan pemilik atas MHE4PG.
+    // TechDebt MHE4PG: Bolehkah satu anggota meminjam lebih dari 3 buku sekaligus? Belum diputuskan; sekarang tanpa batas.
     // Step: Mulai masa pinjam dan hitung jatuh tempo
     const approved = approve(loan, now);
     await loans.saveLoan(approved);

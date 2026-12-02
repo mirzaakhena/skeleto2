@@ -131,7 +131,7 @@ test("only the JSDoc block right above a declaration counts", () => {
 });
 
 test("a plain comment that merely starts with Step is not a Step marker", () => {
-  withFixture({ "u.ts": `// Step by step we go.\n// Step: a real one\nexport const x = 1;\n// Decision 261201000000: chosen\n// Decision without an id\n` }, (directory) => {
+  withFixture({ "u.ts": `// Step by step we go.\n// Step: a real one\nexport const x = 1;\n// Decision QPFBCV: chosen\n// Decision without an id\n` }, (directory) => {
     const kinds = readApp(directory).markers.map((m) => `${m.kind}:${m.text}`);
     assert.deepEqual(kinds, ["Step:a real one", "Decision:chosen", "Malformed:Decision without an id"]);
   });

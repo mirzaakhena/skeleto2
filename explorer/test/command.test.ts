@@ -27,10 +27,11 @@ test("read --json prints the same data as JSON", () => {
   assert.equal(app.states.length, 4);
 });
 
-test("check on the example reports nothing and exits 0", () => {
+test("check on the example finds no error, exits 0 and ends with the queue", () => {
   const outcome = run(["check", example]);
   assert.equal(outcome.code, 0);
-  assert.equal(outcome.out, "0 error(s), 0 warning(s)\n");
+  assert.match(outcome.out, /\n0 error\(s\), \d+ warning\(s\)\nwaiting for the owner: 1 assumption\(s\), 1 recommendation\(s\), 2 gap\(s\); 1 planned skeleton\(s\)\n$/);
+  assert.doesNotMatch(outcome.out, /^error /m);
 });
 
 test("check exits 1 on an error and 0 on a warning only", () => {

@@ -1,4 +1,5 @@
 import { checkApp, printFindings } from "./check.js";
+import { countQueue, printQueue } from "./check/queue.js";
 import { newIds } from "./id.js";
 import { printApp } from "./print.js";
 import { readApp } from "./read.js";
@@ -35,8 +36,9 @@ export function run(args: string[]): Outcome {
 function runCheck(args: string[]): Outcome {
   if (args.length !== 1 || args[0]?.startsWith("-")) return { code: 2, out: "", err: `${USAGE}\n` };
   try {
-    const findings = checkApp(readApp(args[0] ?? ""));
-    return { code: findings.some((finding) => finding.severity === "error") ? 1 : 0, out: printFindings(findings), err: "" };
+    const app = readApp(args[0] ?? "");
+    const findings = checkApp(app);
+    return { code: findings.some((finding) => finding.severity === "error") ? 1 : 0, out: printFindings(findings) + printQueue(countQueue(app)), err: "" };
   } catch (error) {
     return { code: 1, out: "", err: `skeleto-explorer check: ${error instanceof Error ? error.message : String(error)}\n` };
   }

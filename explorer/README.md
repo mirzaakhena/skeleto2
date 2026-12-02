@@ -29,7 +29,7 @@ skeleto-explorer id <dir> [--count <n>]  print n new ids (default 1): 6 random c
 
 ## Rules for `check` (owner, 2026-12-02), for tickets 261201211201 and 261201211202
 
-Implemented in `src/check.ts` and one file per group under `src/check/` (`keys.ts`, `actor.ts`, `state.ts` by ticket 261201211201: the key list, rules 4 to 6 and everything about states; ticket 261201211202 adds its groups to the list in `check.ts`). Everything checked is an error (non-zero exit) except six warnings:
+Implemented in `src/check.ts` and one file per group under `src/check/` (`keys.ts`, `actor.ts`, `state.ts` by ticket 261201211201: the key list, rules 4 to 6 and everything about states; ticket 261201211202 adds `title.ts`, `value.ts`, `id.ts`, `step.ts` to the list in `check.ts`, and `queue.ts`, which only counts). Everything checked is an error (non-zero exit) except six warnings:
 
 1. a field without a title;
 2. a value type, or a value, without a title;
@@ -50,4 +50,9 @@ Known keys; any other key is an error:
 | `@State` | `entity`, `timed` (each: `from`, `to`, `when`), `phases` (each: `title`, `members`), `derivedFrom` (`state`, `map`) |
 | `@Ref` | `entity` |
 
-The comment markers (`TechDebt`, `Decision`, `Assumption`, `Recommendation`, `Step`) are not JSON keys; tickets 261201211202, 261201211204 and 261201211207 cover them.
+Titles (`title.ts`): the title is the first line of the JSDoc. For a state member, an entity, a use case and a gateway a missing or empty title, a title ending with a full stop, a title that runs over more than one line (the line after it must be blank), and two members of one state with the same title are errors. A field, a value type or a value without a title, and a title over 40 characters (any kind, domain functions included), are warnings.
+Values (`value.ts`): literal values written on a field (`kind: "a" | "b"`) and two value types with one name are errors.
+Ids and comments (`id.ts`, `step.ts`): an id of a `Decision`, `Assumption`, `Recommendation` or `TechDebt` comment must have the shape of `src/id.ts` and be used once in the code; a `(<id>)` anywhere in the code (a call such as `f(ABC123)` is not one) must meet such a comment; a comment that is not of the shape of a marker is an error; a `// Step:` must be directly above a statement of a use case (other comments may stand between, a blank line may not).
+Queue (`queue.ts`): after the findings `check` prints how many assumptions, recommendations and gaps are still in the code (they wait for the owner) and how many `Planned` skeletons there are. This changes no exit code.
+
+The warnings and the exit code: `check` exits 1 when there is an error, and 0 with only warnings.

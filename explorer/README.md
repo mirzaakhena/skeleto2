@@ -6,7 +6,7 @@ documentation or configuration file of the application, and it never starts the 
 
 ```
 skeleto-explorer read [dir] [--json]   print what is read (default dir: src), as text or JSON; reports no findings
-skeleto-explorer check <dir>           recognised, not available yet (tickets 261201211201 and 261201211202)
+skeleto-explorer check <dir>           report errors and warnings; exit code 1 on errors, warnings do not change it
 skeleto-explorer build <dir> <out>     recognised, not available yet
 skeleto-explorer id <dir> [--count <n>]  print n new ids (default 1): 6 random characters, unused in the code of dir
 ```
@@ -29,7 +29,7 @@ skeleto-explorer id <dir> [--count <n>]  print n new ids (default 1): 6 random c
 
 ## Rules for `check` (owner, 2026-12-02), for tickets 261201211201 and 261201211202
 
-Not implemented here. Everything checked is an error (non-zero exit) except six warnings:
+Implemented in `src/check.ts` and one file per group under `src/check/` (`keys.ts`, `actor.ts`, `state.ts` by ticket 261201211201: the key list, rules 4 to 6 and everything about states; ticket 261201211202 adds its groups to the list in `check.ts`). Everything checked is an error (non-zero exit) except six warnings:
 
 1. a field without a title;
 2. a value type, or a value, without a title;

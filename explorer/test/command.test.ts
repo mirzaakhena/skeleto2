@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -25,12 +27,36 @@ test("read --json prints the same data as JSON", () => {
   assert.equal(app.states.length, 4);
 });
 
-test("check and build are recognised but not available yet; anything else is a usage error", () => {
-  for (const command of ["check", "build"]) {
+test("check on the example reports nothing and exits 0", () => {
+  const outcome = run(["check", example]);
+  assert.equal(outcome.code, 0);
+  assert.equal(outcome.out, "0 error(s), 0 warning(s)\n");
+});
+
+test("check exits 1 on an error and 0 on a warning only", () => {
+  const root = mkdtempSync(join(tmpdir(), "explorer-command-"));
+  try {
+    const usecase = (name: string, actor: string): string => `/**\n * T\n *\n * @UseCase {"actor": "${actor}"}\n */\nexport function ${name}(): () => void {\n  return () => {};\n}\n`;
+    writeFileSync(join(root, "a.ts"), usecase("implA", "Ann") + usecase("implB", "Ann") + usecase("implC", "Bob"));
+    const warned = run(["check", root]);
+    assert.equal(warned.code, 0);
+    assert.match(warned.out, /warning .*implC/);
+    writeFileSync(join(root, "b.ts"), usecase("implD", "ann"));
+    const failed = run(["check", root]);
+    assert.equal(failed.code, 1);
+    assert.match(failed.out, /error .*several ways/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("build is recognised but not available yet; anything else is a usage error", () => {
+  for (const command of ["build"]) {
     const outcome = run([command, example]);
     assert.equal(outcome.code, 1);
     assert.match(outcome.err, new RegExp(`${command}: not available yet`));
   }
+  assert.equal(run(["check"]).code, 2);
   assert.equal(run(["frobnicate"]).code, 2);
   assert.equal(run([]).code, 2);
   assert.equal(run(["read", "a", "b"]).code, 2);

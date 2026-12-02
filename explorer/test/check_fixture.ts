@@ -1,0 +1,28 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { checkApp } from "../src/check.js";
+import type { Finding } from "../src/check.js";
+import { readApp } from "../src/read.js";
+
+/** Writes the files to a temporary directory, reads and checks them, and removes the directory. */
+export function checkFiles(files: Record<string, string>): Finding[] {
+  const root = mkdtempSync(join(tmpdir(), "explorer-check-"));
+  try {
+    for (const [path, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), text);
+    }
+    return checkApp(readApp(root));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+export function useCase(name: string, data: string): string {
+  return `/**\n * Title of ${name}\n *\n * @UseCase ${data}\n */\nexport function ${name}(): () => void {\n  return () => {};\n}\n`;
+}
+
+export function messages(findings: Finding[], severity: Finding["severity"]): string[] {
+  return findings.filter((finding) => finding.severity === severity).map((finding) => finding.message);
+}

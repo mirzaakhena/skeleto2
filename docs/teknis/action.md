@@ -144,4 +144,4 @@ Alasannya: wrapper, transaksi, pengamat, penelusur, dan semua alat membaca handl
 | Bagian | Status |
 | --- | --- |
 | `@UseCase` dan `@Gateway` sebagai jenis bawaan, dan aturan dependency antar jenis action | terealisasi |
-| Bentuk `ActionHandler` wajib (ACT-4) | terealisasi di explorer `check`; penolakan saat startup oleh inti Skeleto belum ada (tiket terpisah) |
+| Bentuk `ActionHandler` wajib (ACT-4) | terealisasi di explorer `check` dan di inti Skeleto, yang menolaknya saat startup bersama kesalahan lain |

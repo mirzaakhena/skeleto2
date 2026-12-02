@@ -1312,7 +1312,7 @@
       "description": "Satu eksemplar fisik di rak perpustakaan.",
       "data": {
         "invariants": [
-          "Satu buku hanya dipinjam satu orang pada satu waktu (261201150001)"
+          "Satu buku hanya dipinjam satu orang pada satu waktu (N7FR0Z)"
         ]
       },
       "problems": [],
@@ -1947,15 +1947,15 @@
     },
     {
       "kind": "Recommendation",
-      "id": "261201150004",
-      "text": "Batasi 3 buku per anggota sekaligus, sama seperti perpustakaan umum lain. Menunggu keputusan pemilik atas 261201150003.",
+      "id": "62R30M",
+      "text": "Batasi 3 buku per anggota sekaligus, sama seperti perpustakaan umum lain. Menunggu keputusan pemilik atas MHE4PG.",
       "file": "usecase/approve_loan.ts",
       "line": 21,
       "owner": "implApproveLoan"
     },
     {
       "kind": "Gap",
-      "id": "261201150003",
+      "id": "MHE4PG",
       "text": "Bolehkah satu anggota meminjam lebih dari 3 buku sekaligus? Belum diputuskan; sekarang tanpa batas.",
       "file": "usecase/approve_loan.ts",
       "line": 22,
@@ -2090,7 +2090,7 @@
     },
     {
       "kind": "Gap",
-      "id": "261201163002",
+      "id": "YJ0W9V",
       "text": "Berapa lama reservasi yang siap boleh ditahan? Sekarang dua hari tanpa keputusan pemilik.",
       "file": "usecase/mark_reservation_ready.ts",
       "line": 19,
@@ -2105,7 +2105,7 @@
     },
     {
       "kind": "Decision",
-      "id": "261201150001",
+      "id": "N7FR0Z",
       "text": "Buku yang sedang dipinjam tidak bisa diajukan; anggota menunggu sampai buku dikembalikan. Diputuskan pemilik 2026-12-01.",
       "file": "usecase/request_loan.ts",
       "line": 21,
@@ -2120,7 +2120,7 @@
     },
     {
       "kind": "Assumption",
-      "id": "261201150002",
+      "id": "6DFXYT",
       "text": "Waktu datang dari Request, bukan dari konteks, karena use case tidak membaca konteks (UC-11). Menunggu konfirmasi pemilik.",
       "file": "usecase/request_loan.ts",
       "line": 24,
@@ -2135,11 +2135,18 @@
     },
     {
       "kind": "Decision",
-      "id": "261201163001",
+      "id": "Z8ZGV1",
       "text": "Hanya buku yang sedang dipinjam yang bisa direservasi; buku yang tersedia langsung diajukan peminjamannya. Diputuskan pemilik 2026-12-01.",
       "file": "usecase/reserve_book.ts",
       "line": 21,
       "owner": "implReserveBook"
+    }
+  ],
+  "references": [
+    {
+      "id": "N7FR0Z",
+      "file": "entity/book.ts",
+      "line": 8
     }
   ]
 }

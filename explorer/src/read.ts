@@ -2,9 +2,10 @@ import { resolve } from "node:path";
 import { Node, Project, SyntaxKind } from "ts-morph";
 import type { FunctionDeclaration, JSDoc, SourceFile, TypeAliasDeclaration } from "ts-morph";
 import { readDecorators } from "../../src/decorator.js";
+import { ID_ALPHABET, ID_LENGTH } from "./id.js";
 import { flowOfUseCase } from "./flow.js";
 import { listSourceFiles } from "./source.js";
-import type { App, CommentMarker, DomainFunction, Entity, Field, Gateway, Member, State, Titled, UseCase, ValueType } from "./type.js";
+import type { App, CommentMarker, DomainFunction, Entity, Field, Gateway, Member, Reference, State, Titled, UseCase, ValueType } from "./type.js";
 
 const MAIN_MARKERS = ["UseCase", "Gateway", "Config", "Wrapper"];
 
@@ -13,7 +14,7 @@ export function splitDescription(text: string): Titled {
   const lines = text.split("\n").map((line) => line.replace(/^\s*\*? ?/, "").trimEnd());
   while (lines.length > 0 && lines[0] === "") lines.shift();
   const title = lines.shift() ?? "";
-  return { title: title.trim(), description: lines.join("\n").trim() };
+  return { title: title.trim(), description: lines.join("\n").trim(), ...((lines[0] ?? "") === "" ? {} : { continued: true as const }) };
 }
 
 /** Only the block right above a declaration counts, as in the core scan: an earlier one (a file header, say) is not about it. */
@@ -82,7 +83,7 @@ export function readApp(directory: string): App {
   }
   const domainNames = domainFunctions.map((fn) => fn.name);
 
-  const app: App = { useCases: [], gateways: [], entities: [], states: [], valueTypes: [], domainFunctions, markers: [] };
+  const app: App = { useCases: [], gateways: [], entities: [], states: [], valueTypes: [], domainFunctions, markers: [], references: [] };
   for (const { path, file } of files) {
     for (const alias of file.getTypeAliases()) readAlias(alias, path, app);
     for (const fn of file.getFunctions()) {
@@ -92,6 +93,7 @@ export function readApp(directory: string): App {
       if (gateway.present) app.gateways.push(readGateway(fn, path, gateway));
     }
     app.markers.push(...readMarkers(file, path));
+    app.references.push(...readReferences(file, path));
   }
   return app;
 }
@@ -199,4 +201,11 @@ function readMarkers(file: SourceFile, path: string): CommentMarker[] {
     }
   });
   return markers;
+}
+
+/** `(<id>)` where an id is the shape of src/id.ts; a `(` right after a name is a call, not a reference. */
+const REFERENCE = new RegExp(`(?<![\\w$])\\(([${ID_ALPHABET}]{${ID_LENGTH}})\\)`, "g");
+
+function readReferences(file: SourceFile, path: string): Reference[] {
+  return file.getFullText().split("\n").flatMap((line, index) => [...line.matchAll(REFERENCE)].map((match) => ({ id: match[1] ?? "", file: path, line: index + 1 })));
 }

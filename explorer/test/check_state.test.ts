@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkFiles, messages, useCase } from "./check_fixture.js";
 
-const ENTITY = `/**\n * Loan\n *\n * @Entity\n */\nexport type Loan = { id: string };\n`;
+const ENTITY = `/**\n * Loan\n *\n * @Entity\n */\nexport type Loan = {\n  /** Id */\n  id: string;\n};\n`;
 
 function state(name: string, data: string, members: string[]): string {
   return `/**\n * Title of ${name}\n *\n * @State ${data}\n */\nexport type ${name} =\n${members.map((member) => `  /** ${member} */\n  | "${member}"`).join("\n")};\n`;

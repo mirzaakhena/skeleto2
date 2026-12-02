@@ -1,7 +1,12 @@
 /** Plain data the reader returns. Nothing here holds a ts-morph node, so views and checks never need to know TypeScript. */
 
 /** The first line of a JSDoc description is the display title; the rest is the explanation. */
-export type Titled = { title: string; description: string };
+export type Titled = {
+  title: string;
+  description: string;
+  /** True when the line after the title is not blank: the title runs over more than one line. Only written when true. */
+  continued?: true;
+};
 
 export type Located = Titled & {
   name: string;
@@ -71,6 +76,9 @@ export type CommentMarker = {
   owner?: string;
 };
 
+/** A `(<id>)` written in the code: a reference to a gap, decision, assumption or recommendation. */
+export type Reference = { id: string; file: string; line: number };
+
 export type App = {
   useCases: UseCase[];
   gateways: Gateway[];
@@ -79,4 +87,5 @@ export type App = {
   valueTypes: ValueType[];
   domainFunctions: DomainFunction[];
   markers: CommentMarker[];
+  references: Reference[];
 };

@@ -195,7 +195,7 @@ Aturan di [docs/proses/utang-teknis.md](docs/proses/utang-teknis.md).
 
 | Aturan | Isinya | Tingkat | Diperiksa oleh |
 | --- | --- | --- | --- |
-| UTG-1 | Utang ditandai di kode, di baris tepat di atas yang bersangkutan, dengan salah satu dari tiga bentuk tetap, dan tidak ada penanda yang merujuk nomor tiket | Wajib | Reviewer: setiap penanda berbentuk salah satu dari tiga bentuk tetap (celah memakai id 12 digit), dan tidak ada yang menyebut tiket |
+| UTG-1 | Utang ditandai di kode, di baris tepat di atas yang bersangkutan, dengan salah satu dari tiga bentuk tetap, dan tidak ada penanda yang merujuk nomor tiket | Wajib | Reviewer: setiap penanda berbentuk salah satu dari tiga bentuk tetap (celah memakai id 6 karakter), dan tidak ada yang menyebut tiket |
 | UTG-2 | Cabang tempat celah tercapai menolak dengan `tech_debt` yang membawa id celahnya | Wajib | Reviewer: `gap` berisi id celahnya yang 6 karakter |
 | UTG-3 | Setiap id celah, keputusan, asumsi, dan rekomendasi unik, dan setiap rujukan `(<id>)` menunjuk id yang ada | Wajib | Reviewer: dijaga mesin setelah explorer `check` (tiket 261201211202) |
 | UTG-4 | Kode usang dihapus dalam perubahan yang menggantikannya, bersama penandanya | Wajib | Reviewer: tidak ada kode usang yang tersisa, dan tidak ada penanda yang utangnya sudah lunas |

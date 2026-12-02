@@ -19,15 +19,15 @@ Paket `explorer/` dengan pembaca kode, perintah yang mencetak apa yang dibaca, d
 
 ## Done when
 
-- [ ] `explorer/` adalah paket `skeleto-explorer` (privat) dengan `package.json`, tes, dan bin `skeleto-explorer` bersubperintah (`check <dir>`, `build <dir> <out>`, `id <dir>` hanya dikenali; isinya dikerjakan tiket lain), ditulis dalam TypeScript strict menurut gaya CLAUDE.md bagian 7; semua teks keluaran dan label berbahasa Inggris.
-- [ ] Akar memakai npm workspaces (kunci `workspaces` di `package.json` akar); `npm install` di akar memasang keduanya, `npm test` di akar menjalankan tes inti dan tes `explorer/`; `npm pack` inti tidak memuat `explorer/`; inti tidak mendapat dependensi baru.
-- [ ] Pembaca penanda memakai `../src/decorator.ts` (tanpa pembaca kedua, tanpa mengubah API publik inti); tes explorer ikut dijalankan bila `src/decorator.ts` berubah (lewat `npm test` akar), dan build explorer bisa menyertakannya.
-- [ ] Pembaca membaca direktori yang diberikan (bawaan `src`) dengan `DEFAULT_EXCLUDE` inti, tanpa opsi untuk mengubahnya, dan menghasilkan, tanpa konfigurasi dari aplikasi: use case (aktor, transisi, judul, alur), gateway (sistem luar), entity (field, tipe, relasi `@Ref`, aturan), tipe keadaan (anggota, fase, waktu, turunan), tipe nilai bernama, fungsi domain, dan penanda komentar (`TechDebt`, `Decision`, `Assumption`, `Recommendation`, `Step`).
-- [ ] Ada perintah yang mencetak apa yang dibaca dari sebuah direktori (use case, gateway, entity, keadaan, tipe nilai, fungsi domain, penanda komentar) sebagai teks atau JSON, tanpa melaporkan temuan apa pun (kunci tak dikenal dibaca apa adanya, tidak ditolak).
-- [ ] Contoh perpustakaan disalin ke `explorer/example/` dari prototipe (commit `ede93f5` di `~/Workspace/skeleto-lab`), hanya dibaca dan tidak pernah dinyalakan, dan dijadikan masukan tes; tes pembaca membandingkan keluarannya dengan hasil yang diharapkan untuk contoh itu.
-- [ ] Aturan pemeriksaan yang ditetapkan pemilik (2026-12-02) dicatat di dokumen pembaca untuk dipakai tiket `check` (211201, 211202), tanpa diimplementasikan di sini: yang diperiksa semuanya kesalahan (keluar tidak nol) kecuali enam peringatan (field tanpa judul; tipe nilai atau nilai tanpa judul; judul lebih dari 40 karakter setelah di-trim; aktor yang hanya dipakai satu use case; use case yang menulis transisi pada keadaan turunan; anggota yang tidak masuk fase mana pun); keadaan yang tidak ditinggalkan apa pun tidak dilaporkan, hanya yang tidak pernah tercapai; kunci dikenal: UseCase actor, transitions[state, from, to, main, when]; Gateway system; Entity invariants; State entity, timed[from, to, when], phases[title, members], derivedFrom{state, map}; Ref entity, kunci lain kesalahan.
-- [ ] Tidak ada kode atau berkas yang berasal dari scenario-explorer; pembaca tidak membaca `docs/scenarios` atau dokumen lain.
-- [ ] `npm run typecheck`, `npm test`, dan `npm run build` lulus di akar (typecheck dan build mencakup `explorer/`).
+- [x] `explorer/` adalah paket `skeleto-explorer` (privat) dengan `package.json`, tes, dan bin `skeleto-explorer` bersubperintah (`check <dir>`, `build <dir> <out>`, `id <dir>` hanya dikenali; isinya dikerjakan tiket lain), ditulis dalam TypeScript strict menurut gaya CLAUDE.md bagian 7; semua teks keluaran dan label berbahasa Inggris.
+- [x] Akar memakai npm workspaces (kunci `workspaces` di `package.json` akar); `npm install` di akar memasang keduanya, `npm test` di akar menjalankan tes inti dan tes `explorer/`; `npm pack` inti tidak memuat `explorer/`; inti tidak mendapat dependensi baru.
+- [x] Pembaca penanda memakai `../src/decorator.ts` (tanpa pembaca kedua, tanpa mengubah API publik inti); tes explorer ikut dijalankan bila `src/decorator.ts` berubah (lewat `npm test` akar), dan build explorer bisa menyertakannya.
+- [x] Pembaca membaca direktori yang diberikan (bawaan `src`) dengan `DEFAULT_EXCLUDE` inti, tanpa opsi untuk mengubahnya, dan menghasilkan, tanpa konfigurasi dari aplikasi: use case (aktor, transisi, judul, alur), gateway (sistem luar), entity (field, tipe, relasi `@Ref`, aturan), tipe keadaan (anggota, fase, waktu, turunan), tipe nilai bernama, fungsi domain, dan penanda komentar (`TechDebt`, `Decision`, `Assumption`, `Recommendation`, `Step`).
+- [x] Ada perintah yang mencetak apa yang dibaca dari sebuah direktori (use case, gateway, entity, keadaan, tipe nilai, fungsi domain, penanda komentar) sebagai teks atau JSON, tanpa melaporkan temuan apa pun (kunci tak dikenal dibaca apa adanya, tidak ditolak).
+- [x] Contoh perpustakaan disalin ke `explorer/example/` dari prototipe (commit `ede93f5` di `~/Workspace/skeleto-lab`), hanya dibaca dan tidak pernah dinyalakan, dan dijadikan masukan tes; tes pembaca membandingkan keluarannya dengan hasil yang diharapkan untuk contoh itu.
+- [x] Aturan pemeriksaan yang ditetapkan pemilik (2026-12-02) dicatat di dokumen pembaca untuk dipakai tiket `check` (211201, 211202), tanpa diimplementasikan di sini: yang diperiksa semuanya kesalahan (keluar tidak nol) kecuali enam peringatan (field tanpa judul; tipe nilai atau nilai tanpa judul; judul lebih dari 40 karakter setelah di-trim; aktor yang hanya dipakai satu use case; use case yang menulis transisi pada keadaan turunan; anggota yang tidak masuk fase mana pun); keadaan yang tidak ditinggalkan apa pun tidak dilaporkan, hanya yang tidak pernah tercapai; kunci dikenal: UseCase actor, transitions[state, from, to, main, when]; Gateway system; Entity invariants; State entity, timed[from, to, when], phases[title, members], derivedFrom{state, map}; Ref entity, kunci lain kesalahan.
+- [x] Tidak ada kode atau berkas yang berasal dari scenario-explorer; pembaca tidak membaca `docs/scenarios` atau dokumen lain.
+- [x] `npm run typecheck`, `npm test`, dan `npm run build` lulus di akar (typecheck dan build mencakup `explorer/`).
 
 ## Out of scope
 
@@ -62,3 +62,19 @@ Perintah `check` (tiket 261201211201 dan 261201211202); tampilan (tiket 26120113
 - Lane standard: new package whose reader output is the shape every later explorer ticket stands on; proposed split into reader+package, then two check tickets
 - Q6-Q9 (check details) do not block this ticket: it only reads and prints, no findings; check ships in 211201/211202 (wave 3), which must have Q6-Q9 answered first
 - Owner rules for check (six warnings, dead-end not reported, key list) recorded as a Done-when line; implemented in 211201/211202
+
+## Handoff
+Adds explorer/ as npm workspace skeleto-explorer (private). Reader (src/read.ts, flow.ts; only ts-morph importers) turns code into plain data (src/type.ts) using core src/decorator.ts and DEFAULT_EXCLUDE; read command prints text/JSON; check/build/id only recognised. Example in explorer/example is test input with golden test/example.expected.json (UPDATE_GOLDEN=1 rewrites). Root test/build/typecheck cover explorer. Check rules are in explorer/README.md. Component data is normalized to an object; bad data goes into problems. Must not break: core unchanged, no new core dependency.
+
+## Review
+- 2026-12-02 standard, round 1, at 1cc18ed: passed.
+  1: package.json private skeleto-explorer, bin skeleto-explorer; built dist CLI runs read; 'check x' prints 'not available yet' exit 1; tests in explorer/test; no console.log/enum/interface/class/default export in explorer/src (grep); output English
+  2: root package.json has workspaces [explorer], root test script chains 'npm test -w explorer'; npm pack --dry-run lists 0 explorer files; core dependencies unchanged; lockfile updated
+  3: read.ts imports readDecorators from ../../src/decorator.js; git diff main -- src test is empty (core unchanged); built explorer/dist/src/decorator.js exists; root npm test runs explorer tests
+  4: built CLI on explorer/example: 16 use cases, 4 gateways, 7 entities, 4 states, 1 value type, 6 domain fns, 28 markers; source.ts uses core DEFAULT_EXCLUDE with no option; fixture test checks node_modules, .d.ts, .test.ts, .spec.ts skipped
+  5: read [dir] [--json] run in text and JSON, no findings; test shows unknown keys kept and problems empty
+  6: diff -r of git archive ede93f5 src from skeleto-lab vs explorer/example prints no difference; golden test plus independent assertions in read.test.ts
+  7: README section 'Rules for check' lists six warnings, dead-end not reported, key table matching Q9; not implemented in code
+  8: reader walks only .ts files; fixture test with docs/scenarios files; grep 'scenario' in explorer/src empty
+  9: k2 test record shows typecheck, test, build passed on this content (not rerun per brief)
+  note: tests assert Indonesian example strings, fine as the example is a copy

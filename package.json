@@ -17,8 +17,8 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test test/*.test.ts",
-    "build": "rm -rf dist && tsc -p tsconfig.build.json"
+    "test": "tsx --test test/*.test.ts && npm test -w explorer",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && npm run build -w explorer"
   },
   "dependencies": {
     "ts-morph": "^28.0.0"
@@ -27,5 +27,8 @@
     "@types/node": "^22.20.5",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
-  }
+  },
+  "workspaces": [
+    "explorer"
+  ]
 }

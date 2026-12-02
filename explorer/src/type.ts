@@ -1,0 +1,82 @@
+/** Plain data the reader returns. Nothing here holds a ts-morph node, so views and checks never need to know TypeScript. */
+
+/** The first line of a JSDoc description is the display title; the rest is the explanation. */
+export type Titled = { title: string; description: string };
+
+export type Located = Titled & {
+  name: string;
+  /** Path relative to the directory read, with `/` as the separator. */
+  file: string;
+  /** Data of the marker as written. A key the reader does not know is kept as it is; only `check` judges keys. */
+  data: Record<string, unknown>;
+  /** What could not be read from the marker: invalid JSON, or data that is not a JSON object. */
+  problems: string[];
+};
+
+export type Param = { name: string; type: string };
+
+/** One step of the order a use case works in, read from its code. `// Step:` comments word it; the structure always comes from the code. */
+export type FlowNode =
+  | { kind: "call"; param?: string; domain?: true; method: string; line: number; step?: string }
+  | { kind: "note"; text: string }
+  | { kind: "throw"; text: string }
+  | { kind: "jump"; text: string }
+  | { kind: "loop"; label: string; body: FlowNode[] }
+  | { kind: "alt"; frameKind?: "try" | "switch"; branches: { label: string; body: FlowNode[] }[] };
+
+export type UseCase = Located & {
+  params: Param[];
+  /** Calls on the dependencies, in the order written (branches are not followed; see `flow` for that). */
+  calls: { param: string; method: string; line: number }[];
+  flow: FlowNode[];
+  /** True when a `// TechDebt Planned` comment sits inside: the use case is a skeleton, not built yet. */
+  planned: boolean;
+  /** `// Step:` comments that did not land on a statement. */
+  unusedSteps: number;
+};
+
+export type Gateway = Located & { returns: string };
+
+export type Field = Titled & {
+  name: string;
+  type: string;
+  optional: boolean;
+  /** The data of `@Ref` when the field has one. */
+  ref?: Record<string, unknown>;
+  problems: string[];
+};
+
+export type Entity = Located & { fields: Field[] };
+
+export type Member = Titled & { name: string };
+
+/** A type alias of string literals marked `@State`. */
+export type State = Located & { members: Member[] };
+
+/** A named union of string literals without `@State`: the set of values a field may hold. */
+export type ValueType = Titled & { name: string; file: string; members: Member[] };
+
+/** A top-level function that is not a component: logic a use case may call. `module` is the title of the entity in its file, or the file name. */
+export type DomainFunction = Titled & { name: string; file: string; module: string; isEntity: boolean };
+
+/** A comment marker. A `TechDebt` is a `Gap` (`<id>: question`), `Planned` (`Planned <layer>: reason`) or `Shortcut` (`Shortcut: reason`). */
+export type CommentMarker = {
+  kind: "Gap" | "Planned" | "Shortcut" | "Decision" | "Assumption" | "Recommendation" | "Step" | "Malformed";
+  id?: string;
+  layer?: string;
+  text: string;
+  file: string;
+  line: number;
+  /** The function or type the comment sits in. */
+  owner?: string;
+};
+
+export type App = {
+  useCases: UseCase[];
+  gateways: Gateway[];
+  entities: Entity[];
+  states: State[];
+  valueTypes: ValueType[];
+  domainFunctions: DomainFunction[];
+  markers: CommentMarker[];
+};

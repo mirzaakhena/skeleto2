@@ -1,7 +1,7 @@
 import type { App, FlowNode, UseCase } from "../type.js";
 import { esc, linkify, type Card, type View } from "./page.js";
 import { actorLabel } from "./index.js";
-import { panZoomCss, panZoomScript } from "./style.js";
+import { dark, panZoomCss, panZoomScript } from "./style.js";
 
 const COL = 260;
 const PAD = 40;
@@ -154,7 +154,7 @@ function factsOf(app: App, u: UseCase): { actor: string; entities: string[]; sta
 }
 
 const sequenceCss = `${panZoomCss}
-:root{--dom:#7a5fb0}@media (prefers-color-scheme:dark){:root{--dom:#b79cf0}}
+:root{--dom:#7a5fb0}${dark("--dom:#b79cf0")}
 svg text{fill:var(--fg);font:12px system-ui,sans-serif}.node path{fill:var(--node);stroke:var(--fg);stroke-width:1.4}.node .title{font-size:13px;font-weight:600}.node .id{fill:var(--muted);font-size:11px}
 .frame .outline{fill:none;stroke:var(--muted);stroke-width:1.2}.frame .tab{fill:var(--node);stroke:var(--muted);stroke-width:1.2}.frame .tabtext{font-weight:700;font-size:11px}.cond{fill:var(--muted);font-size:11.5px}.sep line{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:6 4}
 .note path{fill:var(--node);stroke:var(--line);stroke-width:1.2}.note text{font-size:11.5px}.note.jump path{stroke-dasharray:3 3}.life{stroke:var(--line);stroke-width:1.4;stroke-dasharray:4 4}

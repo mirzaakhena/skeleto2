@@ -41,7 +41,14 @@ function assertFrame(files: Record<string, string>, pages: string[] = []): void 
     assert.match(html, /^<!doctype html>/, name);
     assert.match(html, /name="viewport"/, name);
     assert.match(html, /color-scheme:light dark/, name);
-    assert.match(html, /@media \(prefers-color-scheme:dark\)/, name);
+    assert.match(html, /@media \(prefers-color-scheme:dark\)\{:root:not\(\[data-theme=light\]\)\{--bg:#14171c/, name);
+    assert.match(html, /:root\[data-theme=dark\]\{--bg:#14171c/, name);
+    assert.match(html, /:root\[data-theme=light\]\{color-scheme:light\}/, name);
+    // one button in the bar, labelled, a real button (keyboard), and a stored choice read before the page is drawn and written inside a guard
+    assert.equal((html.match(/<button type="button" class="theme"/g) ?? []).length, 1, `${name} has one theme button`);
+    assert.match(html, /<head>[\s\S]*<script>try\{var t=localStorage\.getItem\("skeleto-theme"\)[\s\S]*catch\(e\)\{\}<\/script><style>/, `${name} reads the theme before paint`);
+    assert.match(html, /try \{ localStorage\.setItem\("skeleto-theme", next\); \} catch \(e\) \{\}/, name);
+    assert.match(html, /"Dark theme" : "Light theme"/, name);
     assert.doesNotMatch(html, /https?:\/\/|\/\/cdn|<link|src=/i, `${name} reaches outside`);
     assert.doesNotMatch(html, /(?:^|[^-\w])(?:min-|max-)?width:\s*\d+(?:px)?\s*[;}]/, `${name} has a fixed width`);
     assert.doesNotMatch(html, /\swidth="/, name);
@@ -283,7 +290,7 @@ test("the state map of the example: a page per state with wires, numbered table,
     assert.match(book, /class="e k-main"/);
     // both colour schemes and the pan and zoom frame
     assert.match(loan, /--k-main:#5d9a3a/);
-    assert.match(loan, /prefers-color-scheme:dark\)\{:root\{--paper/);
+    assert.match(loan, /prefers-color-scheme:dark\)\{:root:not\(\[data-theme=light\]\)\{--paper/);
     assert.match(loan, /\.toolbar|class="toolbar/);
     assert.match(loan, /svg\.focus \.e\.on/);
     // every page of a state is in the bar and on the index
@@ -397,7 +404,7 @@ test("the entity page of the example: one diagram, boxes with wires from @Ref ro
     for (const html of Object.values(files)) assert.match(html, /<a href="entity.html#Loan">Peminjaman<\/a>/);
     assert.match(files["index.html"] ?? "", /<a class="card" href="entity.html">/);
     assert.match(page, /--k-use:#4a72b8/);
-    assert.match(page, /prefers-color-scheme:dark\)\{:root\{--paper/);
+    assert.match(page, /prefers-color-scheme:dark\)\{:root:not\(\[data-theme=light\]\)\{--paper/);
   } finally {
     cleanup();
   }

@@ -1,7 +1,16 @@
+/**
+ * The dark values of some colour tokens, for both ways to be dark: the system says so and the reader has not chosen light, or the reader chose dark (`data-theme` on `<html>`, set by `themeHead`).
+ * Every page's colours go through this, so no colour is readable in one theme only.
+ */
+export function dark(vars: string): string {
+  return `@media (prefers-color-scheme:dark){:root:not([data-theme=light]){${vars}}}:root[data-theme=dark]{${vars}}`;
+}
+
 /** Styles shared by every page: colour tokens (light, and dark by the reader's own setting), the page frame, the top bar, tabs and tables. No fixed widths: everything wraps or scrolls inside its own box. */
 export const baseCss = `
 :root{color-scheme:light dark;--bg:#fafaf8;--fg:#1d2733;--muted:#68717d;--node:#fff;--line:#c8cdd4;--accent:#1f6feb;--timed:#b45309;--plan:#8a8f98}
-@media (prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e6e9ee;--muted:#98a1ad;--node:#1c2129;--line:#3a4250;--accent:#6aa2ff;--timed:#f0a85c;--plan:#7a828d}}
+${dark("--bg:#14171c;--fg:#e6e9ee;--muted:#98a1ad;--node:#1c2129;--line:#3a4250;--accent:#6aa2ff;--timed:#f0a85c;--plan:#7a828d")}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}main{max-width:75em;margin:0 auto;padding:1.5em 1em}
 h1{font-size:1.45em;margin:0 0 .2em}h2{font-size:1.2em;margin:1.6em 0 .5em}h3{font-size:1em;margin:1em 0 .2em}p.sub{color:var(--muted);margin:0 0 1.2em}
@@ -17,6 +26,7 @@ nav.top details.menu>div{position:absolute;left:1em;top:100%;z-index:30;max-widt
 nav.top details.menu h4{margin:.8em 0 .2em;color:var(--muted);font-size:.85em}nav.top details.menu>div a{display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16em,100%),1fr));gap:.8em}
 .card{display:block;border:1px solid var(--line);border-radius:.8em;padding:.9em 1em;background:var(--node);color:inherit;text-decoration:none}.card:hover{border-color:var(--accent)}.card b{display:block;font-size:1.05em}.card span{color:var(--muted);font-size:.87em}.card.hot{border-color:var(--timed)}
+nav.top button.theme{margin-left:auto;font:inherit;border:1px solid var(--line);background:var(--node);color:var(--fg);border-radius:.5em;padding:.3em .8em;cursor:pointer}nav.top button.theme:hover{border-color:var(--accent)}nav.top button.theme:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 ul.plain{margin:.2em 0 .8em;padding-left:1.3em}
 
 .tabs{display:flex;flex-wrap:wrap;gap:.4em;margin:1.2em 0 .6em}.tabs button{font:inherit;border:1px solid var(--line);background:var(--node);color:var(--fg);border-radius:.6em;padding:.3em .8em;cursor:pointer}
@@ -82,7 +92,7 @@ export const tabScript = `
 /** The look of a wired diagram (`wires.ts`): paper with a grid, boxes with a hard shadow, and the four wire kinds, in both colour schemes. */
 export const wireCss = `
 :root{--paper:#f3efe6;--grid:#e4dfd3;--k-main:#5d9a3a;--k-use:#4a72b8;--k-timed:#b45309;--k-planned:#8a8f98}
-@media (prefers-color-scheme:dark){:root{--paper:#1a1e25;--grid:#232831;--k-main:#8cc66a;--k-use:#7fa4e6;--k-timed:#f0a85c;--k-planned:#7a828d}}
+${dark("--paper:#1a1e25;--grid:#232831;--k-main:#8cc66a;--k-use:#7fa4e6;--k-timed:#f0a85c;--k-planned:#7a828d")}
 .canvas{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
 svg text{fill:var(--fg);font:12px ui-monospace,SFMono-Regular,Menlo,monospace}.colhead{font-size:12px;font-weight:700;fill:var(--muted);text-transform:uppercase;letter-spacing:.03em}.colno{fill:var(--fg)}
 .snode .shadow{fill:var(--fg)}.snode .box{fill:var(--node);stroke:var(--fg);stroke-width:1.6}.snode .nm{font-size:13px;font-weight:700}.snode .sb{fill:var(--muted);font-size:11px}
@@ -105,4 +115,22 @@ export const focusScript = `
     svg.querySelectorAll(".e").forEach((e) => { if (e.dataset.from !== key && e.dataset.to !== key) return; e.classList.add("on"); svg.querySelectorAll(".snode").forEach((n) => { if (n.dataset.key === e.dataset.from || n.dataset.key === e.dataset.to) n.classList.add("hot"); }); });
   });
   host.addEventListener("mouseleave", clear);
+})();`;
+
+/** Runs in the head, before the first paint, so a chosen theme is on `<html>` before anything is drawn (no flash of the other one). A browser that refuses storage just follows the system. */
+export const themeHead = `try{var t=localStorage.getItem("skeleto-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+
+/** Runs right after the top bar: labels the theme button with what it will switch to, and on click switches and remembers the choice. Without script the button stays hidden. */
+export const themeScript = `
+(() => {
+  const button = document.querySelector("button.theme"); if (button === null) return;
+  const root = document.documentElement, media = window.matchMedia("(prefers-color-scheme:dark)");
+  const current = () => root.dataset.theme ?? (media.matches ? "dark" : "light");
+  const label = () => { const next = current() === "dark" ? "light" : "dark"; button.textContent = next === "dark" ? "Dark theme" : "Light theme"; button.title = "Switch to the " + next + " theme"; button.setAttribute("aria-label", button.title); };
+  button.addEventListener("click", () => {
+    const next = current() === "dark" ? "light" : "dark"; root.dataset.theme = next; label();
+    try { localStorage.setItem("skeleto-theme", next); } catch (e) {}
+  });
+  media.addEventListener("change", label);
+  button.hidden = false; label();
 })();`;

@@ -17,6 +17,7 @@ function withFixture(files: Record<string, string>, body: (dir: string) => void)
   }
 }
 
+const STATE_PAGES = ["state-BookAvailability.html", "state-FineStatus.html", "state-LoanStage.html", "state-ReservationStage.html"];
 const example = join(dirname(fileURLToPath(import.meta.url)), "..", "example");
 
 function buildTo(dir: string): { out: string; files: Record<string, string>; cleanup: () => void } {
@@ -28,9 +29,11 @@ function buildTo(dir: string): { out: string; files: Record<string, string>; cle
 }
 
 /** What every page must satisfy, whatever the application: both colour schemes, nothing from outside, nothing of fixed width, a bar that marks the open page. */
-function assertFrame(files: Record<string, string>): void {
-  assert.deepEqual(Object.keys(files).sort(), ["index.html", "queue.html"]);
-  for (const [name, html] of Object.entries(files)) {
+function assertFrame(files: Record<string, string>, pages: string[] = []): void {
+  assert.deepEqual(Object.keys(files).sort(), ["index.html", "queue.html", ...pages].sort());
+  for (const [name, whole] of Object.entries(files)) {
+    // the geometry inside a diagram (`<svg>`) is its own drawing, scaled by the frame around it; only the page around it must not have a fixed width
+    const html = whole.replace(/<svg[\s\S]*?<\/svg>/g, "<svg/>");
     assert.match(html, /^<!doctype html>/, name);
     assert.match(html, /name="viewport"/, name);
     assert.match(html, /color-scheme:light dark/, name);
@@ -48,7 +51,7 @@ function assertFrame(files: Record<string, string>): void {
 test("build on the example writes the index and the queue, framed alike", () => {
   const { files, cleanup } = buildTo(example);
   try {
-    assertFrame(files);
+    assertFrame(files, STATE_PAGES);
     const index = files["index.html"] ?? "";
     assert.match(index, /<a class="card hot" href="queue.html">/);
     assert.match(index, /Use cases by actor/);
@@ -129,4 +132,104 @@ test("build writes nothing it should not: a missing folder is created, a missing
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
+});
+
+test("the state map of the example: a page per state with wires, numbered table, timed, planned and derived transitions", () => {
+  const { files, cleanup } = buildTo(example);
+  try {
+    const loan = files["state-LoanStage.html"] ?? "";
+    assert.match(loan, /<h1>Tahap peminjaman<\/h1>/);
+    // columns come from the phases, and a title is shown whole
+    for (const phase of ["Pengajuan", "Masa pinjam", "Selesai"]) assert.match(loan, new RegExp(`class="colno">0\\d</tspan> ${phase}`));
+    for (const kind of ["main", "timed"]) assert.match(loan, new RegExp(`<g class="e k-${kind}"`));
+    assert.match(loan, / A[\d.]+,5 0 0 [01] /, "bridges at the crossings");
+    assert.match(loan, /<canvas|class="canvas"/);
+    assert.match(loan, /class="snode" data-key="Requested"/);
+    assert.match(loan, /0 · start/);
+    // the table: the birth is number 0 and first
+    const rows = [...loan.matchAll(/<tr><td>([^<]*)<\/td><td>([^<]*)<\/td>/g)].map((m) => [m[1], m[2]]);
+    assert.deepEqual(rows[0], ["0", "(birth)"]);
+    assert.match(loan, /<td>System<\/td><td>tanggal jatuh tempo terlewat tanpa pengembalian <span class="muted">· timed<\/span>/);
+    assert.match(loan, /<i>not built yet<\/i>/, "the skeleton use case is told apart");
+    assert.match(loan, /main path/);
+    // the derived state shows the transitions of its source, marked, and writes none of its own
+    const book = files["state-BookAvailability.html"] ?? "";
+    assert.match(book, /derived from Tahap peminjaman/);
+    assert.match(book, /class="e k-main"/);
+    // both colour schemes and the pan and zoom frame
+    assert.match(loan, /--k-main:#5d9a3a/);
+    assert.match(loan, /prefers-color-scheme:dark\)\{:root\{--paper/);
+    assert.match(loan, /\.toolbar|class="toolbar/);
+    assert.match(loan, /svg\.focus \.e\.on/);
+    // every page of a state is in the bar and on the index
+    assert.match(files["index.html"] ?? "", /<a class="card" href="state-LoanStage.html">/);
+  } finally {
+    cleanup();
+  }
+});
+
+const SMALL_STATE = {
+  "order.ts": `/**
+ * Order
+ *
+ * @Entity {}
+ */
+export type Order = { id: string };
+
+/**
+ * Order stage that has a title which is certainly longer than forty characters
+ *
+ * Where an order is in its life, with (:AAAAAA) open.
+ *
+ * @State {"entity": "Order", "timed": [{"from": "Placed", "to": "Expired", "when": "nobody pays in time"}]}
+ */
+export type OrderStage =
+  /** A really rather long state title that has to be shown whole and not cut off at all */
+  | "Placed"
+  | "Paid"
+  | "Expired";
+`,
+  "place.ts": `/**
+ * Place an order
+ *
+ * @UseCase {"actor": "anyone", "transitions": [{"state": "OrderStage", "from": null, "to": "Placed", "main": true}]}
+ */
+export function implPlace(): () => void {
+  // TechDebt AAAAAA: Is a deposit needed?
+  return () => {};
+}
+`,
+  "pay.ts": `/**
+ * Pay for an order
+ *
+ * @UseCase {"actor": "Customer", "transitions": [{"state": "OrderStage", "from": "Placed", "to": "Paid"}]}
+ */
+export function implPay(): () => void {
+  // TechDebt Planned Orders: payment is not built yet
+  return () => {};
+}
+`,
+};
+
+test("the state map of a small application: skeleton and timed transitions, a long title kept whole, a reference linked", () => {
+  withFixture(SMALL_STATE, (dir) => {
+    const { files, cleanup } = buildTo(dir);
+    try {
+      assertFrame(files, ["state-OrderStage.html"]);
+      const page = files["state-OrderStage.html"] ?? "";
+      const longTitle = "A really rather long state title that has to be shown whole and not cut off at all";
+      assert.ok(longTitle.length > 40);
+      const lines = [...page.matchAll(/class="nm">([^<]*)</g)].map((m) => m[1]);
+      assert.ok(lines.join(" ").includes(longTitle), "the long title is wrapped over lines, not cut");
+      assert.doesNotMatch(page, /…/);
+      assert.match(page, /<tr><td>0<\/td><td>\(birth\)<\/td><td>A really rather[^<]*<\/td><td>Anyone<\/td><td>Place an order <span class="muted">· main path<\/span>/);
+      assert.match(page, /Pay for an order <span class="muted">· <i>not built yet<\/i><\/span>/);
+      assert.match(page, /<td>System<\/td><td>nobody pays in time <span class="muted">· timed/);
+      assert.match(page, /<g class="e k-planned"/);
+      assert.match(page, /<g class="e k-timed"/);
+      assert.match(page, /\(:<a href="queue.html#AAAAAA">AAAAAA<\/a>\) open/);
+    } finally {
+      cleanup();
+    }
+  });
 });

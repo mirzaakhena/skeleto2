@@ -12,7 +12,7 @@ test("unknown keys inside transitions, gateways, entities, refs and states are e
   const errors = messages(
     checkFiles({
       "a.ts": useCase("implA", `{"actor": "Ann", "transitions": [{"state": "S", "to": "X", "extra": 1}]}`),
-      "g.ts": `/**\n * Gw\n *\n * @Gateway {"system": "db", "url": "x"}\n */\nexport function implG(): G {\n  return {};\n}\ntype G = object;\n`,
+      "g.ts": `/**\n * Gw\n *\n * @Gateway {"system": "db", "url": "x"}\n */\nexport function implG(): G {\n  return async () => {};\n}\ntype G = ActionHandler<void, void>;\n`,
       "e.ts": `/**\n * Ent\n *\n * @Entity {"invariants": [], "rules": 1}\n */\nexport type Ent = {\n  /**\n   * Link\n   * @Ref {"entity": "Ent", "kind": 1}\n   */\n  other: string;\n};\n\n/**\n * Stage\n *\n * @State {"entity": "Ent", "phases": [{"title": "T", "members": ["X"], "x": 1}], "timed": [{"from": "X", "to": "X", "y": 1}], "derivedFrom": {"state": "S", "z": 1}, "q": 1}\n */\nexport type S =\n  /** X */\n  | "X"\n  | "Y";\n`,
     }),
     "error",

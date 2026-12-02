@@ -10,7 +10,7 @@ const BOX_H = 50;
 const STEP = 44;
 
 type Life = { key: string; label: string; sub: string; domain?: true };
-type Msg = { from: string; to: string; text: string; y: number; solid: boolean; error?: true; domain?: true; tip?: string };
+type Msg = { from: string; to: string; text: string; y: number; solid: boolean; error?: true; domain?: true; tip?: string; line?: number };
 type Frame = { kind: string; top: number; bottom: number; depth: number; label: string };
 
 /** A rectangle with round corners as a path: the shapes of a diagram carry no `width` attribute, they are sized by their own geometry. */
@@ -90,7 +90,7 @@ function sequence(app: App, useCase: UseCase, flow: FlowNode[], ids: ReadonlySet
         // a gateway message is named after the gateway function (its title); a domain call after the function it calls
         const name = n.domain === true ? `${n.method}()` : gatewayOf(app, useCase, n.param)?.title || n.method;
         msgs.push({ from: "usecase", to: keyOf(n), text: n.step === undefined ? name : `${n.step} · ${name}`, tip, domain: n.domain, y: row(), solid: true });
-      } else if (n.kind === "throw") msgs.push({ from: "usecase", to: "actor", text: n.text, y: row(), solid: true, error: true });
+      } else if (n.kind === "throw") msgs.push({ from: "usecase", to: "actor", text: n.text, y: row(), solid: true, error: true, line: n.line });
       else if (n.kind === "note") notes.push({ text: n.text, y: row() });
       else if (n.kind === "jump") notes.push({ text: `↻ ${n.text}`, y: row(), jump: true });
       else {
@@ -141,7 +141,7 @@ function sequence(app: App, useCase: UseCase, flow: FlowNode[], ids: ReadonlySet
   const arrows = msgs.map((m) => {
     const a = at(m.from);
     const b = at(m.to);
-    return `<g class="msg${m.solid ? "" : " ret"}${m.error === true ? " err" : ""}${m.domain === true ? " dom" : ""}">${m.tip === undefined ? "" : `<title>${esc(m.tip)}</title>`}<path d="M${a},${m.y}L${b + (b > a ? -2 : 2)},${m.y}" marker-end="url(#arrow-${esc(useCase.name)}-${variant})"/><text x="${(a + b) / 2}" y="${m.y - 7}" text-anchor="middle">${linkify(m.text, ids)}</text></g>`;
+    return `<g class="msg${m.solid ? "" : " ret"}${m.error === true ? " err" : ""}${m.domain === true ? " dom" : ""}"${m.line === undefined ? "" : ` data-line="${m.line}"`}>${m.tip === undefined ? "" : `<title>${esc(m.tip)}</title>`}<path d="M${a},${m.y}L${b + (b > a ? -2 : 2)},${m.y}" marker-end="url(#arrow-${esc(useCase.name)}-${variant})"/><text x="${(a + b) / 2}" y="${m.y - 7}" text-anchor="middle">${linkify(m.text, ids)}</text></g>`;
   });
   return `<svg viewBox="0 0 ${width} ${height}" data-w="${width}" data-h="${height}" role="img" aria-label="${esc(useCase.title)}"><defs><marker id="arrow-${esc(useCase.name)}-${variant}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs>${boxes.join("")}${frameSvg.join("")}${sepSvg.join("")}${noteSvg.join("")}${arrows.join("")}</svg>`;
 }
@@ -171,6 +171,7 @@ svg text{fill:var(--fg);font:12px system-ui,sans-serif}.node path{fill:var(--nod
 .frame .outline{fill:none;stroke:var(--muted);stroke-width:1.2}.frame .tab{fill:var(--node);stroke:var(--muted);stroke-width:1.2}.frame .tabtext{font-weight:700;font-size:11px}.cond{fill:var(--muted);font-size:11.5px}.sep line{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:6 4}
 .note path{fill:var(--node);stroke:var(--line);stroke-width:1.2}.note text{font-size:11.5px}.note.jump path{stroke-dasharray:3 3}.life{stroke:var(--line);stroke-width:1.4;stroke-dasharray:4 4}
 .msg path{fill:none;stroke:var(--accent);stroke-width:1.8}.msg text{fill:var(--accent)}.msg.ret path{stroke:var(--muted);stroke-dasharray:5 4}.msg.ret text{fill:var(--muted)}
+.msg.hit path{stroke-width:4}.msg.hit text{font-weight:700}
 .node.dom path{stroke:var(--dom)}.msg.dom path{stroke:var(--dom)}.msg.dom text{fill:var(--dom)}.msg.err path{stroke:var(--timed)}.msg.err text{fill:var(--timed)}
 .stage .v-plain{display:none}body.nodomain .v-plain{display:block}body.nodomain .v-domain:not(:only-child){display:none}
 .filters{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;margin:0 0 1em;position:sticky;top:2.9em;background:var(--bg);padding:.5em 0;z-index:3}
@@ -191,7 +192,9 @@ const sequenceScript = `
   const fields = [...document.querySelectorAll(".filters select:not(#pick)")];
   const val = (id) => document.getElementById(id).value, has = (list, v) => v === "" || list.split("|").includes(v);
   const passes = (el) => (q.value === "" || (el.dataset.text || "").toLowerCase().includes(q.value.toLowerCase())) && (val("f-actor") === "" || el.dataset.actor === val("f-actor")) && has(el.dataset.entities, val("f-entity")) && has(el.dataset.states, val("f-state")) && has(el.dataset.systems, val("f-system")) && (val("f-status") === "" || el.dataset.status === val("f-status"));
-  const wanted = () => decodeURIComponent(location.hash.slice(1));
+  // #implX picks a use case; #implX/22 also marks the rejection written on line 22 of it (the link of the Rejections page)
+  const wanted = () => decodeURIComponent(location.hash.slice(1)).split("/")[0];
+  const mark = () => { const line = decodeURIComponent(location.hash.slice(1)).split("/")[1]; document.querySelectorAll(".msg.hit").forEach((g) => g.classList.remove("hit")); if (line) document.querySelectorAll('section:not([hidden]) .msg[data-line="' + line + '"]').forEach((g) => g.classList.add("hit")); };
   let current = sections.some((el) => el.id === wanted()) ? wanted() : sections[0]?.id;
   const fit = () => document.querySelectorAll(".canvas").forEach((h) => h._fit && h._fit());
   // One use case at a time: the filters decide which ones can be picked, and the diagram shows the picked one.
@@ -206,7 +209,7 @@ const sequenceScript = `
     const i = list.findIndex((el) => el.id === current);
     prev.disabled = i <= 0; next.disabled = i < 0 || i >= list.length - 1;
     sections.forEach((el) => { el.hidden = el.id !== current; });
-    fit();
+    mark(); fit();
   };
   const go = (id) => { if (id) location.hash = id; };
   const neighbour = (d) => { const list = sections.filter(passes), i = list.findIndex((el) => el.id === current); return list[i + d]?.id; };

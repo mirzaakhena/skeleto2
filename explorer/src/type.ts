@@ -34,6 +34,8 @@ export type UseCase = Located & {
   /** Calls on the dependencies, in the order written (branches are not followed; see `flow` for that). */
   calls: { param: string; method: string; line: number }[];
   flow: FlowNode[];
+  /** True when the marker says `"risk": true`: the use case touches money, a balance, a payment or a cancellation, and needs a transition test (UC-19, UC-22). */
+  risk: boolean;
   /** True when a `// TechDebt Planned` comment sits inside: the use case is a skeleton, not built yet. */
   planned: boolean;
   /** True when the returned function only throws `BusinessError("tech_debt", ...)` without `gap`: a skeleton, which must be `Planned`. */

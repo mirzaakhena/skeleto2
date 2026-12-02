@@ -159,6 +159,7 @@ function readUseCase(fn: FunctionDeclaration, path: string, useCase: MarkerReadi
     params,
     calls,
     flow,
+    risk: useCase.data.risk === true,
     planned: /TechDebt Planned/.test(fn.getText()),
     skeleton: isSkeleton(fn),
     unusedSteps,

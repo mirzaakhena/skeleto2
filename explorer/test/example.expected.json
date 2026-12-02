@@ -112,6 +112,7 @@
           "line": 35
         }
       ],
+      "risk": false,
       "planned": false,
       "skeleton": false,
       "unusedSteps": 0
@@ -208,6 +209,7 @@
           "line": 30
         }
       ],
+      "risk": false,
       "planned": false,
       "skeleton": false,
       "unusedSteps": 0
@@ -298,6 +300,7 @@
           ]
         }
       ],
+      "risk": false,
       "planned": false,
       "skeleton": false,
       "unusedSteps": 0
@@ -309,6 +312,7 @@
       "description": "Berlaku selama masih menunggu atau siap diambil.",
       "data": {
         "actor": "Anggota",
+        "risk": true,
         "transitions": [
           {
             "state": "ReservationStage",
@@ -379,6 +383,7 @@
           "line": 23
         }
       ],
+      "risk": true,
       "planned": false,
       "skeleton": false,
       "unusedSteps": 0
@@ -407,6 +412,7 @@
           "text": "error: tech_debt"
         }
       ],
+      "risk": false,
       "planned": true,
       "skeleton": true,
       "unusedSteps": 0
@@ -461,6 +467,7 @@
           "line": 19
         }
       ],
+      "risk": false,
       "planned": false,
       "skeleton": false,
       "unusedSteps": 0
@@ -557,6 +564,7 @@
           ]
         }
       ],
+      "risk": false,
       "planned": false,
       "skeleton": false,
       "unusedSteps": 0
@@ -611,6 +619,7 @@
           "line": 20
         }
       ],
+      "risk": false,
       "planned": false,
       "skeleton": false,
       "unusedSteps": 0
@@ -665,6 +674,7 @@
           "line": 20
         }
       ],
+      "risk": false,
       "planned": false,
       "skeleton": false,
       "unusedSteps": 0
@@ -744,6 +754,7 @@
           "line": 23
         }
       ],
+      "risk": false,
       "planned": false,
       "skeleton": false,
       "unusedSteps": 0
@@ -755,6 +766,7 @@
       "description": "Denda yang belum dibayar menjadi lunas.",
       "data": {
         "actor": "Anggota",
+        "risk": true,
         "transitions": [
           {
             "state": "FineStatus",
@@ -823,6 +835,7 @@
           "line": 22
         }
       ],
+      "risk": true,
       "planned": false,
       "skeleton": false,
       "unusedSteps": 0
@@ -902,6 +915,7 @@
           "line": 22
         }
       ],
+      "risk": false,
       "planned": false,
       "skeleton": false,
       "unusedSteps": 0
@@ -1001,6 +1015,7 @@
           "step": "Simpan pengajuan"
         }
       ],
+      "risk": false,
       "planned": false,
       "skeleton": false,
       "unusedSteps": 0
@@ -1109,6 +1124,7 @@
           "line": 26
         }
       ],
+      "risk": false,
       "planned": false,
       "skeleton": false,
       "unusedSteps": 0
@@ -1120,6 +1136,7 @@
       "description": "Berlaku juga untuk peminjaman yang sudah terlambat; keterlambatan tidak menolak pengembalian.",
       "data": {
         "actor": "Anggota",
+        "risk": true,
         "transitions": [
           {
             "state": "LoanStage",
@@ -1191,6 +1208,7 @@
           "line": 22
         }
       ],
+      "risk": true,
       "planned": false,
       "skeleton": false,
       "unusedSteps": 0
@@ -1202,6 +1220,7 @@
       "description": "Tagihan dihapus tanpa pembayaran.",
       "data": {
         "actor": "Pustakawan",
+        "risk": true,
         "transitions": [
           {
             "state": "FineStatus",
@@ -1269,6 +1288,7 @@
           "line": 22
         }
       ],
+      "risk": true,
       "planned": false,
       "skeleton": false,
       "unusedSteps": 0

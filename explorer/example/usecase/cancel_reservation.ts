@@ -10,7 +10,7 @@ export type CancelReservation = (request: CancelReservationRequest) => Promise<C
  *
  * Berlaku selama masih menunggu atau siap diambil.
  *
- * @UseCase {"actor": "Anggota", "transitions": [{"state": "ReservationStage", "from": ["Waiting", "Ready"], "to": "Cancelled"}]}
+ * @UseCase {"actor": "Anggota", "risk": true, "transitions": [{"state": "ReservationStage", "from": ["Waiting", "Ready"], "to": "Cancelled"}]}
  */
 export function implCancelReservation(reservations: ReservationGateway): CancelReservation {
   return async ({ reservationId, now: nowText }) => {

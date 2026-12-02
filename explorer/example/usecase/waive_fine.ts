@@ -10,7 +10,7 @@ export type WaiveFine = (request: WaiveFineRequest) => Promise<WaiveFineResponse
  *
  * Tagihan dihapus tanpa pembayaran.
  *
- * @UseCase {"actor": "Pustakawan", "transitions": [{"state": "FineStatus", "from": "Unpaid", "to": "Waived"}]}
+ * @UseCase {"actor": "Pustakawan", "risk": true, "transitions": [{"state": "FineStatus", "from": "Unpaid", "to": "Waived"}]}
  */
 export function implWaiveFine(fines: FineGateway): WaiveFine {
   return async ({ fineId, now: nowText }) => {

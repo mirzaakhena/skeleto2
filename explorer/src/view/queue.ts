@@ -1,5 +1,5 @@
 import type { App, CommentMarker } from "../type.js";
-import { esc, linkify, type View } from "./page.js";
+import { esc, linkify, type Unproven, type View } from "./page.js";
 import { tabScript } from "./style.js";
 
 /** Days since the moment an old-style id was made; the ids of today are random and carry no time, so they have no age. */
@@ -23,11 +23,13 @@ const TABS: Tab[] = [
   { id: "planned", label: "Planned skeletons", kinds: ["Planned"] },
   { id: "shortcuts", label: "Shortcuts", kinds: ["Shortcut"] },
   { id: "decisions", label: "Decisions", kinds: ["Decision"] },
+  { id: "unproven", label: "Risky, not proven", kinds: [] },
 ];
 /** The tabs in two labelled groups, so the number in a group label says what it counts: the first group is what waits for the owner. */
 const GROUPS = [
   { label: "Needs an answer", ids: ["gaps", "assumptions", "recommendations"] },
   { label: "Notes", ids: ["planned", "shortcuts", "decisions"] },
+  { label: "Not proven", ids: ["unproven"] },
 ];
 const WAITING: CommentMarker["kind"][] = ["Gap", "Assumption", "Recommendation"];
 
@@ -38,12 +40,13 @@ export function waitingCount(app: App): number {
 
 export const queueView: View = {
   key: "queue",
-  cards: (app) => {
+  cards: (app, unproven) => {
     const waiting = waitingCount(app);
-    const summary = waiting === 0 ? "Nothing waits for the owner's answer." : `${waiting} open ${waiting === 1 ? "item waits" : "items wait"} for the owner's answer (gaps, assumptions and recommendations). Open the queue to answer.`;
-    return [{ href: "queue.html", label: "Queue", summary, hot: waiting > 0 }];
+    const answer = waiting === 0 ? "Nothing waits for the owner's answer." : `${waiting} open ${waiting === 1 ? "item waits" : "items wait"} for the owner's answer (gaps, assumptions and recommendations). Open the queue to answer.`;
+    const risky = unproven.length === 0 ? "" : ` ${unproven.length} risky use ${unproven.length === 1 ? "case has" : "cases have"} no passing transition test.`;
+    return [{ href: "queue.html", label: "Queue", summary: answer + risky, hot: waiting > 0 || unproven.length > 0 }];
   },
-  pages: (app) => {
+  pages: (app, links) => {
     const ids = new Set(app.markers.flatMap((m) => (m.id === undefined ? [] : [m.id])));
     const where = (m: CommentMarker): string => {
       const title = titleOf(app, m.owner);
@@ -78,15 +81,17 @@ export const queueView: View = {
       return table(["Id", head, "Where"], list.map((m) => row(m, [idCell(m), `${linkify(m.text, ids)}${referrers(m)}`, where(m)])));
     }
 
-    const lists = TABS.map((tab) => ({ tab, list: app.markers.filter((m) => tab.kinds.includes(m.kind)) }));
-    const firstFilled = lists.find((l) => l.list.length > 0)?.tab.id;
-    const html = `<h1>Queue</h1><p class="sub">Open gaps, assumptions and recommendations wait for an answer from the owner. Planned skeletons, shortcuts and decisions are notes only: nothing waits on them. Read from the comments in the code.</p>
+    const lists = TABS.map((tab) => ({ tab, list: app.markers.filter((m) => tab.kinds.includes(m.kind)), count: tab.id === "unproven" ? links.unproven.length : app.markers.filter((m) => tab.kinds.includes(m.kind)).length }));
+    const firstFilled = lists.find((l) => l.count > 0)?.tab.id;
+    /** A use case marked `"risk": true` needs a passing transition test (UC-19, UC-22); the tests write result files that `build` reads. */
+    const unprovenBody = links.unproven.length === 0 ? `<p class="muted">Every risky use case has a passing transition test.</p>` : table(["Use case", "Why", "Where"], links.unproven.map(({ useCase, reason }) => `<tr id="unproven-${esc(useCase.name)}"><td>${esc(useCase.title)}<br><code>${esc(useCase.name)}</code></td><td>${esc(reason)}</td><td><span class="muted"><code>${esc(useCase.file)}</code></span></td></tr>`));
+    const html = `<h1>Queue</h1><p class="sub">Open gaps, assumptions and recommendations wait for an answer from the owner. Planned skeletons, shortcuts and decisions are notes only: nothing waits on them. A risky use case (marked <code>"risk": true</code>) without a passing transition test is listed under Risky, not proven. Read from the comments in the code.</p>
 <div class="tabs" role="tablist">${GROUPS.map((g) => {
       const mine = lists.filter((l) => g.ids.includes(l.tab.id));
-      const label = `${g.label} · ${mine.reduce((sum, l) => sum + l.list.length, 0)}`;
-      return `<div class="tabgroup" role="group" aria-label="${label}"><span class="gl">${label}</span>${mine.map(({ tab, list }) => `<button role="tab" data-tab="${tab.id}"${tab.id === firstFilled ? ' data-first="1"' : ""} aria-selected="false">${tab.label}<span class="n">${list.length}</span></button>`).join("")}</div>`;
+      const label = `${g.label} · ${mine.reduce((sum, l) => sum + l.count, 0)}`;
+      return `<div class="tabgroup" role="group" aria-label="${label}"><span class="gl">${label}</span>${mine.map(({ tab, count }) => `<button role="tab" data-tab="${tab.id}"${tab.id === firstFilled ? ' data-first="1"' : ""} aria-selected="false">${tab.label}<span class="n">${count}</span></button>`).join("")}</div>`;
     }).join("")}</div>
-${lists.map(({ tab, list }) => `<section data-tab="${tab.id}"><h2>${tab.label}</h2>${body(tab, list)}</section>`).join("")}`;
+${lists.map(({ tab, list }) => `<section data-tab="${tab.id}"><h2>${tab.label}</h2>${tab.id === "unproven" ? unprovenBody : body(tab, list)}</section>`).join("")}`;
     return [{ key: "queue", file: "queue.html", label: "Queue", title: "Queue", body: html, script: tabScript }];
   },
 };

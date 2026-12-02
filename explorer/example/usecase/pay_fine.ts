@@ -10,7 +10,7 @@ export type PayFine = (request: PayFineRequest) => Promise<PayFineResponse>;
  *
  * Denda yang belum dibayar menjadi lunas.
  *
- * @UseCase {"actor": "Anggota", "transitions": [{"state": "FineStatus", "from": "Unpaid", "to": "Paid", "main": true}]}
+ * @UseCase {"actor": "Anggota", "risk": true, "transitions": [{"state": "FineStatus", "from": "Unpaid", "to": "Paid", "main": true}]}
  */
 export function implPayFine(fines: FineGateway): PayFine {
   return async ({ fineId, now: nowText }) => {

@@ -21,7 +21,7 @@
 
 | Penanda | Data yang sah | Artinya |
 | --- | --- | --- |
-| `@UseCase` | kosong, atau satu objek JSON | `{"actor", "transitions"}`: satu aktor (UC-17) dan transisi keadaan (UC-18) |
+| `@UseCase` | kosong, atau satu objek JSON | `{"actor", "transitions", "risk"}`: satu aktor (UC-17), transisi keadaan (UC-18), dan penanda berisiko (UC-22) |
 | `@Gateway` | kosong, atau satu objek JSON | `{"system"}`: sistem luar yang dijangkau (GW-16) |
 | `@Config`, `@Wrapper` | tidak ada | |
 

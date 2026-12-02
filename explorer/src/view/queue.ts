@@ -51,7 +51,7 @@ export const queueView: View = {
     };
     const idCell = (m: CommentMarker): string => {
       const age = m.id === undefined ? undefined : ageOf(m.id);
-      return m.id === undefined ? "" : `<code>${esc(m.id)}</code>${age === undefined ? "" : `<br><span class="muted">${age} days</span>`}`;
+      return m.id === undefined ? "" : `<code class="id">${esc(m.id)}</code>${age === undefined ? "" : `<br><span class="muted">${age} days</span>`}`;
     };
     const row = (m: CommentMarker, cells: string[]): string => `<tr${m.id === undefined ? "" : ` id="${esc(m.id)}"`}>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`;
     const table = (head: string[], rows: string[]): string => `<div class="scroll"><table><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;

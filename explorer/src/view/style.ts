@@ -5,7 +5,7 @@ export const baseCss = `
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}main{max-width:75em;margin:0 auto;padding:1.5em 1em}
 h1{font-size:1.45em;margin:0 0 .2em}h2{font-size:1.2em;margin:1.6em 0 .5em}h3{font-size:1em;margin:1em 0 .2em}p.sub{color:var(--muted);margin:0 0 1.2em}
-a{color:var(--accent)}.muted{color:var(--muted)}.warn{color:var(--timed)}code{font-size:.9em}
+a{color:var(--accent)}.muted{color:var(--muted)}.warn{color:var(--timed)}code{font-size:.9em}code.id{white-space:nowrap;overflow-wrap:normal}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.93em}td,th{border-bottom:1px solid var(--line);padding:.4em .6em;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
 tr:target td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 nav.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;flex-wrap:wrap;gap:.15em;padding:.3em 1em;background:var(--bg);border-bottom:1px solid var(--line);font-size:.93em}

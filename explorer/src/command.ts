@@ -1,3 +1,4 @@
+import { checkApp, printFindings } from "./check.js";
 import { newIds } from "./id.js";
 import { printApp } from "./print.js";
 import { readApp } from "./read.js";
@@ -7,7 +8,7 @@ export type Outcome = { code: number; out: string; err: string };
 const USAGE = [
   "usage: skeleto-explorer <command>",
   "  read [dir] [--json]   print what is read from the code of dir (default: src), as text or JSON",
-  "  check <dir>           not available yet",
+  "  check <dir>           report errors and warnings found in the code of dir; exit code 1 on errors",
   "  build <dir> <out>     not available yet",
   "  id <dir> [--count <n>]  print n (default 1) new ids, unused in the code of dir",
 ].join("\n");
@@ -15,7 +16,8 @@ const USAGE = [
 /** Runs one command line. It only returns what to print and the exit code, so tests need no child process for most cases. */
 export function run(args: string[]): Outcome {
   const [command, ...rest] = args;
-  if (command === "check" || command === "build") return { code: 1, out: "", err: `skeleto-explorer ${command}: not available yet\n` };
+  if (command === "build") return { code: 1, out: "", err: `skeleto-explorer ${command}: not available yet\n` };
+  if (command === "check") return runCheck(rest);
   if (command === "id") return runId(rest);
   if (command !== "read") return { code: 2, out: "", err: `${USAGE}\n` };
   const json = rest.includes("--json");
@@ -27,6 +29,16 @@ export function run(args: string[]): Outcome {
     return { code: 0, out: json ? `${JSON.stringify(app, null, 2)}\n` : printApp(app), err: "" };
   } catch (error) {
     return { code: 1, out: "", err: `skeleto-explorer read: ${error instanceof Error ? error.message : String(error)}\n` };
+  }
+}
+
+function runCheck(args: string[]): Outcome {
+  if (args.length !== 1 || args[0]?.startsWith("-")) return { code: 2, out: "", err: `${USAGE}\n` };
+  try {
+    const findings = checkApp(readApp(args[0] ?? ""));
+    return { code: findings.some((finding) => finding.severity === "error") ? 1 : 0, out: printFindings(findings), err: "" };
+  } catch (error) {
+    return { code: 1, out: "", err: `skeleto-explorer check: ${error instanceof Error ? error.message : String(error)}\n` };
   }
 }
 

@@ -431,6 +431,7 @@ const RULE_FILES: [string, string][] = [
   ["docs/teknis/action.md", "ACT"],
   ["docs/teknis/wrapper.md", "WRP"],
   ["docs/teknis/config.md", "CFG"],
+  ["docs/proses/tahap-depan.md", "DEV"],
   ["docs/proses/pengembangan.md", "DEV"],
   ["docs/proses/utang-teknis.md", "UTG"],
 ];
@@ -527,37 +528,47 @@ test("docs/ states the decisions of 2026-11-22 and 2026-11-25: only a use case t
 
 test("docs/ states the development decisions of 2026-12-01: code is the one source, two living documents, mockup with a dummy repository, saturation, skeleton, archive", () => {
   const rule = (number: string): Rule => allRules.find((candidate) => candidate.number === number) ?? assert.fail(`${number} does not exist`);
+  const front = docs["docs/proses/tahap-depan.md"] ?? "";
   const process = docs["docs/proses/pengembangan.md"] ?? "";
   // DEV-6 and DEV-9 no longer ask for a list of names, and no document CORE.md exists.
   assert.match(rule("DEV-6").text, /hanya arti bisnis istilah yang tidak jelas dari kode/);
   assert.match(rule("DEV-9").text, /hidup di kode, bukan di dokumen/);
-  assert.doesNotMatch(process, /CORE\.md/);
+  assert.doesNotMatch(front + process, /CORE\.md/);
   assert.doesNotMatch(checklist, /CORE\.md|memuat setiap nama entity/);
   // The flow and its rules.
   for (const number of ["DEV-15", "DEV-16", "DEV-17", "DEV-18", "DEV-19", "DEV-20"]) assert.equal(rule(number).level, "Wajib");
-  assert.match(process, /dua implementasi dari satu antarmuka/);
-  assert.match(process, /Satu metode repository sama dengan satu use case/);
-  assert.match(process, /Prototipe \*\*tidak diarsipkan\*\*/);
+  assert.match(front, /dua implementasi dari satu antarmuka/);
+  assert.match(front, /Satu metode repository sama dengan satu use case/);
+  assert.match(front, /Prototipe \*\*tidak diarsipkan\*\*/);
   assert.match(process, /`docs\/arsip\/`/);
   assert.match(process, /tanpa berkas ketiga/);
 });
 
 test("docs/ states the scope boundary of 2026-12-02: Skeleto starts at entity and use case, the prototype is outside and free in language, and the `import type` rule is gone", () => {
   const rule = (number: string): Rule => allRules.find((candidate) => candidate.number === number) ?? assert.fail(`${number} does not exist`);
+  const front = docs["docs/proses/tahap-depan.md"] ?? "";
   const process = docs["docs/proses/pengembangan.md"] ?? "";
   const claude = readFileSync(new URL("../CLAUDE.md", import.meta.url), "utf8");
   const temuan = readFileSync(new URL("../TEMUAN.md", import.meta.url), "utf8");
   const sentence = "Kontrak API antara frontend dan backend diusulkan oleh agent AI dari hasil inferensi terhadap prototipe frontend, disetujui pemilik, dan disimpan di repo sebagai artefak batas HTTP di luar Skeleto. Frontend adalah pengguna backend, jadi backend wajib menyediakan apa yang diperlukan frontend. Lapis controller menerjemahkan antara kontrak API dan kontrak use case, dan harus sesuai dengan keduanya.";
   assert.match(claude, /Skeleto dimulai dari \*\*entity dan use case\*\*/);
-  assert.match(process, /^## Batas lingkup$/m);
-  assert.ok(process.includes(sentence) && temuan.includes(sentence));
+  assert.match(front, /^## Batas lingkup$/m);
+  assert.ok(front.includes(sentence) && temuan.includes(sentence));
   // DEV-21 is retired: its number is not reused, and no practice text asks the prototype for `import type` or a language.
   assert.equal(allRules.some(({ number }) => number === "DEV-21"), false);
-  assert.doesNotMatch(process, /DEV-21|import type|webapp|TypeScript/);
+  assert.doesNotMatch(front + process, /DEV-21|import type|webapp|TypeScript/);
   assert.doesNotMatch(checklist, /DEV-21|webapp TypeScript/);
-  assert.match(process, /bebas bahasa dan kerangka kerjanya/);
+  assert.match(front, /bebas bahasa dan kerangka kerjanya/);
   assert.match(process, /tipe di backend menjadi sumber kebenaran untuk kontrak use case, dan prototipe mengikutinya dengan cara bahasanya sendiri/);
   assert.match(temuan, /Arah multi-bahasa/);
+});
+
+test("the process rules are split in two files: the front stage outside Skeleto, and the stage from entity and use case, with no number moved or reused", () => {
+  const numbersOf = (path: string): number[] => allRules.filter(({ number }) => docsRules(path, "DEV").some((rule) => rule.number === number)).map(({ number }) => Number(number.split("-")[1]));
+  assert.deepEqual(numbersOf("docs/proses/tahap-depan.md"), [1, 2, 3, 4, 5, 6, 15, 16, 17, 18]);
+  assert.deepEqual(numbersOf("docs/proses/pengembangan.md"), [7, 8, 9, 10, 11, 12, 13, 14, 19, 20]);
+  assert.match(docs["docs/proses/tahap-depan.md"] ?? "", /\]\(pengembangan\.md\)/);
+  assert.match(docs["docs/proses/pengembangan.md"] ?? "", /\]\(tahap-depan\.md\)/);
 });
 
 test("every code block of docs/ is a verbatim excerpt of the README example or of src/type.ts, or a whole file that type-checks and passes with the example", async () => {

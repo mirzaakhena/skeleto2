@@ -162,9 +162,9 @@ Aturan di [docs/teknis/config.md](docs/teknis/config.md).
 | CFG-2 | Sumber daya yang harus dipakai di dalam transaksi diserahkan sebagai fungsi dari context, bukan sebagai koneksi | Wajib | Reviewer |
 | CFG-3 | Membangun nilai adalah pekerjaan config; config tidak menjalankan pekerjaan per permintaan | Wajib | Reviewer |
 
-## Pengembangan
+## Tahap depan
 
-Aturan di [docs/proses/pengembangan.md](docs/proses/pengembangan.md).
+Aturan di [docs/proses/tahap-depan.md](docs/proses/tahap-depan.md).
 
 | Aturan | Isinya | Tingkat | Diperiksa oleh |
 | --- | --- | --- | --- |
@@ -174,6 +174,17 @@ Aturan di [docs/proses/pengembangan.md](docs/proses/pengembangan.md).
 | DEV-4 | Pemilik yang memutuskan klasifikasi; agent hanya mengusulkan beserta alasannya | Wajib | Proses |
 | DEV-5 | Catat klasifikasi dan keputusan lintas berkas di `docs/AREAS.md` | Wajib | Reviewer: `docs/AREAS.md` ada, dan setiap area bisnis punya baris dengan kelas, alasan, dan keputusan |
 | DEV-6 | Catat di `docs/GLOSSARY.md` hanya arti bisnis istilah yang tidak jelas dari kode | Wajib | Reviewer: `docs/GLOSSARY.md` ada, dan tidak mendaftar nama entity, use case, gateway, atau area |
+| DEV-15 | Hasil wawancara dan klasifikasi ditulis sebagai draft plaintext | Wajib | Proses |
+| DEV-16 | Prototipe di luar Skeleto, dengan batasan minimal agar entity dan use case bisa disimpulkan | Wajib | Reviewer: repository dummy dan repository API adalah dua implementasi satu antarmuka, satu metode satu use case, dan prototipe tidak ada di `docs/arsip/` |
+| DEV-17 | Kontrak API dan kontrak use case adalah dua hal, dan kontrak API ada di luar Skeleto | Wajib | Reviewer: kontrak API yang disetujui pemilik ada di repo sebagai artefak batas HTTP, dan controller sesuai dengan kontrak API dan kontrak use case |
+| DEV-18 | Titik jenuh: setiap layar dan setiap aksinya disepakati | Wajib | Proses |
+
+## Pengembangan
+
+Aturan di [docs/proses/pengembangan.md](docs/proses/pengembangan.md).
+
+| Aturan | Isinya | Tingkat | Diperiksa oleh |
+| --- | --- | --- | --- |
 | DEV-7 | Rancang hanya area Core lebih dulu: use case-nya, entity dasarnya, dan alurnya | Wajib | Proses |
 | DEV-8 | Kebutuhan Core dari area lain ditangani dengan salah satu dari tiga cara, dan setiap cara dicatat | Wajib | Proses |
 | DEV-9 | Rancangan Core hidup di kode, bukan di dokumen | Wajib | Reviewer: tidak ada dokumen yang mendaftar use case, entity, gateway, stub, anggapan, atau penyederhanaan |
@@ -182,10 +193,6 @@ Aturan di [docs/proses/pengembangan.md](docs/proses/pengembangan.md).
 | DEV-12 | Bangun area Supporting dan Generic hanya sejauh yang dibutuhkan utang Core yang tercatat | Wajib | Proses |
 | DEV-13 | Di dalam satu area, kerja berputar satu use case setiap kali, dan satu area dikerjakan satu sesi AI | Wajib | Proses |
 | DEV-14 | Kerangka Core dan Core selesai | Wajib | Reviewer: setiap celah punya penanda `TechDebt` atau sudah menjadi `Decision` di kode, dan setiap cabang punya tes |
-| DEV-15 | Hasil wawancara dan klasifikasi ditulis sebagai draft plaintext | Wajib | Proses |
-| DEV-16 | Prototipe di luar Skeleto, dengan batasan minimal agar entity dan use case bisa disimpulkan | Wajib | Reviewer: repository dummy dan repository API adalah dua implementasi satu antarmuka, satu metode satu use case, dan prototipe tidak ada di `docs/arsip/` |
-| DEV-17 | Kontrak API dan kontrak use case adalah dua hal, dan kontrak API ada di luar Skeleto | Wajib | Reviewer: kontrak API yang disetujui pemilik ada di repo sebagai artefak batas HTTP, dan controller sesuai dengan kontrak API dan kontrak use case |
-| DEV-18 | Titik jenuh: setiap layar dan setiap aksinya disepakati | Wajib | Proses |
 | DEV-19 | Kerangka kode ditulis dengan dokumentasi inline, walaupun isinya masih kosong | Wajib | Reviewer: setiap kerangka use case punya JSDoc dan bertanda `Planned` |
 | DEV-20 | Draft diarsipkan ke `docs/arsip/` setelah isinya yang tidak punya rumah dipindahkan | Wajib | Reviewer: draft ada di `docs/arsip/`, dan isinya yang tidak punya rumah di kode ada di `docs/AREAS.md` atau `docs/GLOSSARY.md` |
 

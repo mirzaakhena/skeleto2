@@ -21,9 +21,13 @@ Kalau isi skill ini berbeda dengan `docs/`, yang berlaku `docs/`.
 
 | Situasi | Mulai dari |
 | --- | --- |
-| Aplikasi baru, atau bagian besar baru | [docs/proses/pengembangan.md](docs/proses/pengembangan.md), dari DEV-1. **Belum ada kode** sampai klasifikasi area diputuskan dan titik jenuh tercapai (DEV-11). |
+| Aplikasi baru, atau bagian besar baru | **Mulai dari usulan yang disetujui pemilik** (lihat di bawah), lalu [docs/proses/pengembangan.md](docs/proses/pengembangan.md), dari entity dan use case (DEV-7). **Belum ada kode aplikasi** sampai titik jenuh tercapai (DEV-11). |
 | Mengubah aplikasi yang sudah ada | use case yang disentuh perubahan itu; baca aturan sesuai lingkup di tabel berikut |
 | Mereview perubahan | [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md): cara mereview dan format temuan ada di bagian atasnya |
+
+## Titik mulai: usulan yang disetujui pemilik
+
+Skill ini tidak mewawancarai dari cerita pengguna dan tidak membuat prototipe: tahap itu di luar Skeleto dan ditangani **skill tahap depan** (aturannya di [docs/proses/tahap-depan.md](docs/proses/tahap-depan.md)). Skill ini mulai dari hasilnya, yaitu **usulan yang disetujui pemilik**: kerangka kode untuk entity dan use case yang diperiksa pemilik lewat `skeleto-explorer build`, ditambah dokumen teks pendek berisi klasifikasi area beserta alasannya dan draf kontrak API. Dari usulan itu pekerjaan berlanjut menurut [docs/proses/pengembangan.md](docs/proses/pengembangan.md) (dari entity dan use case). Kalau belum ada usulan yang disetujui pemilik, tahap depan dikerjakan lebih dulu; jangan menebak.
 
 ## Apa yang dibaca untuk apa
 
@@ -31,7 +35,8 @@ Aturan dibaca **per lingkup**: yang menulis use case membaca aturan use case, di
 
 | Sedang mengerjakan | Baca |
 | --- | --- |
-| Wawancara, klasifikasi area, draft, prototipe, kontrak API, titik jenuh, kerangka, arsip draft, glosarium, celah di kode, urutan kerja | [docs/proses/pengembangan.md](docs/proses/pengembangan.md) |
+| Tahap sebelum usulan: wawancara, klasifikasi area, draft, prototipe, kontrak API, titik jenuh, glosarium (untuk memahami asal usulan; dikerjakan skill tahap depan) | [docs/proses/tahap-depan.md](docs/proses/tahap-depan.md) |
+| Dari entity dan use case: kerangka, arsip draft, urutan kerja, Core lebih dulu, celah di kode | [docs/proses/pengembangan.md](docs/proses/pengembangan.md) |
 | Objek bisnis, aturannya, error bisnis | [docs/konsep/entity.md](docs/konsep/entity.md) |
 | Operasi bisnis dan tesnya | [docs/konsep/use-case.md](docs/konsep/use-case.md), [docs/teknis/action.md](docs/teknis/action.md) |
 | Database, layanan luar, jam, id baru, perubahan bersamaan | [docs/konsep/gateway.md](docs/konsep/gateway.md), [docs/teknis/action.md](docs/teknis/action.md) |

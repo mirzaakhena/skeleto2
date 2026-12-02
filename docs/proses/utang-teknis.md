@@ -30,7 +30,7 @@ Penanda utang yang tidak pernah dihapus menjadi janji palsu. Penanda yang dituli
 | Planned | `// TechDebt Planned <layer>: <reason>` |
 | Shortcut | `// TechDebt Shortcut: <reason>` |
 
-- `<id>` adalah id celah, 12 digit yang dibuat alat (UTG-8), misalnya `261205150301`. Id tetap seumur hidup celahnya, juga ketika celah dijawab (UTG-6), dan unik di seluruh aplikasi. Penandanya berada di use case yang bersangkutan, di cabang tempat celah itu tercapai. Celah tidak lagi didefinisikan di peta mana pun.
+- `<id>` adalah id celah, 6 karakter acak yang dibuat alat (UTG-8), misalnya `K7M2QX`. Id tetap seumur hidup celahnya, juga ketika celah dijawab (UTG-6), dan unik di seluruh aplikasi. Penandanya berada di use case yang bersangkutan, di cabang tempat celah itu tercapai. Celah tidak lagi didefinisikan di peta mana pun.
 - `<question>` adalah pertanyaan terbukanya dalam satu baris, dengan kata-kata bisnis.
 - `<layer>` adalah lapis yang melunasi utangnya, misalnya `Notifications`. `Planned` dan `Shortcut` adalah kata khusus, supaya id celah tidak pernah tertukar dengan jenis.
 - `<reason>` menyatakan dalam satu baris apa yang hilang atau disederhanakan.
@@ -40,7 +40,7 @@ Bentuk yang tetap bisa ditemukan dan dihitung oleh pencarian atau alat.
 
 ### UTG-2. Cabang tempat celah tercapai menolak dengan `tech_debt` yang membawa id celahnya
 
-Use case boleh dipanggil, dan menolak dengan jujur bahwa ini utang, bukan aturan. Error-nya `BusinessError` berjenis `tech_debt` dengan field `gap` berisi id celah yang 12 digit (ENT-5 di [entity.md](../konsep/entity.md)). Dengan begitu utangnya terhitung di dua tempat: oleh id celah saat aplikasi berjalan, dan oleh penanda di kode. Aturan ini tidak berubah ketika celah pindah ke kode: hanya bentuk id yang baru.
+Use case boleh dipanggil, dan menolak dengan jujur bahwa ini utang, bukan aturan. Error-nya `BusinessError` berjenis `tech_debt` dengan field `gap` berisi id celah yang 6 karakter (ENT-5 di [entity.md](../konsep/entity.md)). Dengan begitu utangnya terhitung di dua tempat: oleh id celah saat aplikasi berjalan, dan oleh penanda di kode. Aturan ini tidak berubah ketika celah pindah ke kode: hanya bentuk id yang baru.
 
 ### UTG-3. Setiap id celah, keputusan, asumsi, dan rekomendasi unik, dan setiap rujukan `(<id>)` menunjuk id yang ada
 
@@ -77,15 +77,15 @@ Tidak ada decorator baru dan tidak ada daftar di luar kode. Alurnya sama dengan 
 
 Pilihan yang disimpan dalam percakapan hilang bersamanya, dan reviewer tidak tahu mana yang sudah disetujui. Pilihan yang ditulis di tempatnya bisa dibaca, dihitung, dan ditanyakan.
 
-### UTG-8. Id berbentuk `YYMMDDHHMM` ditambah dua digit urutan, dan dibuat oleh alat, bukan ditulis tangan
+### UTG-8. Id adalah 6 karakter acak dari alfabet 32 karakter, dibuat oleh alat, bukan ditulis tangan, dan unik di kode aplikasi
 
-Id adalah 12 digit: waktu pembuatan sampai menit (`YYMMDDHHMM`, satu zona waktu tetap yang sama untuk seluruh aplikasi) ditambah dua digit urutan untuk id yang dibuat pada menit yang sama, misalnya `261205150301`. Satu bentuk berlaku untuk celah, keputusan, asumsi, dan rekomendasi. Alat pembuat id menjaganya unik; id lama dengan bentuk lain (misalnya `contract-11`) tidak boleh tersisa. Data contoh di tes, yang kebetulan mirip id, bukan id penanda dan tidak disentuh.
+Id adalah 6 karakter acak dari alfabet 32 karakter `0123456789ABCDEFGHJKMNPQRSTVWXYZ` (angka dan huruf besar, tanpa `I`, `L`, `O`, dan `U` yang mudah tertukar), misalnya `K7M2QX`. Satu bentuk berlaku untuk celah, keputusan, asumsi, dan rekomendasi. Alat pembuat id memeriksa kode aplikasi dan mengundi ulang bila id sudah dipakai, jadi id unik di kode aplikasi; id lama dengan bentuk lain (misalnya `contract-11`) tidak boleh tersisa. Data contoh di tes, yang kebetulan mirip id, bukan id penanda dan tidak disentuh.
 
-Id yang ditulis tangan bisa bentrok, salah ketik, atau memakai bentuk lain, dan rujukan memutus semuanya. Id berbentuk waktu tidak butuh nama proses dan tidak berubah ketika celah pindah.
+Id yang ditulis tangan bisa bentrok, salah ketik, atau memakai bentuk lain, dan rujukan memutus semuanya. Id acak tidak butuh nama proses, penghitung, atau berkas status, dan tidak berubah ketika celah pindah.
 
 ### UTG-9. Rujukan antarbagian ditulis `(<id>)` di JSDoc, dalam teks biasa
 
-Bagian kode yang bergantung pada celah, keputusan, asumsi, atau rekomendasi merujuknya dengan `(<id>)` di dalam JSDoc-nya, misalnya "refunds follow the cancellation rule (261205150301)". Tidak ada penanda baru: rujukan adalah teks biasa, dan id yang dirujuk harus ada di penanda `TechDebt`, `Decision`, `Assumption`, atau `Recommendation` (UTG-3). Explorer melaporkan rujukan yang menggantung dan id yang ganda.
+Bagian kode yang bergantung pada celah, keputusan, asumsi, atau rekomendasi merujuknya dengan `(<id>)` di dalam JSDoc-nya, misalnya "refunds follow the cancellation rule (K7M2QX)". Tidak ada penanda baru: rujukan adalah teks biasa, dan id yang dirujuk harus ada di penanda `TechDebt`, `Decision`, `Assumption`, atau `Recommendation` (UTG-3). Explorer melaporkan rujukan yang menggantung dan id yang ganda.
 
 Teks bebas dengan id tetap cukup untuk ditelusuri alat, dan tidak menambah kosakata penanda yang harus dihafal.
 

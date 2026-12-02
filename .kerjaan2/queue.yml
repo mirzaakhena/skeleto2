@@ -1,5 +1,4 @@
 goal: Viewer wave 3: explorer checks (markers, actors, states) beside the id tool; then the title/value/id/reference checks that reuse the id definition
 order:
-  - 261201211201   # Explorer baru check penanda, aktor, dan keadaan
   - 261201133006   # Alat pembuat id baru
   - 261201211202   # Explorer baru check judul, tipe nilai, id, rujukan, Step, dan antrean

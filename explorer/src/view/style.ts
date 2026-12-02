@@ -12,6 +12,9 @@ nav.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;flex-wr
 nav.top a{color:var(--fg);text-decoration:none;padding:.4em .8em;border-radius:.5em}
 nav.top a:hover{background:var(--line)}nav.top a.brand{font-weight:700;margin-right:.5em}nav.top a.on{background:var(--line);font-weight:600}
 nav.top .pill{display:inline-block;margin-left:.4em;min-width:1.4em;padding:0 .4em;border-radius:1em;background:var(--timed);color:#fff;font-size:.8em;font-weight:700;text-align:center}
+nav.top details.menu summary{cursor:pointer;list-style:none;padding:.4em .5em;border-radius:.5em}nav.top details.menu summary::-webkit-details-marker{display:none}nav.top details.menu summary:hover{background:var(--line)}
+nav.top details.menu>div{position:absolute;left:1em;top:100%;z-index:30;max-width:calc(100vw - 2em);max-height:75vh;overflow:auto;padding:.4em .8em .8em;border:1px solid var(--line);border-radius:.7em;background:var(--node);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+nav.top details.menu h4{margin:.8em 0 .2em;color:var(--muted);font-size:.85em}nav.top details.menu>div a{display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16em,100%),1fr));gap:.8em}
 .card{display:block;border:1px solid var(--line);border-radius:.8em;padding:.9em 1em;background:var(--node);color:inherit;text-decoration:none}.card:hover{border-color:var(--accent)}.card b{display:block;font-size:1.05em}.card span{color:var(--muted);font-size:.87em}.card.hot{border-color:var(--timed)}
 ul.plain{margin:.2em 0 .8em;padding-left:1.3em}

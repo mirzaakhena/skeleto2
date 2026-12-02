@@ -4,9 +4,10 @@ import { readApp } from "./read.js";
 import { navBar, renderPage, type Page, type View } from "./view/page.js";
 import { indexView } from "./view/index.js";
 import { queueView } from "./view/queue.js";
+import { sequenceView } from "./view/sequence.js";
 
 /** Every view, in the order of the top bar. A ticket that adds a view (state map, sequence, entity diagram) appends it here and nothing else in the shell changes. */
-const VIEWS: View[] = [indexView, queueView];
+const VIEWS: View[] = [indexView, queueView, sequenceView];
 
 /** Reads the code of `root` and writes one static HTML page per page of every view into `out`. It never starts the application; returns the files written. */
 export function buildViewer(root: string, out: string): string[] {

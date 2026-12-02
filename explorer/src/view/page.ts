@@ -9,7 +9,7 @@ export function esc(text: unknown): string {
 export type Page = { key: string; file: string; label: string; title: string; body: string; css?: string; script?: string };
 
 /** One entry of the card list on the index (and of the top bar): what the page is called and a line about what it holds. */
-export type Card = { href: string; label: string; summary: string; hot?: boolean; badge?: number };
+export type Card = { href: string; label: string; summary: string; hot?: boolean; badge?: number; menu?: { group: string; items: { href: string; label: string }[] }[] };
 
 /** A view reads the app and returns its pages. Tickets that add a view append it to `VIEWS` in `build.ts`; nothing else in the shell changes. */
 export type View = { key: string; pages: (app: App, links: Links) => Page[]; cards: (app: App) => Card[] };
@@ -26,7 +26,10 @@ export function linkify(text: string, ids: ReadonlySet<string>): string {
 
 /** The bar that stays at the top of every page. It links to every page, so moving between views never needs the Back button, and marks the open one. */
 export function navBar(cards: Card[], current: string): string {
-  const link = (card: Card): string => `<a href="${esc(card.href)}"${card.href === current ? ' class="on" aria-current="page"' : ""}>${esc(card.label)}${card.badge ? `<span class="pill">${card.badge}</span>` : ""}</a>`;
+  // A card with a `menu` also gets a drop-down of its pages grouped by heading, so a page of many parts is reachable from every page.
+  const dropdown = (card: Card): string =>
+    card.menu === undefined ? "" : `<details class="menu"><summary aria-label="${esc(card.label)} menu">▾</summary><div>${card.menu.map((g) => `<h4>${esc(g.group)}</h4>${g.items.map((i) => `<a href="${esc(i.href)}">${esc(i.label)}</a>`).join("")}`).join("")}</div></details>`;
+  const link = (card: Card): string => `<a href="${esc(card.href)}"${card.href === current ? ' class="on" aria-current="page"' : ""}>${esc(card.label)}${card.badge ? `<span class="pill">${card.badge}</span>` : ""}</a>${dropdown(card)}`;
   return `<nav class="top">${cards.map(link).join("")}</nav>`;
 }
 

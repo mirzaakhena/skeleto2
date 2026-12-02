@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkFiles, messages, useCase } from "./check_fixture.js";
+import { actionAlias, checkFiles, messages, useCase } from "./check_fixture.js";
 
 function withBody(lines: string[]): string {
-  return `/**\n * Go on\n *\n * @UseCase {\"actor\": \"Ann\"}\n */\nexport function implGo(): () => void {\n  return () => {\n${lines.map((line) => `    ${line}`).join("\n")}\n  };\n}\n`;
+  return `/**\n * Go on\n *\n * @UseCase {\"actor\": \"Ann\"}\n */\nexport function implGo(): implGoAction {\n  return () => {\n${lines.map((line) => `    ${line}`).join("\n")}\n  };\n}\n${actionAlias("implGo")}`;
 }
 const errorsOf = (...lines: string[]): string[] => messages(checkFiles({ "a.ts": withBody(lines) }), "error");
 

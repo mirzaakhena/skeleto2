@@ -8,7 +8,7 @@ import { run } from "../src/command.js";
 import { checkFiles, messages, useCase } from "./check_fixture.js";
 
 const ENTITY = `/**\n * Order\n *\n * @Entity {"invariants": []}\n */\nexport type Order = { readonly id: string };\n\n/**\n * Order stage\n *\n * @State {"entity": "Order"}\n */\nexport type OrderStage =\n  /** Open */\n  | "Open"\n\n  /** Paid */\n  | "Paid"\n\n  /** Cancelled */\n  | "Cancelled";\n\n/**\n * Order availability\n *\n * @State {"entity": "Order", "derivedFrom": {"state": "OrderStage", "map": {"Open": "Active", "Paid": "Done", "Cancelled": "Done"}}}\n */\nexport type OrderAvailability =\n  /** Active */\n  | "Active"\n\n  /** Done */\n  | "Done";\n`;
-const marker = (data: string): string => `/**\n * Pay the order\n *\n * @UseCase ${data}\n */\nexport function implPay(): () => void {\n  return () => {};\n}\n`;
+const marker = (data: string): string => `/**\n * Pay the order\n *\n * @UseCase ${data}\n */\nexport function implPay(): implPayAction {\n  return () => {};\n}\nexport type implPayAction = ActionHandler<void, void>;\n`;
 const PAY = `{"actor": "Customer", "risk": true, "transitions": [{"state": "OrderStage", "from": "Open", "to": "Paid", "main": true}]}`;
 
 /** An application of one use case in a temporary folder `app`; the results go next to it, so every case has its own. */

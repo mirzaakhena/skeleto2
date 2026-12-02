@@ -139,6 +139,7 @@ Aturan di [docs/teknis/action.md](docs/teknis/action.md).
 | --- | --- | --- | --- |
 | ACT-2 | Handler hanya menerima context dan input; semua yang lain datang sebagai dependency | Wajib | Reviewer |
 | ACT-3 | Context adalah metadata untuk infrastruktur; data bisnis tidak pernah dititipkan di context | Wajib | Reviewer |
+| ACT-4 | Setiap use case dan gateway mengembalikan alias dari `ActionHandler<Request, Response>`; bentuk lain dilarang | Wajib | Mesin: explorer `check`, error kalau tipe kembalian bukan alias `ActionHandler` dengan dua argumen: fungsi biasa, objek, tipe inline, atau alias ke tipe lain (tiket 261202155703) |
 
 ## Wrapper
 

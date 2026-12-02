@@ -9,7 +9,7 @@
 export type ActionHandler<REQUEST = any, RESPONSE = any> = (ctx: Context, request: REQUEST) => Promise<RESPONSE>;
 ```
 
-Action ditandai `@UseCase` atau `@Gateway`. Keduanya adalah jenis action, dan hanya action yang dibungkus wrapper.
+Action ditandai `@UseCase` atau `@Gateway`. Keduanya adalah jenis action, dan hanya action yang dibungkus wrapper. `ActionHandler` adalah satu-satunya bentuk handler: setiap use case dan gateway mengembalikan alias darinya, tanpa pengecualian (ACT-4).
 
 ## Kenapa ada
 
@@ -51,7 +51,7 @@ export function implLockWarehouses(database: Database): LockWarehouses {
 ```
 
 **Yang sama (struktur):**
-- tipe kontraknya alias dari `ActionHandler<Input, Output>`;
+- tipe kontraknya satu-satunya bentuk yang ditetapkan ACT-4, alias dari `ActionHandler<Request, Response>`;
 - fungsinya `impl<Nama>`, menerima dependency, dan mengembalikan handler `async (ctx, input) => output`;
 - dibuat sekali oleh Skeleto, disimpan di container, dan dibungkus semua wrapper;
 - dites dengan memanggil `impl`-nya langsung.
@@ -125,6 +125,12 @@ Context membawa apa yang dibutuhkan lapis teknis: transaksi yang terbuka, efek y
 
 Data bisnis di context adalah input yang tidak dinyatakan tipe mana pun. Ia membuat use case bergantung pada wrapper mana yang berjalan, tidak bisa dites hanya dengan Request dan fake, dan tidak terlihat di kontrak oleh reviewer. Yang membaca context hanya wrapper dan gateway, untuk keperluan teknis (UC-11).
 
+### ACT-4. Setiap use case dan gateway mengembalikan alias dari `ActionHandler<Request, Response>`; bentuk lain dilarang
+
+`ActionHandler` adalah blok bangunan paling penting di Skeleto, dan tidak ada cara kedua menulis use case atau gateway. Fungsi `@UseCase` atau `@Gateway` mengembalikan tipe yang namanya alias, dan alias itu bernilai tepat `ActionHandler<Request, Response>` dengan dua argumen, misalnya `export type LockWarehouses = ActionHandler<string[], Warehouse[]>;`. Gateway adalah satu fungsi, satu operasi, dengan alias sendiri. Bentuk lain dilarang, termasuk fungsi biasa, objek yang memuat banyak metode, tipe fungsi atau objek yang ditulis langsung (inline), `ActionHandler` yang ditulis langsung tanpa alias, dan alias yang menunjuk ke tipe lain, juga alias dari alias `ActionHandler`.
+
+Alasannya: wrapper, transaksi, pengamat, penelusur, dan semua alat membaca handler lewat satu bentuk yang sama, `(ctx, request) => Promise<response>`. Satu bentuk buatan sendiri, walaupun sah di TypeScript, tidak bisa dibungkus, diamati, atau dibaca alat tanpa pengecualian khusus, dan setiap pengecualian harus dihafal reviewer. Bentuk tunggal juga membuat Request dan Response selalu ada di tempat yang sama, dua argumen alias itu, sehingga tidak ada payload yang lolos pemeriksaan hanya karena namanya lain (UC-21).
+
 ## Hubungan dengan komponen lain
 
 | Dengan | Hubungannya |
@@ -138,3 +144,4 @@ Data bisnis di context adalah input yang tidak dinyatakan tipe mana pun. Ia memb
 | Bagian | Status |
 | --- | --- |
 | `@UseCase` dan `@Gateway` sebagai jenis bawaan, dan aturan dependency antar jenis action | terealisasi |
+| Bentuk `ActionHandler` wajib (ACT-4) | terealisasi di explorer `check`; penolakan saat startup oleh inti Skeleto belum ada (tiket terpisah) |

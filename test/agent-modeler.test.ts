@@ -32,11 +32,12 @@ export class BusinessError extends Error {
 
 /** A skeleton use case in the form of UTG-5; `gap` adds an open question above it (UTG-1). */
 function skeleton(name: string, title: string, actor: string, layer: string, gap?: { id: string; question: string }, transitions?: string): string {
-  return `import { BusinessError } from "../entity/error.js";
+  return `import type { ActionHandler } from "skeleto";
+import { BusinessError } from "../entity/error.js";
 
 export type ${name}Request = { readonly id: string };
 export type ${name}Response = { readonly id: string };
-export type ${name} = (request: ${name}Request) => Promise<${name}Response>;
+export type ${name} = ActionHandler<${name}Request, ${name}Response>;
 
 /**
  * ${title}

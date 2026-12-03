@@ -149,3 +149,5 @@ DEV-16, DEV-17, dan DEV-19 diubah (keputusan pemilik, 2026-12-02, `TEMUAN.md` ba
 UC-21 ditambahkan (keputusan pemilik, 2026-12-01 dan 2026-12-02): Request dan Response hanya memuat data murni, dan tanggal ditulis teks berformat ISO. Himpunan yang sah disetujui pemilik pada 2026-12-02; `check` di explorer menjaganya.
 
 UC-22 ditambahkan (keputusan pemilik, 2026-12-02, `TEMUAN.md` bagian 21 butir 7): use case berisiko ditandai `"risk": true` di `@UseCase`, dan tes perpindahannya memakai pembantu tes explorer yang menulis hasil ke berkas yang dibaca `build`. UC-19 tetap, nomornya tidak berubah.
+
+DEV-16 diubah (keputusan pemilik, 2026-12-03, `TEMUAN.md` bagian 23): repository dummy prototipe boleh menjalankan logika bisnis, dan logika yang ada saat titik jenuh adalah aturan yang disepakati dengan client, bukan dugaan; agent modeler membacanya sebagai sumber aturan dengan bukti berkas dan baris. Yang tidak dijalankan dan tidak tampak tetap menjadi celah. Satu metode repository sama dengan satu use case tidak berubah.

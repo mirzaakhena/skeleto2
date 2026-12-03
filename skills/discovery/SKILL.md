@@ -15,7 +15,7 @@ Skill ini berbicara dengan pemilik, jadi ia dijalankan di sesi percakapan, bukan
 2. **Wawancara.** Bertanya dalam bahasa bisnis sampai area bisnis bisa disebut; jangan merancang sebelum itu. Catat kata benda dan kata kerja sebagai kandidat, belum resmi. Gambar layar diterima sebagai petunjuk, lalu gali use case di baliknya (DEV-1, DEV-2). Istilah yang artinya hanya di kepala pemilik ditanyakan dan dicatat menurut DEV-6.
 3. **Klasifikasi.** Usulkan Core, Supporting, atau Generic untuk setiap area **dengan alasannya**, lalu tunggu jawaban pemilik; jawabannya adalah klasifikasinya (DEV-3, DEV-4).
 4. **Draf teks.** Tulis hasilnya sebagai draf plaintext yang sementara, bukan dokumen hidup (DEV-15).
-5. **Prototipe.** Buat prototipe dalam bahasa dan kerangka kerja yang cocok untuk pemilik, di repo aplikasi, dengan batasan minimal DEV-16: data lewat repository tiruan, satu metode untuk satu use case, tanpa logika bisnis di tiruan itu. Jelajahi bersama pemilik, perbarui draf, ulangi (DEV-2, DEV-16).
+5. **Prototipe.** Buat prototipe dalam bahasa dan kerangka kerja yang cocok untuk pemilik, di repo aplikasi, dengan batasan minimal DEV-16: data lewat repository tiruan dan satu metode untuk satu use case; tiruan itu boleh menjalankan logika bisnis, dan logika yang ada saat titik jenuh adalah aturan yang disepakati. Jelajahi bersama pemilik, perbarui draf, ulangi (DEV-2, DEV-16).
 6. **Titik jenuh.** Pastikan setiap layar dan setiap aksinya, termasuk yang tanpa layar, sudah disepakati; pemilik yang menyatakannya (DEV-18).
 7. **Agent inferensi.** Panggil agent `modeler` ([agents/modeler.md](../../agents/modeler.md)) untuk menyimpulkan entity dan use case dari kode prototipe.
 8. **Usulan ke pemilik.** Bawa usulannya ke pemilik; untuk memeriksanya, bangun halaman viewer statis dengan `skeleto-explorer build <dir> <out>`. Jalankan `skeleto-explorer check <dir>` sebelum menyerahkan.
@@ -39,7 +39,7 @@ Skill tidak mewajibkan bahasa atau kerangka kerja. Yang dijaga hanya bentuknya (
 
 ```text
 Dart:        abstract class OrderRepository { Future<PlaceOrderResponse> placeOrder(PlaceOrderRequest r); }
-             class DummyOrderRepository implements OrderRepository { ... }   // memutar data contoh per skenario
+             class DummyOrderRepository implements OrderRepository { ... }   // memutar data contoh, boleh dengan logika bisnis
 TypeScript:  type OrderRepository = { placeOrder(r: PlaceOrderRequest): Promise<PlaceOrderResponse> };
 Python:      class OrderRepository(Protocol): def place_order(self, r: PlaceOrderRequest) -> PlaceOrderResponse: ...
 ```

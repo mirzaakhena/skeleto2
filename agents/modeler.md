@@ -36,7 +36,7 @@ Prototipe yang memenuhi batasan DEV-16 memperoleh datanya dari satu antarmuka re
 - **Entity**: dari tipe data yang dibawa metode dan disimpan dummy. Field, relasi lewat field id (`@Ref`, ENT-14), dan tipe nilai bernama (ENT-15) dibaca dari bentuk tipe itu. Tipe yang hanya bentuk layar (lihat di bawah) bukan entity.
 - **Aktor**: dari siapa yang memanggil metode itu di layar; `"anyone"` bila tidak membedakan peran (UC-17).
 - **Keadaan**: bila data contoh dan layar menunjukkan fase yang berpindah (misalnya `Requested` ke `Borrowed`), usulkan `@State` dan `transitions` (ENT-11, UC-18); bila hanya terlihat samar, tandai disimpulkan dari layar. Setiap anggota `@State` harus dicapai oleh `transitions` sebuah use case (`check` menolak anggota yang tak pernah dicapai), jadi usulkan keadaan hanya bersama use case yang memindahkannya.
-- Repository dummy hanya memutar data contoh dan tidak punya logika bisnis (DEV-16). Jangan membaca isinya sebagai aturan bisnis; aturan yang tampak di sana adalah dugaan, dan menjadi celah.
+- **Aturan**: logika yang dijalankan repository dummy, termasuk modul yang dipanggilnya, adalah aturan bisnis yang disepakati pemilik dengan client lewat prototipe (DEV-16). Baca sebagai sumber aturan: batas waktu, perhitungan, perpindahan keadaan, dan penolakan. Setiap aturan yang diambil dari sana menyebut berkas dan barisnya sebagai bukti. Aturan yang tidak terbaca dari kode tetap menjadi celah, tidak dikarang (DEV-10).
 
 ### 2. Lengkapi dari layar hanya untuk yang tidak punya pangkal di repository
 

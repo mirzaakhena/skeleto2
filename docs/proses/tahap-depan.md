@@ -141,10 +141,10 @@ Agar penyimpulan itu bisa dilakukan, prototipe hanya dikenai batasan minimal ini
 - Prototipe **hidup di repo aplikasi sejak hari pertama**, bukan berkas yang dibuang, supaya agent bisa membaca kodenya kapan saja.
 - Datanya datang dari lapis **repository**. Repository dummy dan repository API adalah **dua implementasi dari satu antarmuka**: prototipe memakai yang dummy, dan aplikasi sungguhan memakai yang API, yang memanggil backend. Pergantiannya hanya memilih implementasi, jadi aplikasi frontend tidak dikerjakan dua kali.
 - **Satu metode repository sama dengan satu use case**: nama metode dan nama tipe Request dan Response-nya sama dengan use case yang kelak menanganinya.
-- Repository dummy **hanya memutar data contoh per skenario**, tanpa logika bisnis. Perubahan karena waktu atau cronjob diwakili pemilih skenario di prototipe, bukan logika di dummy.
+- Repository dummy **boleh menjalankan logika bisnis**: batas waktu, perhitungan, perpindahan keadaan, dan penolakan. Logika yang ada di dummy ketika pemilik menyatakan titik jenuh (DEV-18) adalah **aturan yang disepakati**, bukan dugaan: client sudah mencoba prototipe dan menyetujui perilakunya, termasuk aturan yang dijalankan dunia contohnya. Perubahan karena waktu atau cronjob boleh dijalankan logika dummy itu, atau diwakili pemilih skenario.
 - Prototipe **tidak diarsipkan** (DEV-20): ia bukan dokumen.
 
-Prototipe hanya menunjukkan jalur bahagia, jadi hasil penyimpulannya perlu ditinjau dan dilengkapi pemilik: aturan, kegagalan, dan keadaan yang tidak tampil di layar tidak bisa dibaca dari prototipe (DEV-2, DEV-10).
+Prototipe tidak menunjukkan semuanya, jadi hasil penyimpulannya tetap ditinjau dan dilengkapi pemilik. Aturan yang dijalankan repository dummy terbaca dari kodenya; kegagalan, aturan, dan keadaan yang tidak dijalankan prototipe dan tidak tampil di layar tidak bisa dibaca darinya, dan menjadi celah (DEV-2, DEV-10).
 
 Tanpa batasan itu, data tertanam di layar dan agent tidak bisa memisahkan operasi bisnis dari tampilan. Tanpa aturan satu metode satu use case, repository dummy tumbuh menjadi bentuk yang dibentuk layar, yang UC-6 larang di backend.
 

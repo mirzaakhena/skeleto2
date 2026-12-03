@@ -31,3 +31,5 @@ Menambah penanda baru ke inti; inti tetap hanya mencatat penanda tambahan.
 
 ## Decisions
 - 2026-12-02 owner (TEMUAN 22): the hint for checking UC-16 is a required gateway kind (read, write, effect); its implementation is ticket 261202154301. Other markers (authorization, idempotency, retry, cache, timeout) remain open here
+- Decision 1 (owner, 2026-12-02): option C. The explorer check has a small built-in list of additional markers that mean something in Skeleto (today @Transaction); any other additional marker is a WARNING, not an error; no configuration is needed from the application. Markers that later get a rule are added to the built-in list.
+- Decision 2 (owner, 2026-12-02): authorization = nothing to do for now. The actor value of @UseCase is only a declaration for the viewer and to state who will call; the use case does not check who calls it and cannot know. Checking the caller is the responsibility of the controller, which Skeleto does not handle at all (yet). No @Authorize marker, no check.

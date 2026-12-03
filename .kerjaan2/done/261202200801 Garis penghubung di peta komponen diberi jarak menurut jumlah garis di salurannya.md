@@ -55,4 +55,5 @@ wires.ts: gutters sized from lane counts (gutterWidth, LANE_MIN = 10); lane orde
   note: width 2052 (+6%) OK. Top-left loop also exists on main (merged-bridge artefact), not this ticket.
 
 ## Follow-ups
-- F1 [open] Component map still has rows of 6-8 bridge humps in a line (e.g. wire into Simpan denda) because 101 of 105 bridges are forced crossings between use case pins and the gateway column order; lane and pin order cannot lower them. Add a column-order search for the gateway column (and use cases) in the component map that minimises crossings, like the box-order search of the entity diagram, and measure library bridges before/after (now 105). Also check the small merged-bridge loops where one wire hops two or three close wires (seen on main too).
+- F1 [ticketed] Component map still has rows of 6-8 bridge humps in a line (e.g. wire into Simpan denda) because 101 of 105 bridges are forced crossings between use case pins and the gateway column order; lane and pin order cannot lower them. Add a column-order search for the gateway column (and use cases) in the component map that minimises crossings, like the box-order search of the entity diagram, and measure library bridges before/after (now 105). Also check the small merged-bridge loops where one wire hops two or three close wires (seen on main too).
+  → 261202210801

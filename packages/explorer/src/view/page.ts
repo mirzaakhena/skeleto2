@@ -19,7 +19,7 @@ export type View = { key: string; pages: (app: App, links: Links) => Page[]; car
 export type Unproven = { useCase: UseCase; reason: string };
 
 /** What a page may link to: the pages that exist in this build (a link to a page that is not built would be dead), and the cards of all views. */
-export type Links = { has: (key: string) => boolean; cards: Card[]; unproven: Unproven[]; results: Map<string, TransitionResult> };
+export type Links = { has: (key: string) => boolean; cards: Card[]; unproven: Unproven[]; results: Map<string, TransitionResult>; /** The use case files that have a test at their mirrored path. */ mirrored: ReadonlySet<string> };
 
 const REFERENCE = /\(:([^()\s]+)\)/g;
 

@@ -21,12 +21,12 @@ Viewer statis punya halaman rencana dan kemajuan: semua use case menurut urutan 
 
 ## Done when
 
-- [ ] Halaman menampilkan semua use case dalam urutan fase dan urutan di dalam fase, sesuai aturan urutan pengerjaan.
-- [ ] Setiap use case menampilkan satu status, dihitung dari kode dan hasil tes tanpa konfigurasi: Planned (kerangka UTG-5), Built, Failing (merah, dengan alasan dari whyUnproven: kasus gagal, penanda berubah sejak tes berjalan, transisi belum tercakup), atau Proven. Use case tanpa `transitions` dihitung selesai bila sudah dibangun dan punya berkas tes pasangannya di folder tes cermin (261204091903), dan tampil sebagai dibangun dan dites tanpa transisi yang perlu dibuktikan.
-- [ ] Use case yang areanya tanpa berkas area atau tanpa kelas yang sah masuk fase terakhir, Unclassified, setelah Generic, dengan peringatan di atas halaman yang menyebut areanya.
-- [ ] Ringkasan jumlah per fase dan per status terlihat di atas.
-- [ ] Ditautkan dari bilah navigasi; mendukung terang dan gelap serta layar sempit.
-- [ ] Dites pada contoh aplikasi.
+- [x] Halaman menampilkan semua use case dalam urutan fase dan urutan di dalam fase, sesuai aturan urutan pengerjaan.
+- [x] Setiap use case menampilkan satu status, dihitung dari kode dan hasil tes tanpa konfigurasi: Planned (kerangka UTG-5), Built, Failing (merah, dengan alasan dari whyUnproven: kasus gagal, penanda berubah sejak tes berjalan, transisi belum tercakup), atau Proven. Use case tanpa `transitions` dihitung selesai bila sudah dibangun dan punya berkas tes pasangannya di folder tes cermin (261204091903), dan tampil sebagai dibangun dan dites tanpa transisi yang perlu dibuktikan.
+- [x] Use case yang areanya tanpa berkas area atau tanpa kelas yang sah masuk fase terakhir, Unclassified, setelah Generic, dengan peringatan di atas halaman yang menyebut areanya.
+- [x] Ringkasan jumlah per fase dan per status terlihat di atas.
+- [x] Ditautkan dari bilah navigasi; mendukung terang dan gelap serta layar sempit.
+- [x] Dites pada contoh aplikasi.
 - [ ] (owner) Pemilik mencoba halamannya pada kerangka Nukitu dan menyatakan kemajuannya terbaca.
 
 ## Out of scope
@@ -65,3 +65,31 @@ Viewer tes yang berjalan langsung (tiket terpisah).
 - Waits for 261204091901 (reads area classification from area files) and 261204091904 (the phase order rule it displays). Test status comes from the existing .skeleto/transitions results (explorer/src/result.ts, whyUnproven), the same source 261201204107 and 261204092302 read; no second source
 - Also waits for 261204091903 (owner's Q1: a no-transition use case is done when built and has its mirrored test); all three blockers are done
 - 2026-12-04 moved to todo: Owner asked to keep going (wave 2, 2026-12-04); all questions answered
+
+## Manual checks
+- M1 [waiting] (item 7) 1. In the Nukitu skeleton run skeleto-explorer build src out.
+  2. Open out/plan.html.
+  3. You should see use cases by phase with counts on top, all Planned, and a warning if an area lacks a class.
+
+## Handoff
+Added plan.html: src/plan.ts (pure: planOf order and status, mirroredTests, unclassifiedAreas) and view/plan.ts, registered after Queue in build.ts; Links gained mirrored. Status reuses readResults/whyUnproven; no result means Built, any other reason Failing. Commands are use cases with @Transaction; order is birth, main path by state member index, branch, none, then area, name. Pairing of tests follows check/tests.ts (only dirs named src). Do not change the status rules without updating the Queue's unproven list meaning.
+
+## Review
+- 2026-12-04 standard, round 1, at 19567d0: sent back.
+  1: Non-transitive sort in planOf (src/plan.ts 93-103): the group/state rule runs only when both are commands; query vs command falls to area/name. Harmless in classified phases (one kind each), but Unclassified holds both, so order depends on file layout. Probe: area without area file with implA (@Transaction, branch), implB (query), implC (@Transaction, birth); planOf gave abc->A,B,C (branch before birth), bac->C,A,B, bca->B,C,A for the same input written in different file orders. Fix: compare command flag first (queries before commands), then group/state; add a mixed-Unclassified test whose order does not depend on file names. No other comparator in the diff has this shape.
+  2: pass. plan.test.ts covers Planned, Built, Failing (stale marker, failed case), Proven, and no-transition done only with test/ mirror; ran 6/6; example build shows the reasons.
+  3: pass. Test: no-file and Strategic areas go to Unclassified last with a warning naming both; none when classified.
+  4: pass. Summary tiles and phase x status table on top; example shows 16 use cases, 1 Planned, 15 Built.
+  5: pass. Plan in top bar (build.test.ts nav), plan.html passes assertFrame (light/dark, no fixed width, phone menu); tables in .scroll.
+  6: pass. build.test.ts builds the example incl. plan.html frame; I built the example and its Supporting command order matches DEV-22. No assertion of plan content on the example: a note.
+  7: owner line; M1 has cold-start steps ending in what to see.
+  note: a skeleton body without // TechDebt Planned shows as Built; check already flags it.
+- 2026-12-04 standard, round 2, at 50a87da: passed.
+  1: re-proven as it failed: my round-1 probe (branch command, query, birth command in an unclassified area) now gives query, birth, branch for all six file orders; new test 7 asserts it over four layouts; comparator is kind, group, state, area, name (transitive); 7/7 pass.
+  2: carried; status code untouched since 19567d0 (only the sort changed); plan.test.ts tests 2-3 pass.
+  3: carried; untouched; tests 5-6 pass.
+  4: carried; view/plan.ts untouched.
+  5: carried; view and build untouched.
+  6: carried; example order unchanged by the fix (both kinds never share a classified phase).
+  7: owner line; M1 steps runnable from a cold start.
+  note: no assertion of plan content on the example app; a skeleton body without // TechDebt Planned shows as Built (check flags it).

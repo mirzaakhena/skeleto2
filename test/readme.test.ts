@@ -573,7 +573,7 @@ test("the process rules are split in two files: the front stage outside Skeleto,
 
 test("every code block of docs/ is a verbatim excerpt of the README example or of src/type.ts, or a whole file that type-checks and passes with the example", async () => {
   const tests = Object.keys(example.additions).filter((path) => path.endsWith(".test.ts"));
-  assert.deepEqual(tests.sort(), ["main.test.ts", "test/usecase/stock/stock_transfer.test.ts"]);
+  assert.deepEqual(tests.sort(), ["main.test.ts", "test/usecase/loan/request_loan.test.ts", "test/usecase/stock/stock_transfer.test.ts"]);
   await withFixture({ ...installation(), ...example.files, ...example.additions }, async (directory) => {
     const checked = await run("tsc", ["-p", "."], directory);
     assert.equal(checked.code, 0, checked.stdout + checked.stderr);
@@ -581,6 +581,8 @@ test("every code block of docs/ is a verbatim excerpt of the README example or o
     assert.equal(tested.code, 0, tested.stdout + tested.stderr);
     assert.match(tested.stdout, /pass 3\b/);
     assert.match(tested.stdout, /fail 0\b/);
+    // The skeleton of UC-23 reports as todo, not as failed.
+    assert.match(tested.stdout, /todo 2\b/);
     // The added test files are left out of the scan: the example still prints exactly what the README shows.
     const started = await run("tsx", example.command, directory);
     assert.equal(started.code, 0, started.stderr);

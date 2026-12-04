@@ -19,9 +19,9 @@ The plugin version is raised once, after the batch of 2026-12-04 decisions has l
 
 ## Done when
 
-- [ ] The version in `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `package.json` and `package-lock.json` is raised from 0.2.0 to 0.3.0, the same in all four.
-- [ ] TEMUAN.md notes the new version under the sections the batch added.
-- [ ] Typecheck, tests, and build pass.
+- [x] The version in `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `package.json` and `package-lock.json` is raised from 0.2.0 to 0.3.0, the same in all four.
+- [x] TEMUAN.md notes the new version under the sections the batch added.
+- [x] Typecheck, tests, and build pass.
 
 ## Out of scope
 
@@ -36,3 +36,6 @@ Any change of rules or code.
 ## Decisions
 - Lane light: version numbers in four files, nothing else
 - Waits for every ticket of the batch: raises the plugin version once so side-by-side tickets do not collide on it
+
+## Handoff
+Plugin version raised 0.2.0 to 0.3.0 in plugin.json, marketplace.json, package.json, package-lock.json (root entries). TEMUAN.md sections 24-34 each got one line noting 0.3.0. No code or rules changed. The four versions must stay equal (test/plugin.test.ts).

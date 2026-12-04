@@ -422,6 +422,7 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Keputusan pemilik (2026-12-04):** semua paket tambahan di luar inti berada dalam satu folder akar `packages/`: `packages/explorer/` (dulu `explorer/`) dan kelak `packages/express/` (tiket 261204091902). Nama `plugin` dihindari karena repo ini sudah punya plugin Claude Code (`.claude-plugin/`).
 - **Yang berubah:** daftar workspace, tsconfig, skrip pemasangan skill, tes, dan semua dokumen, skill, dan agent yang menyebut letaknya. Nama paket (`skeleto-explorer`), perintahnya, dan perilakunya tetap. Bin hasil build kini `dist/packages/explorer/src/cli.js`.
 - Penyebutan `explorer/` di bagian-bagian di atas adalah catatan sejarah dan tidak diubah.
+- Versi plugin skeleto: 0.3.0 (dinaikkan sekali setelah gelombang keputusan 2026-12-04).
 
 ## 25. Tes dipisah dari kode ke folder `test/` yang mencerminkan `src/`, 2026-12-04
 
@@ -430,6 +431,7 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Pemeriksaan:** `skeleto-explorer check src` mencari di `src/../test`. `*.test.ts` yang masih di dalam `src/` adalah error yang menyebut berkasnya dan letak barunya; `*.test.ts` yatim di `test/` adalah error yang menyebut berkasnya. Berkas sumber tanpa tes tidak dilaporkan (itu urusan cakupan perpindahan, tiket 261201204107).
 - **Tes celah** pindah dari `test/gaps.test.ts` ke `gaps.test.ts` di akar proyek, bersebelahan dengan `main.test.ts`, karena tes di `test/` wajib punya pasangan di `src/`.
 - **Diselaraskan:** KOM-8 (tabel letak berkas), tabel nama use case dan contoh tesnya di `use-case.md` (UC-13), tes celah di `REVIEW_CHECKLIST.md`, skill `skeleto`, README explorer. Inti Skeleto tidak berubah (tesnya sudah di `test/`).
+- Versi plugin skeleto: 0.3.0 (dinaikkan sekali setelah gelombang keputusan 2026-12-04).
 
 ## 26. Urutan pengerjaan use case menurut fase, query lalu command, dan seed dari prototipe, 2026-12-04
 
@@ -439,6 +441,7 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Dummy bertanda `TechDebt`** untuk yang belum diputuskan atau belum ada (alamat peta, payment gateway); sebagian utang Core selesai di fase Supporting, sebagian boleh tersisa sampai Generic selesai.
 - **Seed (DEV-23):** data contoh prototipe menjadi konstanta bernama di gateway memori setiap entity, JSDoc menyebut berkas dan baris asal; tes yang butuh data lain memberi datanya sendiri.
 - Halaman viewer yang menampilkan urutan ini ada di tiket 261204091905.
+- Versi plugin skeleto: 0.3.0 (dinaikkan sekali setelah gelombang keputusan 2026-12-04).
 
 ## 27. Notifikasi lewat gateway `effect` sejak awal, ditandai utang, 2026-12-04
 
@@ -447,6 +450,7 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Bentuk gateway:** satu per entity, `Publish<Entity>Event`, dengan nama peristiwa dan id entity. Ini bawaan yang disarankan dan keputusan rancangan aplikasi yang bisa diubah saat pengembangan, bukan keharusan yang diperiksa mesin.
 - **Pembagian kerja:** agent modeler menulis `// TechDebt Planned Notifications: <siapa diberi tahu tentang apa>` di kerangka use case yang prototipenya menampilkan notifikasi, dengan bukti berkas dan baris di laporannya, tanpa menulis gateway; agent yang membangun use case itu menulis gateway `effect` dan panggilannya.
 - **Ditulis di:** GW-18 (`docs/konsep/gateway.md`), baris di `docs/konsep/use-case.md`, `REVIEW_CHECKLIST.md`, skill `skeleto`, dan `agents/modeler.md`. Memilih broker atau outbox dan membangun controller pendengar di luar lingkup.
+- Versi plugin skeleto: 0.3.0 (dinaikkan sekali setelah gelombang keputusan 2026-12-04).
 
 ## 28. Controller REST dibangkitkan sejak awal sebagai kerangka, di atas paket Express, 2026-12-04
 
@@ -456,6 +460,7 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Paket `skeleto-express`** di `packages/express` (privat, bergantung pada `express` 5 sendiri; inti tetap hanya `ts-morph` dan tidak tahu HTTP): satu fungsi `mount` yang memasang satu route, menjawab Response JSON 200, dan menerjemahkan jenis error bisnis (`validation` 400, `not_found` 404, `conflict` 409, `tech_debt` 501, selain itu 500, bisa ditimpa per route). Ia hanya membaca field `kind` pada error, tidak mengimpor kelas error aplikasi.
 - **Pertanyaan terbuka batas HTTP** (bentuk isi error, autentikasi dan kepemilikan, idempotensi aksi uang, unggah berkas, paging, kalimat layar) menjadi `TechDebt` atau `Decision` di controller supaya masuk antrean viewer. Perubahan DEV-17 dan tugas modeler dikerjakan tiket 261204092301.
 - **Contoh yang menyala dan dites:** `packages/express/example`.
+- Versi plugin skeleto: 0.3.0 (dinaikkan sekali setelah gelombang keputusan 2026-12-04).
 
 ## 29. Klasifikasi area ditulis di kode, satu berkas per folder area, 2026-12-04
 
@@ -466,12 +471,14 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Diubah:** DEV-5 (judul dan isi), DEV-20, KOM-8 (satu baris tabel), dokumen tahap depan dan pengembangan, `REVIEW_CHECKLIST.md`, agent modeler (menyerahkan berkas area, dengan `// Recommendation` untuk klasifikasi yang menunggu pemilik, bukan tabel), skill `skeleto` dan `discovery`, dan contoh perpustakaan di `packages/explorer/example/` (use case dipindah ke folder area, satu area tanpa use case).
 - **Visi dan alternatif yang ditolak (pemilik, 2026-12-04, "setuju semua"):** visi aplikasi ditulis di berkas area Core yang utama; alternatif yang ditolak ditulis di dalam `// Decision` yang bersangkutan sebagai bagian alasannya. Dokumen klasifikasi lama tidak dirujuk lagi oleh aturan mana pun, termasuk DEV-22.
 - **Status:** kalimat aturan DEV-5 disetujui pemilik (2026-12-04).
+- Versi plugin skeleto: 0.3.0 (dinaikkan sekali setelah gelombang keputusan 2026-12-04).
 
 ## 30. Tanda utang notifikasi berpindah ke implementasi gateway saat use case dibangun, 2026-12-04
 
 - **Keputusan pemilik (2026-12-04, tiket 261204125801):** explorer menganggap use case yang masih memuat tanda utang terencana sebagai belum dibangun, jadi tanda `// TechDebt Planned Notifications:` di use case harus hilang saat use case dibangun. Agent yang membangun use case menulis panggilan gateway notifikasi, menghapus tanda dari use case, dan memasangnya pada implementasi gateway yang masih kosong. Dengan begitu viewer menampilkan use case itu sebagai sudah dibangun dan utang notifikasinya tetap terhitung.
 - **Ditulis di:** GW-18 (`docs/konsep/gateway.md`), skill `skeleto`, dan `REVIEW_CHECKLIST.md` (use case yang sudah dibangun tidak lagi memuat tanda). Cara explorer mengenali use case belum dibangun tidak diubah.
 - **Status:** kalimat tambahan di GW-18 menunggu persetujuan pemilik.
+- Versi plugin skeleto: 0.3.0 (dinaikkan sekali setelah gelombang keputusan 2026-12-04).
 
 ## 31. Kerangka tes transisi ditulis agent sebelum kode use case, 2026-12-04
 
@@ -479,6 +486,7 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Bentuk:** satu `test.todo` (`node:test`) untuk setiap entri `transitions`, bernama `<UseCase>: <State> <from> -> <to>`, di berkas tes yang mencerminkan berkas use case (`test/usecase/<area>/<use case snake>.test.ts`). Tidak dihitung gagal, kuning di viewer; diganti tes `assertTransition` saat use case dibangun.
 - **Asumsi pekerja (A1):** kelahiran ditulis `(none)` dan beberapa nilai `from` digabung `|`, seperti pesan `assertTransition`.
 - **Ditulis di:** UC-23 (`docs/konsep/use-case.md`), `docs/README.md`, `REVIEW_CHECKLIST.md`, dan skill `skeleto`.
+- Versi plugin skeleto: 0.3.0 (dinaikkan sekali setelah gelombang keputusan 2026-12-04).
 
 ## 32. Modeler menulis kerangka controller, bukan dokumen kontrak API, 2026-12-04
 
@@ -488,6 +496,7 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Aplikasi yang sudah berjalan (pemilik, Q2):** keadaan tidak ideal sebuah aplikasi (misalnya Nukitu) tidak menjadi aturan umum. Aturan, skill, dan modeler tidak menyebut dokumen kontrak lama atau cara memigrasikannya; penyesuaiannya dikerjakan di repo aplikasi itu.
 - **Diubah:** DEV-17 dan barisnya di `REVIEW_CHECKLIST.md`, dokumen tahap depan dan pengembangan, `docs/README.md`, agent modeler (keluaran C), skill `discovery` dan `skeleto`, dan contoh perpustakaan di `packages/explorer/example/controller/` (tiga berkas, dihitung antrean).
 - **Status:** kata-kata baru DEV-17 dan baris terkaitnya di `tahap-depan.md` menunggu persetujuan pemilik.
+- Versi plugin skeleto: 0.3.0 (dinaikkan sekali setelah gelombang keputusan 2026-12-04).
 
 ## 33. Selama mengerjakan hanya tes yang terdampak yang dijalankan, 2026-12-04
 
@@ -495,6 +504,7 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Rumusan terdampak:** gabungan (a) semua tes di area yang sama dengan berkas yang berubah (`test/usecase/<area>/`) dan (b) semua tes yang terhubung lewat jejak import (menangkap entity dan gateway lintas area); dihitung dari kode setiap kali, tanpa agent, tanpa disimpan.
 - **Perintah:** `skeleto-explorer affected <dir> <berkas>...`. Berkas di luar grafik (bukan `.ts`, atau `.ts` di luar `src/` dan `test/`) dan berkas terhapus mencetak semua tes dengan satu baris alasan di stderr; berkas tes yang berubah mencetak dirinya; berkas sumber yang tidak dicapai tes mana pun lewat import dan tidak berada di folder area (`src/config.ts`, `src/wrappers.ts`, `src/main.ts`) juga mencetak semua tes dengan satu baris alasan; tanpa tes terdampak (berkas area tanpa tes di areanya) tidak mencetak apa pun dan keluar 0; `main.test.ts` tidak pernah dicetak.
 - **Status:** kalimat aturan lapis tes menunggu persetujuan pemilik. Kerangka tes dari `transitions` dipisah ke tiket 261204092303.
+- Versi plugin skeleto: 0.3.0 (dinaikkan sekali setelah gelombang keputusan 2026-12-04).
 
 ## 34. Bentuk implementasi gateway ditanyakan kepada pemilik, 2026-12-04
 
@@ -504,3 +514,4 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Tempat jawaban:** pertanyaan ditulis dulu sebagai celah `// TechDebt <id>: Gateway implementation: real database or memory?` di `src/config.ts` (masuk antrean viewer); setelah dijawab menjadi `// Decision <id> (TechDebt): Gateway implementation: real database or memory? => <jawaban>` (UTG-6); agent membacanya dan hanya bertanya bila belum ada.
 - **Ditulis di:** DEV-23 (judulnya diubah), GW-14, `REVIEW_CHECKLIST.md`, dan skill `skeleto`.
 - **Status:** kalimat aturan disetujui pemilik (2026-12-04), dengan perbaikan bentuk Decision di atas.
+- Versi plugin skeleto: 0.3.0 (dinaikkan sekali setelah gelombang keputusan 2026-12-04).

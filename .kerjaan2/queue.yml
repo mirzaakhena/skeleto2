@@ -1,4 +1,3 @@
 goal: Wave 2 of the 2026-12-04 decisions (rest): transition test skeletons, notification debt marker, gateway database-or-memory question, live test viewer and its business events
 order:
-  - 261204091907   # Viewer tes yang berjalan langsung
   - 261204092302   # Peristiwa transisi bisnis tampil di viewer tes langsung

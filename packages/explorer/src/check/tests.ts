@@ -3,7 +3,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import type { Finding } from "../check.js";
 
 /** The `*.test.ts` files under `folder`, as paths relative to it with `/` as the separator, in path order; `node_modules` and links are not entered. */
-function listTests(folder: string): string[] {
+export function listTests(folder: string): string[] {
   const found: string[] = [];
   function walk(path: string): void {
     for (const entry of readdirSync(join(folder, path), { withFileTypes: true })) {

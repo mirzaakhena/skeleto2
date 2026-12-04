@@ -41,3 +41,5 @@ What earlier tickets learned about this project. Newest last; k2 keeps the last 
 - affected-tests: Skeleto binds config, wrappers and main.ts by type name, not import; a file no unit test imports is not 'nothing affected' when the owner named it (Q2: src/config.ts) as outside the graph
 - affected-tests: decide 'no test reaches this file' per changed file (its own reach set), never from growth of the shared result set; test with several changed files that share tests
 - A docs example that names real example-domain types (use case, @State union) must match their real declarations: same members, same transitions, and no rule it breaks (e.g. UC-18 derived state)
+- A node:test reporter is loaded before tsx maps .js imports to .ts, so it must run as compiled JS (export the dist file); tests of it compile with tsc to a temp dir
+- node:test 22 sends test:start just before test:pass (use test:dequeue for running), and enqueues all top-level tests before nested ones; verify live reporters in a real multi-file run with nested describe.

@@ -488,3 +488,10 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Aplikasi yang sudah berjalan (pemilik, Q2):** keadaan tidak ideal sebuah aplikasi (misalnya Nukitu) tidak menjadi aturan umum. Aturan, skill, dan modeler tidak menyebut dokumen kontrak lama atau cara memigrasikannya; penyesuaiannya dikerjakan di repo aplikasi itu.
 - **Diubah:** DEV-17 dan barisnya di `REVIEW_CHECKLIST.md`, dokumen tahap depan dan pengembangan, `docs/README.md`, agent modeler (keluaran C), skill `discovery` dan `skeleto`, dan contoh perpustakaan di `packages/explorer/example/controller/` (tiga berkas, dihitung antrean).
 - **Status:** kata-kata baru DEV-17 dan baris terkaitnya di `tahap-depan.md` menunggu persetujuan pemilik.
+
+## 33. Selama mengerjakan hanya tes yang terdampak yang dijalankan, 2026-12-04
+
+- **Keputusan pemilik (2026-12-04, tiket 261204091906):** menunggu dan memperbaiki seluruh tes terlalu lambat. Selama mengerjakan agent hanya menjalankan tes yang terdampak perubahan, ditentukan mesin; seluruh suite dan tes integrasi (`main.test.ts`) hanya di gerbang akhir (review atau merge).
+- **Rumusan terdampak:** gabungan (a) semua tes di area yang sama dengan berkas yang berubah (`test/usecase/<area>/`) dan (b) semua tes yang terhubung lewat jejak import (menangkap entity dan gateway lintas area); dihitung dari kode setiap kali, tanpa agent, tanpa disimpan.
+- **Perintah:** `skeleto-explorer affected <dir> <berkas>...`. Berkas di luar grafik (bukan `.ts`, atau `.ts` di luar `src/` dan `test/`) dan berkas terhapus mencetak semua tes dengan satu baris alasan di stderr; berkas tes yang berubah mencetak dirinya; berkas sumber yang tidak dicapai tes mana pun lewat import dan tidak berada di folder area (`src/config.ts`, `src/wrappers.ts`, `src/main.ts`) juga mencetak semua tes dengan satu baris alasan; tanpa tes terdampak (berkas area tanpa tes di areanya) tidak mencetak apa pun dan keluar 0; `main.test.ts` tidak pernah dicetak.
+- **Status:** kalimat aturan lapis tes menunggu persetujuan pemilik. Kerangka tes dari `transitions` dipisah ke tiket 261204092303.

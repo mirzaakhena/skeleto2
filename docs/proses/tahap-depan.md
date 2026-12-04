@@ -6,7 +6,7 @@ Tahap yang berada di **luar Skeleto**: dari cerita pengguna sampai usulan yang d
 
 Skeleto dimulai dari **entity dan use case**. Cerita pengguna, klasifikasi area (Core, Supporting, Generic), dan prototipe mockup aplikasi berada **di luar Skeleto**: bentuknya bebas, dan Skeleto hanya mengenakan **batasan minimal** pada prototipe supaya entity dan use case bisa disimpulkan darinya (DEV-16). Prototipe bebas bahasa dan kerangka kerjanya (aplikasi web, Flutter, atau lainnya); agent membaca kodenya apa adanya, tanpa perlakuan khusus menurut bahasanya.
 
-Entity dan use case adalah **hasil penyimpulan (inferensi)** agent AI yang membaca dan menganalisis kode prototipe. Agent mengusulkan, dan pemilik yang memutuskan. Skeleto sendiri tidak tahu apa pun tentang HTTP: batas HTTP antara frontend dan backend adalah urusan lapis controller dan artefak kontrak API di luar Skeleto (DEV-17).
+Entity dan use case adalah **hasil penyimpulan (inferensi)** agent AI yang membaca dan menganalisis kode prototipe. Agent mengusulkan, dan pemilik yang memutuskan. Skeleto sendiri tidak tahu apa pun tentang HTTP: batas HTTP antara frontend dan backend adalah urusan lapis controller, yang ditulis agent sebagai kerangka di kode, di luar inti Skeleto (DEV-17).
 
 Langkah wawancara, klasifikasi, dan prototipe di bawah ini menjelaskan cara agent dan pemilik bekerja di sekitar Skeleto, bukan bagian dari yang dijaga Skeleto.
 
@@ -18,7 +18,7 @@ Skeleto tidak memeriksa aturan apa pun di sini. Aturannya disepakati antara agen
 
 ## Yang diserahkan ke tahap berikutnya
 
-Hasil tahap ini adalah **usulan yang disetujui pemilik**: kerangka kode untuk entity dan use case (penanda JSON, dan `Planned` pada use case yang belum dibangun) yang diperiksa pemilik lewat viewer, berkas area untuk setiap area yang memuat klasifikasi beserta alasannya, ditulis di kode sebagai komentar (DEV-3, DEV-4, DEV-5), dan satu dokumen teks pendek untuk draf kontrak API (DEV-17). Tahap berikutnya ([pengembangan.md](pengembangan.md)) mulai dari usulan itu.
+Hasil tahap ini adalah **usulan yang disetujui pemilik**: kerangka kode untuk entity dan use case (penanda JSON, dan `Planned` pada use case yang belum dibangun) yang diperiksa pemilik lewat viewer, berkas area untuk setiap area yang memuat klasifikasi beserta alasannya, ditulis di kode sebagai komentar (DEV-3, DEV-4, DEV-5), dan kerangka controller REST, satu berkas per area, yang sudah memanggil use case-nya (DEV-17). Tahap berikutnya ([pengembangan.md](pengembangan.md)) mulai dari usulan itu.
 
 ## Ringkasan
 
@@ -31,7 +31,7 @@ Kode adalah satu-satunya sumber kebenaran (keputusan pemilik, 2026-12-01): dokum
 | Bagian | Hasil | Aturan |
 | --- | --- | --- |
 | Wawancara dan klasifikasi | draft plaintext; klasifikasi area | DEV-1, DEV-3 sampai DEV-5, DEV-15 |
-| Prototipe, bolak-balik dengan draft | prototipe yang memenuhi batasan minimal; draft yang diperbarui; usulan kontrak API | DEV-2, DEV-16, DEV-17 |
+| Prototipe, bolak-balik dengan draft | prototipe yang memenuhi batasan minimal; draft yang diperbarui; kerangka controller | DEV-2, DEV-16, DEV-17 |
 | Titik jenuh | kesepakatan bahwa draft tidak berubah lagi | DEV-18 |
 
 Ada tiga kegiatan yang harus dibedakan:
@@ -156,17 +156,15 @@ Prototipe tidak menunjukkan semuanya, jadi hasil penyimpulannya tetap ditinjau d
 
 Tanpa batasan itu, data tertanam di layar dan agent tidak bisa memisahkan operasi bisnis dari tampilan. Tanpa aturan satu metode satu use case, repository dummy tumbuh menjadi bentuk yang dibentuk layar, yang UC-6 larang di backend.
 
-### DEV-17. Kontrak API dan kontrak use case adalah dua hal, dan kontrak API ada di luar Skeleto
+### DEV-17. Batas HTTP ditulis sebagai kerangka controller, bukan dokumen kontrak API
 
-Ada dua kontrak yang berbeda:
-- **Kontrak API** adalah batas HTTP antara frontend dan backend. Sumbernya prototipe frontend.
-- **Kontrak use case** adalah Request dan Response use case. Sumbernya penyimpulan use case (DEV-16).
+Batas HTTP antara frontend dan backend tidak ditulis sebagai dokumen, tetapi sebagai **kerangka controller REST** di kode, oleh agent modeler dari prototipe frontend. Satu berkas per area, `src/controller/<area>.ts`, berisi satu fungsi biasa yang memasang satu route untuk setiap use case area itu (letak dan bentuk: [controller.md](../konsep/controller.md)). Kerangka itu sudah melakukan semua yang dilakukan controller jadi: mengambil use case, menyusun Request dari isi permintaan, dan memanggil use case. Bentuk permintaan yang belum pasti diteruskan apa adanya dan ditandai `// TechDebt Planned Controller: <alasan>`; selama use case-nya masih kerangka `Planned`, route menjawab 501.
 
-Kontrak API antara frontend dan backend diusulkan oleh agent AI dari hasil inferensi terhadap prototipe frontend, disetujui pemilik, dan disimpan di repo sebagai artefak batas HTTP di luar Skeleto. Frontend adalah pengguna backend, jadi backend wajib menyediakan apa yang diperlukan frontend. Lapis controller menerjemahkan antara kontrak API dan kontrak use case, dan harus sesuai dengan keduanya.
+Kontrak use case (Request dan Response) tetap hasil penyimpulan use case (DEV-16); controller menerjemahkan antara permintaan HTTP dan kontrak itu. Frontend adalah pengguna backend, jadi route yang diperlukan prototipe wajib ada.
 
-Prototipe hanya menunjukkan jalur bahagia, sehingga usulan kontrak API perlu ditinjau dan dilengkapi pemilik: kegagalan, validasi, dan kasus tepi tidak terlihat di prototipe.
+Prototipe hanya menunjukkan jalur bahagia. Pertanyaan terbuka batas HTTP (bentuk isi dan kode status error, autentikasi dan kepemilikan, idempotensi aksi uang, unggah berkas, paging, kalimat layar) ditulis sebagai `TechDebt <id>` di route yang bersangkutan, dan sebagai `Decision` setelah pemilik menjawab (UTG-1, UTG-6), sehingga masuk antrean viewer. Tidak ada dokumen kontrak API.
 
-Dua kontrak yang dicampur membuat bentuk HTTP merembes ke use case, dan Skeleto tidak mengenal HTTP. Backend yang tidak wajib menyediakan apa yang diperlukan frontend membuat prototipe yang disetujui pemilik tidak bisa dijadikan aplikasi.
+Dokumen kontrak yang terpisah dari kode pasti basi, dan pertanyaannya tidak terhitung di antrean. Kerangka yang sudah memanggil use case-nya membuat batas HTTP terlihat dan terhitung sejak awal, dan menjadi controller jadi tanpa ditulis ulang.
 
 ### DEV-18. Titik jenuh: setiap layar dan setiap aksinya disepakati
 
@@ -180,6 +178,6 @@ Sebagian besar tahap ini disepakati di percakapan dan tidak terlihat di repo. Ya
 - `docs/GLOSSARY.md` ada, dengan nama dan di tempat ini, dan tidak ada berkas dokumen hidup lain (DEV-6);
 - setiap folder area di `src/usecase/` punya berkas area bernama sama dengan foldernya, dengan judul, alasan, dan `@Area` berkelas salah satu dari tiga kelas (DEV-5; `skeleto-explorer check` menjaga bentuknya);
 - `docs/GLOSSARY.md` hanya memuat arti bisnis istilah yang tidak jelas dari kode (DEV-6);
-- prototipe memenuhi batasan minimalnya, dan entity serta use case yang diusulkan darinya sudah diputuskan pemilik (DEV-16); kontrak API yang diusulkan ada di repo sebagai artefak batas HTTP, terpisah dari kontrak use case (DEV-17).
+- prototipe memenuhi batasan minimalnya, dan entity serta use case yang diusulkan darinya sudah diputuskan pemilik (DEV-16); setiap area yang punya use case punya `src/controller/<area>.ts`, dan tidak ada dokumen kontrak API (DEV-17).
 
 Aturan lainnya diperiksa bersama pemilik, bukan di kode: wawancara, draft, klasifikasi sebagai keputusan pemilik, dan titik jenuh.

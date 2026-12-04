@@ -37,7 +37,7 @@ const answers = { validation: "rejected", not_found: "unknown", conflict: "refus
 | Awal aplikasi, yang menyalakan Skeleto dan menyerahkan use case ke controller | `main.ts` di akar proyek |
 | Satu tes integrasi yang menyalakan Skeleto | `main.test.ts` di akar proyek (KOM-8) |
 
-Controller HTTP (semuanya REST) ditulis sebagai **kerangka sejak awal**, bersama kerangka entity dan use case, oleh agent modeler: implementasinya boleh masih kosong, tetapi ia sudah memanggil use case-nya. Kerangka ini menggantikan dokumen kontrak API. Dokumentasinya satu dengan kodenya: pertanyaan terbuka tentang batas HTTP (bentuk dan kode status error, autentikasi dan kepemilikan, idempotensi aksi uang, unggah berkas, paging, kalimat layar) ditulis sebagai `TechDebt` atau `Decision` di controller, sehingga masuk antrean viewer.
+Controller HTTP (semuanya REST) ditulis sebagai **kerangka sejak awal**, bersama kerangka entity dan use case, oleh agent modeler: implementasinya boleh masih kosong, tetapi ia sudah memanggil use case-nya. Dokumentasinya satu dengan kodenya: pertanyaan terbuka tentang batas HTTP (bentuk dan kode status error, autentikasi dan kepemilikan, idempotensi aksi uang, unggah berkas, paging, kalimat layar) ditulis sebagai `TechDebt` atau `Decision` di controller, sehingga masuk antrean viewer.
 
 | Apa | Aturannya |
 | --- | --- |

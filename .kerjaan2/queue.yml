@@ -1,4 +1,3 @@
 goal: Wave 1 of the 2026-12-04 decisions: move explorer to packages/ alone first, then area files, mirrored tests, work order, notification debt rule, Express package
 order:
-  - 261204091908   # Notifikasi lewat gateway effect sejak awal, ditandai utang
   - 261204091902   # Controller REST dibangkitkan sejak awal sebagai kerangka, menggantikan dokumen kontrak API

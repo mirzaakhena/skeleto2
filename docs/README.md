@@ -72,7 +72,7 @@ Aturan dibaca **per lingkup**: reviewer yang sedang membaca use case cukup mener
 | [teknis/config.md](teknis/config.md) | `@Config`; config asinkron |
 | [teknis/use-case-gateway-bawaan.md](teknis/use-case-gateway-bawaan.md) | `@UseCase` dan `@Gateway` sebagai jenis bawaan Skeleto |
 | [proses/tahap-depan.md](proses/tahap-depan.md) | tahap di luar Skeleto: wawancara, klasifikasi area, draft, prototipe, kontrak API, titik jenuh, dan usulan yang diserahkan ke tahap berikutnya (DEV-1 sampai DEV-6, DEV-15 sampai DEV-18) |
-| [proses/pengembangan.md](proses/pengembangan.md) | batas dan urutan membangun dari entity dan use case: kerangka, arsip draft, Core lebih dulu (DEV-7 sampai DEV-14, DEV-19, DEV-20) |
+| [proses/pengembangan.md](proses/pengembangan.md) | batas dan urutan membangun dari entity dan use case: kerangka, arsip draft, Core lebih dulu, urutan use case, seed (DEV-7 sampai DEV-14, DEV-19, DEV-20, DEV-22, DEV-23) |
 | [proses/utang-teknis.md](proses/utang-teknis.md) | celah, keputusan, asumsi, rekomendasi, id, stub, jalan pintas, dan kode usang |
 
 ## Cara membaca aturan
@@ -137,6 +137,8 @@ Nomor 1 dari awalan ACT ("setiap action adalah use case atau gateway") dihapus s
 Aturan yang dirumuskan baru dari isi lama: CFG-3 (bagian pengecualian T2), GW-12 (bagian B8), dan UTG-2 (bagian B25). Aturan yang tidak punya padanan lama: GW-17 (jenis gateway, keputusan pemilik, 2026-12-02), GW-18 (notifikasi lewat gateway `effect` bertanda utang, keputusan pemilik, 2026-12-04), ACT-2, ACT-3 (keputusan pemilik tentang context), ACT-4 (keputusan pemilik, 2026-12-02: setiap use case dan gateway memakai `ActionHandler`), WRP-5 (urutan lapisan wrapper), WRP-7 (wrapper yang urutannya penting ditulis di satu berkas), dan UC-16 (use case yang menulis ditandai `@Transaction`, query tidak). DEV-13 menuliskan keputusan pemilik tentang urutan kerja di dalam satu area.
 
 B10 terbagi dua (keputusan pemilik, 2026-11-22): UC-7 mempertahankan "query tidak pernah menulis", dan UC-16 mewajibkan `@Transaction` di setiap use case, termasuk query. Aturan UC-16 diubah (keputusan pemilik, 2026-11-25): hanya use case yang menulis memakai `@Transaction`, query tidak; config `Database` menyerahkan transaksi dari context kalau ada dan koneksi biasa kalau tidak. Tingkat B1 berubah dari Opsional menjadi Wajib sebagai DEV-2 (keputusan pemilik, 2026-11-22).
+
+DEV-22 dan DEV-23 ditambahkan (keputusan pemilik, 2026-12-04, `TEMUAN.md` bagian 26): urutan pengerjaan use case menurut fase dan jenis, dan seed gateway memori dari data contoh prototipe; DEV-19 kini meminta `@Transaction` di kerangka.
 
 DEV-5, DEV-6, DEV-9, dan DEV-11 diubah, dan DEV-15 sampai DEV-20 ditambahkan (keputusan pemilik, 2026-12-01): kode menjadi satu-satunya sumber kebenaran, `docs/CORE.md` tidak ada lagi, `docs/GLOSSARY.md` hanya memuat arti istilah yang tidak jelas dari kode, `docs/AREAS.md` memuat klasifikasi semua area dan keputusan lintas berkas, dan proses berjalan lewat draft, mockup, titik jenuh, kerangka, dan arsip draft.
 

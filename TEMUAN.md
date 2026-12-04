@@ -431,7 +431,16 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Tes celah** pindah dari `test/gaps.test.ts` ke `gaps.test.ts` di akar proyek, bersebelahan dengan `main.test.ts`, karena tes di `test/` wajib punya pasangan di `src/`.
 - **Diselaraskan:** KOM-8 (tabel letak berkas), tabel nama use case dan contoh tesnya di `use-case.md` (UC-13), tes celah di `REVIEW_CHECKLIST.md`, skill `skeleto`, README explorer. Inti Skeleto tidak berubah (tesnya sudah di `test/`).
 
-## 26. Notifikasi lewat gateway `effect` sejak awal, ditandai utang, 2026-12-04
+## 26. Urutan pengerjaan use case menurut fase, query lalu command, dan seed dari prototipe, 2026-12-04
+
+- **Keputusan pemilik (2026-12-04, tiket 261204091904):** setelah kerangka, use case dikerjakan dalam urutan Core query, Core command, Supporting query, Supporting command, Generic query, Generic command (DEV-22). Kelas area mendahului jenis; Generic dipecah seperti dua kelas lainnya.
+- **Query atau command dibaca dari `@Transaction`**, bukan dari jenis gateway, karena kerangka belum punya gateway. Agent modeler menulis `@Transaction` di kerangka pada use case yang mengubah data, dengan bukti prototipe. Setelah gateway ada, `check` menjaga tanda itu: tanpa `@Transaction` dengan gateway `write` atau `effect` adalah error (sudah ada, UC-16), dan `@Transaction` pada use case yang hanya memanggil gateway `read` kini peringatan.
+- **Urutan di dalam fase:** query menurut area lalu nama; command Core menurut peta keadaan (kelahiran dari `null`, jalur utama `main: true` menurut urutan anggota `@State`, cabang, lalu command tanpa `transitions`; seri menurut area lalu nama). **Skor kompleksitas tidak dipakai**: skor baru ada setelah kode terhubung ke gateway dan entity, jadi hanya informasi di halaman Complexity.
+- **Dummy bertanda `TechDebt`** untuk yang belum diputuskan atau belum ada (alamat peta, payment gateway); sebagian utang Core selesai di fase Supporting, sebagian boleh tersisa sampai Generic selesai.
+- **Seed (DEV-23):** data contoh prototipe menjadi konstanta bernama di gateway memori setiap entity, JSDoc menyebut berkas dan baris asal; tes yang butuh data lain memberi datanya sendiri.
+- Halaman viewer yang menampilkan urutan ini ada di tiket 261204091905.
+
+## 27. Notifikasi lewat gateway `effect` sejak awal, ditandai utang, 2026-12-04
 
 - **Keputusan pemilik (2026-12-04, lewat sesi "Desain aplikasi flash sale"):** notifikasi sebagian ada di Core, tetapi ditandai utang dulu. Use case yang kelak memicu notifikasi memanggil gateway `kind` `effect` (misalnya `PublishContractEvent`) sejak awal; implementasi pertamanya kosong dan bertanda `// TechDebt Planned Notifications: <apa yang belum dikirim>`. Celah dengan id dipakai hanya bila belum diputuskan apakah notifikasi dikirim sama sekali.
 - **Jalur evolusi:** implementasi gateway diganti outbox atau broker, ditambah controller pendengar (consumer) yang memanggil use case notifikasi; use case pemicunya tidak berubah.

@@ -58,7 +58,7 @@ Aturan di [docs/konsep/use-case.md](docs/konsep/use-case.md).
 | UC-5 | Use case punya tipe Request dan Response sendiri dan tidak mengembalikan entity | Wajib | Reviewer |
 | UC-6 | Request dan Response dinamai dan dibentuk menurut operasi bisnis, bukan menurut screen | Wajib | Reviewer |
 | UC-7 | Query tidak pernah menulis: ia hanya bergantung pada gateway yang kontraknya membaca | Wajib | Reviewer |
-| UC-16 | Use case yang menulis ditandai `@Transaction`; query tidak | Wajib | Mesin: explorer `check`, error kalau use case tanpa `@Transaction` bergantung pada gateway `write` atau `effect` (tiket 261202154301) |
+| UC-16 | Use case yang menulis ditandai `@Transaction`; query tidak | Wajib | Mesin: explorer `check`, error kalau use case tanpa `@Transaction` bergantung pada gateway `write` atau `effect` (tiket 261202154301); peringatan kalau use case ber-`@Transaction` hanya bergantung pada gateway `read` |
 | UC-8 | Use case tidak pernah menulis literal entity | Wajib | Reviewer |
 | UC-9 | Use case mengenal gateway hanya lewat tipe kontraknya | Wajib | Reviewer |
 | UC-10 | Setiap nilai tak terduga diminta dari gateway sekali, di awal use case | Wajib | Reviewer |
@@ -200,6 +200,8 @@ Aturan di [docs/proses/pengembangan.md](docs/proses/pengembangan.md).
 | DEV-14 | Kerangka Core dan Core selesai | Wajib | Reviewer: setiap celah punya penanda `TechDebt` atau sudah menjadi `Decision` di kode, dan setiap cabang punya tes |
 | DEV-19 | Kerangka kode ditulis dengan dokumentasi inline, walaupun isinya masih kosong | Wajib | Reviewer: setiap kerangka use case punya JSDoc dan bertanda `Planned` |
 | DEV-20 | Draft diarsipkan ke `docs/arsip/` setelah isinya yang tidak punya rumah dipindahkan | Wajib | Reviewer: draft ada di `docs/arsip/`, dan isinya yang tidak punya rumah di kode ada di `docs/AREAS.md` atau `docs/GLOSSARY.md` |
+| DEV-22 | Use case dikerjakan menurut fase: Core query, Core command, Supporting query, Supporting command, lalu Generic query dan Generic command | Wajib | Proses; reviewer: kerangka use case yang mengubah data bertanda `@Transaction` dengan bukti prototipe; mesin: `check` memberi peringatan untuk `@Transaction` pada use case yang hanya memanggil gateway `read` |
+| DEV-23 | Data contoh prototipe menjadi seed gateway memori | Wajib | Reviewer: seed berupa konstanta bernama yang JSDoc-nya menyebut berkas dan baris prototipe |
 
 ## Utang teknis
 

@@ -138,6 +138,8 @@ Aturan yang dirumuskan baru dari isi lama: CFG-3 (bagian pengecualian T2), GW-12
 
 B10 terbagi dua (keputusan pemilik, 2026-11-22): UC-7 mempertahankan "query tidak pernah menulis", dan UC-16 mewajibkan `@Transaction` di setiap use case, termasuk query. Aturan UC-16 diubah (keputusan pemilik, 2026-11-25): hanya use case yang menulis memakai `@Transaction`, query tidak; config `Database` menyerahkan transaksi dari context kalau ada dan koneksi biasa kalau tidak. Tingkat B1 berubah dari Opsional menjadi Wajib sebagai DEV-2 (keputusan pemilik, 2026-11-22).
 
+DEV-23 diubah (keputusan pemilik, 2026-12-04, `TEMUAN.md` bagian 34): bentuk implementasi gateway, database sebenarnya atau memori, ditanyakan sekali per aplikasi sebelum gateway pertama dibangun, ditulis sebagai celah `// TechDebt` lalu `// Decision <id> (TechDebt)`, dan seed dari prototipe dipakai pada bentuk apa pun.
+
 DEV-22 dan DEV-23 ditambahkan (keputusan pemilik, 2026-12-04, `TEMUAN.md` bagian 26): urutan pengerjaan use case menurut fase dan jenis, dan seed gateway memori dari data contoh prototipe; DEV-19 kini meminta `@Transaction` di kerangka.
 
 DEV-5, DEV-6, DEV-9, dan DEV-11 diubah, dan DEV-15 sampai DEV-20 ditambahkan (keputusan pemilik, 2026-12-01): kode menjadi satu-satunya sumber kebenaran, `docs/CORE.md` tidak ada lagi, `docs/GLOSSARY.md` hanya memuat arti istilah yang tidak jelas dari kode, `docs/AREAS.md` memuat klasifikasi semua area dan keputusan lintas berkas, dan proses berjalan lewat draft, mockup, titik jenuh, kerangka, dan arsip draft.

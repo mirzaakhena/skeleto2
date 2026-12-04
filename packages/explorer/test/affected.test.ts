@@ -61,9 +61,26 @@ test("a changed test is itself, and main.test.ts is never listed", () => {
   });
 });
 
-test("a file with no test affected prints nothing and exits 0", () => {
+test("a source file no test reaches and that is in no area affects every test, with one reason", () => {
   withExample((root) => {
-    assert.deepEqual(affected(root, "src/gateway/memory/reminder.ts"), { tests: [] });
+    for (const file of ["src/gateway/memory/reminder.ts", "src/config/library_store.ts"]) {
+      const found = affected(root, file);
+      if (file.includes("config")) assert.ok(found.tests.length < 5, "the config is imported by a gateway the tests reach");
+      else assert.ok(found.tests.length === 5 && found.reason?.includes("reminder.ts"));
+    }
+    writeFileSync(join(root, "src", "wrappers.ts"), "export const x = 1;\n");
+    writeFileSync(join(root, "src", "main.ts"), "export const y = 1;\n");
+    for (const file of ["src/wrappers.ts", "src/main.ts"]) {
+      const found = affected(root, file);
+      assert.equal(found.tests.length, 5);
+      assert.ok(found.reason?.includes(file));
+    }
+  });
+});
+
+test("an area file with no test in its area prints nothing and exits 0", () => {
+  withExample((root) => {
+    assert.deepEqual(affected(root, "src/usecase/identity/identity.ts"), { tests: [] });
   });
 });
 

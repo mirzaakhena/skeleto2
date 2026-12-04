@@ -31,8 +31,8 @@ function importers(files: string[]): Map<string, string[]> {
 
 /**
  * The tests affected by changed files (owner, 2026-12-04): the union of (a) every test of the area of a changed file (`src/usecase/<area>/...` brings in `test/usecase/<area>/`)
- * and (b) every test that reaches a changed file through imports, directly or through other files. A changed test is itself. A deleted file, a file that is not `.ts`, and a `.ts`
- * file outside `src/` and `test/` are outside the graph, so every test is affected, with the reason. `main.test.ts` is never listed: it runs only at the final gate.
+ * and (b) every test that reaches a changed file through imports, directly or through other files. A changed test is itself. A deleted file, a file that is not `.ts`, a `.ts`
+ * file outside `src/` and `test/`, and a file that no test reaches and that is in no area are outside the graph, so every test is affected, with the reason. `main.test.ts` is never listed: it runs only at the final gate.
  * `directory` is the application code; its tests are in `../test` only when it is named `src`, as in `check/tests.ts`. Paths are relative to `base`.
  */
 export function affectedTests(directory: string, changed: string[], base: string = process.cwd()): Affected {
@@ -55,6 +55,7 @@ export function affectedTests(directory: string, changed: string[], base: string
     if (!existsSync(path) || !inGraph) continue;
     const area = path.startsWith(`${areas}/`) ? relative(areas, path).split("/") : [];
     if (area.length > 1) for (const test of tests) if (test.startsWith(`${join(testRoot, "usecase", area[0] ?? "")}/`)) found.add(test);
+    const before = found.size;
     const seen = new Set<string>([path]);
     const queue = [path];
     for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
@@ -66,6 +67,8 @@ export function affectedTests(directory: string, changed: string[], base: string
         }
       }
     }
+    // A source file that is no test, sits in no area and that no test reaches by imports (src/config.ts, src/wrappers.ts, src/main.ts) cannot be placed: run all (Q2).
+    if (area.length < 2 && !testSet.has(path) && found.size === before) reason ??= `${name} is not reached by any test through imports and belongs to no area: every test is affected`;
   }
   const result = (reason === undefined ? [...found] : tests).map((path) => relative(base, path)).sort();
   return reason === undefined ? { tests: result } : { tests: result, reason };

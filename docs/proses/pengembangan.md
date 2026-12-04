@@ -1,6 +1,6 @@
 # Proses pengembangan: dari entity dan use case
 
-Urutan membangun aplikasi di atas Skeleto sesudah usulan disetujui pemilik, dan apa yang disepakati dengan pemilik sebelum dan sesudah kode ditulis. Dokumen ini memuat DEV-7 sampai DEV-14, DEV-19, dan DEV-20. Tahap sebelumnya (cerita pengguna, klasifikasi, prototipe, kontrak API, titik jenuh) di luar Skeleto dan ada di [tahap-depan.md](tahap-depan.md) (DEV-1 sampai DEV-6 dan DEV-15 sampai DEV-18).
+Urutan membangun aplikasi di atas Skeleto sesudah usulan disetujui pemilik, dan apa yang disepakati dengan pemilik sebelum dan sesudah kode ditulis. Dokumen ini memuat DEV-7 sampai DEV-14, DEV-19, DEV-20, DEV-22, dan DEV-23. Tahap sebelumnya (cerita pengguna, klasifikasi, prototipe, kontrak API, titik jenuh) di luar Skeleto dan ada di [tahap-depan.md](tahap-depan.md) (DEV-1 sampai DEV-6 dan DEV-15 sampai DEV-18).
 
 ## Titik mulai
 
@@ -40,6 +40,7 @@ Kode adalah satu-satunya sumber kebenaran (keputusan pemilik, 2026-12-01), jadi 
 | Kerangka kode | entity dan kerangka use case dengan dokumentasi inline | DEV-19 |
 | Arsip draft | berkas area di kode, `docs/GLOSSARY.md`, `docs/arsip/` | DEV-5, DEV-6, DEV-9, DEV-20 |
 | Kode, Core lebih dulu | kode, tes, penanda utang | DEV-7 sampai DEV-14 |
+| Urutan use case dan seed | urutan pengerjaan menurut fase, query lalu command; data contoh prototipe sebagai seed | DEV-22, DEV-23 |
 
 Celah (DEV-10) dan penanda utang ([utang-teknis.md](utang-teknis.md)) tidak diatur ulang oleh alur ini.
 
@@ -127,15 +128,38 @@ Explorer membantu membuktikannya: `check` menghitung celah yang masih terbuka da
 
 ### DEV-19. Kerangka kode ditulis dengan dokumentasi inline, walaupun isinya masih kosong
 
-Sesudah titik jenuh, agent mengidentifikasi **entity dan kandidat use case**, lalu menulis kerangkanya dengan semua dokumentasi inline (JSDoc dan penanda), walaupun isinya masih kosong. Kerangka use case bertanda `Planned` dan terhitung (UTG-5). Celah, asumsi, dan rekomendasi yang muncul ditulis di tempat yang bersangkutan di kode, menurut aturan penanda di [utang-teknis.md](utang-teknis.md), bukan di dokumen. Request dan Response disimpulkan dari kode prototipe dan diputuskan pemilik (DEV-16, DEV-17). Setelah backend ada, tipe di backend menjadi sumber kebenaran untuk kontrak use case, dan prototipe mengikutinya dengan cara bahasanya sendiri; backend menyimpulkan tipenya dari prototipe, bukan sebaliknya.
+Sesudah titik jenuh, agent mengidentifikasi **entity dan kandidat use case**, lalu menulis kerangkanya dengan semua dokumentasi inline (JSDoc dan penanda), walaupun isinya masih kosong. Kerangka use case bertanda `Planned` dan terhitung (UTG-5). Celah, asumsi, dan rekomendasi yang muncul ditulis di tempat yang bersangkutan di kode, menurut aturan penanda di [utang-teknis.md](utang-teknis.md), bukan di dokumen. Request dan Response disimpulkan dari kode prototipe dan diputuskan pemilik (DEV-16, DEV-17). Use case yang mengubah data diberi `@Transaction` sejak kerangka, dengan bukti dari prototipe (berkas dan baris yang mengubah data), supaya query dan command sudah terbaca dari kerangka pertama (DEV-22); kerangka belum punya gateway, jadi tanda itulah satu-satunya pembeda. Setelah backend ada, tipe di backend menjadi sumber kebenaran untuk kontrak use case, dan prototipe mengikutinya dengan cara bahasanya sendiri; backend menyimpulkan tipenya dari prototipe, bukan sebaliknya.
 
 Dokumentasi inline adalah rumah yang tidak basi: ia berubah bersama kodenya. Kerangka yang kosong tetap bisa dibaca, dan dihitung sebagai pekerjaan yang belum selesai.
 
 ### DEV-20. Draft diarsipkan ke `docs/arsip/` setelah isinya yang tidak punya rumah dipindahkan
 
-Setelah kerangka ada, sebelum draft diarsipkan, isinya diperiksa: yang tidak punya rumah di kode (visi, klasifikasi area, keputusan lintas berkas, alternatif yang ditolak) dipindahkan lebih dulu ke berkas area di kode (DEV-5), dan arti istilah yang tidak jelas dari kode ke `docs/GLOSSARY.md` (DEV-6). Lalu **semua dokumen draft dipindahkan ke `docs/arsip/`**, dengan satu dokumen hidup yang kecil saja yang tersisa. Prototipe tidak diarsipkan: ia di luar Skeleto dan bukan dokumen (DEV-16).
+Setelah kerangka ada, sebelum draft diarsipkan, isinya diperiksa: yang tidak punya rumah di kode (visi, klasifikasi area, keputusan lintas berkas, alternatif yang ditolak) dipindahkan lebih dulu ke berkas area di kode (DEV-5): visi ke berkas area Core yang utama, alternatif yang ditolak ke dalam `// Decision` yang bersangkutan, dan arti istilah yang tidak jelas dari kode ke `docs/GLOSSARY.md` (DEV-6). Lalu **semua dokumen draft dipindahkan ke `docs/arsip/`**, dengan satu dokumen hidup yang kecil saja yang tersisa. Prototipe tidak diarsipkan: ia di luar Skeleto dan bukan dokumen (DEV-16).
 
 Arsip pasti basi, dan itu disengaja: ia bukan sumber kebenaran, dan tidak ada yang boleh menganggapnya begitu. Tidak ada duplikat dari kode, dan tidak ada informasi basi yang tampak resmi.
+
+### DEV-22. Use case dikerjakan menurut fase: Core query, Core command, Supporting query, Supporting command, lalu Generic query dan Generic command
+
+Keputusan pemilik (2026-12-04). Setelah kerangka (DEV-19), use case tidak dikerjakan menurut abjad. Urutannya:
+
+1. Core query, 2. Core command, 3. Supporting query, 4. Supporting command, 5. Generic query, 6. Generic command.
+
+Kelas area dibaca dari berkas area di kode (DEV-5). Kelas mendahului jenis: seluruh Core, query lalu command, selesai sebelum Supporting dimulai (DEV-11, DEV-12). Di dalam satu fase, urutannya dapat diulang oleh siapa pun yang membaca kodenya:
+
+- **Query atau command dibaca dari `@Transaction`** (UC-16). Use case ber-`@Transaction` adalah command; tanpa itu adalah query. Dasarnya bukan gateway, karena kerangka belum punya gateway. Agent modeler menulis `@Transaction` di kerangka pada setiap use case yang mengubah data, dengan bukti dari prototipe (berkas dan baris yang mengubahnya). Setelah gateway ada, `check` menjaga tanda itu: use case tanpa `@Transaction` yang bergantung pada gateway `write` atau `effect` adalah error, dan `@Transaction` pada use case yang hanya memanggil gateway `read` adalah peringatan (`@Transaction` seperti itu tidak menjadikannya command).
+- **Query: menurut area, lalu menurut nama use case**, abjad. Query biasanya sederhana (paging, filter, urutan), dan tidak ada ukuran kemudahan yang sah sebelum kode terhubung ke gateway dan entity.
+- **Command Core: menurut peta keadaan** (`@State`, ENT-11, dan `transitions`, UC-18), dalam tiga kelompok berurutan: (a) **kelahiran**, yaitu transisi dari `null`; (b) **jalur utama**, yaitu transisi yang bertanda `main: true`, menurut urutan anggota `@State` yang dituju; (c) **cabang**, yaitu transisi lain; lalu command yang tidak punya `transitions`. Use case yang sama-sama berada di satu kelompok diurutkan menurut area, lalu nama. Command Supporting dan Generic memakai aturan yang sama.
+- **Skor kompleksitas tidak dipakai untuk urutan.** Skor baru ada setelah kode terhubung ke gateway dan entity, jadi ia hanya informasi (halaman Complexity di viewer), bukan penentu urutan.
+
+Bagian yang butuh data atau layanan yang belum diputuskan atau belum ada (alamat peta, payment gateway) boleh dibuat **dummy** yang bertanda `TechDebt` (utang-teknis.md), dan urutan jalan terus. Sebagian utang Core selesai di fase Supporting, sebagian boleh tersisa sampai Generic selesai.
+
+Why: urutan menurut abjad mengerjakan bagian yang tidak penting lebih dulu dan menyembunyikan bagian bisnis yang harus ada. Query lebih dulu memberi sesuatu yang bisa dilihat dan dites dengan cepat, dan command yang mengikuti peta keadaan dibangun dalam urutan yang sama dengan hidup datanya, sehingga setiap command bertumpu pada yang sudah teruji.
+
+### DEV-23. Data contoh prototipe menjadi seed gateway memori
+
+Keputusan pemilik (2026-12-04). Data contoh di prototipe (dunia contoh yang dilihat client) disalin menjadi **konstanta bernama** di berkas gateway memori setiap entity (`src/gateway/memory/<entity snake>.ts`, KOM-8), dan gateway itu mulai dari konstanta tersebut. JSDoc konstanta menyebut berkas dan baris prototipe asalnya. Tes yang butuh data lain memberi datanya sendiri dan tidak mengubah seed.
+
+Why: query diuji pada data yang sama dengan yang dilihat client, jadi hasilnya bisa dibandingkan langsung dengan prototipe, dan asal setiap data bisa ditelusuri reviewer.
 
 ## Yang bisa diperiksa reviewer
 
@@ -145,4 +169,4 @@ Sebagian besar proses ini disepakati di percakapan dan tidak terlihat di repo. Y
 - tidak ada berkas peta atau daftar celah di luar kode, dan setiap kondisi yang hanya diduga ditulis sebagai celah di kodenya (DEV-10);
 - syarat Core selesai (DEV-14), dan aturan utang di [utang-teknis.md](utang-teknis.md): id 6 karakter yang unik, rujukan yang menunjuk id yang ada, celah yang dijawab menjadi keputusan di tempatnya, tidak ada kode usang, dan setiap kerangka use case bertanda `Planned`.
 
-Aturan lainnya diperiksa bersama pemilik, bukan di kode: penanganan kebutuhan Core, urutan kerja termasuk urutan lapisnya (DEV-12), dan satu area satu sesi AI (DEV-13).
+Aturan lainnya diperiksa bersama pemilik, bukan di kode: penanganan kebutuhan Core, urutan kerja termasuk urutan lapisnya (DEV-12), urutan use case menurut fase (DEV-22), seed dari prototipe (DEV-23), dan satu area satu sesi AI (DEV-13). Yang bisa dilihat reviewer: kerangka use case yang mengubah data bertanda `@Transaction` dengan bukti prototipe (DEV-19, DEV-22), dan konstanta seed yang menyebut asalnya (DEV-23).

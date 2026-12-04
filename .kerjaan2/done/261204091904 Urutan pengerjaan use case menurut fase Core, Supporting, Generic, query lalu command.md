@@ -26,12 +26,12 @@ Aturan proses menetapkan urutan pengerjaan use case menurut fase (Core query, Co
 
 ## Done when
 
-- [ ] (owner) Kalimat aturan urutan pengerjaan, termasuk aturan seed dari data contoh prototipe, disetujui pemilik.
-- [ ] Aturannya tertulis di dokumen proses, dengan cara menentukan query atau command dari kode dan urutan di dalam fase yang bisa diulang (query menurut area lalu nama; command menurut peta keadaan); skor kompleksitas tidak dipakai untuk urutan.
-- [ ] Skill `skeleto` memandu agent mengikuti urutan itu.
-- [ ] Agent modeler menulis penanda transaksi di kerangka pada setiap use case yang mengubah data, dengan bukti dari prototipe, sehingga query dan command terbaca sejak kerangka pertama.
-- [ ] Pemeriksaan explorer memberi peringatan untuk use case bertanda transaksi yang hanya memanggil gateway baca, dengan tes.
-- [ ] Keputusan tercatat di TEMUAN.md.
+- [x] (owner) Kalimat aturan urutan pengerjaan, termasuk aturan seed dari data contoh prototipe, disetujui pemilik.
+- [x] Aturannya tertulis di dokumen proses, dengan cara menentukan query atau command dari kode dan urutan di dalam fase yang bisa diulang (query menurut area lalu nama; command menurut peta keadaan); skor kompleksitas tidak dipakai untuk urutan.
+- [x] Skill `skeleto` memandu agent mengikuti urutan itu.
+- [x] Agent modeler menulis penanda transaksi di kerangka pada setiap use case yang mengubah data, dengan bukti dari prototipe, sehingga query dan command terbaca sejak kerangka pertama.
+- [x] Pemeriksaan explorer memberi peringatan untuk use case bertanda transaksi yang hanya memanggil gateway baca, dengan tes.
+- [x] Keputusan tercatat di TEMUAN.md.
 
 ## Out of scope
 
@@ -64,3 +64,23 @@ Halaman viewer yang menampilkan urutan ini (tiket halaman rencana dan kemajuan).
 - No blocker: rule text only; 261204091905 waits for it
 - Explorer paths in this ticket's text (explorer/...) mean packages/explorer/... once 261204104801 has landed; this ticket waits for it
 - 2026-12-04 moved to todo: Owner approved wave 1 (2026-12-04)
+
+## Manual checks
+- M1 [ok] (item 1) 1. Open docs/proses/pengembangan.md, read DEV-22 and DEV-23.
+  2. You should see the phase order, the @Transaction rule, the state-map order, and the seed rule worded as you approved.
+  Checked by owner, 2026-12-04
+
+## Handoff
+Added DEV-22 (phase order Core/Supporting/Generic, query then command; query vs command read from @Transaction; query by area then name; Core command by state map; complexity score not used) and DEV-23 (prototype sample data as named seed constants in memory gateways) to docs/proses/pengembangan.md, with checklist rows, README map, SKILL.md, modeler agent, DEV-19 and UC-16 text, TEMUAN 25. Explorer check now warns when a @Transaction use case takes only read gateways (none counts as skeleton, no warning). Do not reuse DEV-21; the numbering test lists 22 and 23.
+
+## Review
+- 2026-12-04 standard, round 1, at 63c9ce2: passed.
+  1: (owner) not blocking; M1 gives cold-start steps ending in what to see.
+  2: DEV-22 in pengengembangan.md covers phase order, @Transaction as query/command (Q1), query by area then name, Core command by state map (Q3), no complexity score (Q2); readme.test.ts numbering test passes with 22,23. Wording by reading.
+  3: skills/skeleto/SKILL.md adds DEV-22 to the work order plus DEV-22/DEV-23 reminders. By reading.
+  4: agents/modeler.md and DEV-19 require @Transaction on data-changing skeletons with prototype file/line evidence, and a query/command column in the report. By reading.
+  5: check_kind tests 6-7 pass; test 6 fails with the condition disabled in a copy. CLI check on example copy: unchanged 0 errors; marking implGetFineForMember @Transaction adds the UC-16 warning, exit 0.
+  6: TEMUAN.md section 25 records the Q1-Q5 decisions with date and ticket.
+  note: skills/discovery/SKILL.md line 30 lists skeleton contents without @Transaction; the modeler it calls carries the rule.
+- 2026-12-04 conflict resolution, at 957d750: passed.
+  Merge 957d750: TEMUAN keeps main's section 25 (tests in test/) and this ticket's text unchanged as 26 (A1); docs/README ref updated to bagian 26, no stale 25 refs; auto-merged SKILL/checklist/use-case keep both sides.

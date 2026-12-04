@@ -41,7 +41,7 @@ Aturan dibaca **per lingkup**: yang menulis use case membaca aturan use case, di
 | Operasi bisnis dan tesnya | [docs/konsep/use-case.md](docs/konsep/use-case.md), [docs/teknis/action.md](docs/teknis/action.md) |
 | Database, layanan luar, jam, id baru, perubahan bersamaan | [docs/konsep/gateway.md](docs/konsep/gateway.md), [docs/teknis/action.md](docs/teknis/action.md) |
 | HTTP, CLI, job: jalan masuk ke use case | [docs/konsep/controller.md](docs/konsep/controller.md) |
-| Nama, berkas, penanda, tes integrasi (berlaku untuk semua komponen) | [docs/teknis/komponen.md](docs/teknis/komponen.md) |
+| Nama, berkas, letak tes (folder `test/` mencerminkan `src/`), penanda, tes integrasi (berlaku untuk semua komponen) | [docs/teknis/komponen.md](docs/teknis/komponen.md) |
 | Transaksi, audit, pengamat: urusan lintas use case | [docs/teknis/wrapper.md](docs/teknis/wrapper.md) |
 | Koneksi, pengaturan, logger | [docs/teknis/config.md](docs/teknis/config.md) |
 | Kenapa use case dan gateway adalah jenis bawaan | [docs/teknis/use-case-gateway-bawaan.md](docs/teknis/use-case-gateway-bawaan.md) |
@@ -55,8 +55,10 @@ Ringkasan ini hanya pengingat dan penunjuk; aturannya, alasannya, dan contohnya 
 
 - **Skeleto dimulai dari entity dan use case.** Cerita pengguna, klasifikasi area, dan prototipe ada di luar Skeleto dan hanya dikenai batasan minimal (DEV-16); entity dan use case disimpulkan agent dari kode prototipe dan diputuskan pemilik. Kontrak API (batas HTTP, dari prototipe) dan kontrak use case (Request dan Response) dua hal berbeda (DEV-17).
 - **Pemilik yang memutuskan.** Agent mengusulkan; klasifikasi area dan istilah baru berlaku setelah pemilik menerimanya, dan keputusannya dicatat di berkas, bukan di percakapan (DEV-4, DEV-5, DEV-9).
-- **Urutan kerja:** wawancara dari cerita pengguna (DEV-1, DEV-2), klasifikasi area (DEV-3), draft plaintext (DEV-15), prototipe di luar Skeleto dengan batasan minimal (DEV-16, DEV-17), titik jenuh (DEV-18), kerangka kode berdokumentasi inline (DEV-19, DEV-14), lalu draft diarsipkan (DEV-20). **Belum ada kode** sebelum titik jenuh (DEV-11).
+- **Urutan kerja:** wawancara dari cerita pengguna (DEV-1, DEV-2), klasifikasi area (DEV-3), draft plaintext (DEV-15), prototipe di luar Skeleto dengan batasan minimal (DEV-16, DEV-17), titik jenuh (DEV-18), kerangka kode berdokumentasi inline (DEV-19, DEV-14), lalu draft diarsipkan (DEV-20), lalu use case dikerjakan menurut urutan DEV-22. **Belum ada kode** sebelum titik jenuh (DEV-11).
 - **Core lebih dulu, satu use case setiap kali** (DEV-7, DEV-13). Area lain hanya sejauh dibutuhkan utang Core yang tercatat (DEV-12).
+- **Urutan use case** (DEV-22): Core query, Core command, Supporting query, Supporting command, Generic query, Generic command. Query atau command dibaca dari `@Transaction` (modeler menulisnya di kerangka pada use case yang mengubah data). Query menurut area lalu nama; command Core menurut peta keadaan (kelahiran dari `null`, jalur utama `main: true` menurut urutan anggota `@State`, cabang, lalu yang tanpa `transitions`). Skor kompleksitas bukan penentu urutan. Yang belum diputuskan dibuat dummy bertanda `TechDebt`.
+- **Seed dari prototipe** (DEV-23): data contoh prototipe disalin menjadi konstanta bernama di gateway memori setiap entity, JSDoc-nya menyebut berkas dan baris asal; tes yang butuh data lain memberi datanya sendiri.
 - **Berkas di repo aplikasi**, dengan nama dan letak tetap: berkas area di kode (`src/usecase/<area>/<area>.ts`, hanya komentar: klasifikasi, alasan, keputusan pemilik; DEV-5), `docs/GLOSSARY.md`, `docs/arsip/` (draft). Tidak ada dokumen klasifikasi terpisah.
 
 **Kode** (bentuknya, contohnya, dan contoh lengkap yang bisa dijalankan ada di aturan dan [README.md](README.md))
@@ -92,7 +94,7 @@ Perintah `skeleto-explorer` (teks keluarannya berbahasa Inggris secara bawaan):
 - `skeleto-explorer id <dir>`: id baru untuk celah, keputusan, asumsi, dan rekomendasi. Jalankan setiap kali butuh id.
 - `skeleto-explorer check <dir>`: laporan error dan peringatan dari kode. Jalankan sebelum menyatakan selesai; error diperbaiki, peringatan dilaporkan kepada pemilik.
 - `skeleto-explorer build <dir> <out>`: halaman viewer statis yang dibaca pemilik; jalankan bila pemilik ingin melihat hasilnya.
-- Tes celah di [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md) (bagian *Tes celah*) disalin ke aplikasi dan hanya menjalankan `check`.
+- Tes celah di [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md) (bagian *Tes celah*) disalin ke akar proyek sebagai `gaps.test.ts` dan hanya menjalankan `check`. Tes satu berkas kode ditulis di `test/` pada path cermin `src/` (`src/usecase/a/b.ts` dites oleh `test/usecase/a/b.test.ts`), tidak di sebelah kodenya (KOM-8).
 
 ## Sebelum menyatakan selesai
 

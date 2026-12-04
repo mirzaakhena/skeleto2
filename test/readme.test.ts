@@ -566,14 +566,14 @@ test("docs/ states the scope boundary of 2026-12-02: Skeleto starts at entity an
 test("the process rules are split in two files: the front stage outside Skeleto, and the stage from entity and use case, with no number moved or reused", () => {
   const numbersOf = (path: string): number[] => allRules.filter(({ number }) => docsRules(path, "DEV").some((rule) => rule.number === number)).map(({ number }) => Number(number.split("-")[1]));
   assert.deepEqual(numbersOf("docs/proses/tahap-depan.md"), [1, 2, 3, 4, 5, 6, 15, 16, 17, 18]);
-  assert.deepEqual(numbersOf("docs/proses/pengembangan.md"), [7, 8, 9, 10, 11, 12, 13, 14, 19, 20]);
+  assert.deepEqual(numbersOf("docs/proses/pengembangan.md"), [7, 8, 9, 10, 11, 12, 13, 14, 19, 20, 22, 23]);
   assert.match(docs["docs/proses/tahap-depan.md"] ?? "", /\]\(pengembangan\.md\)/);
   assert.match(docs["docs/proses/pengembangan.md"] ?? "", /\]\(tahap-depan\.md\)/);
 });
 
 test("every code block of docs/ is a verbatim excerpt of the README example or of src/type.ts, or a whole file that type-checks and passes with the example", async () => {
   const tests = Object.keys(example.additions).filter((path) => path.endsWith(".test.ts"));
-  assert.deepEqual(tests.sort(), ["main.test.ts", "src/usecase/stock/stock_transfer.test.ts"]);
+  assert.deepEqual(tests.sort(), ["main.test.ts", "test/usecase/stock/stock_transfer.test.ts"]);
   await withFixture({ ...installation(), ...example.files, ...example.additions }, async (directory) => {
     const checked = await run("tsc", ["-p", "."], directory);
     assert.equal(checked.code, 0, checked.stdout + checked.stderr);
@@ -612,7 +612,7 @@ test("the tests the docs add catch a broken use case and an application that doe
   assert.notEqual(broken[useCase], example.files[useCase]);
   assert.notEqual(broken["src/markers.ts"], example.files["src/markers.ts"]);
   await withFixture({ ...installation(), ...example.files, ...example.additions, ...broken }, async (directory) => {
-    const tested = await run("tsx", ["--test", "main.test.ts", "src/usecase/stock/stock_transfer.test.ts"], directory);
+    const tested = await run("tsx", ["--test", "main.test.ts", "test/usecase/stock/stock_transfer.test.ts"], directory);
     assert.notEqual(tested.code, 0);
     assert.match(tested.stdout, /fail 2\b/);
     assert.match(tested.stdout, /@Audit is not an allowed marker/);
@@ -662,9 +662,9 @@ test("REVIEW_CHECKLIST.md shows the form of a finding, and its example cites a r
 });
 
 test("REVIEW_CHECKLIST.md shows the gap test to copy: it only runs the explorer check, and holds no check of its own", () => {
-  assert.deepEqual(Object.keys(example.checklist), ["test/gaps.test.ts"]);
+  assert.deepEqual(Object.keys(example.checklist), ["gaps.test.ts"]);
   assert.doesNotMatch(checklist, /docs\/scenarios|peta skenario/);
-  const gapTest = example.checklist["test/gaps.test.ts"] ?? "";
+  const gapTest = example.checklist["gaps.test.ts"] ?? "";
   assert.match(gapTest, /"skeleto-explorer", "check", "src"/);
   assert.doesNotMatch(gapTest, /readFileSync|readdirSync|RegExp|\.match\(|\.test\(|Skeleto\.start/);
   for (const text of [checklist, ...Object.values(docs), readme]) assert.doesNotMatch(text, /not implemented/i, "a skeleton throws BusinessError tech_debt without a gap, not 'not implemented'");
@@ -676,10 +676,10 @@ test("REVIEW_CHECKLIST.md shows the gap test to copy: it only runs the explorer 
 async function gapTestOn(source: string): Promise<Run> {
   let result: Run | undefined;
   const explorer = `#!/bin/sh\nexec ${repo}node_modules/.bin/tsx ${repo}packages/explorer/src/cli.ts "$@"\n`;
-  await withFixture({ "package.json": JSON.stringify({ type: "module" }), "test/gaps.test.ts": example.checklist["test/gaps.test.ts"] ?? "", "src/go.ts": source }, async (directory) => {
+  await withFixture({ "package.json": JSON.stringify({ type: "module" }), "gaps.test.ts": example.checklist["gaps.test.ts"] ?? "", "src/go.ts": source }, async (directory) => {
     mkdirSync(`${directory}/node_modules/.bin`, { recursive: true });
     writeFileSync(`${directory}/node_modules/.bin/skeleto-explorer`, explorer, { mode: 0o755 });
-    result = await run("tsx", ["--test", "test/gaps.test.ts"], directory);
+    result = await run("tsx", ["--test", "gaps.test.ts"], directory);
   });
   return result ?? assert.fail("the gap test did not run");
 }

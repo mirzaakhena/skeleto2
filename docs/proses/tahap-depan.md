@@ -98,6 +98,7 @@ Setiap area bisnis adalah folder di bawah folder use case, `src/usecase/<area>/`
 - Keputusan pemilik tentang area itu ditulis di bawah blok, sebagai `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` (UTG-6), dengan pemilik dan tanggalnya. Keputusan yang membentuk beberapa area ditulis **sekali**, di berkas area yang paling berkaitan, dan tempat lain merujuknya dengan `(:<id>)` (UTG-9). Tidak ada dokumen terpisah untuk klasifikasi atau keputusan area.
 - Area tanpa use case, misalnya Generic yang dianggap sudah ada (identitas pengguna), tetap ditulis: foldernya hanya berisi berkas areanya.
 - Use case ditulis di dalam folder area, bukan langsung di `src/usecase/`.
+- Isi draf yang bukan milik satu area punya tempat tetap: **visi aplikasi** ditulis di berkas area Core yang utama, dan **alternatif yang ditolak** ditulis di dalam `// Decision` yang bersangkutan, sebagai bagian alasannya (sesudah `=>`).
 
 ```ts
 // packages/explorer/example/usecase/loan/loan.ts (excerpt)

@@ -78,7 +78,7 @@ Use case di atas tidak memutuskan apa pun tentang stok. Yang memutuskan adalah `
 | Input dan output-nya | `<UseCase>Request` dan `<UseCase>Response` | `StockTransferRequest`, `StockTransferResponse` |
 | Fungsinya | `impl<UseCase>` | `implStockTransfer` |
 | Berkasnya | `src/usecase/<area>/<use case snake>.ts`, dengan `<area>` kata pertama namanya | `src/usecase/stock/stock_transfer.ts` |
-| Tesnya | di sebelahnya, `<use case snake>.test.ts` | `src/usecase/stock/stock_transfer.test.ts` |
+| Tesnya | `test/usecase/<area>/<use case snake>.test.ts`, di folder tes yang mencerminkan `src/` | `test/usecase/stock/stock_transfer.test.ts` |
 
 Cara memecah nama menjadi nama berkas:
 1. Pisahkan nama sebelum setiap huruf besar: `StockTransfer` menjadi `Stock`, `Transfer`.
@@ -123,7 +123,7 @@ Query adalah use case yang tidak mengubah keadaan. Use case yang menulis lewat g
 
 ### UC-16. Use case yang menulis ditandai `@Transaction`; query tidak
 
-Use case yang menulis, yaitu bergantung pada sedikitnya satu gateway berjenis `write` atau `effect` (GW-17), ditandai `@Transaction`; query (UC-7) tidak. Transaksi melindungi tiga hal: beberapa penulisan yang harus berhasil atau gagal bersama, kunci dari baca-putuskan-tulis (UC-12, GW-6 sampai GW-8) yang dipegang sampai commit, dan efek yang menunggu commit (GW-9). Query tidak punya satu pun dari ketiganya, jadi ia membaca langsung dari sumber datanya. Gateway yang membaca di dalam use case penulis tetap membaca di dalam transaksi use case itu, karena config menyerahkan transaksi dari context kalau ada (GW-5, CFG-2). Use case penulis yang lupa `@Transaction` tidak gagal saat startup maupun di panggilan gateway pertamanya: gateway-nya diam-diam menulis tanpa transaksi. Karena itu `check` di explorer melaporkan sebagai error setiap use case tanpa `@Transaction` yang punya parameter berupa gateway `write` atau `effect`, dengan menyebut use case dan gateway-nya. Skeleto sendiri tidak membaca `kind`; pemeriksaannya hanya di explorer.
+Use case yang menulis, yaitu bergantung pada sedikitnya satu gateway berjenis `write` atau `effect` (GW-17), ditandai `@Transaction`; query (UC-7) tidak. Transaksi melindungi tiga hal: beberapa penulisan yang harus berhasil atau gagal bersama, kunci dari baca-putuskan-tulis (UC-12, GW-6 sampai GW-8) yang dipegang sampai commit, dan efek yang menunggu commit (GW-9). Query tidak punya satu pun dari ketiganya, jadi ia membaca langsung dari sumber datanya. Gateway yang membaca di dalam use case penulis tetap membaca di dalam transaksi use case itu, karena config menyerahkan transaksi dari context kalau ada (GW-5, CFG-2). Use case penulis yang lupa `@Transaction` tidak gagal saat startup maupun di panggilan gateway pertamanya: gateway-nya diam-diam menulis tanpa transaksi. Karena itu `check` di explorer melaporkan sebagai error setiap use case tanpa `@Transaction` yang punya parameter berupa gateway `write` atau `effect`, dengan menyebut use case dan gateway-nya. `@Transaction` pada use case yang hanya bergantung pada gateway `read` dilaporkan `check` sebagai peringatan: tanda itu tidak menjadikannya command. Sejak kerangka, tanda ini juga pembeda query dan command (DEV-22), karena kerangka belum punya gateway. Skeleto sendiri tidak membaca `kind`; pemeriksaannya hanya di explorer.
 
 ### UC-8. Use case tidak pernah menulis literal entity
 
@@ -148,13 +148,13 @@ Keputusan hanya sebaik data yang menjadi dasarnya. Kalau permintaan lain menguba
 ### UC-13. Use case dites dengan memanggil fungsi `impl`-nya bersama fake buatan tangan yang bertipe kontrak gateway, tanpa menyalakan Skeleto dan tanpa pustaka mock
 
 ```ts
-// src/usecase/stock/stock_transfer.test.ts
+// test/usecase/stock/stock_transfer.test.ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { newContext } from "skeleto";
-import type { Warehouse } from "../../entity/warehouse.js";
-import type { LockWarehouses, NotifyWarehouses, SaveWarehouses } from "../../gateway/warehouse.js";
-import { implStockTransfer } from "./stock_transfer.js";
+import type { Warehouse } from "../../../src/entity/warehouse.js";
+import type { LockWarehouses, NotifyWarehouses, SaveWarehouses } from "../../../src/gateway/warehouse.js";
+import { implStockTransfer } from "../../../src/usecase/stock/stock_transfer.js";
 
 /** Fakes of the three gateways. What the store holds is fixed here, and what the use case saves and reports is recorded. */
 function fakeGateways(stored: Warehouse[]) {

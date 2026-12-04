@@ -38,6 +38,14 @@ test("docs link leads to this repository's docs, and every link leads to a file"
   }
 });
 
+test("no skill, agent or practice document names a draft API contract as a front-stage product", () => {
+  const files = ["skills/discovery/SKILL.md", "skills/skeleto/SKILL.md", "agents/modeler.md", "docs/README.md", "docs/proses/tahap-depan.md", "docs/proses/pengembangan.md", "docs/konsep/controller.md"];
+  for (const file of files) {
+    const text = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+    assert.doesNotMatch(text, /draf kontrak API|prototipe, kontrak API/i, file);
+  }
+});
+
 test("the skill does not copy rule text", () => {
   // A copied sentence would drift from the rule; compare every run of 8 words of the skill against the document.
   const words = (s: string) => s.replace(/[`*|>#\-\[\]()]/g, " ").toLowerCase().split(/\s+/).filter(Boolean);

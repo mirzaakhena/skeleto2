@@ -5,7 +5,7 @@ lane: standard
 labels: []
 blocked_by: []
 related: [261204091908]
-touches: []
+touches: [docs/konsep/gateway.md, docs/README.md, REVIEW_CHECKLIST.md, skills/skeleto/SKILL.md, TEMUAN.md]
 created: 2026-12-04 12:58
 ---
 
@@ -35,3 +35,9 @@ Setelah use case yang memicu notifikasi dibangun, tanda utang notifikasinya hany
 ## Out of scope
 
 Mengubah cara explorer mengenali use case yang belum dibangun.
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Decisions
+- Lane standard: rule text and checklist only; no blocker (GW-18 landed with 261204091908); a lower lane is the owner's call
+- 2026-12-04 moved to todo: Owner asked to keep going (wave 2, 2026-12-04); all questions answered

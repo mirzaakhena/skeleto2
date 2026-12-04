@@ -24,7 +24,8 @@ Selama mengerjakan, agent hanya menjalankan tes yang terdampak perubahan, yang d
 
 ## Done when
 
-- [ ] Explorer punya perintah yang, dari daftar berkas yang berubah, mencetak berkas tes yang terdampak, dengan tes pada contoh aplikasi.
+- [ ] Explorer punya perintah yang, dari daftar berkas yang berubah, mencetak berkas tes yang terdampak: gabungan (a) semua tes di area yang sama dengan berkas yang berubah dan (b) semua tes yang terhubung lewat jejak import; dihitung dari kode setiap kali, tanpa disimpan; dengan tes pada contoh aplikasi.
+- [ ] Berkas di luar grafik (bukan `.ts`, berkas konfigurasi) dan berkas terhapus mencetak semua tes dengan satu baris alasan di stderr; berkas tes yang berubah mencetak dirinya; tanpa tes terdampak tidak mencetak apa pun dan keluar 0; `main.test.ts` tidak pernah dicetak.
 - [ ] (owner) Kalimat aturan lapis tes (apa yang dijalankan selama mengerjakan dan apa di gerbang akhir) disetujui pemilik.
 - [ ] Skill `skeleto` memandu agent memakai perintah itu selama mengerjakan.
 - [ ] Keputusan tercatat di TEMUAN.md; typecheck, tes, dan build lulus.
@@ -50,7 +51,12 @@ Viewer tes yang berjalan langsung; kerangka tes dari transitions (dipisah ke 261
 - A2 [unseen] The command is 'skeleto-explorer affected <dir> <changed file>...', paths given relative to the current directory, printing one test path per line, sorted, relative to the current directory, like the other explorer commands that take <dir> first.
   Why: explorer/src/command.ts takes the application directory first for id, check and build
   If wrong: Rename the command
+- A3 [unseen] An area is a folder under src/usecase/ (KOM-8); a changed file inside one (use case or the area file) brings in every test under test/usecase/<area>/. Files outside area folders (entity, gateway, config) have no area and reach tests through the import graph only. The test folder is <dir>/../test only when <dir> is named src, as in check/tests.ts.
+  Why: Entities are in src/entity/ without area folders (KOM-8); check/tests.ts already fixes where tests are
+  If wrong: Add an entity-to-area mapping
 
 ## Decisions
 - Lane standard: new explorer command reading the import graph, plus a rule on test layers
 - Waits for 261204091903: affected tests are found through the mirrored test folder it defines
+- Q1 answer written into Done when (area tests union import-graph tests); blocker 261204091903 done
+- 2026-12-04 moved to todo: Owner asked to keep going (wave 2, 2026-12-04); all questions answered

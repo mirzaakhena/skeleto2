@@ -43,6 +43,8 @@ Menyimpan riwayat jalannya tes; event bermakna bisnis dari helper transisi dan k
   → Saya setuju dengan saranmu (server lokal di port kosong, alamat dicetak sekali, halaman diperbarui langsung, server berhenti saat tes selesai, browser tidak dibuka otomatis) (owner, 2026-12-04)
 - Q2 [answered] How is it switched on, and does the normal terminal output stay? Recommended: opt-in by the test command only, e.g. 'tsx --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=skeleto-explorer/reporter --test-reporter-destination=stdout test/**/*.test.ts', with the reporter exported from the skeleto-explorer package; the usual spec output stays. Test files are not changed. Alternative: always on whenever skeleto-explorer is installed.
   → By default selalu menyala (b). Warna kuning untuk tes yang dilewati atau belum diisi: setuju. (Viewer menyala setiap kali tes dijalankan selama explorer terpasang, tiap jalannya di port kosong sendiri; tampilan terminal biasa tetap ada; kode tes tidak diubah.) (owner, 2026-12-04)
+- Q3 [blocking] 'On by default': node:test loads only reporters the test command names, so a package cannot switch itself on. Options: (a) install.sh writes the app's npm test script with the live reporter beside the terminal one; (b) a 'skeleto-explorer test [files...]' command running tsx --test with both, which the skill tells agents to use. Recommended: (a), plus SKELETO_LIVE=0 to switch it off in CI.
+- Q4 [blocking] Does this repo's own npm test (core and packages) also start the live viewer? Recommended: no; only applications and the example the ticket tests on, so worker and CI runs here stay headless.
 
 ## Assumptions
 - A1 [unseen] The live viewer is one self-contained page served by the reporter, using the shared style module for light and dark and narrow screens, and it is not linked from or built into the static viewer.
@@ -52,3 +54,5 @@ Menyimpan riwayat jalannya tes; event bermakna bisnis dari helper transisi dan k
 ## Decisions
 - Lane standard: test reporter and a local live server; no data that cannot be recovered
 - No blocker, but queued last of the feature tickets (sender: largest, least felt)
+- Held in backlog: Q3 (how 'on by default' is switched on) must be answered first; 261204092302 waits for it
+- Q4 (live viewer in this repo's own test runs) must be answered too before todo

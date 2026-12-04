@@ -20,7 +20,7 @@ The modeler agent and the front-stage skill write REST controller skeletons, one
 ## Done when
 
 - [ ] (owner) The new wording of DEV-17 (controller skeletons replace the API contract document) and of the related lines in tahap-depan.md is approved by the owner.
-- [ ] `agents/modeler.md` and `skills/discovery/SKILL.md` tell the agent to write controller skeletons that call their use case, and no longer write `docs/API.md`; every mention of `docs/API.md` in docs/, skills and agents is aligned.
+- [ ] `agents/modeler.md` and `skills/discovery/SKILL.md` tell the agent to write controller skeletons that call their use case, and no longer write `docs/API.md`; every mention of `docs/API.md` in docs/, skills and agents is removed or aligned, and no rule, skill or agent text mentions an older `docs/API.md` or how to migrate an existing application (owner, Q2: application-specific adjustment is done in that application's repo, not here).
 - [ ] The example the modeler copies from (`packages/explorer/example/`) holds at least one controller skeleton file per area (`src/controller/<area>.ts` form, one plain function holding all the area's routes, as decided on 261204091902 Q3) with an open HTTP question written as TechDebt, and `skeleto-explorer build` counts it in the Queue, with a test.
 - [ ] `skills/skeleto/SKILL.md` names controller skeletons as part of the approved proposal.
 - [ ] The decision is recorded in TEMUAN.md.
@@ -45,7 +45,12 @@ The Express package itself (261204091902); OpenAPI; event-listener controllers.
 - A2 [unseen] The HTTP open questions the ticket lists (status codes and error shape, authentication and ownership, idempotency of money actions, file upload, paging, screen wording) are written as gaps '// TechDebt <id>: <question>' with ids from 'skeleto-explorer id' (UTG-1, UTG-8), and as '// Decision <id> (...)' once answered (UTG-6); the Queue already counts markers in every file under the scanned directory.
   Why: explorer/src/read.ts reads markers from every source file under the root
   If wrong: Change the marker form
+- A3 [unseen] The controller skeleton in packages/explorer/example imports from 'skeleto-express' the way packages/express/example/src/controller/shelf.ts does; explorer reads the code and never runs it.
+  Why: The landed express example sets the form
+  If wrong: Change the import
 
 ## Decisions
 - Lane standard: agent and skill text plus a controller skeleton in explorer/example counted by the Queue, with a test
 - Waits for 261204091902: the skeletons the modeler writes stand on the Express package and the controller location rule that ticket settles
+- All blockers done (261204091902, 261204104801); Q2 answer written into Done when: no mention of legacy docs/API.md or migration
+- 2026-12-04 moved to todo: Owner asked to keep going (wave 2, 2026-12-04); all questions answered

@@ -3,9 +3,9 @@ type: feature
 priority: medium
 lane: standard
 labels: []
-blocked_by: [261204091901, 261204091904, 261204104801]
+blocked_by: [261204091901, 261204091904, 261204091903, 261204104801]
 related: [261204091904, 261201204107, 261204091901]
-touches: [packages/explorer/src/view, packages/explorer/src/build.ts, packages/explorer/src/result.ts, packages/explorer/src/complexity.ts, packages/explorer/test/build.test.ts, packages/explorer/README.md]
+touches: [packages/explorer/src/view, packages/explorer/src/build.ts, packages/explorer/src/result.ts, packages/explorer/src/check/tests.ts, packages/explorer/test, packages/explorer/README.md]
 created: 2026-12-04 09:19
 ---
 
@@ -22,7 +22,8 @@ Viewer statis punya halaman rencana dan kemajuan: semua use case menurut urutan 
 ## Done when
 
 - [ ] Halaman menampilkan semua use case dalam urutan fase dan urutan di dalam fase, sesuai aturan urutan pengerjaan.
-- [ ] Setiap use case menampilkan status direncanakan, dibangun, atau transisinya terbukti tes, dihitung dari kode dan hasil tes tanpa konfigurasi.
+- [ ] Setiap use case menampilkan satu status, dihitung dari kode dan hasil tes tanpa konfigurasi: Planned (kerangka UTG-5), Built, Failing (merah, dengan alasan dari whyUnproven: kasus gagal, penanda berubah sejak tes berjalan, transisi belum tercakup), atau Proven. Use case tanpa `transitions` dihitung selesai bila sudah dibangun dan punya berkas tes pasangannya di folder tes cermin (261204091903), dan tampil sebagai dibangun dan dites tanpa transisi yang perlu dibuktikan.
+- [ ] Use case yang areanya tanpa berkas area atau tanpa kelas yang sah masuk fase terakhir, Unclassified, setelah Generic, dengan peringatan di atas halaman yang menyebut areanya.
 - [ ] Ringkasan jumlah per fase dan per status terlihat di atas.
 - [ ] Ditautkan dari bilah navigasi; mendukung terang dan gelap serta layar sempit.
 - [ ] Dites pada contoh aplikasi.
@@ -49,7 +50,18 @@ Viewer tes yang berjalan langsung (tiket terpisah).
 - A2 [unseen] The page is 'plan.html', a top-bar item named 'Plan', built with the shared page and style modules (light and dark, narrow screens), and its phase and ease order calls one function that implements the rule of 261204091904 as written after the owner's answers.
   Why: Existing views follow this pattern (view/page.ts, view/style.ts)
   If wrong: Rename the page
+- A3 [unseen] Status labels are in English (Planned, Built, Failing, Proven, Unclassified, 'built and tested, no transitions to prove'); the Indonesian words in the owner's answers give their meaning.
+  Why: Explorer messages and viewer labels default to English unless the owner asks otherwise (project convention)
+  If wrong: Translate the labels
+- A4 [unseen] 'Has its mirrored test file' uses the same convention as packages/explorer/src/check/tests.ts: only a directory named src has a test folder at ../test; for any other directory (e.g. packages/explorer/example) no use case has one, so a no-transition use case there stays Built. The page's tests use a src/test fixture.
+  Why: check/tests.ts already fixes the pairing rule from 261204091903
+  If wrong: Change the pairing in one function
+- A5 [unseen] The phase order follows DEV-22 as written in docs/proses/pengembangan.md; a command whose transitions fall in several groups (birth, main path, branch) is placed in the earliest group, and its place in the main path is the earliest @State member it reaches with main: true.
+  Why: DEV-22 orders groups but does not say where a use case in two groups goes
+  If wrong: Change the order function
 
 ## Decisions
 - Lane standard: new static viewer page computed from code and test results
 - Waits for 261204091901 (reads area classification from area files) and 261204091904 (the phase order rule it displays). Test status comes from the existing .skeleto/transitions results (explorer/src/result.ts, whyUnproven), the same source 261201204107 and 261204092302 read; no second source
+- Also waits for 261204091903 (owner's Q1: a no-transition use case is done when built and has its mirrored test); all three blockers are done
+- 2026-12-04 moved to todo: Owner asked to keep going (wave 2, 2026-12-04); all questions answered

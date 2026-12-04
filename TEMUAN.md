@@ -472,3 +472,10 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Keputusan pemilik (2026-12-04, tiket 261204125801):** explorer menganggap use case yang masih memuat tanda utang terencana sebagai belum dibangun, jadi tanda `// TechDebt Planned Notifications:` di use case harus hilang saat use case dibangun. Agent yang membangun use case menulis panggilan gateway notifikasi, menghapus tanda dari use case, dan memasangnya pada implementasi gateway yang masih kosong. Dengan begitu viewer menampilkan use case itu sebagai sudah dibangun dan utang notifikasinya tetap terhitung.
 - **Ditulis di:** GW-18 (`docs/konsep/gateway.md`), skill `skeleto`, dan `REVIEW_CHECKLIST.md` (use case yang sudah dibangun tidak lagi memuat tanda). Cara explorer mengenali use case belum dibangun tidak diubah.
 - **Status:** kalimat tambahan di GW-18 menunggu persetujuan pemilik.
+
+## 31. Kerangka tes transisi ditulis agent sebelum kode use case, 2026-12-04
+
+- **Keputusan pemilik (2026-12-04, tiket 261204092303, Q1 dan Q2):** agent, dipandu skill `skeleto`, menulis kerangka tes dari `transitions` sebelum menulis kode use case. Tidak ada perintah pembangkit (pembangkit kode sudah dibatalkan, tiket 261118104605); mesin menjaga di sisi pemeriksaan lewat halaman rencana dan viewer tes langsung.
+- **Bentuk:** satu `test.todo` (`node:test`) untuk setiap entri `transitions`, bernama `<UseCase>: <State> <from> -> <to>`, di berkas tes yang mencerminkan berkas use case (`test/usecase/<area>/<use case snake>.test.ts`). Tidak dihitung gagal, kuning di viewer; diganti tes `assertTransition` saat use case dibangun.
+- **Asumsi pekerja (A1):** kelahiran ditulis `(none)` dan beberapa nilai `from` digabung `|`, seperti pesan `assertTransition`.
+- **Ditulis di:** UC-23 (`docs/konsep/use-case.md`), `docs/README.md`, `REVIEW_CHECKLIST.md`, dan skill `skeleto`.

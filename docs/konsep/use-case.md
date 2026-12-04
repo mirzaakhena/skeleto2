@@ -259,6 +259,7 @@ Use case berisiko yang tidak ditandai lolos dari UC-19 tanpa terlihat, dan penan
 | --- | --- |
 | Entity | memanggil `new<Entity>` dan fungsi entity; tidak menulis aturan bisnis sendiri |
 | Gateway | bergantung padanya lewat tipe kontrak; meneruskan context ke setiap panggilan |
+| Gateway `effect` untuk notifikasi | use case yang kelak memicu notifikasi memanggilnya sejak awal, walaupun implementasi pertamanya kosong dan bertanda utang (GW-18) |
 | Use case lain | tidak pernah, lewat dependency maupun lewat impor fungsinya (UC-4) |
 | Controller | dipanggil olehnya; tidak tahu siapa yang memanggil |
 | Config | tidak pernah: sumber daya dipakai gateway, dan parameter bisnis datang lewat gateway yang membacanya atau menjadi konstanta entity |

@@ -495,3 +495,12 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Rumusan terdampak:** gabungan (a) semua tes di area yang sama dengan berkas yang berubah (`test/usecase/<area>/`) dan (b) semua tes yang terhubung lewat jejak import (menangkap entity dan gateway lintas area); dihitung dari kode setiap kali, tanpa agent, tanpa disimpan.
 - **Perintah:** `skeleto-explorer affected <dir> <berkas>...`. Berkas di luar grafik (bukan `.ts`, atau `.ts` di luar `src/` dan `test/`) dan berkas terhapus mencetak semua tes dengan satu baris alasan di stderr; berkas tes yang berubah mencetak dirinya; berkas sumber yang tidak dicapai tes mana pun lewat import dan tidak berada di folder area (`src/config.ts`, `src/wrappers.ts`, `src/main.ts`) juga mencetak semua tes dengan satu baris alasan; tanpa tes terdampak (berkas area tanpa tes di areanya) tidak mencetak apa pun dan keluar 0; `main.test.ts` tidak pernah dicetak.
 - **Status:** kalimat aturan lapis tes menunggu persetujuan pemilik. Kerangka tes dari `transitions` dipisah ke tiket 261204092303.
+
+## 34. Bentuk implementasi gateway ditanyakan kepada pemilik, 2026-12-04
+
+- **Keputusan pemilik (2026-12-04, tiket 261204122701):** bentuk implementasi gateway, database sebenarnya atau memori, ditanyakan sekali per aplikasi sebelum gateway pertama dibangun. Jawabannya berlaku untuk semua entity; pengecualian per entity boleh disebut pemilik dan dicatat agent.
+- **Dibangun:** gateway memori (seed DEV-23) selalu dibuat karena tes use case berjalan di atasnya; bila jawabannya database, dibuat juga `src/gateway/<teknologi>/<entity snake>.ts` dengan kontrak yang sama (GW-14), dan `main.ts` memakainya.
+- **Seed pada database sebenarnya:** konstanta seed (bentuk dan aturan asal-usul sama dengan DEV-23) ditulis di berkas gateway teknologi, dan dimasukkan oleh satu langkah pengisian data yang hanya dijalankan untuk pengembangan dan tes, tidak pernah di produksi.
+- **Tempat jawaban:** pertanyaan ditulis dulu sebagai celah `// TechDebt <id>: Gateway implementation: real database or memory?` di `src/config.ts` (masuk antrean viewer); setelah dijawab menjadi `// Decision <id> (TechDebt): Gateway implementation: real database or memory? => <jawaban>` (UTG-6); agent membacanya dan hanya bertanya bila belum ada.
+- **Ditulis di:** DEV-23 (judulnya diubah), GW-14, `REVIEW_CHECKLIST.md`, dan skill `skeleto`.
+- **Status:** kalimat aturan disetujui pemilik (2026-12-04), dengan perbaikan bentuk Decision di atas.

@@ -272,6 +272,8 @@ Gateway dummy adalah komponen sungguhan: ia berpenanda gateway, mengembalikan ti
 
 Pengembangan Core lebih dulu (lihat [pengembangan.md](../proses/pengembangan.md)) membangun use case sebelum penyimpanan dan layanan yang dibutuhkannya. Dummy di balik kontrak final membuat aplikasi bisa menyala dan berjalan sekarang, use case ditulis terhadap kontrak yang akan dipertahankannya, dan mengganti dummy tidak mengubah use case mana pun. Tanpa dummy, Core harus menunggu lapis yang justru bergantung padanya. Dummy yang menggantikan lapis yang akan dibangun kemudian adalah utang terencana dan diberi penanda (lihat [utang-teknis.md](../proses/utang-teknis.md)).
 
+Gateway memori tidak otomatis menjadi satu-satunya bentuk: pemilik ditanya sekali per aplikasi apakah ingin database sebenarnya atau memori, dan bila database, gateway teknologinya dibangun di samping gateway memori dengan kontrak yang sama (DEV-23).
+
 ### GW-15. Gateway untuk menyisipkan, menyimpan, mencari satu, dan mencari banyak memakai bentuk standar
 
 Empat operasi yang sama muncul untuk hampir setiap entity. Kalau bentuknya selalu sama, pembaca mengenalinya sekilas, dan use case tahu seperti apa entity yang tidak ada tanpa membaca gateway-nya.

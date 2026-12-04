@@ -105,6 +105,7 @@ Setiap kata ditulis dengan huruf besar di awal dan disambung tanpa pemisah: `Sto
 | Entity | `src/entity/<entity snake>.ts` |
 | Error bisnis | `src/entity/error.ts` |
 | Use case, satu per berkas | `src/usecase/<area>/<use case snake>.ts` |
+| Berkas area, satu per folder area, hanya komentar (DEV-5) | `src/usecase/<area>/<area>.ts` |
 | Kontrak gateway satu entity | `src/gateway/<entity snake>.ts` |
 | Implementasinya dalam satu teknologi | `src/gateway/<technology>/<entity snake>.ts`, dengan nama teknologinya sendiri dalam bentuk `<snake>` |
 | Semua config | `src/config.ts` |

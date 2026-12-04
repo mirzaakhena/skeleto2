@@ -18,7 +18,7 @@ Skeleto tidak memeriksa aturan apa pun di sini. Aturannya disepakati antara agen
 
 ## Yang diserahkan ke tahap berikutnya
 
-Hasil tahap ini adalah **usulan yang disetujui pemilik**: kerangka kode untuk entity dan use case (penanda JSON, dan `Planned` pada use case yang belum dibangun) yang diperiksa pemilik lewat viewer, ditambah satu dokumen teks pendek yang hanya memuat klasifikasi area beserta alasannya (DEV-3, DEV-4, DEV-5) dan draf kontrak API (DEV-17). Tahap berikutnya ([pengembangan.md](pengembangan.md)) mulai dari usulan itu.
+Hasil tahap ini adalah **usulan yang disetujui pemilik**: kerangka kode untuk entity dan use case (penanda JSON, dan `Planned` pada use case yang belum dibangun) yang diperiksa pemilik lewat viewer, berkas area untuk setiap area yang memuat klasifikasi beserta alasannya, ditulis di kode sebagai komentar (DEV-3, DEV-4, DEV-5), dan satu dokumen teks pendek untuk draf kontrak API (DEV-17). Tahap berikutnya ([pengembangan.md](pengembangan.md)) mulai dari usulan itu.
 
 ## Ringkasan
 
@@ -90,24 +90,31 @@ Agent mengusulkan kelas untuk setiap area dan menjelaskan alasannya menurut DEV-
 
 Apa yang menjadi tujuan sebuah bisnis hanya diketahui pemiliknya. Kelas yang salah mengirim pekerjaan terdalam ke bagian aplikasi yang salah, dan biayanya baru terlihat belakangan.
 
-### DEV-5. Catat klasifikasi dan keputusan lintas berkas di `docs/AREAS.md`
+### DEV-5. Tulis klasifikasi area di berkas area, di kode
 
-`docs/AREAS.md` memuat klasifikasi **semua** area bisnis, Core, Supporting, dan Generic, dan hanya itu ditambah yang tidak punya rumah di kode (lihat di bawah).
+Setiap area bisnis adalah folder di bawah folder use case, `src/usecase/<area>/`, dan punya **satu berkas area yang namanya sama dengan foldernya**: area `loan` punya `src/usecase/loan/loan.ts`. Namanya bukan `area.ts` dan bukan `README.md` (meminjam cara Java: nama konstruktor sama dengan nama kelasnya). Berkas itu hanya berisi **komentar**: bentuk kodenya belum ditetapkan.
 
-| Area | Class | Reason | Decision |
-| --- | --- | --- | --- |
-| Stock | Core | The business is moving stock between places without losing track of it | Accepted, owner, 2026-02-03 |
-| Notifications | Generic | Every application tells its users something | Accepted, owner, 2026-02-03 |
+- Satu blok JSDoc di awal berkas. Baris pertamanya judul area, lalu alasan klasifikasinya menurut DEV-3 dalam kalimat biasa, lalu satu baris penanda `@Area {"class": "Core"}`. `class` salah satu dari `Core`, `Supporting`, atau `Generic`, persis begitu tulisannya. Penanda `@Area` dibaca explorer dari komentar; ia bukan penanda Skeleto dan tidak menjadikan apa pun komponen (sementara, keputusan pemilik, 2026-12-04; bentuk final belum ditetapkan).
+- Keputusan pemilik tentang area itu ditulis di bawah blok, sebagai `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` (UTG-6), dengan pemilik dan tanggalnya. Keputusan yang membentuk beberapa area ditulis **sekali**, di berkas area yang paling berkaitan, dan tempat lain merujuknya dengan `(:<id>)` (UTG-9). Tidak ada dokumen terpisah untuk klasifikasi atau keputusan area.
+- Area tanpa use case, misalnya Generic yang dianggap sudah ada (identitas pengguna), tetap ditulis: foldernya hanya berisi berkas areanya.
+- Use case ditulis di dalam folder area, bukan langsung di `src/usecase/`.
 
-- `Class` salah satu dari `Core`, `Supporting`, atau `Generic`.
-- `Reason` alasannya menurut DEV-3, dalam satu baris.
-- `Decision` menyebut pemilik dan tanggal keputusannya, serta apakah pemilik menerima atau mengubah usulannya.
+```ts
+// packages/explorer/example/usecase/loan/loan.ts (excerpt)
+/**
+ * Peminjaman
+ *
+ * Meminjamkan buku kepada anggota adalah tujuan aplikasi perpustakaan ini; yang lain ada demi peminjaman.
+ *
+ * @Area {"class": "Core"}
+ */
 
-Di bawah tabel, `docs/AREAS.md` memuat isi draft yang tidak bisa dibaca dari kode: visi aplikasi, **keputusan lintas berkas** (keputusan pemilik yang membentuk banyak berkas sekaligus, sehingga tidak punya satu tempat di kode), dan alternatif yang ditolak beserta alasannya. Keputusan yang punya tempat di kode ditulis di sana, bukan di sini.
+// Decision 5BATGJ (Recommendation): Berapa lama masa pinjam satu buku? => Empat belas hari sejak disetujui pustakawan. Diputuskan pemilik 2026-12-04.
+```
 
-Nama dan letak berkasnya tetap, supaya planner, reviewer, atau pemeriksaan mesin menemukannya tanpa diberi tahu. Planner atau reviewer membacanya untuk mengurutkan dan menimbang pekerjaan, tanpa harus tahu arti Core.
+`skeleto-explorer check` menolak folder area tanpa berkas area, dan berkas area yang tidak punya `class` atau yang `class`-nya bukan tepat salah satu dari tiga kelas; use case yang langsung di `src/usecase/` hanya mendapat peringatan. `skeleto-explorer build` menampilkan setiap area, dengan kelas, alasan, keputusan, dan use case-nya, di halaman Areas.
 
-Klasifikasi yang hanya hidup di percakapan hilang bersama percakapannya. Berkas di repo dibaca siapa pun yang merencanakan atau mereview berikutnya, dan keputusan pemilik di dalamnya adalah satu hal yang tidak boleh direka ulang dari ingatan. Daftar use case, entity, dan gateway sengaja tidak ada di sini: kode memilikinya, dan salinannya pasti basi.
+Klasifikasi yang hanya hidup di percakapan hilang bersama percakapannya, dan klasifikasi di dokumen lain berbeda dari kode begitu kode berubah. Berkas yang bernama sama dengan foldernya ditemukan planner, reviewer, dan mesin tanpa diberi tahu, dan keputusan pemilik di dalamnya adalah satu hal yang tidak boleh direka ulang dari ingatan. Daftar use case, entity, dan gateway sengaja tidak ada di sini: kode memilikinya.
 
 ### DEV-6. Catat di `docs/GLOSSARY.md` hanya arti bisnis istilah yang tidak jelas dari kode
 
@@ -117,7 +124,7 @@ Glosarium adalah bentuk tertulis dari **ubiquitous language** dalam Domain-Drive
 | --- | --- |
 | Float | Stock that is counted but not yet on a shelf, because a transfer is still on its way |
 
-- Glosarium **tidak** mendaftar nama entity, use case, gateway, atau area: nama itu dibaca dari kode dan dari `docs/AREAS.md`. Istilah yang artinya jelas dari namanya tidak diberi baris.
+- Glosarium **tidak** mendaftar nama entity, use case, gateway, atau area: nama itu dibaca dari kode (folder area dan berkas areanya, DEV-5). Istilah yang artinya jelas dari namanya tidak diberi baris.
 - Kata yang punya dua arti di bisnis mendapat satu istilah untuk setiap arti, dengan kata-kata pemilik, sebelum salah satunya dipakai.
 - Glosarium diubah ketika bahasanya berubah, dan nama di kode ikut diubah.
 
@@ -169,8 +176,8 @@ Tanpa titik berhenti, putaran prototipe tidak berujung. Tanpa kesepakatan, keran
 ## Yang bisa diperiksa reviewer
 
 Sebagian besar tahap ini disepakati di percakapan dan tidak terlihat di repo. Yang terlihat, dan harus diperiksa reviewer dengan membaca (`REVIEW_CHECKLIST.md` menyebut yang mana):
-- `docs/AREAS.md` dan `docs/GLOSSARY.md` ada, dengan nama dan di tempat ini, dan tidak ada berkas dokumen hidup ketiga (DEV-5, DEV-6);
-- setiap area bisnis punya baris di `docs/AREAS.md` dengan salah satu dari tiga kelas, alasan, dan keputusan (DEV-5);
+- `docs/GLOSSARY.md` ada, dengan nama dan di tempat ini, dan tidak ada berkas dokumen hidup lain (DEV-6);
+- setiap folder area di `src/usecase/` punya berkas area bernama sama dengan foldernya, dengan judul, alasan, dan `@Area` berkelas salah satu dari tiga kelas (DEV-5; `skeleto-explorer check` menjaga bentuknya);
 - `docs/GLOSSARY.md` hanya memuat arti bisnis istilah yang tidak jelas dari kode (DEV-6);
 - prototipe memenuhi batasan minimalnya, dan entity serta use case yang diusulkan darinya sudah diputuskan pemilik (DEV-16); kontrak API yang diusulkan ada di repo sebagai artefak batas HTTP, terpisah dari kontrak use case (DEV-17).
 

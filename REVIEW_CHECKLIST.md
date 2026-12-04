@@ -176,7 +176,7 @@ Aturan di [docs/proses/tahap-depan.md](docs/proses/tahap-depan.md).
 | DEV-2 | Screen adalah petunjuk: terima sebagai bahan, lalu gali use case-nya | Wajib | Proses |
 | DEV-3 | Klasifikasikan setiap area bisnis sebagai Core, Supporting, atau Generic | Wajib | Proses |
 | DEV-4 | Pemilik yang memutuskan klasifikasi; agent hanya mengusulkan beserta alasannya | Wajib | Proses |
-| DEV-5 | Catat klasifikasi dan keputusan lintas berkas di `docs/AREAS.md` | Wajib | Reviewer: `docs/AREAS.md` ada, dan setiap area bisnis punya baris dengan kelas, alasan, dan keputusan |
+| DEV-5 | Tulis klasifikasi area di berkas area, di kode | Wajib | Reviewer: setiap folder area di `src/usecase/` punya berkas area bernama sama dengan foldernya, berisi judul, alasan, dan `@Area` berkelas Core, Supporting, atau Generic (explorer `check` menjaga bentuknya) |
 | DEV-6 | Catat di `docs/GLOSSARY.md` hanya arti bisnis istilah yang tidak jelas dari kode | Wajib | Reviewer: `docs/GLOSSARY.md` ada, dan tidak mendaftar nama entity, use case, gateway, atau area |
 | DEV-15 | Hasil wawancara dan klasifikasi ditulis sebagai draft plaintext | Wajib | Proses |
 | DEV-16 | Prototipe di luar Skeleto, dengan batasan minimal agar entity dan use case bisa disimpulkan | Wajib | Reviewer: repository dummy dan repository API adalah dua implementasi satu antarmuka, satu metode satu use case, dan prototipe tidak ada di `docs/arsip/` |
@@ -198,7 +198,7 @@ Aturan di [docs/proses/pengembangan.md](docs/proses/pengembangan.md).
 | DEV-13 | Di dalam satu area, kerja berputar satu use case setiap kali, dan satu area dikerjakan satu sesi AI | Wajib | Proses |
 | DEV-14 | Kerangka Core dan Core selesai | Wajib | Reviewer: setiap celah punya penanda `TechDebt` atau sudah menjadi `Decision` di kode, dan setiap cabang punya tes |
 | DEV-19 | Kerangka kode ditulis dengan dokumentasi inline, walaupun isinya masih kosong | Wajib | Reviewer: setiap kerangka use case punya JSDoc dan bertanda `Planned` |
-| DEV-20 | Draft diarsipkan ke `docs/arsip/` setelah isinya yang tidak punya rumah dipindahkan | Wajib | Reviewer: draft ada di `docs/arsip/`, dan isinya yang tidak punya rumah di kode ada di `docs/AREAS.md` atau `docs/GLOSSARY.md` |
+| DEV-20 | Draft diarsipkan ke `docs/arsip/` setelah isinya yang tidak punya rumah dipindahkan | Wajib | Reviewer: draft ada di `docs/arsip/`, dan isinya yang tidak punya rumah di kode ada di berkas area atau `docs/GLOSSARY.md` |
 
 ## Utang teknis
 

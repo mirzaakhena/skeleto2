@@ -1,6 +1,6 @@
 import type { ActionHandler } from "skeleto";
-import { reservationStageOf, type ReservationStage } from "../entity/reservation.js";
-import type { FindReservation, SaveReservation } from "../gateway/reservation.js";
+import { reservationStageOf, type ReservationStage } from "../../entity/reservation.js";
+import type { FindReservation, SaveReservation } from "../../gateway/reservation.js";
 
 export type MarkReservationReadyRequest = { readonly reservationId: string; readonly now: string };
 export type MarkReservationReadyResponse = { readonly reservationId: string; readonly stage: ReservationStage };

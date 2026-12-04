@@ -28,10 +28,10 @@ Kembali ke langkah sebelumnya kapan saja kalau prototipe membuka celah di draf. 
 Usulan terdiri dari tiga hal, dan hanya itu (lihat bagian "Yang diserahkan ke tahap berikutnya" di [docs/proses/tahap-depan.md](docs/proses/tahap-depan.md)):
 
 - **kerangka kode** untuk entity dan use case: penanda JSON, `Planned` pada use case yang belum dibangun, dan id 6 karakter dari `skeleto-explorer id <dir>`;
-- **`docs/AREAS.md`**: klasifikasi area dengan alasannya (DEV-5);
+- **berkas area** untuk setiap area, `src/usecase/<area>/<area>.ts`, hanya komentar: klasifikasi, alasannya, dan keputusan pemilik (DEV-5);
 - **`docs/API.md`**: draf kontrak API, bukan Request dan Response use case (DEV-17).
 
-Keduanya berkas teks di repo aplikasi, tidak diarsipkan. Draf kerja tidak ikut diserahkan.
+Berkas area ada di kode dan `docs/API.md` berkas teks di repo aplikasi; keduanya tidak diarsipkan. Draf kerja tidak ikut diserahkan.
 
 ## Prototipe: bahasa bebas
 

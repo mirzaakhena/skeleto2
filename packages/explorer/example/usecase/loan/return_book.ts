@@ -1,6 +1,6 @@
 import type { ActionHandler } from "skeleto";
-import { giveBack, loanStageOf, type LoanStage } from "../entity/loan.js";
-import type { FindLoan, SaveLoan } from "../gateway/loan.js";
+import { giveBack, loanStageOf, type LoanStage } from "../../entity/loan.js";
+import type { FindLoan, SaveLoan } from "../../gateway/loan.js";
 
 export type ReturnBookRequest = { readonly loanId: string; readonly now: string };
 export type ReturnBookResponse = { readonly loanId: string; readonly stage: LoanStage };

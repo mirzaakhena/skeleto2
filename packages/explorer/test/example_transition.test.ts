@@ -1,7 +1,7 @@
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { assertCombination, assertTransition } from "skeleto-explorer/transition";
+import { assertCombination, assertTransition } from "../src/transition.js";
 import { bookAvailabilityOf } from "../example/entity/book.js";
 import { fineStatusOf, type Fine } from "../example/entity/fine.js";
 import { loanStageOf, type Loan } from "../example/entity/loan.js";

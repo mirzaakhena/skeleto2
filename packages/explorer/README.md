@@ -68,7 +68,7 @@ The warnings and the exit code: `check` exits 1 when there is an error, and 0 wi
 ## Transition tests (UC-19, UC-22)
 
 A use case that touches money, a balance, a payment or a cancellation is marked `"risk": true` in its `@UseCase` JSON, and needs a test that proves its marker. The package exports a test helper
-as the subpath `skeleto-explorer/transition` (TypeScript, `src/transition.ts`):
+as the subpath `skeleto-explorer/transition` (built JavaScript with type declarations, from `src/transition.ts`):
 
 ```
 await assertTransition({ root, useCase: "implPayFine", name: "an unpaid fine", state: "FineStatus", observe, act });

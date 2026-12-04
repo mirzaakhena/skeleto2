@@ -63,7 +63,7 @@ Aturan dibaca **per lingkup**: reviewer yang sedang membaca use case cukup mener
 | Dokumen | Isi |
 | --- | --- |
 | [konsep/entity.md](konsep/entity.md) | objek bisnis dan aturannya; error bisnis; `@Entity`, `@State`, `@Ref`, tipe nilai |
-| [konsep/use-case.md](konsep/use-case.md) | operasi bisnis dan orkestrasinya; aktor, transisi, `// Step:`; tes use case |
+| [konsep/use-case.md](konsep/use-case.md) | operasi bisnis dan orkestrasinya; aktor, transisi, `// Step:`; kerangka tes transisi; tes use case |
 | [konsep/gateway.md](konsep/gateway.md) | jalan keluar; sistem luar; perubahan bersamaan; efek di luar penyimpanan |
 | [konsep/controller.md](konsep/controller.md) | jalan masuk; penerjemahan error; container |
 | [teknis/komponen.md](teknis/komponen.md) | aturan yang berlaku untuk semua komponen: dua tahap, nama, berkas, penanda, judul, data penanda, tes integrasi |
@@ -148,10 +148,12 @@ Riwayat, sudah digantikan oleh paragraf di bawah: DEV-10 pernah diubah (keputusa
 
 DEV-10, UTG-1, UTG-2, dan UTG-3 diubah, dan ENT-10 sampai ENT-15, UC-17 sampai UC-20, GW-16, KOM-13, KOM-14, serta UTG-6 sampai UTG-9 ditambahkan (keputusan pemilik, 2026-12-01, `TEMUAN.md` bagian 21): celah tidak lagi didefinisikan sebagai id di peta skenario, dan peta JSON bukan sumber lagi. Celah terbuka `// TechDebt <id>`, dijawab `// Decision <id>` di tempat yang sama, asumsi dan rekomendasi ditulis di kode, id 6 karakter acak dari alat (keputusan pemilik, 2026-12-02), dan alur serta konsep dibaca dari penanda JSON, `@Entity`, `@State`, `@Ref`, judul dari baris pertama JSDoc, dan `// Step:`. UTG-2 tetap, dengan id 6 karakter. Peta uang dibuang tanpa aturan pengganti, dan urutan kotak di diagram adalah urusan explorer, bukan aturan. DEV-10 sebelumnya mengatur peta skenario; nomornya tidak dipakai ulang dan isinya diganti.
 
-DEV-16, DEV-17, dan DEV-19 diubah (keputusan pemilik, 2026-12-02, `TEMUAN.md` bagian 21): Skeleto dimulai dari entity dan use case, dan prototipe di luar Skeleto hanya dikenai batasan minimal (DEV-16); DEV-17 yang dulu mewajibkan `import type` kini menyatakan bahwa batas HTTP ditulis sebagai kerangka controller (`TEMUAN.md` bagian 28 dan 31); prototipe bebas bahasa dan tidak diperlakukan khusus menurut bahasanya. Aturan kedua puluh satu dari awalan DEV, yang pernah mewajibkan `import type` untuk prototipe webapp TypeScript, dihapus karena backend menyimpulkan tipenya dari prototipe; nomornya tidak dipakai ulang.
+DEV-16, DEV-17, dan DEV-19 diubah (keputusan pemilik, 2026-12-02, `TEMUAN.md` bagian 21): Skeleto dimulai dari entity dan use case, dan prototipe di luar Skeleto hanya dikenai batasan minimal (DEV-16); DEV-17 yang dulu mewajibkan `import type` kini menyatakan bahwa batas HTTP ditulis sebagai kerangka controller (`TEMUAN.md` bagian 28 dan 32); prototipe bebas bahasa dan tidak diperlakukan khusus menurut bahasanya. Aturan kedua puluh satu dari awalan DEV, yang pernah mewajibkan `import type` untuk prototipe webapp TypeScript, dihapus karena backend menyimpulkan tipenya dari prototipe; nomornya tidak dipakai ulang.
 
 UC-21 ditambahkan (keputusan pemilik, 2026-12-01 dan 2026-12-02): Request dan Response hanya memuat data murni, dan tanggal ditulis teks berformat ISO. Himpunan yang sah disetujui pemilik pada 2026-12-02; `check` di explorer menjaganya.
 
 UC-22 ditambahkan (keputusan pemilik, 2026-12-02, `TEMUAN.md` bagian 21 butir 7): use case berisiko ditandai `"risk": true` di `@UseCase`, dan tes perpindahannya memakai pembantu tes explorer yang menulis hasil ke berkas yang dibaca `build`. UC-19 tetap, nomornya tidak berubah.
+
+UC-23 ditambahkan (keputusan pemilik, 2026-12-04, `TEMUAN.md` bagian 31): sebelum kode use case ditulis, agent menulis satu `test.todo` untuk setiap transisi di berkas tes yang mencerminkannya, dan menggantinya dengan tes `assertTransition` saat use case dibangun.
 
 DEV-16 diubah (keputusan pemilik, 2026-12-03, `TEMUAN.md` bagian 23): repository dummy prototipe boleh menjalankan logika bisnis, dan logika yang ada saat titik jenuh adalah aturan yang disepakati dengan client, bukan dugaan; agent modeler membacanya sebagai sumber aturan dengan bukti berkas dan baris. Yang tidak dijalankan dan tidak tampak tetap menjadi celah. Satu metode repository sama dengan satu use case tidak berubah.

@@ -473,7 +473,14 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Ditulis di:** GW-18 (`docs/konsep/gateway.md`), skill `skeleto`, dan `REVIEW_CHECKLIST.md` (use case yang sudah dibangun tidak lagi memuat tanda). Cara explorer mengenali use case belum dibangun tidak diubah.
 - **Status:** kalimat tambahan di GW-18 menunggu persetujuan pemilik.
 
-## 31. Modeler menulis kerangka controller, bukan dokumen kontrak API, 2026-12-04
+## 31. Kerangka tes transisi ditulis agent sebelum kode use case, 2026-12-04
+
+- **Keputusan pemilik (2026-12-04, tiket 261204092303, Q1 dan Q2):** agent, dipandu skill `skeleto`, menulis kerangka tes dari `transitions` sebelum menulis kode use case. Tidak ada perintah pembangkit (pembangkit kode sudah dibatalkan, tiket 261118104605); mesin menjaga di sisi pemeriksaan lewat halaman rencana dan viewer tes langsung.
+- **Bentuk:** satu `test.todo` (`node:test`) untuk setiap entri `transitions`, bernama `<UseCase>: <State> <from> -> <to>`, di berkas tes yang mencerminkan berkas use case (`test/usecase/<area>/<use case snake>.test.ts`). Tidak dihitung gagal, kuning di viewer; diganti tes `assertTransition` saat use case dibangun.
+- **Asumsi pekerja (A1):** kelahiran ditulis `(none)` dan beberapa nilai `from` digabung `|`, seperti pesan `assertTransition`.
+- **Ditulis di:** UC-23 (`docs/konsep/use-case.md`), `docs/README.md`, `REVIEW_CHECKLIST.md`, dan skill `skeleto`.
+
+## 32. Modeler menulis kerangka controller, bukan dokumen kontrak API, 2026-12-04
 
 - **Keputusan pemilik (2026-12-04, tiket 261204092301, melanjutkan bagian 28):** agent modeler dan skill tahap depan menulis kerangka controller REST, satu berkas per area (`src/controller/<area>.ts`, satu fungsi biasa berisi satu route untuk setiap use case area itu), di atas paket `skeleto-express`. Tidak ada dokumen kontrak API; DEV-17 kini berjudul "Batas HTTP ditulis sebagai kerangka controller, bukan dokumen kontrak API".
 - **Isi kerangka (pemilik, Q1):** sudah melakukan semua yang dilakukan controller jadi: mengambil use case, menyusun Request, memanggil use case. Bentuk request yang belum pasti diteruskan apa adanya dengan `// TechDebt Planned Controller: <alasan>`; selama use case masih kerangka `Planned` (melempar `tech_debt`), route menjawab 501.

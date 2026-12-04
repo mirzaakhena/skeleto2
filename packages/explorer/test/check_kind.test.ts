@@ -44,3 +44,23 @@ test("a query without @Transaction on read gateways, and a writer with @Transact
   const files = { "r.ts": gateway("implR", "R", `{"kind": "read"}`), "w.ts": gateway("implW", "W", `{"kind": "write"}`), "q.ts": useCase("implQuery", "R", false), "u.ts": useCase("implWriter", "W", true) };
   assert.deepEqual(messages(checkFiles(files), "error"), []);
 });
+
+function kindWarnings(files: Record<string, string>): string[] {
+  return messages(checkFiles(files), "warning").filter((message) => message.includes("UC-16"));
+}
+
+test("a use case with @Transaction that takes only read gateways is a warning naming the use case, not an error", () => {
+  const files = { "r.ts": gateway("implR", "R", `{"kind": "read"}`), "q.ts": useCase("implMarked", "R", true) };
+  const warnings = kindWarnings(files);
+  assert.equal(warnings.length, 1, warnings.join("\n"));
+  assert.ok(warnings[0]?.startsWith("implMarked:") && warnings[0].includes("read"), warnings[0]);
+  assert.deepEqual(messages(checkFiles(files), "error"), []);
+});
+
+test("@Transaction with a write gateway among read ones, or with no gateway yet, gives no warning", () => {
+  const mixed = `/**\n * Case implMixed\n *\n * @UseCase {"actor": "Ann"}\n * @Transaction\n */\nexport function implMixed(look: R, save: W): MixedAction {\n  return () => {};\n}\nexport type MixedAction = ActionHandler<void, void>;\n`;
+  const files = { "r.ts": gateway("implR", "R", `{"kind": "read"}`), "w.ts": gateway("implW", "W", `{"kind": "write"}`), "m.ts": mixed };
+  assert.deepEqual(kindWarnings(files), []);
+  const bare = `/**\n * Case implBare\n *\n * @UseCase {"actor": "Ann"}\n * @Transaction\n */\nexport function implBare(): BareAction {\n  return () => {};\n}\nexport type BareAction = ActionHandler<void, void>;\n`;
+  assert.deepEqual(kindWarnings({ "b.ts": bare }), []);
+});

@@ -73,6 +73,7 @@ Aturan di [docs/konsep/use-case.md](docs/konsep/use-case.md).
 | UC-20 | Langkah bisnis di dalam use case dijelaskan dengan `// Step: <kata-kata>`, tepat di atas pernyataannya | Wajib | Mesin: explorer `check`, error kalau `// Step:` tidak tepat di atas pernyataan use case (tiket 261201211202) |
 | UC-21 | Request dan Response hanya memuat data murni: teks, angka, boolean, daftar, objek sederhana, dan nilai bernama; tanggal ditulis teks berformat ISO | Wajib | Mesin: explorer `check`, error kalau Request atau Response memuat entity, gateway, `Date`, `Map`, `Set`, kelas, atau fungsi (tiket 261201203304) |
 | UC-22 | Use case berisiko ditandai `"risk": true`, dan tes perpindahannya memakai pembantu tes explorer | Wajib | Mesin: explorer `check`, error kalau `risk` bukan `true` atau `false`; `build` menandai use case berisiko tanpa hasil tes yang lolos (tiket 261201203301) |
+| UC-23 | Sebelum kode use case ditulis, tiap transisinya punya satu `test.todo` di berkas tes yang mencerminkannya; saat use case dibangun, `test.todo` diganti tes `assertTransition` | Wajib | Reviewer: setiap entri `transitions` punya tes yang bernama `<UseCase>: <State> <from> -> <to>`; `test.todo` yang tersisa di use case yang sudah ada kodenya adalah temuan (halaman rencana dan viewer tes langsung menampilkannya kuning) |
 
 ## Gateway
 

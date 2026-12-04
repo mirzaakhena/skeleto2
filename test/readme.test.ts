@@ -770,7 +770,7 @@ test("docs/ states the rules of markers and concepts of 2026-12-01: one actor, a
   const useCase = docs["docs/konsep/use-case.md"] ?? "";
   const entity = docs["docs/konsep/entity.md"] ?? "";
   const component = docs["docs/teknis/komponen.md"] ?? "";
-  for (const number of ["ENT-10", "ENT-11", "ENT-12", "ENT-13", "ENT-14", "ENT-15", "UC-17", "UC-18", "UC-19", "UC-20", "UC-21", "UC-22", "GW-16", "GW-17", "KOM-13", "KOM-14"]) assert.equal(rule(number).level, "Wajib");
+  for (const number of ["ENT-10", "ENT-11", "ENT-12", "ENT-13", "ENT-14", "ENT-15", "UC-17", "UC-18", "UC-19", "UC-20", "UC-21", "UC-22", "UC-23", "GW-16", "GW-17", "KOM-13", "KOM-14"]) assert.equal(rule(number).level, "Wajib");
   assert.match(rule("UC-17").text, /satu aktor/);
   assert.match(useCase, /`"anyone"`/);
   assert.match(useCase, /tidak pernah, lewat dependency maupun lewat impor fungsinya/);

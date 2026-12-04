@@ -466,3 +466,10 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Diubah:** DEV-5 (judul dan isi), DEV-20, KOM-8 (satu baris tabel), dokumen tahap depan dan pengembangan, `REVIEW_CHECKLIST.md`, agent modeler (menyerahkan berkas area, dengan `// Recommendation` untuk klasifikasi yang menunggu pemilik, bukan tabel), skill `skeleto` dan `discovery`, dan contoh perpustakaan di `packages/explorer/example/` (use case dipindah ke folder area, satu area tanpa use case).
 - **Visi dan alternatif yang ditolak (pemilik, 2026-12-04, "setuju semua"):** visi aplikasi ditulis di berkas area Core yang utama; alternatif yang ditolak ditulis di dalam `// Decision` yang bersangkutan sebagai bagian alasannya. Dokumen klasifikasi lama tidak dirujuk lagi oleh aturan mana pun, termasuk DEV-22.
 - **Status:** kalimat aturan DEV-5 disetujui pemilik (2026-12-04).
+
+## 30. Kerangka tes transisi ditulis agent sebelum kode use case, 2026-12-04
+
+- **Keputusan pemilik (2026-12-04, tiket 261204092303, Q1 dan Q2):** agent, dipandu skill `skeleto`, menulis kerangka tes dari `transitions` sebelum menulis kode use case. Tidak ada perintah pembangkit (pembangkit kode sudah dibatalkan, tiket 261118104605); mesin menjaga di sisi pemeriksaan lewat halaman rencana dan viewer tes langsung.
+- **Bentuk:** satu `test.todo` (`node:test`) untuk setiap entri `transitions`, bernama `<UseCase>: <State> <from> -> <to>`, di berkas tes yang mencerminkan berkas use case (`test/usecase/<area>/<use case snake>.test.ts`). Tidak dihitung gagal, kuning di viewer; diganti tes `assertTransition` saat use case dibangun.
+- **Asumsi pekerja (A1):** kelahiran ditulis `(none)` dan beberapa nilai `from` digabung `|`, seperti pesan `assertTransition`.
+- **Ditulis di:** UC-23 (`docs/konsep/use-case.md`), `docs/README.md`, `REVIEW_CHECKLIST.md`, dan skill `skeleto`.

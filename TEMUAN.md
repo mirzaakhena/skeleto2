@@ -416,3 +416,9 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Mengubah** aturan lama (DEV-16, bagian 21 butir 11 dan bagian tahap depan butir 2) yang menyatakan repository dummy tanpa logika bisnis dan aturannya dianggap dugaan. Kini repository dummy boleh menjalankan logika bisnis; logika yang ada saat titik jenuh (DEV-18) adalah aturan yang disepakati; perubahan karena waktu boleh dijalankan logika itu atau diwakili pemilih skenario.
 - **Agent modeler** membaca logika dummy, termasuk modul yang dipanggilnya, sebagai sumber aturan dengan bukti berkas dan baris. Yang tidak terbaca dari kode tetap celah (DEV-10) dan tidak dikarang. Satu metode repository sama dengan satu use case tidak berubah.
 - Versi plugin skeleto dinaikkan ke 0.2.0.
+
+## 24. Paket tambahan berada di folder `packages/`, 2026-12-04
+
+- **Keputusan pemilik (2026-12-04):** semua paket tambahan di luar inti berada dalam satu folder akar `packages/`: `packages/explorer/` (dulu `explorer/`) dan kelak `packages/express/` (tiket 261204091902). Nama `plugin` dihindari karena repo ini sudah punya plugin Claude Code (`.claude-plugin/`).
+- **Yang berubah:** daftar workspace, tsconfig, skrip pemasangan skill, tes, dan semua dokumen, skill, dan agent yang menyebut letaknya. Nama paket (`skeleto-explorer`), perintahnya, dan perilakunya tetap. Bin hasil build kini `dist/packages/explorer/src/cli.js`.
+- Penyebutan `explorer/` di bagian-bagian di atas adalah catatan sejarah dan tidak diubah.

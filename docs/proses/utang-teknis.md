@@ -35,7 +35,7 @@ Penanda utang yang tidak pernah dihapus menjadi janji palsu. Penanda yang dituli
 Contoh, rekomendasi yang merujuk celah dengan `(:<id>)`, dan celahnya:
 
 ```ts
-// explorer/example/usecase/approve_loan.ts (excerpt)
+// packages/explorer/example/usecase/approve_loan.ts (excerpt)
     // Recommendation 62R30M: Batasi 3 buku per anggota sekaligus, sama seperti perpustakaan umum lain. Menunggu keputusan pemilik atas (:MHE4PG).
     // TechDebt MHE4PG: Bolehkah satu anggota meminjam lebih dari 3 buku sekaligus? Belum diputuskan; sekarang tanpa batas.
 ```
@@ -73,7 +73,7 @@ Ketika pemilik menjawab celah, baris `// TechDebt <id>: <question>` diganti `// 
 Contoh dari contoh perpustakaan, dengan asal `TechDebt`:
 
 ```ts
-// explorer/example/usecase/request_loan.ts (excerpt)
+// packages/explorer/example/usecase/request_loan.ts (excerpt)
     // Decision N7FR0Z (TechDebt): Bolehkah buku yang sedang dipinjam diajukan peminjamannya? => Tidak bisa diajukan; anggota menunggu sampai buku dikembalikan. Diputuskan pemilik 2026-12-01.
 ```
 

@@ -18,10 +18,10 @@ const docs: Record<string, string> = {};
 for (const folder of ["konsep", "proses", "teknis"]) for (const name of readdirSync(`${repo}docs/${folder}`)) docs[`docs/${folder}/${name}`] = readFileSync(`${repo}docs/${folder}/${name}`, "utf8");
 docs["docs/README.md"] = readFileSync(`${repo}docs/README.md`, "utf8");
 
-/** The library-loan example of the explorer, by path from the repository root: the source of the excerpts that show markers and comments the explorer reads (`// explorer/example/<path>.ts (excerpt)`). */
+/** The library-loan example of the explorer, by path from the repository root: the source of the excerpts that show markers and comments the explorer reads (`// packages/explorer/example/<path>.ts (excerpt)`). */
 const explorerExample: Record<string, string> = {};
-for (const entry of readdirSync(`${repo}explorer/example`, { recursive: true, encoding: "utf8" })) {
-  if (entry.endsWith(".ts")) explorerExample[`explorer/example/${entry}`] = readFileSync(`${repo}explorer/example/${entry}`, "utf8");
+for (const entry of readdirSync(`${repo}packages/explorer/example`, { recursive: true, encoding: "utf8" })) {
+  if (entry.endsWith(".ts")) explorerExample[`packages/explorer/example/${entry}`] = readFileSync(`${repo}packages/explorer/example/${entry}`, "utf8");
 }
 
 type Blocks = {
@@ -675,7 +675,7 @@ test("REVIEW_CHECKLIST.md shows the gap test to copy: it only runs the explorer 
 /** Runs the copied gap test in a small application, with the explorer installed as the command `skeleto-explorer`. */
 async function gapTestOn(source: string): Promise<Run> {
   let result: Run | undefined;
-  const explorer = `#!/bin/sh\nexec ${repo}node_modules/.bin/tsx ${repo}explorer/src/cli.ts "$@"\n`;
+  const explorer = `#!/bin/sh\nexec ${repo}node_modules/.bin/tsx ${repo}packages/explorer/src/cli.ts "$@"\n`;
   await withFixture({ "package.json": JSON.stringify({ type: "module" }), "test/gaps.test.ts": example.checklist["test/gaps.test.ts"] ?? "", "src/go.ts": source }, async (directory) => {
     mkdirSync(`${directory}/node_modules/.bin`, { recursive: true });
     writeFileSync(`${directory}/node_modules/.bin/skeleto-explorer`, explorer, { mode: 0o755 });
@@ -785,7 +785,7 @@ test("docs/ states the rules of markers and concepts of 2026-12-01: one actor, a
     ["docs/konsep/use-case.md", ["// Step: "]],
     ["docs/proses/utang-teknis.md", ["// TechDebt MHE4PG", "// Recommendation 62R30M", "// Decision N7FR0Z"]],
   ] as const) {
-    const shown = readBlocks(document, docs[document] ?? "").excerpts.filter(({ path }) => path.startsWith("explorer/example/")).map(({ body }) => body).join("\n");
+    const shown = readBlocks(document, docs[document] ?? "").excerpts.filter(({ path }) => path.startsWith("packages/explorer/example/")).map(({ body }) => body).join("\n");
     for (const needle of needles) assert.ok(shown.includes(needle), `${document} shows no excerpt of the explorer example with ${needle}`);
   }
 });

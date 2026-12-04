@@ -188,7 +188,7 @@ for (const prototype of [typescript, dart]) {
       // The child must not inherit the context of this test run, or a nested run would print nothing.
       const env = { ...process.env };
       delete env["NODE_TEST_CONTEXT"];
-      const run = spawnSync("npx", ["tsx", `${repo}explorer/src/cli.ts`, "check", join(root, "src")], { encoding: "utf8", env, cwd: repo });
+      const run = spawnSync("npx", ["tsx", `${repo}packages/explorer/src/cli.ts`, "check", join(root, "src")], { encoding: "utf8", env, cwd: repo });
       assert.equal(run.status, 0, run.stdout + run.stderr);
       assert.match(run.stdout, /\b0 error\(s\)/);
       // Planned skeletons are counted, and the open gap waits for the owner (UTG-5).

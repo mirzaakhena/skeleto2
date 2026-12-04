@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { DEFAULT_EXCLUDE } from "../../src/type.js";
+import { DEFAULT_EXCLUDE } from "../../../src/type.js";
 
 /**
  * The `.ts` files under `root`, as paths relative to it with `/` as the separator, in path order.

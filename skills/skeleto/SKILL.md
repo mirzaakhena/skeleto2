@@ -89,6 +89,8 @@ sh <folder skill ini>/scripts/install.sh
 
 Skrip itu membangun Skeleto dan `skeleto-explorer` dari repo tempat skill ini berada, mengemas keduanya ke `vendor/` (`skeleto-<versi>.tgz`, `skeleto-explorer-<versi>.tgz`), memasangnya, lalu memasang `tsx`, `typescript`, dan `@types/node` sebagai devDependency. Aplikasi dijalankan dengan `tsx`, karena Skeleto memindai berkas `.ts` apa adanya (README, bagian *Runtime*). Pakai TypeScript `strict`, ESM, dan `module`/`moduleResolution` `NodeNext`, seperti contoh di README.
 
+Skrip juga menulis `npm test` aplikasi dengan reporter viewer tes langsung (`skeleto-explorer/reporter`) di samping tampilan terminal biasa: tiap `npm test` mencetak satu baris `Live tests: http://127.0.0.1:<port>/`, halaman itu menampilkan kemajuan tes dan berhenti saat tes selesai. `SKELETO_LIVE=0` mematikannya (misalnya di CI). Kode tes tidak diubah.
+
 ## Explorer
 
 Perintah `skeleto-explorer` (teks keluarannya berbahasa Inggris secara bawaan):

@@ -7,3 +7,6 @@
 {"t":"2026-12-04 13:33:11","event":"answer","key":"Q3","session":"13063fee-4442-43f2-afed-b2d416d04dd2"}
 {"t":"2026-12-04 13:33:14","event":"answer","key":"Q1","changed":true,"session":"13063fee-4442-43f2-afed-b2d416d04dd2","by":"planner:abb95e8bf972957bb"}
 {"t":"2026-12-04 13:33:14","event":"answer","key":"Q3","changed":true,"session":"13063fee-4442-43f2-afed-b2d416d04dd2","by":"planner:abb95e8bf972957bb"}
+{"t":"2026-12-04 13:35:41","event":"answer","key":"Q2","session":"13063fee-4442-43f2-afed-b2d416d04dd2"}
+{"t":"2026-12-04 13:36:07","event":"answer","key":"Q4","session":"13063fee-4442-43f2-afed-b2d416d04dd2"}
+{"t":"2026-12-04 13:36:20","event":"moved","to":"todo","session":"13063fee-4442-43f2-afed-b2d416d04dd2","by":"planner:abb95e8bf972957bb"}

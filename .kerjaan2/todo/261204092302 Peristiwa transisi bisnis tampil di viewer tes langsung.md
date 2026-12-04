@@ -38,3 +38,4 @@ Keeping a history of runs; the static viewer's coverage pages (261204091905, 261
 ## Decisions
 - Lane standard: live viewer reads helper results as they are written
 - Waits for 261204091907: adds business events to the live viewer that ticket builds
+- 2026-12-04 moved to todo: Owner answered all questions; wave 2 (2026-12-04)

@@ -94,7 +94,7 @@ Aturan di [docs/konsep/gateway.md](docs/konsep/gateway.md).
 | GW-12 | Gateway hanya bergantung pada config | Wajib | Mesin: Skeleto, saat startup |
 | GW-16 | Gateway menyatakan sistem luar yang dijangkaunya, dengan `@Gateway {"system": "..."}` | Wajib | Reviewer: explorer `check` hanya memeriksa kunci datanya (tiket 261201211201); apakah sistem luar yang disebut benar dibaca reviewer |
 | GW-17 | Gateway menyatakan jenisnya, dengan `@Gateway {"kind": "..."}` | Wajib | Mesin: explorer `check`, error kalau gateway tanpa `kind` atau `kind` selain tiga nilai itu (tiket 261202154301) |
-| GW-18 | Use case yang kelak memicu notifikasi memanggil gateway `effect` sejak awal, dengan implementasi pertama kosong yang ditandai utang | Wajib | Reviewer: penanda `// TechDebt Planned Notifications:` pada implementasi kosong; bentuk `Publish<Entity>Event` per entity hanya saran |
+| GW-18 | Use case yang kelak memicu notifikasi memanggil gateway `effect` sejak awal, dengan implementasi pertama kosong yang ditandai utang | Wajib | Reviewer: penanda `// TechDebt Planned Notifications:` pada implementasi kosong, dan use case yang sudah dibangun tidak lagi memuat penanda itu (tanda berpindah ke gateway saat use case dibangun); bentuk `Publish<Entity>Event` per entity hanya saran |
 | GW-13 | Pembaruan atomik atau optimisasi yang memindahkan aturan bisnis ke penyimpanan hanya boleh dengan alasan tertulis | Opsional | Reviewer |
 | GW-14 | Selama pengembangan, gateway boleh berupa dummy, di memori atau hardcode, di balik kontrak yang sama dengan yang asli | Opsional | Reviewer |
 | GW-15 | Gateway untuk menyisipkan, menyimpan, mencari satu, dan mencari banyak memakai bentuk standar | Opsional | Reviewer |

@@ -1,9 +1,10 @@
-import type { App, Gateway, UseCase } from "../type.js";
+import type { App, Area, Gateway, UseCase } from "../type.js";
 import { actorLabel } from "./index.js";
+import { areaOf, classLabel } from "./area.js";
 import { esc, type Card, type Page, type View } from "./page.js";
 import { orderColumns } from "./component-order.js";
 import { columnOf } from "./sequence.js";
-import { dark, focusScript, panZoomCss, panZoomScript, wireCss } from "./style.js";
+import { dark, focusScript, panZoomCss, panZoomScript, tabScript, wireCss } from "./style.js";
 import { drawWires, wrap, type Drawing, type WireEdge, type WireNode } from "./wires.js";
 
 const FILE = "components.html";
@@ -11,6 +12,9 @@ const W = 220, ROW = 22, PAD = 10;
 const COLUMNS = ["Actors", "Use cases", "Gateways", "Outside systems"];
 /** Rows of a ranking: the top and bottom of a list, not the whole of it. */
 const TOP = 5;
+const CLASSES = ["Core", "Supporting", "Generic"];
+/** Stands for "no area" among the area names that take a gateway. */
+const NONE = "";
 
 /** What the board and the ranking panel are drawn from: the dependencies as written (the type of each parameter), counted per use case and per gateway. */
 export type Board = {
@@ -67,7 +71,7 @@ function systemOf(gateway: Gateway): { key: string; label: string } | undefined 
 }
 
 /** The board: four columns, a chip for every use case with one pin per gateway it takes, and plain wires (no arrows: Skeleto does not read what travels along them). */
-export function drawBoard(app: App, board: Board): Drawing {
+export function drawBoard(app: App, board: Board, alsoIn: Map<string, string[]> = new Map(), idPrefix = ""): Drawing {
   const nodes: WireNode[] = [];
   const edges: WireEdge[] = [];
   const start = [...board.uses].sort((a, b) => actorLabel(a.useCase.data.actor).localeCompare(actorLabel(b.useCase.data.actor)) || a.useCase.name.localeCompare(b.useCase.name));
@@ -118,6 +122,7 @@ export function drawBoard(app: App, board: Board): Drawing {
       key: `g:${g.name}`,
       title: g.title || g.name,
       sub: g.returns,
+      ...(alsoIn.has(g.name) ? { note: `also used in: ${(alsoIn.get(g.name) ?? []).join(", ")}` } : {}),
       col: 2,
       badges: [{ text: `used by ${used}`, cls: used === 0 ? "warn" : "" }, ...(used === 0 ? [{ text: "not used", cls: "warn" }] : []), ...(kind === undefined ? [] : [{ text: kind, cls: "" }])],
     });
@@ -156,7 +161,7 @@ export function drawBoard(app: App, board: Board): Drawing {
   for (const leg of board.gatewayLegs) {
     if (leg.from !== leg.to) edges.push({ from: `g:${leg.from}`, to: `g:${leg.to}`, kind: "use", labels: [`${leg.from} takes the gateway ${leg.to}: a gateway may only take config`], cls: "bad" });
   }
-  return drawWires({ nodes, edges, columns: COLUMNS.map((title) => ({ title })) });
+  return drawWires({ nodes, edges, columns: COLUMNS.map((title) => ({ title })), ...(idPrefix === "" ? {} : { idPrefix }) });
 }
 
 const componentCss = `
@@ -177,32 +182,35 @@ svg.pinned .e{opacity:.1}svg.pinned .e.lit{opacity:1}svg.pinned .e.lit .wire{str
  * a click on a row of the ranking lights that box; a click on nothing, the same box again, or Escape clears. */
 const componentScript = `
 (() => {
-  const host = document.querySelector(".board"); if (host === null) return;
-  const svg = host.querySelector("svg"); if (svg === null) return;
-  const edges = [...svg.querySelectorAll(".e")], nodes = [...svg.querySelectorAll(".snode")], rows = [...document.querySelectorAll(".rank button[data-key]")];
-  let pinned = "";
-  const reach = (key, back) => {
-    const seen = new Set([key]); let grew = true;
-    while (grew) { grew = false; edges.forEach((e) => { const a = back ? e.dataset.to : e.dataset.from, b = back ? e.dataset.from : e.dataset.to; if (seen.has(a) && !seen.has(b)) { seen.add(b); grew = true; } }); }
-    return seen;
-  };
-  const pin = (key) => {
-    pinned = key;
-    const keys = key === "" ? null : new Set([...reach(key, true), ...reach(key, false)]);
-    svg.classList.toggle("pinned", keys !== null);
-    nodes.forEach((n) => n.classList.toggle("lit", keys !== null && keys.has(n.dataset.key)));
-    edges.forEach((e) => e.classList.toggle("lit", keys !== null && keys.has(e.dataset.from) && keys.has(e.dataset.to)));
-    rows.forEach((r) => r.setAttribute("aria-pressed", String(r.dataset.key === key)));
-  };
-  host.addEventListener("click", (event) => {
-    const node = event.target.closest(".snode");
-    if (node === null) { pin(""); return; }
-    const key = node.dataset.key;
-    if (key.startsWith("u:") && host.dataset.sequence === "1") { location.href = "sequence.html#" + key.slice(2); return; }
-    pin(pinned === key ? "" : key);
+  const clears = [];
+  document.querySelectorAll(".board").forEach((host, n) => {
+    const svg = host.querySelector("svg"); if (svg === null) return;
+    const edges = [...svg.querySelectorAll(".e")], nodes = [...svg.querySelectorAll(".snode")], rows = [...host.closest(".layout").querySelectorAll(".rank button[data-key]")];
+    let pinned = "";
+    const reach = (key, back) => {
+      const seen = new Set([key]); let grew = true;
+      while (grew) { grew = false; edges.forEach((e) => { const a = back ? e.dataset.to : e.dataset.from, b = back ? e.dataset.from : e.dataset.to; if (seen.has(a) && !seen.has(b)) { seen.add(b); grew = true; } }); }
+      return seen;
+    };
+    const pin = (key) => {
+      pinned = key;
+      const keys = key === "" ? null : new Set([...reach(key, true), ...reach(key, false)]);
+      svg.classList.toggle("pinned", keys !== null);
+      nodes.forEach((n) => n.classList.toggle("lit", keys !== null && keys.has(n.dataset.key)));
+      edges.forEach((e) => e.classList.toggle("lit", keys !== null && keys.has(e.dataset.from) && keys.has(e.dataset.to)));
+      rows.forEach((r) => r.setAttribute("aria-pressed", String(r.dataset.key === key)));
+    };
+    clears.push(() => pin(""));
+    host.addEventListener("click", (event) => {
+      const node = event.target.closest(".snode");
+      if (node === null) { pin(""); return; }
+      const key = node.dataset.key;
+      if (key.startsWith("u:") && host.dataset.sequence === "1") { location.href = "sequence.html#" + key.slice(2); return; }
+      pin(pinned === key ? "" : key);
+    });
+    rows.forEach((r) => r.addEventListener("click", () => pin(pinned === r.dataset.key ? "" : r.dataset.key)));
   });
-  rows.forEach((r) => r.addEventListener("click", () => pin(pinned === r.dataset.key ? "" : r.dataset.key)));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") pin(""); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") clears.forEach((c) => c()); });
 })();`;
 
 function ranking(app: App, board: Board): string {
@@ -231,12 +239,43 @@ export const componentView: View = {
     return [{ href: FILE, label: "Components", summary: `${app.useCases.length} use cases, ${app.gateways.length} gateways · ${unused} gateway${unused === 1 ? "" : "s"} no use case uses` }];
   },
   pages: (app, links): Page[] => {
-    const board = boardOf(app);
-    const bad = board.uses.reduce((n, x) => n + x.legs.filter((l) => l.target === "useCase").length, 0) + board.gatewayLegs.length;
-    const intro = `<p class="sub">Read from the code. Each box is a chip; a plain line means "uses" (Skeleto does not read what travels along it, so there are no arrows). A use case has one pin on the right for each gateway it takes, in the order of its parameters, and the number on a gateway is how many use cases take it, not how often they call it. A dashed shield marks a use case with <code>@Transaction</code>; a use case without one is a query. When a gateway says its <code>kind</code>, a <code>read</code> wire is thin, a <code>write</code> wire thick and an <code>effect</code> wire dashed. Click a gateway, a system or an actor to light what depends on it${links.has("sequence") ? "; click a use case to open its sequence" : ""}. Drag to pan; +, - or pinch to zoom.</p>`;
+    const whole = boardOf(app);
+    const bad = whole.uses.reduce((n, x) => n + x.legs.filter((l) => l.target === "useCase").length, 0) + whole.gatewayLegs.length;
+    const intro = `<p class="sub">Read from the code, one tab for each area (a folder under <code>usecase/</code>, in the order Core, Supporting, Generic). A tab draws the use cases of its area with the actors, gateways and outside systems they reach; a gateway that other areas use too names them. Each box is a chip; a plain line means "uses" (Skeleto does not read what travels along it, so there are no arrows). A use case has one pin on the right for each gateway it takes, in the order of its parameters, and the number on a gateway is how many use cases of the area take it, not how often they call it. A dashed shield marks a use case with <code>@Transaction</code>; a use case without one is a query. When a gateway says its <code>kind</code>, a <code>read</code> wire is thin, a <code>write</code> wire thick and an <code>effect</code> wire dashed. Click a gateway, a system or an actor to light what depends on it${links.has("sequence") ? "; click a use case to open its sequence" : ""}. Drag to pan; +, - or pinch to zoom.</p>`;
     const warn = bad === 0 ? "" : `<p class="warn">${bad} dependenc${bad === 1 ? "y breaks" : "ies break"} the rules (a use case takes a use case, or a gateway takes a gateway); they are drawn in red.</p>`;
-    const body = `<h1>Components</h1>${intro}${warn}${app.useCases.length + app.gateways.length === 0 ? `<p class="muted">No use case or gateway yet.</p>`
-      : `<div class="layout"><div class="canvas board" data-maxh="1100"${links.has("sequence") ? ' data-sequence="1"' : ""}><div class="stage">${drawBoard(app, board).svg}</div></div>${ranking(app, board)}</div>`}`;
-    return [{ key: "components", file: FILE, label: "Components", title: "Components", body, css: `${panZoomCss}${wireCss}${componentCss}`, script: `${panZoomScript}${focusScript}${componentScript}` }];
+    if (app.useCases.length + app.gateways.length === 0) return [{ key: "components", file: FILE, label: "Components", title: "Components", body: `<h1>Components</h1>${intro}<p class="muted">No use case or gateway yet.</p>`, css: "", script: "" }];
+
+    // Areas in the order Core, Supporting, Generic, then those whose class is missing or unknown; a use case in no area, and a gateway no use case takes, go to one extra tab.
+    const rank = (a: Area): number => { const i = CLASSES.indexOf(a.class ?? ""); return i < 0 ? CLASSES.length : i; };
+    const areas = app.areas.map((area, i) => ({ area, i })).sort((x, y) => rank(x.area) - rank(y.area) || x.i - y.i).map((x) => x.area);
+    const areaName = (u: UseCase): string | undefined => areaOf(app, u)?.name;
+    const takers = new Map<string, Set<string>>();
+    for (const x of whole.uses) for (const leg of x.legs) if (leg.target === "gateway") takers.set(leg.name, (takers.get(leg.name) ?? new Set<string>()).add(areaName(x.useCase) ?? NONE));
+    const tabs = [
+      ...areas.map((area) => ({ id: `area-${area.name}`, anchor: area.name, label: area.title || area.name, group: classLabel(area), useCases: app.useCases.filter((u) => areaOf(app, u) === area), loose: false })),
+      { id: "area-none", anchor: "no-area", label: "No area", group: "Without area", useCases: app.useCases.filter((u) => areaOf(app, u) === undefined), loose: true },
+    ].filter((t) => !t.loose || t.useCases.length > 0 || app.gateways.some((g) => !takers.has(g.name)));
+
+    const panel = (tab: (typeof tabs)[number]): string => {
+      const names = new Set(tab.useCases.map((u) => u.name));
+      const mine = { ...app, useCases: tab.useCases };
+      const taken = new Set(whole.uses.filter((x) => names.has(x.useCase.name)).flatMap((x) => x.legs.filter((l) => l.target === "gateway").map((l) => l.name)));
+      // A gateway that takes another gateway (a red wire) brings that one along, so the wire still has two ends.
+      for (const leg of whole.gatewayLegs) if (taken.has(leg.from)) taken.add(leg.to);
+      mine.gateways = app.gateways.filter((g) => taken.has(g.name) || (tab.loose && !takers.has(g.name)));
+      const board = boardOf(mine);
+      const alsoIn = new Map(mine.gateways.flatMap((g) => {
+        const others = [...(takers.get(g.name) ?? [])].filter((a) => !(tab.loose ? a === NONE : a === tab.anchor)).map((a) => (a === NONE ? "No area" : (areas.find((x) => x.name === a)?.title || a)));
+        return others.length === 0 ? [] : [[g.name, others] as const];
+      }));
+      const inner = tab.useCases.length + mine.gateways.length === 0 ? `<p class="muted">No use cases yet, assumed to exist.</p>`
+        : `<div class="layout"><div class="canvas board" data-maxh="1100"${links.has("sequence") ? ' data-sequence="1"' : ""}><div class="stage">${drawBoard(mine, board, alsoIn, tab.id).svg}</div></div>${ranking(mine, board)}</div>`;
+      return `<section data-tab="${esc(tab.id)}" id="${esc(tab.anchor)}"><h2>${esc(tab.label)}${tab.loose ? "" : ` <span class="muted id">${esc(tab.anchor)}</span>`}</h2>${inner}</section>`;
+    };
+    const groups = [...new Set(tabs.map((t) => t.group))];
+    const firstFilled = tabs.find((t) => t.useCases.length > 0)?.id;
+    const nav = `<div class="tabs" role="tablist">${groups.map((g) => `<div class="tabgroup" role="group" aria-label="${esc(g)}"><span class="gl">${esc(g)}</span>${tabs.filter((t) => t.group === g).map((t) => `<button role="tab" data-tab="${esc(t.id)}"${t.id === firstFilled ? ' data-first="1"' : ""} aria-selected="false">${esc(t.label)}<span class="n">${t.useCases.length}</span></button>`).join("")}</div>`).join("")}</div>`;
+    const body = `<h1>Components</h1>${intro}${warn}${nav}${tabs.map(panel).join("")}`;
+    return [{ key: "components", file: FILE, label: "Components", title: "Components", body, css: `${panZoomCss}${wireCss}${componentCss}`, script: `${panZoomScript}${focusScript}${tabScript}${componentScript}` }];
   },
 };

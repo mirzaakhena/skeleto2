@@ -108,14 +108,15 @@ svg.focus .e{opacity:.13}svg.focus .e.on{opacity:1}svg.focus .e.on .wire{stroke-
 /** Pointing at a box lights up its wires and the boxes at their other ends. Runs in the page, so it is text. */
 export const focusScript = `
 (() => {
-  const host = document.querySelector(".canvas"); if (host === null) return;
-  const clear = () => { const svg = host.querySelector("svg"); if (svg === null) return; svg.classList.remove("focus"); svg.querySelectorAll(".hot,.on").forEach((el) => el.classList.remove("hot", "on")); };
-  host.addEventListener("mouseover", (event) => {
-    const svg = host.querySelector("svg"); const node = event.target.closest(".snode"); clear(); if (node === null || svg === null) return;
-    svg.classList.add("focus"); node.classList.add("hot"); const key = node.dataset.key;
-    svg.querySelectorAll(".e").forEach((e) => { if (e.dataset.from !== key && e.dataset.to !== key) return; e.classList.add("on"); svg.querySelectorAll(".snode").forEach((n) => { if (n.dataset.key === e.dataset.from || n.dataset.key === e.dataset.to) n.classList.add("hot"); }); });
+  document.querySelectorAll(".canvas").forEach((host) => {
+    const clear = () => { const svg = host.querySelector("svg"); if (svg === null) return; svg.classList.remove("focus"); svg.querySelectorAll(".hot,.on").forEach((el) => el.classList.remove("hot", "on")); };
+    host.addEventListener("mouseover", (event) => {
+      const svg = host.querySelector("svg"); const node = event.target.closest(".snode"); clear(); if (node === null || svg === null) return;
+      svg.classList.add("focus"); node.classList.add("hot"); const key = node.dataset.key;
+      svg.querySelectorAll(".e").forEach((e) => { if (e.dataset.from !== key && e.dataset.to !== key) return; e.classList.add("on"); svg.querySelectorAll(".snode").forEach((n) => { if (n.dataset.key === e.dataset.from || n.dataset.key === e.dataset.to) n.classList.add("hot"); }); });
+    });
+    host.addEventListener("mouseleave", clear);
   });
-  host.addEventListener("mouseleave", clear);
 })();`;
 
 /** Runs in the head, before the first paint, so a chosen theme is on `<html>` before anything is drawn (no flash of the other one). A browser that refuses storage just follows the system. */

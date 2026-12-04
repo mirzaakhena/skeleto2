@@ -439,3 +439,11 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Dummy bertanda `TechDebt`** untuk yang belum diputuskan atau belum ada (alamat peta, payment gateway); sebagian utang Core selesai di fase Supporting, sebagian boleh tersisa sampai Generic selesai.
 - **Seed (DEV-23):** data contoh prototipe menjadi konstanta bernama di gateway memori setiap entity, JSDoc menyebut berkas dan baris asal; tes yang butuh data lain memberi datanya sendiri.
 - Halaman viewer yang menampilkan urutan ini ada di tiket 261204091905.
+
+## 27. Notifikasi lewat gateway `effect` sejak awal, ditandai utang, 2026-12-04
+
+- **Keputusan pemilik (2026-12-04, lewat sesi "Desain aplikasi flash sale"):** notifikasi sebagian ada di Core, tetapi ditandai utang dulu. Use case yang kelak memicu notifikasi memanggil gateway `kind` `effect` (misalnya `PublishContractEvent`) sejak awal; implementasi pertamanya kosong dan bertanda `// TechDebt Planned Notifications: <apa yang belum dikirim>`. Celah dengan id dipakai hanya bila belum diputuskan apakah notifikasi dikirim sama sekali.
+- **Jalur evolusi:** implementasi gateway diganti outbox atau broker, ditambah controller pendengar (consumer) yang memanggil use case notifikasi; use case pemicunya tidak berubah.
+- **Bentuk gateway:** satu per entity, `Publish<Entity>Event`, dengan nama peristiwa dan id entity. Ini bawaan yang disarankan dan keputusan rancangan aplikasi yang bisa diubah saat pengembangan, bukan keharusan yang diperiksa mesin.
+- **Pembagian kerja:** agent modeler menulis `// TechDebt Planned Notifications: <siapa diberi tahu tentang apa>` di kerangka use case yang prototipenya menampilkan notifikasi, dengan bukti berkas dan baris di laporannya, tanpa menulis gateway; agent yang membangun use case itu menulis gateway `effect` dan panggilannya.
+- **Ditulis di:** GW-18 (`docs/konsep/gateway.md`), baris di `docs/konsep/use-case.md`, `REVIEW_CHECKLIST.md`, skill `skeleto`, dan `agents/modeler.md`. Memilih broker atau outbox dan membangun controller pendengar di luar lingkup.

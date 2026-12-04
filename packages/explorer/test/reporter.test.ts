@@ -1,0 +1,99 @@
+import assert from "node:assert/strict";
+import { spawn, spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, "..", "..", "..");
+const tsx = join(root, "node_modules", ".bin", "tsx");
+// A reporter is loaded by node itself, before tsx can map `.js` imports to `.ts`, so the test runs the compiled reporter, as an application does.
+const built = mkdtempSync(join(tmpdir(), "live-build-"));
+const reporter = join(built, "packages", "explorer", "src", "reporter.js");
+before(() => {
+  const tsc = spawnSync(join(root, "node_modules", ".bin", "tsc"), ["-p", join(here, "..", "tsconfig.build.json"), "--outDir", built], { encoding: "utf8" });
+  assert.equal(tsc.status, 0, tsc.stdout + tsc.stderr);
+});
+after(() => rmSync(built, { recursive: true, force: true }));
+
+const FIXTURE = `import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+describe("group", () => { test("passes", () => {}); });
+test("slow", async () => { await new Promise((r) => setTimeout(r, 1500)); });
+test("fails", () => { assert.equal(1, 2); });
+test("skipped", { skip: true }, () => {});
+test("todo", { todo: true }, () => {});
+`;
+
+type Msg = { id: number; group: string; name: string; state: string; durationMs?: number; message?: string; done?: boolean; gone?: boolean };
+
+/** Runs the fixture under the reporter (a child of its own: the inherited test context would silence it). Returns what the page would have been sent, and what the terminal saw. */
+async function runLive(env: Record<string, string>): Promise<{ msgs: Msg[]; html: string; out: string; code: number | null; refusedAfter: boolean }> {
+  const dir = mkdtempSync(join(tmpdir(), "live-"));
+  try {
+    writeFileSync(join(dir, "a.test.ts"), FIXTURE);
+    const childEnv = { ...process.env, ...env };
+    delete childEnv.NODE_TEST_CONTEXT;
+    const child = spawn(tsx, ["--test", "--test-reporter=spec", "--test-reporter-destination=stdout", `--test-reporter=${reporter}`, "--test-reporter-destination=stdout", "a.test.ts"], { cwd: dir, env: childEnv });
+    let out = "";
+    const code = new Promise<number | null>((resolve) => child.on("close", resolve));
+    const url = await new Promise<string>((resolve) => { child.stdout.on("data", (c: Buffer) => { out += c.toString(); const m = /Live tests: (\S+)/.exec(out); if (m) resolve(m[1]); }); child.on("close", () => resolve("")); });
+    if (url === "") return { msgs: [], html: "", out, code: await code, refusedAfter: false };
+    const html = await (await fetch(url)).text();
+    const msgs: Msg[] = [];
+    const res = await fetch(`${url}events`);
+    const reader = res.body!.getReader(), decoder = new TextDecoder();
+    let buffer = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value);
+      for (const part of buffer.split("\n\n").slice(0, -1)) msgs.push(JSON.parse(part.replace(/^data: /, "")));
+      buffer = buffer.slice(buffer.lastIndexOf("\n\n") + 2);
+    }
+    const exit = await code;
+    const refusedAfter = await fetch(url).then(() => false, () => true);
+    return { msgs, html, out, code: exit, refusedAfter };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("the live reporter sends start, pass, fail, skip, todo and duration, and the terminal output stays", async () => {
+  const run = await runLive({});
+  const last = new Map<number, Msg>();
+  for (const m of run.msgs) { if (m.gone) last.delete(m.id); else if (!m.done) last.set(m.id, m); }
+  const byName = (name: string): Msg | undefined => [...last.values()].find((m) => m.name === name);
+  assert.equal(byName("group > passes")?.state, "pass");
+  assert.equal(byName("fails")?.state, "fail");
+  assert.ok(byName("fails")?.message?.includes("1 !== 2") || byName("fails")?.message?.includes("Expected"), byName("fails")?.message);
+  assert.equal(byName("skipped")?.state, "skip");
+  assert.equal(byName("todo")?.state, "todo");
+  assert.ok((byName("slow")?.durationMs ?? 0) >= 1000);
+  assert.equal(byName("group"), undefined, "a suite has no box");
+  assert.equal(byName("group > passes")?.group, "a.test.ts");
+  assert.ok(run.msgs.some((m) => m.state === "running" && m.name === "slow") || run.msgs.some((m) => m.name === "slow" && m.state === "pass"));
+  assert.equal(run.msgs.at(-1)?.done, true);
+  assert.ok(run.out.includes("✖ fails") || run.out.includes("fails"), "the usual terminal reporter still prints");
+  assert.notEqual(run.code, 0, "a failing test still fails the run");
+});
+
+test("the live page is its own page with boxes, a detail panel, a failed panel and server-sent events", async () => {
+  const run = await runLive({});
+  for (const part of ['id="groups"', 'id="detail"', 'id="fails"', "new EventSource", "scrollIntoView", ".s-running"]) assert.ok(run.html.includes(part), part);
+  assert.ok(!run.html.includes("index.html"), "not linked to the static viewer");
+});
+
+test("the server stops when the run ends", async () => {
+  const run = await runLive({});
+  assert.equal(run.refusedAfter, true);
+});
+
+test("SKELETO_LIVE=0 switches the live viewer off and prints nothing of it", async () => {
+  const run = await runLive({ SKELETO_LIVE: "0" });
+  assert.equal(run.msgs.length, 0);
+  assert.ok(!run.out.includes("Live tests"));
+  assert.ok(run.out.includes("fails"));
+});

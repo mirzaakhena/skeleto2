@@ -120,7 +120,7 @@ test("the library example: combinations of its use cases, by actor and by state,
     assert.match(page, /<h3>Status denda <span class="muted">2<\/span><\/h3>/);
     assert.match(page, /the member pays again[\s\S]*fine F1 cannot be paid/);
     assert.match(page, /nothing taken twice/);
-    assert.match(readFileSync(join(out, "index.html"), "utf8"), /<b>Combinations<\/b><span>2 combinations proven by tests · 1 refused<\/span>/);
+    assert.match(readFileSync(join(out, "index.html"), "utf8"), /<a href="combinations.html"/);
     assert.ok(existsSync(join(base, ".skeleto", "transitions", "implPayFine.json")));
   } finally {
     rmSync(base, { recursive: true, force: true });

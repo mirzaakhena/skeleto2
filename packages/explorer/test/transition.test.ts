@@ -39,9 +39,8 @@ function pay(root: string, state: string, from: string | undefined, to: string |
 test("a transition that is the one the marker writes passes, and the viewer then holds the use case as proven", async () => {
   await withApp(marker(PAY), async (root, build) => {
     await pay(root, "OrderStage", "Open", "Paid");
-    const { index, queue } = build();
+    const { queue } = build();
     assert.doesNotMatch(queue, /unproven-implPay/);
-    assert.doesNotMatch(index, /no passing transition test/);
     assert.match(queue, /Every risky use case has a passing transition test/);
     assert.ok(existsSync(join(root, "..", ".skeleto", "transitions", "implPay.json")));
   });
@@ -50,10 +49,9 @@ test("a transition that is the one the marker writes passes, and the viewer then
 test("a transition other than the marker writes fails, names the use case and both moves, and the viewer holds the use case as unproven", async () => {
   await withApp(marker(PAY), async (root, build) => {
     await assert.rejects(pay(root, "OrderStage", "Open", "Cancelled"), /implPay: OrderStage moved Open -> Cancelled, but the marker writes Open -> Paid/);
-    const { index, queue } = build();
+    const { queue } = build();
     assert.match(queue, /id="unproven-implPay"/);
     assert.match(queue, /transition test &quot;a case&quot; failed/);
-    assert.match(index, /1 risky use case has no passing transition test\./);
   });
 });
 

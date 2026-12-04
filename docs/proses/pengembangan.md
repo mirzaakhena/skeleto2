@@ -4,7 +4,7 @@ Urutan membangun aplikasi di atas Skeleto sesudah usulan disetujui pemilik, dan 
 
 ## Titik mulai
 
-Tahap ini mulai dari **usulan yang disetujui pemilik**: kerangka kode untuk entity dan use case yang diperiksa pemilik lewat viewer, ditambah dokumen teks pendek yang memuat klasifikasi area beserta alasannya dan draf kontrak API (lihat [tahap-depan.md](tahap-depan.md)). Dari situ kerangka diisi dan dibangun, Core lebih dulu.
+Tahap ini mulai dari **usulan yang disetujui pemilik**: kerangka kode untuk entity dan use case yang diperiksa pemilik lewat viewer, ditambah berkas area di kode yang memuat klasifikasi area beserta alasannya (DEV-5) dan draf kontrak API (lihat [tahap-depan.md](tahap-depan.md)). Dari situ kerangka diisi dan dibangun, Core lebih dulu.
 
 Skeleto tidak memeriksa aturan apa pun di sini, seperti di tahap depan. Aplikasi baru, atau bagian besar baru, yang melewatinya; perubahan pada aplikasi yang sudah ada dimulai dari use case yang disentuhnya.
 

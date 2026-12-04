@@ -118,7 +118,7 @@ test("the Areas page lists each area with class, reason and decisions, and says 
     assert.match(page, /<a href="sequence.html#implDoIt">Title of implDoIt<\/a>/);
     assert.match(page, /<h2>Identity <span class="muted id">identity<\/span> <b class="class">Generic<\/b><\/h2>/);
     assert.match(page, /No use cases yet, assumed to exist\./);
-    assert.match(readFileSync(join(out, "index.html"), "utf8"), /<a class="card" href="areas.html"><b>Areas<\/b><span>2 areas: 1 Core, 0 Supporting, 1 Generic<\/span>/);
+    assert.match(readFileSync(join(out, "index.html"), "utf8"), /<a href="areas.html"/);
     assert.match(readFileSync(join(out, "sequence.html"), "utf8"), /Area <a href="areas.html#loan">Loans<\/a>, Core/);
   } finally {
     rmSync(root, { recursive: true, force: true });

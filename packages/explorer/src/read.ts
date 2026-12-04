@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { Node, Project, SyntaxKind, ts } from "ts-morph";
 import type { FunctionDeclaration, JSDoc, SourceFile, TypeAliasDeclaration, TypeNode } from "ts-morph";
 import { readDecorators } from "../../../src/decorator.js";
+import { readAreas } from "./area.js";
 import { ID_ALPHABET, ID_LENGTH } from "./id.js";
 import { readContracts } from "./contract.js";
 import { flowOfUseCase } from "./flow.js";
@@ -90,7 +91,7 @@ export function readApp(directory: string): App {
   }
   const domainNames = domainFunctions.map((fn) => fn.name);
 
-  const app: App = { useCases: [], gateways: [], entities: [], states: [], valueTypes: [], domainFunctions, markers: [], references: [], contracts: [] };
+  const app: App = { areas: readAreas(files.map(({ path }) => path), (path) => files.find((f) => f.path === path)?.file.getFullText() ?? ""), useCases: [], gateways: [], entities: [], states: [], valueTypes: [], domainFunctions, markers: [], references: [], contracts: [] };
   const aliases = new Map(files.flatMap(({ file }) => file.getTypeAliases().map((alias) => [alias.getName(), alias] as const)));
   for (const { path, file } of files) {
     for (const alias of file.getTypeAliases()) readAlias(alias, path, app);

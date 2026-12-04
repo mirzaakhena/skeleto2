@@ -1,5 +1,5 @@
 import type { ActionHandler } from "skeleto";
-import { BusinessError } from "../entity/error.js";
+import { BusinessError } from "../../entity/error.js";
 
 export type ExtendLoanRequest = { readonly loanId: string; readonly now: string };
 export type ExtendLoanResponse = { readonly loanId: string; readonly dueAt: string };

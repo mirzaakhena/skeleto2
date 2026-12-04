@@ -1,6 +1,6 @@
 import type { ActionHandler } from "skeleto";
-import type { ReturnedLateLoans } from "../gateway/loan.js";
-import type { FineOfLoan, SaveFine } from "../gateway/fine.js";
+import type { ReturnedLateLoans } from "../../gateway/loan.js";
+import type { FineOfLoan, SaveFine } from "../../gateway/fine.js";
 
 export type AssessOverdueFinesRequest = { readonly now: string };
 export type AssessOverdueFinesResponse = { readonly assessed: number };

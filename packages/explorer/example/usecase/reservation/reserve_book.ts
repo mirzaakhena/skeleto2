@@ -1,9 +1,9 @@
 import type { ActionHandler } from "skeleto";
-import { bookAvailabilityOf } from "../entity/book.js";
-import { reservationStageOf, type ReservationStage } from "../entity/reservation.js";
-import type { FindBook } from "../gateway/book.js";
-import type { LoansOfBook } from "../gateway/loan.js";
-import type { SaveReservation } from "../gateway/reservation.js";
+import { bookAvailabilityOf } from "../../entity/book.js";
+import { reservationStageOf, type ReservationStage } from "../../entity/reservation.js";
+import type { FindBook } from "../../gateway/book.js";
+import type { LoansOfBook } from "../../gateway/loan.js";
+import type { SaveReservation } from "../../gateway/reservation.js";
 
 export type ReserveBookRequest = { readonly reservationId: string; readonly bookId: string; readonly memberId: string; readonly now: string };
 export type ReserveBookResponse = { readonly reservationId: string; readonly stage: ReservationStage };

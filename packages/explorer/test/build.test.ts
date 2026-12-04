@@ -35,7 +35,7 @@ function buildTo(dir: string): { out: string; files: Record<string, string>; cle
 
 /** What every page must satisfy, whatever the application: both colour schemes, nothing from outside, nothing of fixed width, a bar that marks the open page. */
 function assertFrame(files: Record<string, string>, pages: string[] = []): void {
-  assert.deepEqual(Object.keys(files).sort(), [...(pages.some((p) => p.startsWith("state-")) ? ["states.html"] : []), "combinations.html", "complexity.html", "components.html", "impact.html", "index.html", "queue.html", "rejections.html", "sequence.html", ...pages].sort());
+  assert.deepEqual(Object.keys(files).sort(), [...(pages.some((p) => p.startsWith("state-")) ? ["states.html"] : []), "areas.html", "combinations.html", "complexity.html", "components.html", "impact.html", "index.html", "queue.html", "rejections.html", "sequence.html", ...pages].sort());
   for (const [name, whole] of Object.entries(files)) {
     // the geometry inside a diagram (`<svg>`) is its own drawing, scaled by the frame around it; only the page around it must not have a fixed width.
     // A script may hold the code that draws it again, whose template writes `width="${...}"` on svg parts; only those are set aside, so the rest of a script is still checked.
@@ -58,7 +58,7 @@ function assertFrame(files: Record<string, string>, pages: string[] = []): void 
     // on a phone the open menu is pinned 1em from both edges; its desktop min-width:100% would push it 1em past the right edge, so the phone rule must reset it
     assert.match(html, /@media \(max-width:40em\)\{nav\.top details\.menu\{position:static\}nav\.top details\.menu>div\{left:1em;right:1em;width:auto;min-width:0;max-width:none\}\}/, `${name} menu stays inside a phone screen`);
     assert.match(html, /<nav class="top">/, name);
-    for (const target of ["index.html", "queue.html", "rejections.html", "sequence.html", "impact.html", "combinations.html", "components.html", ...(pages.some((p) => p.startsWith("state-")) ? ["states.html"] : [])]) assert.match(html, new RegExp(`<a href="${target}"`), `${name} links to ${target}`);
+    for (const target of ["index.html", "areas.html", "queue.html", "rejections.html", "sequence.html", "impact.html", "combinations.html", "components.html", ...(pages.some((p) => p.startsWith("state-")) ? ["states.html"] : [])]) assert.match(html, new RegExp(`<a href="${target}"`), `${name} links to ${target}`);
     const marked = [...html.matchAll(/<a href="([^"]+)" class="on" aria-current="page"/g)].map((m) => m[1]);
     assert.deepEqual(marked, [name], `${name} marks itself`);
   }
@@ -100,7 +100,7 @@ test("the top bar has one State menu and one button per menu, and no number with
       assert.match(state, /^<a href="states\.html"[^>]*>All states<\/a>/, `${name} State menu starts with All states`);
       assert.doesNotMatch(nav.replace(/<details[\s\S]*?<\/details>/g, ""), /state-\w+\.html/, name);
       // the top level of the bar is the three links, the three menus and the theme button
-      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Viewer", "Queue", "Impact", "Complexity", "Combinations", "Rejections", "Components"], name);
+      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Viewer", "Areas", "Queue", "Impact", "Complexity", "Combinations", "Rejections", "Components"], name);
       assert.doesNotMatch(nav, /class="pill"|<span/, `${name} shows a number without a label`);
       // a menu opens under its own button, and opening one closes the others, a click outside or Escape too
       assert.match(whole, /nav\.top details\.menu\{position:relative\}/, name);
@@ -943,7 +943,7 @@ test("the rejections page of the library example covers each reachable throw onc
     assert.doesNotMatch(page, /<code>implExtendLoan<\/code>/, "a use case that is not built yet is not a rule");
     const bare = (page.match(/no business wording yet<\/span>/g) ?? []).length;
     assert.match(page, new RegExp(`<p class="warn">${bare} of ${expected} rules have no business wording yet`));
-    assert.match(page, /\(\w+\.ts:\d+|<code>usecase\/\w+\.ts:\d+<\/code>/);
+    assert.match(page, /\(\w+\.ts:\d+|<code>usecase\/\w+\/\w+\.ts:\d+<\/code>/);
   } finally {
     cleanup();
   }

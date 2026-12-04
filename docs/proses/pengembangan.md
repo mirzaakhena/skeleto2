@@ -4,7 +4,7 @@ Urutan membangun aplikasi di atas Skeleto sesudah usulan disetujui pemilik, dan 
 
 ## Titik mulai
 
-Tahap ini mulai dari **usulan yang disetujui pemilik**: kerangka kode untuk entity dan use case yang diperiksa pemilik lewat viewer, ditambah dokumen teks pendek yang memuat klasifikasi area beserta alasannya dan draf kontrak API (lihat [tahap-depan.md](tahap-depan.md)). Dari situ kerangka diisi dan dibangun, Core lebih dulu.
+Tahap ini mulai dari **usulan yang disetujui pemilik**: kerangka kode untuk entity dan use case yang diperiksa pemilik lewat viewer, ditambah berkas area di kode yang memuat klasifikasi area beserta alasannya (DEV-5) dan draf kontrak API (lihat [tahap-depan.md](tahap-depan.md)). Dari situ kerangka diisi dan dibangun, Core lebih dulu.
 
 Skeleto tidak memeriksa aturan apa pun di sini, seperti di tahap depan. Aplikasi baru, atau bagian besar baru, yang melewatinya; perubahan pada aplikasi yang sudah ada dimulai dari use case yang disentuhnya.
 
@@ -32,19 +32,19 @@ Ini pernyataan tentang **letak kerumitan**, bukan tentang **apa yang penting**. 
 Kode adalah satu-satunya sumber kebenaran (keputusan pemilik, 2026-12-01), jadi tahap ini berpindah dari draft ke kode.
 
 1. **Kerangka kode**: entity dan kandidat use case ditulis dengan dokumentasi inline, walaupun isinya masih kosong (DEV-19).
-2. **Arsip draft**: yang tidak punya rumah di kode dipindahkan ke `docs/AREAS.md` dan `docs/GLOSSARY.md`, lalu draft dipindahkan ke `docs/arsip/` (DEV-20). Prototipe tidak diarsipkan.
+2. **Arsip draft**: yang tidak punya rumah di kode dipindahkan ke berkas area di kode (DEV-5) dan ke `docs/GLOSSARY.md`, lalu draft dipindahkan ke `docs/arsip/` (DEV-20). Prototipe tidak diarsipkan.
 3. **Kode Core**, satu area satu sesi AI, lalu lapis berikutnya (DEV-7, DEV-11 sampai DEV-14).
 
 | Bagian | Hasil | Aturan |
 | --- | --- | --- |
 | Kerangka kode | entity dan kerangka use case dengan dokumentasi inline | DEV-19 |
-| Arsip draft | `docs/AREAS.md`, `docs/GLOSSARY.md`, `docs/arsip/` | DEV-5, DEV-6, DEV-9, DEV-20 |
+| Arsip draft | berkas area di kode, `docs/GLOSSARY.md`, `docs/arsip/` | DEV-5, DEV-6, DEV-9, DEV-20 |
 | Kode, Core lebih dulu | kode, tes, penanda utang | DEV-7 sampai DEV-14 |
 | Urutan use case dan seed | urutan pengerjaan menurut fase, query lalu command; data contoh prototipe sebagai seed | DEV-22, DEV-23 |
 
 Celah (DEV-10) dan penanda utang ([utang-teknis.md](utang-teknis.md)) tidak diatur ulang oleh alur ini.
 
-Dokumen hidup, `docs/AREAS.md` dan `docs/GLOSSARY.md` (tanpa berkas ketiga), dan `docs/arsip/` berada di repo **aplikasi**, bukan di repo Skeleto.
+Dokumen hidup, `docs/GLOSSARY.md` (tanpa berkas kedua), dan `docs/arsip/` berada di repo **aplikasi**, bukan di repo Skeleto.
 
 ## Aturan wajib
 
@@ -70,7 +70,7 @@ Use case Core yang diam-diam bergantung pada sesuatu yang belum dibangun akan sa
 
 ### DEV-9. Rancangan Core hidup di kode, bukan di dokumen
 
-Use case, entity, gateway, stub, anggapan, dan penyederhanaan area Core ditulis di kode, lewat kerangka (DEV-19) dan penanda ([utang-teknis.md](utang-teknis.md)), dan dibaca dari sana. Tidak ada dokumen yang mendaftarnya, termasuk `docs/AREAS.md` dan `docs/GLOSSARY.md`. Keputusan pemilik yang membentuk rancangan itu ditulis di tempatnya di kode; yang membentuk banyak berkas sekaligus ditulis di `docs/AREAS.md` (DEV-5).
+Use case, entity, gateway, stub, anggapan, dan penyederhanaan area Core ditulis di kode, lewat kerangka (DEV-19) dan penanda ([utang-teknis.md](utang-teknis.md)), dan dibaca dari sana. Tidak ada dokumen yang mendaftarnya, termasuk klasifikasi area, yang ditulis di berkas area (DEV-5). Keputusan pemilik yang membentuk rancangan itu ditulis di tempatnya di kode; yang membentuk banyak berkas sekaligus ditulis sekali di berkas area yang paling berkaitan dan dirujuk dari tempat lain dengan `(:<id>)` (DEV-5).
 
 Daftar yang menyalin kode berbeda dari kode begitu kode berubah pertama kali, dan pembaca tidak bisa tahu yang mana yang benar. Satu sumber, yaitu kode, menghilangkan pertanyaan itu.
 
@@ -134,7 +134,7 @@ Dokumentasi inline adalah rumah yang tidak basi: ia berubah bersama kodenya. Ker
 
 ### DEV-20. Draft diarsipkan ke `docs/arsip/` setelah isinya yang tidak punya rumah dipindahkan
 
-Setelah kerangka ada, sebelum draft diarsipkan, isinya diperiksa: yang tidak punya rumah di kode (visi, klasifikasi area, keputusan lintas berkas, alternatif yang ditolak) dipindahkan lebih dulu ke `docs/AREAS.md` (DEV-5), dan arti istilah yang tidak jelas dari kode ke `docs/GLOSSARY.md` (DEV-6). Lalu **semua dokumen draft dipindahkan ke `docs/arsip/`**, dengan satu dokumen hidup yang kecil saja yang tersisa. Prototipe tidak diarsipkan: ia di luar Skeleto dan bukan dokumen (DEV-16).
+Setelah kerangka ada, sebelum draft diarsipkan, isinya diperiksa: yang tidak punya rumah di kode (visi, klasifikasi area, keputusan lintas berkas, alternatif yang ditolak) dipindahkan lebih dulu ke berkas area di kode (DEV-5): visi ke berkas area Core yang utama, alternatif yang ditolak ke dalam `// Decision` yang bersangkutan, dan arti istilah yang tidak jelas dari kode ke `docs/GLOSSARY.md` (DEV-6). Lalu **semua dokumen draft dipindahkan ke `docs/arsip/`**, dengan satu dokumen hidup yang kecil saja yang tersisa. Prototipe tidak diarsipkan: ia di luar Skeleto dan bukan dokumen (DEV-16).
 
 Arsip pasti basi, dan itu disengaja: ia bukan sumber kebenaran, dan tidak ada yang boleh menganggapnya begitu. Tidak ada duplikat dari kode, dan tidak ada informasi basi yang tampak resmi.
 
@@ -144,7 +144,7 @@ Keputusan pemilik (2026-12-04). Setelah kerangka (DEV-19), use case tidak dikerj
 
 1. Core query, 2. Core command, 3. Supporting query, 4. Supporting command, 5. Generic query, 6. Generic command.
 
-Kelas area dari `docs/AREAS.md` (DEV-5). Kelas mendahului jenis: seluruh Core, query lalu command, selesai sebelum Supporting dimulai (DEV-11, DEV-12). Di dalam satu fase, urutannya dapat diulang oleh siapa pun yang membaca kodenya:
+Kelas area dibaca dari berkas area di kode (DEV-5). Kelas mendahului jenis: seluruh Core, query lalu command, selesai sebelum Supporting dimulai (DEV-11, DEV-12). Di dalam satu fase, urutannya dapat diulang oleh siapa pun yang membaca kodenya:
 
 - **Query atau command dibaca dari `@Transaction`** (UC-16). Use case ber-`@Transaction` adalah command; tanpa itu adalah query. Dasarnya bukan gateway, karena kerangka belum punya gateway. Agent modeler menulis `@Transaction` di kerangka pada setiap use case yang mengubah data, dengan bukti dari prototipe (berkas dan baris yang mengubahnya). Setelah gateway ada, `check` menjaga tanda itu: use case tanpa `@Transaction` yang bergantung pada gateway `write` atau `effect` adalah error, dan `@Transaction` pada use case yang hanya memanggil gateway `read` adalah peringatan (`@Transaction` seperti itu tidak menjadikannya command).
 - **Query: menurut area, lalu menurut nama use case**, abjad. Query biasanya sederhana (paging, filter, urutan), dan tidak ada ukuran kemudahan yang sah sebelum kode terhubung ke gateway dan entity.

@@ -33,7 +33,7 @@ export class BusinessError extends Error {
 /** A skeleton use case in the form of UTG-5; `gap` adds an open question above it (UTG-1). */
 function skeleton(name: string, title: string, actor: string, layer: string, gap?: { id: string; question: string }, transitions?: string): string {
   return `import type { ActionHandler } from "skeleto";
-import { BusinessError } from "../entity/error.js";
+import { BusinessError } from "../../entity/error.js";
 
 export type ${name}Request = { readonly id: string };
 export type ${name}Response = { readonly id: string };
@@ -55,7 +55,8 @@ ${gap ? `  // TechDebt ${gap.id}: ${gap.question}\n` : ""}  // TechDebt Planned 
 `;
 }
 
-const areas = (rows: string) => `| Area | Class | Reason | Decision |\n| --- | --- | --- | --- |\n${rows}\n`;
+/** The area file of DEV-5: comments only, a title, a reason, the class, and the owner's decision still open as a recommendation (DEV-4). */
+const area = (title: string, reason: string, kind: string, id: string) => `/**\n * ${title}\n *\n * ${reason}\n *\n * @Area {"class": "${kind}"}\n */\n\n// Recommendation ${id}: Class ${kind} proposed, waiting for the owner.\n`;
 
 const typescript: Case = {
   language: "TypeScript",
@@ -104,10 +105,10 @@ export type TicketStatus =
   /** Closed */
   | "Closed";
 `,
-    "src/usecase/open_ticket.ts": skeleton("OpenTicket", "Requester opens a ticket", "Requester", "Tickets", undefined, `{"state": "TicketStatus", "from": [], "to": "Open", "main": true}`),
-    "src/usecase/close_ticket.ts": skeleton("CloseTicket", "Agent closes a ticket", "Agent", "Tickets", undefined, `{"state": "TicketStatus", "from": "Open", "to": "Closed", "main": true}`),
-    "src/usecase/escalate_ticket.ts": skeleton("EscalateTicket", "Agent escalates a ticket", "Agent", "Tickets", { id: "GX9ZZK", question: "When may a ticket be escalated, and to whom?" }),
-    "docs/AREAS.md": areas("| Tickets | Core | Help requests are the purpose of the application | Proposed, 2026-12-02, waiting for the owner |"),
+    "src/usecase/tickets/open_ticket.ts": skeleton("OpenTicket", "Requester opens a ticket", "Requester", "Tickets", undefined, `{"state": "TicketStatus", "from": [], "to": "Open", "main": true}`),
+    "src/usecase/tickets/close_ticket.ts": skeleton("CloseTicket", "Agent closes a ticket", "Agent", "Tickets", undefined, `{"state": "TicketStatus", "from": "Open", "to": "Closed", "main": true}`),
+    "src/usecase/tickets/escalate_ticket.ts": skeleton("EscalateTicket", "Agent escalates a ticket", "Agent", "Tickets", { id: "GX9ZZK", question: "When may a ticket be escalated, and to whom?" }),
+    "src/usecase/tickets/tickets.ts": area("Tickets", "Help requests are the purpose of the application.", "Core", "4Q7WNB"),
     "docs/API.md": "# API\n\n## POST /tickets\n\nUse case OpenTicket (from repository).\n\n## POST /tickets/{id}/close\n\nUse case CloseTicket (from repository).\n\n## POST /tickets/{id}/escalate\n\nUse case EscalateTicket (inferred from the screen, please confirm).\n",
   },
   report: [
@@ -159,10 +160,12 @@ export type Rental = {
   readonly riderId: string;
 };
 `,
-    "src/usecase/rent_bike.ts": skeleton("RentBike", "Rider rents a bike", "Rider", "Rentals"),
-    "src/usecase/return_bike.ts": skeleton("ReturnBike", "Rider returns a bike", "Rider", "Rentals"),
-    "src/usecase/pay_rental.ts": skeleton("PayRental", "Rider pays for a ride", "Rider", "Payments", { id: "8C3ZXE", question: "How is the price of a ride worked out?" }),
-    "docs/AREAS.md": areas("| Rentals | Core | Renting bikes is the purpose of the application | Proposed, 2026-12-02, waiting for the owner |\n| Payments | Supporting | The ride price is needed but a fixed price can stand in | Proposed, 2026-12-02, waiting for the owner |"),
+    "src/usecase/rentals/rent_bike.ts": skeleton("RentBike", "Rider rents a bike", "Rider", "Rentals"),
+    "src/usecase/rentals/return_bike.ts": skeleton("ReturnBike", "Rider returns a bike", "Rider", "Rentals"),
+    "src/usecase/payments/pay_rental.ts": skeleton("PayRental", "Rider pays for a ride", "Rider", "Payments", { id: "8C3ZXE", question: "How is the price of a ride worked out?" }),
+    "src/usecase/rentals/rentals.ts": area("Rentals", "Renting bikes is the purpose of the application.", "Core", "7KD2XM"),
+    "src/usecase/payments/payments.ts": area("Payments", "The ride price is needed but a fixed price can stand in.", "Supporting", "9TH5VC"),
+    "src/usecase/identity/identity.ts": `/**\n * Identity\n *\n * Signing in is a solved problem the application only uses.\n *\n * @Area {"class": "Generic"}\n */\n\n// Recommendation 2PZ8RA: Class Generic proposed, waiting for the owner.\n`,
     "docs/API.md": "# API\n\n## POST /rentals\n\nUse case RentBike (from repository).\n\n## POST /rentals/{id}/return\n\nUse case ReturnBike (from repository).\n\n## POST /rentals/{id}/payment\n\nUse case PayRental (inferred from the screen, please confirm).\n",
   },
   report: [
@@ -214,15 +217,19 @@ for (const prototype of [typescript, dart]) {
     }
   });
 
-  test(`the classification of the ${prototype.language} proposal follows DEV-5: a class, a reason, and a decision that waits for the owner`, () => {
-    const rows = (prototype.proposal["docs/AREAS.md"] ?? "").split("\n").slice(2).filter((line) => line.startsWith("|"));
-    assert.ok(rows.length > 0);
-    for (const row of rows) {
-      const [, area, kind, reason, decision] = row.split("|").map((cell) => cell.trim());
-      assert.ok(area && reason, row);
-      assert.ok(["Core", "Supporting", "Generic"].includes(kind ?? ""), row);
-      assert.match(decision ?? "", /^Proposed, .*waiting for the owner$/);
+  test(`the classification of the ${prototype.language} proposal follows DEV-5: an area file per area folder, with a class, a reason, and a decision that waits for the owner`, () => {
+    const files = Object.entries(prototype.proposal).filter(([path]) => /^src\/usecase\/[^/]+\/[^/]+\.ts$/.test(path));
+    const folders = new Set(files.map(([path]) => path.split("/")[2]));
+    assert.ok(folders.size > 0);
+    for (const folder of folders) {
+      const text = prototype.proposal[`src/usecase/${folder}/${folder}.ts`];
+      assert.ok(text !== undefined, `${folder} has no area file`);
+      assert.match(text, /@Area \{"class": "(Core|Supporting|Generic)"\}/);
+      assert.match(text, /^\/\*\*\n \* \S.*\n \*\n \* \S/);
+      assert.match(text, /\/\/ Recommendation \w{6}: .*waiting for the owner\.\n$/);
+      assert.ok(!/^(export|import|const|function)\b/m.test(text), `${folder}: an area file holds comments only`);
     }
+    assert.equal(prototype.proposal["docs/AREAS.md"], undefined, "there is no separate classification document");
   });
 }
 
@@ -251,7 +258,7 @@ test("the definition states the method: repository first, evidence on every item
 });
 
 test("the definition states the forms that apply, and refers to rules by number instead of copying them", () => {
-  for (const form of ["@UseCase", "@Entity", "@State", "@Ref", "baris pertama", "Planned", `throw new BusinessError("tech_debt"`, "// TechDebt Planned <layer>", "// TechDebt <id>", "// Decision <id> (<asal>): <pertanyaan> => <keputusan>", "(:<id>)", "skeleto-explorer id", "skeleto-explorer check", "docs/AREAS.md", "docs/API.md"]) {
+  for (const form of ["@UseCase", "@Entity", "@State", "@Ref", "baris pertama", "Planned", `throw new BusinessError("tech_debt"`, "// TechDebt Planned <layer>", "// TechDebt <id>", "// Decision <id> (<asal>): <pertanyaan> => <keputusan>", "(:<id>)", "skeleto-explorer id", "skeleto-explorer check", "@Area", "src/usecase/<area>/<area>.ts", "docs/API.md"]) {
     assert.ok(definition.includes(form), `the definition must contain: ${form}`);
   }
   for (const rule of ["UTG-5", "UTG-8", "UC-17", "ENT-10", "ENT-14", "KOM-13", "DEV-5", "DEV-17"]) assert.ok(definition.includes(rule), `the definition must cite ${rule}`);

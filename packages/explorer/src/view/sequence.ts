@@ -1,6 +1,7 @@
 import type { App, FlowNode, Gateway, UseCase } from "../type.js";
 import { esc, linkify, type Card, type View } from "./page.js";
 import { actorLabel } from "./index.js";
+import { areaOf, classLabel } from "./area.js";
 import { dark, panZoomCss, panZoomScript } from "./style.js";
 
 const COL = 260;
@@ -253,6 +254,10 @@ export const sequenceView: View = {
 <label class="muted"><input id="f-bygw" type="checkbox"> one column per gateway function</label>
 <label class="muted"><input id="f-domain" type="checkbox" checked> domain logic</label><span id="count" class="muted"></span></div>`;
 
+    const areaLine = (u: UseCase): string => {
+      const area = areaOf(app, u);
+      return area === undefined ? "" : `<p class="muted">Area <a href="areas.html#${esc(area.name)}">${esc(area.title || area.name)}</a>, ${esc(classLabel(area))}</p>`;
+    };
     const section = (u: UseCase): string => {
       const f = facts.get(u.name) as ReturnType<typeof factsOf>;
       const unbuilt = u.planned || u.skeleton;
@@ -264,7 +269,7 @@ export const sequenceView: View = {
         ? `<div class="skeleton"><b>Not built yet.</b> This use case is a skeleton: its code does not do the work, so there is no flow to draw.${reasons}</div>`
         : `<div class="canvas" data-maxh="1100"><div class="stage">${groupings.map((by) => `<div class="${by === "system" ? "g-sys" : "g-fn"}"><div class="v-domain">${sequence(app, u, u.flow, ids, "domain", by)}</div>${hasDomain ? `<div class="v-plain">${sequence(app, u, withoutDomain(u.flow), ids, "plain", by)}</div>` : ""}</div>`).join("")}</div></div>`;
       const notes = `${!unbuilt && u.calls.length === 0 ? '<p class="muted">Calls no gateway.</p>' : ""}${u.unusedSteps > 0 ? `<p class="warn">${u.unusedSteps} <code>// Step:</code> comment(s) did not land on a statement; one must sit right above its statement, without a blank line.</p>` : ""}`;
-      return `<section class="seq" id="${esc(u.name)}" hidden data-actor="${esc(f.actor)}" data-entities="${esc(f.entities.join("|"))}" data-states="${esc(f.states.join("|"))}" data-systems="${esc(f.systems.join("|"))}" data-status="${unbuilt ? "planned" : "built"}" data-title="${esc(u.title)}" data-text="${esc(`${u.title} ${u.name} ${u.description}`)}"><h2>${esc(u.title)} <span class="muted id">${esc(u.name)}</span></h2><p class="sub">${linkify(u.description, ids)}${unbuilt ? ' <b class="plan">(not built yet)</b>' : ""}</p>${diagram}${notes}</section>`;
+      return `<section class="seq" id="${esc(u.name)}" hidden data-actor="${esc(f.actor)}" data-entities="${esc(f.entities.join("|"))}" data-states="${esc(f.states.join("|"))}" data-systems="${esc(f.systems.join("|"))}" data-status="${unbuilt ? "planned" : "built"}" data-title="${esc(u.title)}" data-text="${esc(`${u.title} ${u.name} ${u.description}`)}"><h2>${esc(u.title)} <span class="muted id">${esc(u.name)}</span></h2>${areaLine(u)}<p class="sub">${linkify(u.description, ids)}${unbuilt ? ' <b class="plan">(not built yet)</b>' : ""}</p>${diagram}${notes}</section>`;
     };
 
     const body = `<h1>Sequence of a use case</h1><p class="sub">Read from the code: calls to gateways, branches (<code>if</code>, <code>else</code>, <code>switch</code>, <code>try</code>/<code>catch</code>) and loops (<code>for</code>, <code>while</code>), worded by the <code>// Step:</code> comments. Calls to domain functions are purple and can be hidden. Other patterns (<code>Promise.all</code>, <code>.map</code>) are not followed yet.</p>${filters}<p id="none" class="muted" hidden>No use case matches the filter.</p>${app.useCases.map(section).join("")}`;

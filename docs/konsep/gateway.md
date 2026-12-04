@@ -239,7 +239,7 @@ Ke mana gateway pergi tetap dinyatakan `system` (GW-16). Cara mencapainya (HTTP,
 Keputusan pemilik (2026-12-04). Notifikasi, misalnya "Mitra diberi tahu kontrak diterima", sebagian ada di Core, tetapi pengirimnya (push, kotak masuk, surel, SMS) belum tentu dibangun bersama use case-nya. Kalau use case baru diberi panggilan notifikasi setelah pengirimnya ada, setiap use case yang memicunya harus dibuka lagi, dan sampai saat itu agent yang menulis kodenya tidak tahu ada notifikasi yang harus dipanggil. Karena itu use case yang kelak memicu notifikasi menulis panggilannya sejak awal, ke gateway `effect` (GW-17), setelah perpindahan keadaan yang diberitahukan:
 
 ```ts
-// packages/explorer/example/usecase/approve_loan.ts (excerpt)
+// packages/explorer/example/usecase/loan/approve_loan.ts (excerpt)
       // Step: Jadwalkan pengingat jatuh tempo
       await scheduleReminder(ctx, { loanId, at: approved.dueAt as Date });
 ```

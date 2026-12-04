@@ -9,7 +9,7 @@ import { assertCombination } from "../src/transition.js";
 import { fineStatusOf, type Fine } from "../example/entity/fine.js";
 import type { Context } from "skeleto";
 import { memoryLibrary } from "./memory_library.js";
-import { implPayFine } from "../example/usecase/pay_fine.js";
+import { implPayFine } from "../example/usecase/fine/pay_fine.js";
 
 const ENTITY = `/**\n * Order\n *\n * @Entity {"invariants": []}\n */\nexport type Order = { readonly id: string };\n\n/**\n * Order stage\n *\n * @State {"entity": "Order"}\n */\nexport type OrderStage =\n  /** Open */\n  | "Open"\n\n  /** Paid */\n  | "Paid";\n`;
 const PAY = `/**\n * Pay the order\n *\n * @UseCase {"actor": "Customer", "risk": true, "transitions": [{"state": "OrderStage", "from": "Open", "to": "Paid", "main": true}]}\n */\nexport function implPay(): implPayAction {\n  return () => {};\n}\nexport type implPayAction = ActionHandler<void, void>;\n`;

@@ -8,9 +8,9 @@ import { loanStageOf, type Loan } from "../example/entity/loan.js";
 import { reservationStageOf, type Reservation } from "../example/entity/reservation.js";
 import type { Context } from "skeleto";
 import { memoryLibrary } from "./memory_library.js";
-import { implCancelReservation } from "../example/usecase/cancel_reservation.js";
-import { implPayFine } from "../example/usecase/pay_fine.js";
-import { implReturnBook } from "../example/usecase/return_book.js";
+import { implCancelReservation } from "../example/usecase/reservation/cancel_reservation.js";
+import { implPayFine } from "../example/usecase/fine/pay_fine.js";
+import { implReturnBook } from "../example/usecase/loan/return_book.js";
 
 // The library example is only read in production; here its use cases run on its own in-memory gateways, and every risky one
 // (`"risk": true`) proves that the move it makes is the move its marker writes. `skeleto-explorer build` reads what these tests record.

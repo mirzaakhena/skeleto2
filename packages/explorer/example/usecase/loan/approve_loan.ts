@@ -1,7 +1,7 @@
 import type { ActionHandler } from "skeleto";
-import { approve, loanStageOf, type LoanStage } from "../entity/loan.js";
-import type { FindLoan, SaveLoan } from "../gateway/loan.js";
-import type { ScheduleReminder } from "../gateway/reminder.js";
+import { approve, loanStageOf, type LoanStage } from "../../entity/loan.js";
+import type { FindLoan, SaveLoan } from "../../gateway/loan.js";
+import type { ScheduleReminder } from "../../gateway/reminder.js";
 
 export type ApproveLoanRequest = { readonly loanId: string; readonly now: string };
 export type ApproveLoanResponse = { readonly loanId: string; readonly stage: LoanStage; readonly dueAt: string; readonly reminded: boolean };

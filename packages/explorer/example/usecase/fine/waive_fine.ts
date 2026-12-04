@@ -1,6 +1,6 @@
 import type { ActionHandler } from "skeleto";
-import { fineStatusOf, type FineStatus } from "../entity/fine.js";
-import type { FindFine, SaveFine } from "../gateway/fine.js";
+import { fineStatusOf, type FineStatus } from "../../entity/fine.js";
+import type { FindFine, SaveFine } from "../../gateway/fine.js";
 
 export type WaiveFineRequest = { readonly fineId: string; readonly now: string };
 export type WaiveFineResponse = { readonly fineId: string; readonly status: FineStatus };

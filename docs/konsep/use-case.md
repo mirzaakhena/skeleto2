@@ -226,7 +226,7 @@ Struktur alur di dalam use case dibaca dari kodenya: panggilan ke dependency, `i
 Contoh: setiap `Step` tepat di atas pernyataannya, dengan komentar utang di antara pernyataan:
 
 ```ts
-// packages/explorer/example/usecase/approve_loan.ts (excerpt)
+// packages/explorer/example/usecase/loan/approve_loan.ts (excerpt)
     // Step: Peminjaman harus ada
     if (loan === undefined) throw new Error(`loan ${loanId} does not exist`);
     // Recommendation 62R30M: Batasi 3 buku per anggota sekaligus, sama seperti perpustakaan umum lain. Menunggu keputusan pemilik atas (:MHE4PG).

@@ -120,7 +120,21 @@ export type Shape = { line: number } & (
 /** The Request or the Response of a use case: the first or the second type argument of the `ActionHandler` it returns. `name` is the argument as written (or the alias and the role when it is not a name), `line` where it is written. */
 export type Contract = { useCase: string; name: string; role: "Request" | "Response"; file: string; line: number; shape: Shape };
 
+/** A folder directly under `usecase/`. Its file is `usecase/<name>/<name>.ts`, comments only: a JSDoc block with the title, the reason and `@Area {"class": ...}`. */
+export type Area = Titled & {
+  name: string;
+  /** The folder, relative to the directory read: `usecase/<name>`. */
+  folder: string;
+  /** The area file; undefined when the folder has none. */
+  file?: string;
+  /** The `class` the marker says, as written (a value of another type is kept as the text it would print); undefined when the file says none. Only `check` judges it. */
+  class?: string;
+  /** What could not be read from the marker: invalid JSON, or data that is not a JSON object. */
+  problems: string[];
+};
+
 export type App = {
+  areas: Area[];
   useCases: UseCase[];
   gateways: Gateway[];
   entities: Entity[];

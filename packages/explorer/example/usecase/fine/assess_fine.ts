@@ -1,7 +1,7 @@
 import type { ActionHandler } from "skeleto";
-import { fineStatusOf, type FineStatus } from "../entity/fine.js";
-import type { FindLoan } from "../gateway/loan.js";
-import type { SaveFine } from "../gateway/fine.js";
+import { fineStatusOf, type FineStatus } from "../../entity/fine.js";
+import type { FindLoan } from "../../gateway/loan.js";
+import type { SaveFine } from "../../gateway/fine.js";
 
 export type AssessFineRequest = { readonly fineId: string; readonly loanId: string; readonly now: string };
 export type AssessFineResponse = { readonly fineId: string; readonly status: FineStatus; readonly amount: number };

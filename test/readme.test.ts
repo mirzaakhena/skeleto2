@@ -526,7 +526,7 @@ test("docs/ states the decisions of 2026-11-22 and 2026-11-25: only a use case t
   assert.match(rule("GW-12").text, /^Gateway hanya bergantung pada config$/);
 });
 
-test("docs/ states the development decisions of 2026-12-01: code is the one source, two living documents, mockup with a dummy repository, saturation, skeleton, archive", () => {
+test("docs/ states the development decisions of 2026-12-01: code is the one source, one living document, mockup with a dummy repository, saturation, skeleton, archive", () => {
   const rule = (number: string): Rule => allRules.find((candidate) => candidate.number === number) ?? assert.fail(`${number} does not exist`);
   const front = docs["docs/proses/tahap-depan.md"] ?? "";
   const process = docs["docs/proses/pengembangan.md"] ?? "";
@@ -541,7 +541,7 @@ test("docs/ states the development decisions of 2026-12-01: code is the one sour
   assert.match(front, /Satu metode repository sama dengan satu use case/);
   assert.match(front, /Prototipe \*\*tidak diarsipkan\*\*/);
   assert.match(process, /`docs\/arsip\/`/);
-  assert.match(process, /tanpa berkas ketiga/);
+  assert.match(process, /tanpa berkas kedua/);
 });
 
 test("docs/ states the scope boundary of 2026-12-02: Skeleto starts at entity and use case, the prototype is outside and free in language, and the `import type` rule is gone", () => {

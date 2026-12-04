@@ -27,7 +27,7 @@ Kalau isi skill ini berbeda dengan `docs/`, yang berlaku `docs/`.
 
 ## Titik mulai: usulan yang disetujui pemilik
 
-Skill ini tidak mewawancarai dari cerita pengguna dan tidak membuat prototipe: tahap itu di luar Skeleto dan ditangani **skill tahap depan** (aturannya di [docs/proses/tahap-depan.md](docs/proses/tahap-depan.md)). Skill ini mulai dari hasilnya, yaitu **usulan yang disetujui pemilik**: kerangka kode untuk entity dan use case yang diperiksa pemilik lewat `skeleto-explorer build`, ditambah dokumen teks pendek berisi klasifikasi area beserta alasannya dan draf kontrak API. Dari usulan itu pekerjaan berlanjut menurut [docs/proses/pengembangan.md](docs/proses/pengembangan.md) (dari entity dan use case). Kalau belum ada usulan yang disetujui pemilik, tahap depan dikerjakan lebih dulu; jangan menebak.
+Skill ini tidak mewawancarai dari cerita pengguna dan tidak membuat prototipe: tahap itu di luar Skeleto dan ditangani **skill tahap depan** (aturannya di [docs/proses/tahap-depan.md](docs/proses/tahap-depan.md)). Skill ini mulai dari hasilnya, yaitu **usulan yang disetujui pemilik**: kerangka kode untuk entity dan use case yang diperiksa pemilik lewat `skeleto-explorer build`, ditambah berkas area di kode (klasifikasi area beserta alasannya, komentar saja, DEV-5) dan draf kontrak API. Dari usulan itu pekerjaan berlanjut menurut [docs/proses/pengembangan.md](docs/proses/pengembangan.md) (dari entity dan use case). Kalau belum ada usulan yang disetujui pemilik, tahap depan dikerjakan lebih dulu; jangan menebak.
 
 ## Apa yang dibaca untuk apa
 
@@ -59,7 +59,7 @@ Ringkasan ini hanya pengingat dan penunjuk; aturannya, alasannya, dan contohnya 
 - **Core lebih dulu, satu use case setiap kali** (DEV-7, DEV-13). Area lain hanya sejauh dibutuhkan utang Core yang tercatat (DEV-12).
 - **Urutan use case** (DEV-22): Core query, Core command, Supporting query, Supporting command, Generic query, Generic command. Query atau command dibaca dari `@Transaction` (modeler menulisnya di kerangka pada use case yang mengubah data). Query menurut area lalu nama; command Core menurut peta keadaan (kelahiran dari `null`, jalur utama `main: true` menurut urutan anggota `@State`, cabang, lalu yang tanpa `transitions`). Skor kompleksitas bukan penentu urutan. Yang belum diputuskan dibuat dummy bertanda `TechDebt`.
 - **Seed dari prototipe** (DEV-23): data contoh prototipe disalin menjadi konstanta bernama di gateway memori setiap entity, JSDoc-nya menyebut berkas dan baris asal; tes yang butuh data lain memberi datanya sendiri.
-- **Berkas di repo aplikasi**, dengan nama dan letak tetap: `docs/AREAS.md`, `docs/GLOSSARY.md`, `docs/arsip/` (draft).
+- **Berkas di repo aplikasi**, dengan nama dan letak tetap: berkas area di kode (`src/usecase/<area>/<area>.ts`, hanya komentar: klasifikasi, alasan, keputusan pemilik; DEV-5), `docs/GLOSSARY.md`, `docs/arsip/` (draft). Tidak ada dokumen klasifikasi terpisah.
 
 **Kode** (bentuknya, contohnya, dan contoh lengkap yang bisa dijalankan ada di aturan dan [README.md](README.md))
 

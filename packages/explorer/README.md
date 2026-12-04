@@ -126,3 +126,12 @@ await assertCombination({ root, useCase: "implPayFine", name: "a paid fine is pa
 - `rejections.html`: every `throw` a built use case can reach (`src/view/rejection.ts`), once, with its condition, error, use case and `file:line`; filtered by actor, entity and text, grouped by entity or use case. A rule without a `// Step:` on the `throw` or its `if` is flagged "no business wording yet" and counted. A click opens the sequence at that branch (`sequence.html#<use case>/<line>`). Throws inside domain functions are not followed.
 - Every page has the same top bar, which links to all pages and marks the open one. A `(:<id>)` in a comment becomes a link to its marker on `queue.html`; an id nobody wrote stays plain text.
 - Light and dark colours follow the reader's own setting; no external address, no fixed width.
+
+## The live test viewer (`skeleto-explorer/reporter`)
+
+A node:test reporter that serves a page while the tests run, separate from the static viewer (`src/reporter.ts`, page in `src/view/live.ts`). Test files are not changed.
+
+- It sits beside the terminal reporter: `tsx --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=skeleto-explorer/reporter --test-reporter-destination=stdout 'test/**/*.test.ts'`. `skills/skeleto/scripts/install.sh` writes that as the `npm test` of an application. The core's own `npm test` does not use it.
+- It prints one line, `Live tests: http://127.0.0.1:<port>/`, on a free port (`SKELETO_LIVE_PORT` chooses one), opens no browser, and stops serving when the run ends. `SKELETO_LIVE=0` turns it off (CI).
+- The page shows one box per test, grouped by test file: grey not run yet, blinking blue running, green passed, red failed, yellow skipped or todo. A click shows name, group, status, duration and the failure message under the boxes; failed tests are also listed in one panel. It updates by server-sent events and follows the running test (a checkbox turns that off).
+- The reporter is loaded by node before tsx can read `.ts`, so the package exports the built file (`dist/.../reporter.js`); run `npm run build` first when using it from this repository.

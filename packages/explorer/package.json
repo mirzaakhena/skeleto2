@@ -20,6 +20,7 @@
     "dist"
   ],
   "exports": {
-    "./transition": "./src/transition.ts"
+    "./transition": "./src/transition.ts",
+    "./reporter": "./dist/packages/explorer/src/reporter.js"
   }
 }

@@ -115,7 +115,7 @@ test("the Areas page lists each area with class, reason and decisions, and says 
     assert.match(page, /<h2>Loans <span class="muted id">loan<\/span> <b class="class">Core<\/b><\/h2>/);
     assert.match(page, /Lending is the purpose\./);
     assert.match(page, /<code class="id">5BATGJ<\/code> How long is a loan\? <b>=><\/b> Fourteen days\./);
-    assert.match(page, /<a href="sequence.html#implDoIt">Title of implDoIt<\/a>/);
+    assert.match(page, /<h4>Ann <span class="muted">1<\/span><\/h4><ul class="plain"><li><a href="sequence.html#implDoIt">Title of implDoIt<\/a><\/li><\/ul>/);
     assert.match(page, /<h2>Identity <span class="muted id">identity<\/span> <b class="class">Generic<\/b><\/h2>/);
     assert.match(page, /No use cases yet, assumed to exist\./);
     const tab = (id: string): string => page.split(`<section data-tab="${id}">`)[1]?.split(/<section data-tab=|<script/)[0] ?? "";
@@ -159,6 +159,33 @@ test("an area without a class, or with an unknown one, shows in its own tab", ()
     const page = readFileSync(join(out, "areas.html"), "utf8");
     assert.match(page, /<button role="tab" data-tab="none" aria-selected="false">No class<span class="n">1<\/span><\/button>/);
     assert.match(page, /<section data-tab="none"><section id="misc">/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test("the Areas page groups the use cases of an area by actor, named and ordered like the Actors page", () => {
+  const files: Record<string, string> = {
+    "usecase/loan/loan.ts": CORE,
+    "usecase/loan/a.ts": useCase("implA", `{"actor": "Zed"}`),
+    "usecase/loan/b.ts": useCase("implB", `{"actor": "anyone"}`),
+    "usecase/loan/c.ts": useCase("implC", `{}`),
+    "usecase/loan/d.ts": useCase("implD", `{"actor": "Zed"}`),
+  };
+  const root = mkdtempSync(join(tmpdir(), "explorer-area-"));
+  const out = mkdtempSync(join(tmpdir(), "explorer-area-out-"));
+  try {
+    for (const [path, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), text);
+    }
+    const outcome = run(["build", root, out]);
+    assert.equal(outcome.code, 0, outcome.err);
+    const headings = [...readFileSync(join(out, "areas.html"), "utf8").matchAll(/<h4>(.*?) <span class="muted">(\d+)<\/span><\/h4>/g)].map((m) => `${m[1]} ${m[2]}`);
+    const actors = [...readFileSync(join(out, "index.html"), "utf8").matchAll(/data-tab="actor-\d+"[^>]*>(.*?)<span class="n">(\d+)/g)].map((m) => `${m[1]} ${m[2]}`);
+    assert.deepEqual(headings, ["? 1", "Anyone 1", "Zed 2"]);
+    assert.deepEqual(actors, headings);
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(out, { recursive: true, force: true });

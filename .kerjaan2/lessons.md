@@ -38,3 +38,6 @@ What earlier tickets learned about this project. Newest last; k2 keeps the last 
 - docs/ may not name any framework (test/readme.test.ts bans Express); write 'kerangka kerja HTTP' there and name the package only in packages/*/README
 - A comparator applying a rule only when both items share a kind must order the kinds first; otherwise a mixed list (Unclassified: queries and commands) sorts non-transitively, by file layout.
 - When an artifact is replaced, grep for its description too (e.g. 'draf kontrak API'), not only its file name (docs/API.md)
+- affected-tests: Skeleto binds config, wrappers and main.ts by type name, not import; a file no unit test imports is not 'nothing affected' when the owner named it (Q2: src/config.ts) as outside the graph
+- affected-tests: decide 'no test reaches this file' per changed file (its own reach set), never from growth of the shared result set; test with several changed files that share tests
+- A docs example that names real example-domain types (use case, @State union) must match their real declarations: same members, same transitions, and no rule it breaks (e.g. UC-18 derived state)

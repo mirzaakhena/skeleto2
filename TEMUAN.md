@@ -479,3 +479,12 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Bentuk:** satu `test.todo` (`node:test`) untuk setiap entri `transitions`, bernama `<UseCase>: <State> <from> -> <to>`, di berkas tes yang mencerminkan berkas use case (`test/usecase/<area>/<use case snake>.test.ts`). Tidak dihitung gagal, kuning di viewer; diganti tes `assertTransition` saat use case dibangun.
 - **Asumsi pekerja (A1):** kelahiran ditulis `(none)` dan beberapa nilai `from` digabung `|`, seperti pesan `assertTransition`.
 - **Ditulis di:** UC-23 (`docs/konsep/use-case.md`), `docs/README.md`, `REVIEW_CHECKLIST.md`, dan skill `skeleto`.
+
+## 32. Bentuk implementasi gateway ditanyakan kepada pemilik, 2026-12-04
+
+- **Keputusan pemilik (2026-12-04, tiket 261204122701):** bentuk implementasi gateway, database sebenarnya atau memori, ditanyakan sekali per aplikasi sebelum gateway pertama dibangun. Jawabannya berlaku untuk semua entity; pengecualian per entity boleh disebut pemilik dan dicatat agent.
+- **Dibangun:** gateway memori (seed DEV-23) selalu dibuat karena tes use case berjalan di atasnya; bila jawabannya database, dibuat juga `src/gateway/<teknologi>/<entity snake>.ts` dengan kontrak yang sama (GW-14), dan `main.ts` memakainya.
+- **Seed pada database sebenarnya:** konstanta seed (bentuk dan aturan asal-usul sama dengan DEV-23) ditulis di berkas gateway teknologi, dan dimasukkan oleh satu langkah pengisian data yang hanya dijalankan untuk pengembangan dan tes, tidak pernah di produksi.
+- **Tempat jawaban:** satu baris `// Decision <id> (owner): Gateway implementation: real database or memory? => <jawaban>` di `src/config.ts`; agent membacanya dan hanya bertanya bila belum ada.
+- **Ditulis di:** DEV-23 (judulnya diubah), GW-14, `REVIEW_CHECKLIST.md`, dan skill `skeleto`.
+- **Status:** kalimat aturan menunggu persetujuan pemilik.

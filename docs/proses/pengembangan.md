@@ -155,11 +155,19 @@ Bagian yang butuh data atau layanan yang belum diputuskan atau belum ada (alamat
 
 Why: urutan menurut abjad mengerjakan bagian yang tidak penting lebih dulu dan menyembunyikan bagian bisnis yang harus ada. Query lebih dulu memberi sesuatu yang bisa dilihat dan dites dengan cepat, dan command yang mengikuti peta keadaan dibangun dalam urutan yang sama dengan hidup datanya, sehingga setiap command bertumpu pada yang sudah teruji.
 
-### DEV-23. Data contoh prototipe menjadi seed gateway memori
+### DEV-23. Bentuk implementasi gateway ditanyakan sekali kepada pemilik, dan data contoh prototipe menjadi seed pada bentuk apa pun
 
-Keputusan pemilik (2026-12-04). Data contoh di prototipe (dunia contoh yang dilihat client) disalin menjadi **konstanta bernama** di berkas gateway memori setiap entity (`src/gateway/memory/<entity snake>.ts`, KOM-8), dan gateway itu mulai dari konstanta tersebut. JSDoc konstanta menyebut berkas dan baris prototipe asalnya. Tes yang butuh data lain memberi datanya sendiri dan tidak mengubah seed.
+Keputusan pemilik (2026-12-04). **Sebelum gateway pertama dibangun**, agent menanyakan kepada pemilik, sekali per aplikasi, bentuk implementasi gateway: database sebenarnya atau memori. Jawabannya berlaku untuk semua entity; pemilik boleh menyebut pengecualian untuk entity tertentu, dan agent mencatatnya. Jawabannya ditulis satu baris `// Decision <id> (owner): Gateway implementation: real database or memory? => <jawaban>` (UTG-6) di `src/config.ts`; agent membacanya sebelum membangun gateway dan hanya bertanya bila baris itu belum ada.
 
-Why: query diuji pada data yang sama dengan yang dilihat client, jadi hasilnya bisa dibandingkan langsung dengan prototipe, dan asal setiap data bisa ditelusuri reviewer.
+Yang dibangun:
+- **Gateway memori selalu dibangun** di `src/gateway/memory/<entity snake>.ts` (KOM-8), karena tes use case berjalan di atasnya.
+- **Bila jawabannya database sebenarnya**, dibangun juga gateway di `src/gateway/<teknologi>/<entity snake>.ts` dengan kontrak yang sama (GW-14), dan `main.ts` memakai yang itu.
+
+Data contoh di prototipe (dunia contoh yang dilihat client) disalin menjadi **konstanta bernama** di berkas gateway memori setiap entity, dan gateway itu mulai dari konstanta tersebut. JSDoc konstanta menyebut berkas dan baris prototipe asalnya. Tes yang butuh data lain memberi datanya sendiri dan tidak mengubah seed.
+
+Bila jawabannya database sebenarnya, konstanta seed dengan bentuk dan aturan asal-usul yang sama ditulis juga di berkas gateway teknologi itu sendiri, dan dimasukkan ke database oleh satu langkah pengisian data yang hanya dijalankan untuk pengembangan dan tes, tidak pernah di produksi, tidak otomatis saat startup.
+
+Why: bentuk implementasi menentukan apa yang dibangun, dan hanya pemilik yang tahu apakah database sungguhan sudah dibutuhkan; menanyakannya sekali dan mencatatnya di kode mencegah pertanyaan berulang. Query diuji pada data yang sama dengan yang dilihat client, jadi hasilnya bisa dibandingkan langsung dengan prototipe, dan asal setiap data bisa ditelusuri reviewer.
 
 ## Yang bisa diperiksa reviewer
 

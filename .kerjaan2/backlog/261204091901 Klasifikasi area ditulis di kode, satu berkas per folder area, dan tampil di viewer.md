@@ -5,7 +5,7 @@ lane: standard
 labels: []
 blocked_by: []
 related: [261204091902]
-touches: []
+touches: [docs/proses/tahap-depan.md, docs/proses/pengembangan.md, docs/README.md, docs/teknis/komponen.md, docs/konsep/use-case.md, README.md, REVIEW_CHECKLIST.md, agents/modeler.md, skills/skeleto/SKILL.md, skills/discovery/SKILL.md, explorer/src/read.ts, explorer/src/type.ts, explorer/src/check, explorer/src/view, explorer/example, explorer/test, test/readme.test.ts, test/agent-modeler.test.ts, TEMUAN.md]
 created: 2026-12-04 09:19
 ---
 
@@ -30,8 +30,37 @@ Klasifikasi area dan alasannya ditulis di kode, satu berkas per folder area, men
 - [ ] Agent modeler dan skill tahap depan menyerahkan klasifikasi sebagai berkas area, bukan dokumen.
 - [ ] Viewer menampilkan setiap area dengan klasifikasi dan alasannya, termasuk area tanpa use case.
 - [ ] Explorer memeriksa bentuk berkas area bila aturannya bisa dijaga mesin (misalnya folder area tanpa berkas area), dengan tes.
-- [ ] Keputusan tercatat di TEMUAN.md; skill `skeleto` mengetahuinya; versi plugin dinaikkan.
+- [ ] Keputusan tercatat di TEMUAN.md; skill `skeleto` mengetahuinya.
 
 ## Out of scope
 
 Bentuk kode area selain komentar (belum dibayangkan pemilik).
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Questions
+- Q1 [answered] How does the viewer read the class from an area file that holds 'comments only'? Options: (a) one JSDoc block at the top of the file: first line the area title, then the reason in prose, then a marker line '@Area {"class": "Core"}' (the same marker-with-JSON form as KOM-13/KOM-14), owner decisions written as the existing '// Decision <id> (...)' form (UTG-6); (b) plain line comments with fixed prefixes ('// Class: Core', '// Why: ...'). Recommended: (a), it reuses the marker reading explorer already has, and stays comments only (no code).
+  → Saya tidak setuju penggunaan @Area. Saya tidak mau introduce decorator baru apalagi ini bukan kode. Pakai komentar biasa saja. Tapi saya juga mempertimbangkan yang kamu bilang 'explorer bisa menemukannya dengan lebih mudah', sehingga untuk sementara ini, OK lah. (Dicatat: opsi (a) @Area dipakai sementara, atas keberatan pemilik; aturan harus menyebutnya sementara dan tidak menjadikannya penanda Skeleto.) (owner, 2026-12-04)
+- Q2 [answered] docs/AREAS.md today also holds owner decisions that span several files (DEV-5). With the document gone, where do those go? Options: (a) in the area file of the area they concern, and a decision touching several areas is written once in one area file and cited elsewhere by its id '(:<id>)' (UTG-9); (b) keep a small root document only for cross-area decisions. Recommended: (a), it meets 'zero separate documents'.
+  → setuju (opsi a: ditulis sekali di berkas area yang paling berkaitan sebagai // Decision <id>, tempat lain merujuk (:<id>); tidak ada dokumen terpisah) (owner, 2026-12-04)
+- Q3 [answered] Which mistakes does check report, and as error or warning? Recommended errors: a folder under src/usecase/ without a file named like the folder; an area file whose class is missing or not exactly Core, Supporting or Generic. Recommended warning: a use case file directly in src/usecase/ (not inside an area folder), because KOM-8 already asks for src/usecase/<area>/. Confirm, or say which should be errors or left alone.
+  → setuju (error: folder area tanpa berkas area, klasifikasi hilang atau bukan tepat Core/Supporting/Generic; peringatan: use case langsung di src/usecase/) (owner, 2026-12-04)
+- Q4 [answered] explorer/example (the library example the modeler copies from) keeps its use cases flat in usecase/ without area folders. Options: (a) move them into area folders (e.g. loan, fine, reservation) with an area file each, and update the explorer tests that cite the old paths; (b) leave the library flat and test area files on a small new fixture only. Recommended: (a), so the example the modeler copies shows the rule and the viewer demo shows areas, including one area without use cases.
+  → setuju dengan saranmu (opsi a: contoh perpustakaan dipindah ke folder area dengan berkas area masing-masing, termasuk satu area tanpa use case; kutipan dokumen diperbarui di tiket yang sama) (owner, 2026-12-04)
+- Q5 [answered] How is the area shown in the viewer? Recommended: a new top-bar page 'Areas' listing each area with its class, reason, decisions and its use cases (an area without use cases shows 'no use cases, assumed to exist'), plus the area's class shown on each use case page. Alternative: only a column on existing pages.
+  → setuju (halaman Areas baru di bilah atas: klasifikasi, alasan, keputusan, use case; area tanpa use case tampil 'belum ada use case, dianggap sudah ada'; klasifikasi area juga di halaman use case) (owner, 2026-12-04)
+
+## Assumptions
+- A1 [unseen] The decision goes in a new section appended at the end of TEMUAN.md, numbered with the next free number when the ticket merges (renumbered on rebase if a sibling landed first).
+  Why: TEMUAN.md sections are numbered in order (last is 23) and several tickets of this batch append one; the merge queue settles order
+  If wrong: Renumber the section
+- A2 [unseen] The area name is the folder name under src/usecase/ and the area file is src/usecase/<area>/<area>.ts; a comment-only area file is a valid module for Skeleto (no components, nothing to bind).
+  Why: The ticket fixes the name; KOM-8 fixes src/usecase/<area>/; Skeleto ignores files without components
+  If wrong: Rename the files
+- A3 [unseen] If the library example moves into area folders, every docs/ excerpt that cites explorer/example/usecase/<file>.ts (e.g. utang-teknis.md UTG-1 cites approve_loan.ts) and agents/modeler.md are updated to the new paths in the same ticket.
+  Why: test/readme.test.ts requires excerpts to match a real file at the cited path
+  If wrong: Revert the move
+
+## Decisions
+- Lane standard: explorer reads a new file kind and gains a check and a viewer page; rules and agent text change too
+- Not solo, no blocker: runs beside 261204091903, 261204091904 and 261204091908; shared files (komponen.md table, README example, TEMUAN, skill, modeler) are settled by the merge queue

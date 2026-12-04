@@ -1,1 +1,14 @@
 {"t":"2026-12-04 09:19:02","event":"created","status":"backlog","session":"13063fee-4442-43f2-afed-b2d416d04dd2"}
+{"t":"2026-12-04 09:24:23","event":"assumption","key":"A1","session":"13063fee-4442-43f2-afed-b2d416d04dd2","by":"planner:abb95e8bf972957bb"}
+{"t":"2026-12-04 09:24:34","event":"question","key":"Q1","blocking":true,"session":"13063fee-4442-43f2-afed-b2d416d04dd2","by":"planner:abb95e8bf972957bb"}
+{"t":"2026-12-04 09:24:34","event":"question","key":"Q2","blocking":true,"session":"13063fee-4442-43f2-afed-b2d416d04dd2","by":"planner:abb95e8bf972957bb"}
+{"t":"2026-12-04 09:24:34","event":"question","key":"Q3","blocking":true,"session":"13063fee-4442-43f2-afed-b2d416d04dd2","by":"planner:abb95e8bf972957bb"}
+{"t":"2026-12-04 09:24:34","event":"question","key":"Q4","blocking":true,"session":"13063fee-4442-43f2-afed-b2d416d04dd2","by":"planner:abb95e8bf972957bb"}
+{"t":"2026-12-04 09:24:34","event":"question","key":"Q5","blocking":false,"session":"13063fee-4442-43f2-afed-b2d416d04dd2","by":"planner:abb95e8bf972957bb"}
+{"t":"2026-12-04 09:24:35","event":"assumption","key":"A2","session":"13063fee-4442-43f2-afed-b2d416d04dd2","by":"planner:abb95e8bf972957bb"}
+{"t":"2026-12-04 09:25:12","event":"assumption","key":"A3","session":"13063fee-4442-43f2-afed-b2d416d04dd2","by":"planner:abb95e8bf972957bb"}
+{"t":"2026-12-04 09:39:57","event":"answer","key":"Q1","session":"13063fee-4442-43f2-afed-b2d416d04dd2"}
+{"t":"2026-12-04 09:41:03","event":"answer","key":"Q2","session":"13063fee-4442-43f2-afed-b2d416d04dd2"}
+{"t":"2026-12-04 09:46:55","event":"answer","key":"Q3","session":"13063fee-4442-43f2-afed-b2d416d04dd2"}
+{"t":"2026-12-04 09:47:49","event":"answer","key":"Q4","session":"13063fee-4442-43f2-afed-b2d416d04dd2"}
+{"t":"2026-12-04 10:11:35","event":"answer","key":"Q5","session":"13063fee-4442-43f2-afed-b2d416d04dd2"}

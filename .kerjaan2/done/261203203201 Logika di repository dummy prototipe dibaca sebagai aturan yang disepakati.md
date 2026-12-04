@@ -50,9 +50,10 @@ Butir di metode modeler, menggantikan "Repository dummy hanya memutar data conto
 <!-- k2:record — written by k2 only; do not edit by hand -->
 
 ## Assumptions
-- A1 [unseen] package.json and package-lock.json also went to 0.2.0
+- A1 [confirmed] package.json and package-lock.json also went to 0.2.0
   Why: test/plugin.test.ts requires the plugin version to equal package.json's
   If wrong: revert both to 0.1.0 and relax that test
+  Confirmed by owner, 2026-12-04
 
 ## Handoff
 Prototype dummy repositories may now run business logic; logic present at saturation is agreed rules, not guesses. DEV-16 (tahap-depan.md), modeler agent bullet, discovery skill, TEMUAN section 23, docs/README change note updated with the owner-approved wording. Plugin version bumped to 0.2.0 in plugin.json and marketplace.json, and also in package.json and package-lock.json because test/plugin.test.ts ties them. Must not break: one repository method equals one use case; unreadable rules remain gaps (DEV-10).

@@ -3,9 +3,9 @@ type: feature
 priority: medium
 lane: standard
 labels: []
-blocked_by: []
-related: [261204091903]
-touches: []
+blocked_by: [261204091903]
+related: [261204091903, 261204092303]
+touches: [explorer/src/command.ts, explorer/src, explorer/test, explorer/README.md, skills/skeleto/SKILL.md, docs/proses/pengembangan.md, REVIEW_CHECKLIST.md, TEMUAN.md]
 created: 2026-12-04 09:19
 ---
 
@@ -20,16 +20,34 @@ Pemilik terganggu oleh lamanya pengembangan: menunggu tes, memperbaiki tes, dan 
 
 ## Request
 
-Selama mengerjakan, agent hanya menjalankan tes yang terdampak perubahan, yang ditentukan mesin dari grafik ketergantungan; seluruh suite dan integrasi hanya di gerbang akhir; kerangka tes untuk transisi use case tersedia sebelum kodenya ditulis.
+Selama mengerjakan, agent hanya menjalankan tes yang terdampak perubahan, yang ditentukan mesin dari grafik ketergantungan; seluruh suite dan integrasi hanya di gerbang akhir.
 
 ## Done when
 
 - [ ] Explorer punya perintah yang, dari daftar berkas yang berubah, mencetak berkas tes yang terdampak, dengan tes pada contoh aplikasi.
 - [ ] (owner) Kalimat aturan lapis tes (apa yang dijalankan selama mengerjakan dan apa di gerbang akhir) disetujui pemilik.
-- [ ] (owner) Pemilik memutuskan siapa yang menulis kerangka tes dari transitions (perintah explorer atau agent), dan keputusannya tertulis.
 - [ ] Skill `skeleto` memandu agent memakai perintah itu selama mengerjakan.
-- [ ] Keputusan tercatat di TEMUAN.md; versi plugin dinaikkan; typecheck, tes, dan build lulus.
+- [ ] Keputusan tercatat di TEMUAN.md; typecheck, tes, dan build lulus.
 
 ## Out of scope
 
-Viewer tes yang berjalan langsung.
+Viewer tes yang berjalan langsung; kerangka tes dari transitions (dipisah ke 261204092303, menunggu keputusan pemilik).
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Questions
+- Q1 [blocking] How are affected tests found? Recommended: the file import graph of src/ and test/ (read with ts-morph, as explorer already does), walked backwards from each changed file to every *.test.ts that imports it directly or through other files. Note: Skeleto binds by type name, not import, but unit tests import the use case and the in-memory gateways they run with, so the import graph reaches them. Alternative: the use case / gateway / entity graph of the Impact page, which misses plain helper files.
+- Q2 [blocking] What does the command print for a changed file outside the graph (package.json, tsconfig.json, a non-.ts file, src/config.ts that no unit test imports) and for a deleted file? Recommended: a changed non-.ts file or config file prints every test (safe side) with one line on stderr saying why; a deleted file prints the tests that imported it as last seen in git HEAD is too heavy, so it prints every test too; a changed test file prints itself; nothing affected prints nothing and exits 0.
+- Q3 [blocking] Does the integration test main.test.ts (KOM-11) ever appear in the affected list? Recommended: no; by the test-layer rule it runs only at the final gate with the whole suite. Alternative: yes when main.ts or src/config.ts changes.
+
+## Assumptions
+- A1 [unseen] The decision goes in a new section appended at the end of TEMUAN.md, numbered with the next free number when the ticket merges (renumbered on rebase if a sibling landed first).
+  Why: TEMUAN.md sections are numbered in order (last is 23) and several tickets of this batch append one; the merge queue settles order
+  If wrong: Renumber the section
+- A2 [unseen] The command is 'skeleto-explorer affected <dir> <changed file>...', paths given relative to the current directory, printing one test path per line, sorted, relative to the current directory, like the other explorer commands that take <dir> first.
+  Why: explorer/src/command.ts takes the application directory first for id, check and build
+  If wrong: Rename the command
+
+## Decisions
+- Lane standard: new explorer command reading the import graph, plus a rule on test layers
+- Waits for 261204091903: affected tests are found through the mirrored test folder it defines

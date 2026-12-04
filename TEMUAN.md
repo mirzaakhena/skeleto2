@@ -439,3 +439,12 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Dummy bertanda `TechDebt`** untuk yang belum diputuskan atau belum ada (alamat peta, payment gateway); sebagian utang Core selesai di fase Supporting, sebagian boleh tersisa sampai Generic selesai.
 - **Seed (DEV-23):** data contoh prototipe menjadi konstanta bernama di gateway memori setiap entity, JSDoc menyebut berkas dan baris asal; tes yang butuh data lain memberi datanya sendiri.
 - Halaman viewer yang menampilkan urutan ini ada di tiket 261204091905.
+
+## 27. Controller REST dibangkitkan sejak awal sebagai kerangka, di atas paket Express, 2026-12-04
+
+- **Keputusan pemilik (2026-12-04, tiket 261204091902):** seperti entity dan use case, controller wajib ada sejak awal sebagai kerangka (isi boleh kosong) yang sudah memanggil use case-nya, ditulis agent modeler. Kerangka ini menggantikan dokumen kontrak API; dokumentasi menyatu dengan kode. Semua controller dianggap REST; controller pendengar event (consumer) mungkin nanti. Express dulu; OpenAPI dilewati.
+- **Letak:** `src/controller/<area>.ts`, satu berkas per area, berisi satu fungsi biasa tanpa penanda Skeleto yang memasang semua route area itu; `main.ts` mengambil use case dari container satu kali (CTL-5) dan memasang semuanya. Daftar controller di explorer ditunda ke tiket sendiri.
+- **Route bawaan kerangka:** GET untuk query, POST untuk command (menurut `@Transaction`), path `/<area>/<use case kebab>`; path yang sudah dipanggil prototipe menang.
+- **Paket `skeleto-express`** di `packages/express` (privat, bergantung pada `express` 5 sendiri; inti tetap hanya `ts-morph` dan tidak tahu HTTP): satu fungsi `mount` yang memasang satu route, menjawab Response JSON 200, dan menerjemahkan jenis error bisnis (`validation` 400, `not_found` 404, `conflict` 409, `tech_debt` 501, selain itu 500, bisa ditimpa per route). Ia hanya membaca field `kind` pada error, tidak mengimpor kelas error aplikasi.
+- **Pertanyaan terbuka batas HTTP** (bentuk isi error, autentikasi dan kepemilikan, idempotensi aksi uang, unggah berkas, paging, kalimat layar) menjadi `TechDebt` atau `Decision` di controller supaya masuk antrean viewer. Perubahan DEV-17 dan tugas modeler dikerjakan tiket 261204092301.
+- **Contoh yang menyala dan dites:** `packages/express/example`.

@@ -75,3 +75,17 @@ test("the bin runs from the command line", () => {
   assert.equal(child.status, 0);
   assert.equal(JSON.parse(child.stdout).entities.length, 7);
 });
+
+test("build reports its progress, one line for each step, while it works", () => {
+  const out = mkdtempSync(join(tmpdir(), "explorer-progress-"));
+  try {
+    const lines: string[] = [];
+    assert.equal(run(["build", example, out], (line) => lines.push(line)).code, 0);
+    assert.ok(lines.some((l) => l.startsWith("reading ")));
+    assert.ok(lines.includes("building components"), "a view is named before it runs");
+    assert.ok(lines.includes("wrote components.html"));
+    assert.ok(lines.indexOf("building components") < lines.indexOf("wrote index.html"), "all views are built, then the pages are written");
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});

@@ -203,17 +203,28 @@ export function drawWires(model: WireModel): Drawing {
     return n;
   };
   // Local search: move one lane to any other place while that removes crossings (this finds orders that swapping neighbours cannot reach).
+  // The crossings are a sum over pairs of lanes: when `p` stands before `q`, the pair costs (stubs of `q` on its left inside the span of `p`) + (stubs of `p` on its right inside the span of `q`).
+  // Moving one lane only changes the pairs it passes, so a move is priced from a table of pair costs in n steps, not by counting the whole gutter again.
   const improve = (lanes: Stretch[]): { lanes: Stretch[]; best: number } => {
+    const near = (st: { y: number }, other: Stretch): boolean => st.y > other.lo - NEAR && st.y < other.hi + NEAR;
+    const pair = new Map<Stretch, Map<Stretch, number>>(lanes.map((p) => [p, new Map(lanes.map((q) => [q, p === q ? 0 : q.stubs.filter((st) => st.s === "L" && near(st, p)).length + p.stubs.filter((st) => st.s === "R" && near(st, q)).length]))]));
+    const cost = (p: Stretch, q: Stretch): number => must(pair.get(p)?.get(q), "pair");
     let best = crossings(lanes), better = true, rounds = 0;
     while (better && rounds++ < 40) {
       better = false;
       for (let i = 0; i < lanes.length; i++) {
+        const lane = must(lanes[i], "lane");
         let bestJ = i;
+        const base = best;
+        // `change` is what the crossings become when the lane takes place j, built up from the lanes it passes on the way.
+        let change = 0;
+        const trials: number[] = [];
+        for (let j = i - 1; j >= 0; j--) { const k = must(lanes[j], "lane"); change += cost(lane, k) - cost(k, lane); trials[j] = change; }
+        change = 0;
+        for (let j = i + 1; j < lanes.length; j++) { const k = must(lanes[j], "lane"); change += cost(k, lane) - cost(lane, k); trials[j] = change; }
         for (let j = 0; j < lanes.length; j++) {
           if (j === i) continue;
-          const trial = [...lanes];
-          trial.splice(j, 0, ...trial.splice(i, 1));
-          const n = crossings(trial);
+          const n = base + (trials[j] as number);
           if (n < best) { best = n; bestJ = j; }
         }
         if (bestJ !== i) { lanes.splice(bestJ, 0, ...lanes.splice(i, 1)); better = true; }

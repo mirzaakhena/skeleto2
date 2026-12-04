@@ -22,7 +22,8 @@ import { stateView } from "./view/state.js";
 const VIEWS: View[] = [indexView, areaView, queueView, planView, stateView, sequenceView, entityView, impactView, complexityView, combinationView, actorView, rejectionView, componentView];
 
 /** Reads the code of `root` and writes one static HTML page per page of every view into `out`. It never starts the application; returns the files written. */
-export function buildViewer(root: string, out: string): string[] {
+export function buildViewer(root: string, out: string, progress: (line: string) => void = () => {}): string[] {
+  progress(`reading ${root}`);
   const app = readApp(root);
   // The result files of the transition tests sit next to `root`; no result at all is the same as no test, so every risky use case shows as unproven.
   const results = readResults(resultsDir(root));
@@ -31,10 +32,14 @@ export function buildViewer(root: string, out: string): string[] {
   const cards = VIEWS.flatMap((view) => view.cards(app, unproven, results));
   const pages: Page[] = [];
   const keys = new Set(VIEWS.map((view) => view.key));
-  for (const view of VIEWS) pages.push(...view.pages(app, { has: (key) => keys.has(key), cards, unproven, results, mirrored }));
+  for (const view of VIEWS) {
+    progress(`building ${view.key}`); // before the view runs: a slow one is named while it works
+    pages.push(...view.pages(app, { has: (key) => keys.has(key), cards, unproven, results, mirrored }));
+  }
   mkdirSync(out, { recursive: true });
   return pages.map((page) => {
     writeFileSync(join(out, page.file), renderPage(page, navBar(cards, page.file)));
+    progress(`wrote ${page.file}`);
     return page.file;
   });
 }

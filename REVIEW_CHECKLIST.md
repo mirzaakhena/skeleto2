@@ -182,7 +182,7 @@ Aturan di [docs/proses/tahap-depan.md](docs/proses/tahap-depan.md).
 | DEV-6 | Catat di `docs/GLOSSARY.md` hanya arti bisnis istilah yang tidak jelas dari kode | Wajib | Reviewer: `docs/GLOSSARY.md` ada, dan tidak mendaftar nama entity, use case, gateway, atau area |
 | DEV-15 | Hasil wawancara dan klasifikasi ditulis sebagai draft plaintext | Wajib | Proses |
 | DEV-16 | Prototipe di luar Skeleto, dengan batasan minimal agar entity dan use case bisa disimpulkan | Wajib | Reviewer: repository dummy dan repository API adalah dua implementasi satu antarmuka, satu metode satu use case, dan prototipe tidak ada di `docs/arsip/` |
-| DEV-17 | Kontrak API dan kontrak use case adalah dua hal, dan kontrak API ada di luar Skeleto | Wajib | Reviewer: kontrak API yang disetujui pemilik ada di repo sebagai artefak batas HTTP, dan controller sesuai dengan kontrak API dan kontrak use case |
+| DEV-17 | Batas HTTP ditulis sebagai kerangka controller, bukan dokumen kontrak API | Wajib | Reviewer: setiap area yang punya use case punya `src/controller/<area>.ts` yang memanggil use case-nya, pertanyaan terbuka batas HTTP ada di sana sebagai `TechDebt` atau `Decision`, dan tidak ada dokumen kontrak API |
 | DEV-18 | Titik jenuh: setiap layar dan setiap aksinya disepakati | Wajib | Proses |
 
 ## Pengembangan

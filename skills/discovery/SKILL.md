@@ -29,9 +29,9 @@ Usulan terdiri dari tiga hal, dan hanya itu (lihat bagian "Yang diserahkan ke ta
 
 - **kerangka kode** untuk entity dan use case: penanda JSON, `Planned` pada use case yang belum dibangun, dan id 6 karakter dari `skeleto-explorer id <dir>`;
 - **berkas area** untuk setiap area, `src/usecase/<area>/<area>.ts`, hanya komentar: klasifikasi, alasannya, dan keputusan pemilik (DEV-5);
-- **`docs/API.md`**: draf kontrak API, bukan Request dan Response use case (DEV-17).
+- **kerangka controller** REST untuk setiap area yang punya use case, `src/controller/<area>.ts`, yang sudah memanggil use case-nya; pertanyaan terbuka batas HTTP ada di sana sebagai `TechDebt` (DEV-17).
 
-Berkas area ada di kode dan `docs/API.md` berkas teks di repo aplikasi; keduanya tidak diarsipkan. Draf kerja tidak ikut diserahkan.
+Berkas area dan controller ada di kode, jadi tidak ada yang diarsipkan. Draf kerja tidak ikut diserahkan.
 
 ## Prototipe: bahasa bebas
 

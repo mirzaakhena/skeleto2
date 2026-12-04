@@ -479,3 +479,12 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Bentuk:** satu `test.todo` (`node:test`) untuk setiap entri `transitions`, bernama `<UseCase>: <State> <from> -> <to>`, di berkas tes yang mencerminkan berkas use case (`test/usecase/<area>/<use case snake>.test.ts`). Tidak dihitung gagal, kuning di viewer; diganti tes `assertTransition` saat use case dibangun.
 - **Asumsi pekerja (A1):** kelahiran ditulis `(none)` dan beberapa nilai `from` digabung `|`, seperti pesan `assertTransition`.
 - **Ditulis di:** UC-23 (`docs/konsep/use-case.md`), `docs/README.md`, `REVIEW_CHECKLIST.md`, dan skill `skeleto`.
+
+## 32. Modeler menulis kerangka controller, bukan dokumen kontrak API, 2026-12-04
+
+- **Keputusan pemilik (2026-12-04, tiket 261204092301, melanjutkan bagian 28):** agent modeler dan skill tahap depan menulis kerangka controller REST, satu berkas per area (`src/controller/<area>.ts`, satu fungsi biasa berisi satu route untuk setiap use case area itu), di atas paket `skeleto-express`. Tidak ada dokumen kontrak API; DEV-17 kini berjudul "Batas HTTP ditulis sebagai kerangka controller, bukan dokumen kontrak API".
+- **Isi kerangka (pemilik, Q1):** sudah melakukan semua yang dilakukan controller jadi: mengambil use case, menyusun Request, memanggil use case. Bentuk request yang belum pasti diteruskan apa adanya dengan `// TechDebt Planned Controller: <alasan>`; selama use case masih kerangka `Planned` (melempar `tech_debt`), route menjawab 501.
+- **Pertanyaan terbuka batas HTTP:** bentuk isi dan kode status error, autentikasi dan kepemilikan, idempotensi aksi uang, unggah berkas, paging, dan kalimat layar ditulis `// TechDebt <id>` di route yang bersangkutan (id dari `skeleto-explorer id`), dan `Decision` setelah pemilik menjawab; antrean viewer menghitungnya seperti celah lain.
+- **Aplikasi yang sudah berjalan (pemilik, Q2):** keadaan tidak ideal sebuah aplikasi (misalnya Nukitu) tidak menjadi aturan umum. Aturan, skill, dan modeler tidak menyebut dokumen kontrak lama atau cara memigrasikannya; penyesuaiannya dikerjakan di repo aplikasi itu.
+- **Diubah:** DEV-17 dan barisnya di `REVIEW_CHECKLIST.md`, dokumen tahap depan dan pengembangan, `docs/README.md`, agent modeler (keluaran C), skill `discovery` dan `skeleto`, dan contoh perpustakaan di `packages/explorer/example/controller/` (tiga berkas, dihitung antrean).
+- **Status:** kata-kata baru DEV-17 dan baris terkaitnya di `tahap-depan.md` menunggu persetujuan pemilik.

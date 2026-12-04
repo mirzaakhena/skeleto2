@@ -55,6 +55,32 @@ ${gap ? `  // TechDebt ${gap.id}: ${gap.question}\n` : ""}  // TechDebt Planned 
 `;
 }
 
+/** A controller skeleton in the form of DEV-17: one plain function per area, a route for each use case of the area, and an open HTTP question as a gap (UTG-1). */
+function controller(areaName: string, routes: { name: string; method: "get" | "post"; gap?: { id: string; question: string } }[]): string {
+  const snake = (name: string) => name.replace(/(?<!^)([A-Z])/g, "_$1").toLowerCase();
+  const kebab = (name: string) => snake(name).replace(/_/g, "-");
+  const camel = (name: string) => name[0]?.toLowerCase() + name.slice(1);
+  const mounts = routes.map(({ name, method, gap }) => `
+  mount(router, {
+    method: "${method}",
+    path: "/${areaName}/${kebab(name)}",
+    useCase: ${camel(name)},
+${gap ? `    // TechDebt ${gap.id}: ${gap.question}\n` : ""}    request: (http) => http.body,
+  });`);
+  return `import type { Router } from "express";
+import { mount } from "skeleto-express";
+${routes.map(({ name }) => `import type { ${name} } from "../usecase/${areaName}/${snake(name)}.js";`).join("\n")}
+
+/**
+ * Routes of ${areaName}
+ *
+ * A plain function: it carries no Skeleto marker and is no component.
+ */
+export function mount${areaName[0]?.toUpperCase()}${areaName.slice(1)}(router: Router, ${routes.map(({ name }) => `${camel(name)}: ${name}`).join(", ")}): void {${mounts.join("\n")}
+}
+`;
+}
+
 /** The area file of DEV-5: comments only, a title, a reason, the class, and the owner's decision still open as a recommendation (DEV-4). */
 const area = (title: string, reason: string, kind: string, id: string) => `/**\n * ${title}\n *\n * ${reason}\n *\n * @Area {"class": "${kind}"}\n */\n\n// Recommendation ${id}: Class ${kind} proposed, waiting for the owner.\n`;
 
@@ -109,7 +135,11 @@ export type TicketStatus =
     "src/usecase/tickets/close_ticket.ts": skeleton("CloseTicket", "Agent closes a ticket", "Agent", "Tickets", undefined, `{"state": "TicketStatus", "from": "Open", "to": "Closed", "main": true}`),
     "src/usecase/tickets/escalate_ticket.ts": skeleton("EscalateTicket", "Agent escalates a ticket", "Agent", "Tickets", { id: "GX9ZZK", question: "When may a ticket be escalated, and to whom?" }),
     "src/usecase/tickets/tickets.ts": area("Tickets", "Help requests are the purpose of the application.", "Core", "4Q7WNB"),
-    "docs/API.md": "# API\n\n## POST /tickets\n\nUse case OpenTicket (from repository).\n\n## POST /tickets/{id}/close\n\nUse case CloseTicket (from repository).\n\n## POST /tickets/{id}/escalate\n\nUse case EscalateTicket (inferred from the screen, please confirm).\n",
+    "src/controller/tickets.ts": controller("tickets", [
+      { name: "OpenTicket", method: "post" },
+      { name: "CloseTicket", method: "post" },
+      { name: "EscalateTicket", method: "post", gap: { id: "6HV3QD", question: "Which status code answers an escalation that is refused, and what does the error body look like?" } },
+    ]),
   },
   report: [
     { name: "Ticket", kind: "entity", evidence: "proto/src/repository.ts:5", needle: "TicketRow", certainty: "dari repository" },
@@ -166,7 +196,11 @@ export type Rental = {
     "src/usecase/rentals/rentals.ts": area("Rentals", "Renting bikes is the purpose of the application.", "Core", "7KD2XM"),
     "src/usecase/payments/payments.ts": area("Payments", "The ride price is needed but a fixed price can stand in.", "Supporting", "9TH5VC"),
     "src/usecase/identity/identity.ts": `/**\n * Identity\n *\n * Signing in is a solved problem the application only uses.\n *\n * @Area {"class": "Generic"}\n */\n\n// Recommendation 2PZ8RA: Class Generic proposed, waiting for the owner.\n`,
-    "docs/API.md": "# API\n\n## POST /rentals\n\nUse case RentBike (from repository).\n\n## POST /rentals/{id}/return\n\nUse case ReturnBike (from repository).\n\n## POST /rentals/{id}/payment\n\nUse case PayRental (inferred from the screen, please confirm).\n",
+    "src/controller/rentals.ts": controller("rentals", [
+      { name: "RentBike", method: "post" },
+      { name: "ReturnBike", method: "post", gap: { id: "6HV3QE", question: "Who may return a bike: only the rider who rented it, and how does the controller know the rider?" } },
+    ]),
+    "src/controller/payments.ts": controller("payments", [{ name: "PayRental", method: "post" }]),
   },
   report: [
     { name: "Rental", kind: "entity", evidence: "proto/lib/bike_repository.dart:4", needle: "ReturnBikeResponse", certainty: "dari repository" },
@@ -196,7 +230,7 @@ for (const prototype of [typescript, dart]) {
       assert.match(run.stdout, /\b0 error\(s\)/);
       // Planned skeletons are counted, and the open gap waits for the owner (UTG-5).
       assert.match(run.stdout, /3 planned skeleton\(s\)/);
-      assert.match(run.stdout, /1 gap\(s\)/);
+      assert.match(run.stdout, /2 gap\(s\)/);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -209,11 +243,12 @@ for (const prototype of [typescript, dart]) {
       assert.ok(text !== undefined, `${row.name}: ${path} is not a file of the prototype`);
       assert.ok((text.split("\n")[Number(line) - 1] ?? "").includes(row.needle), `${row.name}: line ${line} of ${path} must mention ${row.needle}`);
     }
-    // Every skeleton file and every API section is accounted for in the report, and the other way around.
+    // Every skeleton file and every route is accounted for in the report, and the other way around.
     const proposed = Object.values(prototype.proposal).join("\n");
+    const controllers = Object.entries(prototype.proposal).filter(([path]) => path.startsWith("src/controller/")).map(([, text]) => text).join("\n");
     for (const row of prototype.report) {
       assert.ok(proposed.includes(row.kind === "entity" ? `export type ${row.name} = {` : `export function impl${row.name}(`), `${row.name} is in the report but not in the proposal`);
-      if (row.kind === "use case") assert.ok(prototype.proposal["docs/API.md"]?.includes(`Use case ${row.name}`), `${row.name} has no section in docs/API.md`);
+      if (row.kind === "use case") assert.ok(controllers.includes(`useCase: ${row.name[0]?.toLowerCase()}${row.name.slice(1)},`), `${row.name} has no route in a controller skeleton`);
     }
   });
 
@@ -258,7 +293,7 @@ test("the definition states the method: repository first, evidence on every item
 });
 
 test("the definition states the forms that apply, and refers to rules by number instead of copying them", () => {
-  for (const form of ["@UseCase", "@Entity", "@State", "@Ref", "baris pertama", "Planned", `throw new BusinessError("tech_debt"`, "// TechDebt Planned <layer>", "// TechDebt <id>", "// Decision <id> (<asal>): <pertanyaan> => <keputusan>", "(:<id>)", "skeleto-explorer id", "skeleto-explorer check", "@Area", "src/usecase/<area>/<area>.ts", "docs/API.md"]) {
+  for (const form of ["@UseCase", "@Entity", "@State", "@Ref", "baris pertama", "Planned", `throw new BusinessError("tech_debt"`, "// TechDebt Planned <layer>", "// TechDebt <id>", "// Decision <id> (<asal>): <pertanyaan> => <keputusan>", "(:<id>)", "skeleto-explorer id", "skeleto-explorer check", "@Area", "src/usecase/<area>/<area>.ts", "src/controller/<area>.ts", "// TechDebt Planned Controller", "skeleto-express"]) {
     assert.ok(definition.includes(form), `the definition must contain: ${form}`);
   }
   for (const rule of ["UTG-5", "UTG-8", "UC-17", "ENT-10", "ENT-14", "KOM-13", "DEV-5", "DEV-17"]) assert.ok(definition.includes(rule), `the definition must cite ${rule}`);

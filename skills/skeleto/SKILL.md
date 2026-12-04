@@ -27,7 +27,7 @@ Kalau isi skill ini berbeda dengan `docs/`, yang berlaku `docs/`.
 
 ## Titik mulai: usulan yang disetujui pemilik
 
-Skill ini tidak mewawancarai dari cerita pengguna dan tidak membuat prototipe: tahap itu di luar Skeleto dan ditangani **skill tahap depan** (aturannya di [docs/proses/tahap-depan.md](docs/proses/tahap-depan.md)). Skill ini mulai dari hasilnya, yaitu **usulan yang disetujui pemilik**: kerangka kode untuk entity dan use case yang diperiksa pemilik lewat `skeleto-explorer build`, ditambah berkas area di kode (klasifikasi area beserta alasannya, komentar saja, DEV-5) dan draf kontrak API. Dari usulan itu pekerjaan berlanjut menurut [docs/proses/pengembangan.md](docs/proses/pengembangan.md) (dari entity dan use case). Kalau belum ada usulan yang disetujui pemilik, tahap depan dikerjakan lebih dulu; jangan menebak.
+Skill ini tidak mewawancarai dari cerita pengguna dan tidak membuat prototipe: tahap itu di luar Skeleto dan ditangani **skill tahap depan** (aturannya di [docs/proses/tahap-depan.md](docs/proses/tahap-depan.md)). Skill ini mulai dari hasilnya, yaitu **usulan yang disetujui pemilik**: kerangka kode untuk entity dan use case yang diperiksa pemilik lewat `skeleto-explorer build`, ditambah berkas area di kode (klasifikasi area beserta alasannya, komentar saja, DEV-5) dan kerangka controller REST per area (`src/controller/<area>.ts`, DEV-17). Dari usulan itu pekerjaan berlanjut menurut [docs/proses/pengembangan.md](docs/proses/pengembangan.md) (dari entity dan use case). Kalau belum ada usulan yang disetujui pemilik, tahap depan dikerjakan lebih dulu; jangan menebak.
 
 ## Apa yang dibaca untuk apa
 
@@ -35,7 +35,7 @@ Aturan dibaca **per lingkup**: yang menulis use case membaca aturan use case, di
 
 | Sedang mengerjakan | Baca |
 | --- | --- |
-| Tahap sebelum usulan: wawancara, klasifikasi area, draft, prototipe, kontrak API, titik jenuh, glosarium (untuk memahami asal usulan; dikerjakan skill tahap depan) | [docs/proses/tahap-depan.md](docs/proses/tahap-depan.md) |
+| Tahap sebelum usulan: wawancara, klasifikasi area, draft, prototipe, kerangka controller, titik jenuh, glosarium (untuk memahami asal usulan; dikerjakan skill tahap depan) | [docs/proses/tahap-depan.md](docs/proses/tahap-depan.md) |
 | Dari entity dan use case: kerangka, arsip draft, urutan kerja, Core lebih dulu, celah di kode | [docs/proses/pengembangan.md](docs/proses/pengembangan.md) |
 | Objek bisnis, aturannya, error bisnis | [docs/konsep/entity.md](docs/konsep/entity.md) |
 | Operasi bisnis dan tesnya | [docs/konsep/use-case.md](docs/konsep/use-case.md), [docs/teknis/action.md](docs/teknis/action.md) |
@@ -53,7 +53,7 @@ Ringkasan ini hanya pengingat dan penunjuk; aturannya, alasannya, dan contohnya 
 
 **Proses**
 
-- **Skeleto dimulai dari entity dan use case.** Cerita pengguna, klasifikasi area, dan prototipe ada di luar Skeleto dan hanya dikenai batasan minimal (DEV-16); entity dan use case disimpulkan agent dari kode prototipe dan diputuskan pemilik. Kontrak API (batas HTTP, dari prototipe) dan kontrak use case (Request dan Response) dua hal berbeda (DEV-17).
+- **Skeleto dimulai dari entity dan use case.** Cerita pengguna, klasifikasi area, dan prototipe ada di luar Skeleto dan hanya dikenai batasan minimal (DEV-16); entity dan use case disimpulkan agent dari kode prototipe dan diputuskan pemilik. Usulan yang disetujui pemilik memuat kerangka entity dan use case, berkas area, dan kerangka controller REST per area yang sudah memanggil use case-nya; tidak ada dokumen kontrak API (DEV-17).
 - **Pemilik yang memutuskan.** Agent mengusulkan; klasifikasi area dan istilah baru berlaku setelah pemilik menerimanya, dan keputusannya dicatat di berkas, bukan di percakapan (DEV-4, DEV-5, DEV-9).
 - **Urutan kerja:** wawancara dari cerita pengguna (DEV-1, DEV-2), klasifikasi area (DEV-3), draft plaintext (DEV-15), prototipe di luar Skeleto dengan batasan minimal (DEV-16, DEV-17), titik jenuh (DEV-18), kerangka kode berdokumentasi inline (DEV-19, DEV-14), lalu draft diarsipkan (DEV-20), lalu use case dikerjakan menurut urutan DEV-22. **Belum ada kode** sebelum titik jenuh (DEV-11).
 - **Core lebih dulu, satu use case setiap kali** (DEV-7, DEV-13). Area lain hanya sejauh dibutuhkan utang Core yang tercatat (DEV-12).

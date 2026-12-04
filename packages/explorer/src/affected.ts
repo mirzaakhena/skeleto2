@@ -55,11 +55,11 @@ export function affectedTests(directory: string, changed: string[], base: string
     if (!existsSync(path) || !inGraph) continue;
     const area = path.startsWith(`${areas}/`) ? relative(areas, path).split("/") : [];
     if (area.length > 1) for (const test of tests) if (test.startsWith(`${join(testRoot, "usecase", area[0] ?? "")}/`)) found.add(test);
-    const before = found.size;
+    const reached = new Set<string>();
     const seen = new Set<string>([path]);
     const queue = [path];
     for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
-      if (testSet.has(next)) found.add(next);
+      if (testSet.has(next)) reached.add(next);
       for (const from of reverse.get(next) ?? []) {
         if (!seen.has(from)) {
           seen.add(from);
@@ -67,8 +67,9 @@ export function affectedTests(directory: string, changed: string[], base: string
         }
       }
     }
+    for (const test of reached) found.add(test);
     // A source file that is no test, sits in no area and that no test reaches by imports (src/config.ts, src/wrappers.ts, src/main.ts) cannot be placed: run all (Q2).
-    if (area.length < 2 && !testSet.has(path) && found.size === before) reason ??= `${name} is not reached by any test through imports and belongs to no area: every test is affected`;
+    if (area.length < 2 && !testSet.has(path) && reached.size === 0) reason ??= `${name} is not reached by any test through imports and belongs to no area: every test is affected`;
   }
   const result = (reason === undefined ? [...found] : tests).map((path) => relative(base, path)).sort();
   return reason === undefined ? { tests: result } : { tests: result, reason };

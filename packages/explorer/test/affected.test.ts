@@ -111,3 +111,26 @@ test("the command prints one path per line, the reason on stderr, and refuses a 
     }
   });
 });
+
+test("each changed file is judged on its own: files that share tests are not called unreachable, whatever the order", () => {
+  withExample((root) => {
+    const one = affected(root, "src/entity/loan.ts");
+    assert.equal(one.reason, undefined);
+    assert.ok(one.tests.length > 0 && one.tests.length < 5);
+    for (const files of [["src/entity/book.ts", "src/entity/loan.ts"], ["src/entity/loan.ts", "src/entity/book.ts"]]) {
+      const both = affected(root, ...files);
+      assert.equal(both.reason, undefined);
+      assert.ok(both.tests.length < 5);
+      assert.ok(one.tests.every((test) => both.tests.includes(test)));
+    }
+  });
+});
+
+test("src/config.ts that no test imports affects every test, with one reason", () => {
+  withExample((root) => {
+    writeFileSync(join(root, "src", "config.ts"), "export const x = 1;\n");
+    const found = affected(root, "src/config.ts");
+    assert.equal(found.tests.length, 5);
+    assert.ok(found.reason?.includes("src/config.ts"));
+  });
+});

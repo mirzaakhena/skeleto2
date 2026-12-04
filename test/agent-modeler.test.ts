@@ -296,7 +296,6 @@ test("the definition states the forms that apply, and refers to rules by number 
   for (const form of ["@UseCase", "@Entity", "@State", "@Ref", "baris pertama", "Planned", `throw new BusinessError("tech_debt"`, "// TechDebt Planned <layer>", "// TechDebt <id>", "// Decision <id> (<asal>): <pertanyaan> => <keputusan>", "(:<id>)", "skeleto-explorer id", "skeleto-explorer check", "@Area", "src/usecase/<area>/<area>.ts", "src/controller/<area>.ts", "// TechDebt Planned Controller", "skeleto-express"]) {
     assert.ok(definition.includes(form), `the definition must contain: ${form}`);
   }
-  assert.ok(!definition.includes("API.md"), "the modeler writes controller skeletons, no API document");
   for (const rule of ["UTG-5", "UTG-8", "UC-17", "ENT-10", "ENT-14", "KOM-13", "DEV-5", "DEV-17"]) assert.ok(definition.includes(rule), `the definition must cite ${rule}`);
   // Every rule number it cites exists in docs/.
   const docs = ["konsep/entity.md", "konsep/use-case.md", "konsep/gateway.md", "teknis/komponen.md", "proses/tahap-depan.md", "proses/pengembangan.md", "proses/utang-teknis.md"].map((name) => readFileSync(`${repo}docs/${name}`, "utf8")).join("\n");

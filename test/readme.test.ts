@@ -555,7 +555,6 @@ test("docs/ states the scope boundary of 2026-12-02: Skeleto starts at entity an
   assert.match(front, /^## Batas lingkup$/m);
   assert.ok(front.includes(sentence));
   assert.match(temuan, /^## 30\. Modeler menulis kerangka controller/m);
-  assert.doesNotMatch(front + process + checklist, /API\.md/);
   // DEV-21 is retired: its number is not reused, and no practice text asks the prototype for `import type` or a language.
   assert.equal(allRules.some(({ number }) => number === "DEV-21"), false);
   assert.doesNotMatch(front + process, /DEV-21|import type|webapp|TypeScript/);

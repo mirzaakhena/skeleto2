@@ -145,7 +145,7 @@ test("the queue has one tab per kind and shows a decision with its origin, quest
     assert.match(queue, /<a href="queue.html#MHE4PG">MHE4PG<\/a>/);
     assert.match(queue, /<tr id="MHE4PG">/);
     // An id is what people search for and copy: its cell must never be broken over two lines, so a narrow table scrolls instead.
-    assert.match(queue, /<td><code class="id">MHE4PG<\/code>/);
+    assert.match(queue, /<td class="c-id"><code class="id">MHE4PG<\/code>/);
     assert.doesNotMatch(queue, /<td><code>[A-Z0-9]{6}<\/code>/);
     assert.match(queue, /code\.id\{white-space:nowrap;overflow-wrap:normal\}/);
     assert.match(queue, /\.scroll\{overflow-x:auto\}/);
@@ -153,7 +153,7 @@ test("the queue has one tab per kind and shows a decision with its origin, quest
     assert.match(queue, /<details class="refs"><summary>referred to 1×<\/summary><code>(?:[^<]|<wbr>)*approve_loan.ts:24<\/code><\/details>/);
     assert.match(queue, /<th class="c-where">Where<\/th>/);
     assert.match(queue, /th\.c-text,\.scroll td\.c-text\{min-width:16em\}/);
-    assert.match(queue, /<td>Loans<\/td>/);
+    assert.match(queue, /<td class="c-id">Loans<\/td>/);
   } finally {
     cleanup();
   }

@@ -64,6 +64,20 @@ async function registryReachable(): Promise<boolean> {
   }
 }
 
+const ORDER = `/**\n * Order\n *\n * @Entity {"invariants": []}\n */\nexport type Order = { readonly id: string };\n\n/**\n * Order stage\n *\n * @State {"entity": "Order"}\n */\nexport type OrderStage =\n  /** Open */\n  | "Open"\n\n  /** Paid */\n  | "Paid";\n`;
+const PAY = `/**\n * Pay the order\n *\n * @UseCase {"actor": "Customer", "risk": true, "transitions": [{"state": "OrderStage", "from": "Open", "to": "Paid", "main": true}]}\n */\nexport function implPay(): implPayAction {\n  return () => {};\n}\nexport type implPayAction = ActionHandler<void, void>;\n`;
+const PAY_TEST = `import { assertCombination, assertTransition } from "skeleto-explorer/transition";
+import { test } from "node:test";
+
+const root = new URL("../src", import.meta.url).pathname;
+test("pays", async () => {
+  let stage = "Open";
+  await assertTransition({ root, useCase: "implPay", name: "a transition", state: "OrderStage", observe: () => stage, act: () => void (stage = "Paid") });
+  stage = "Open";
+  await assertCombination({ root, useCase: "implPay", name: "a combination", state: "OrderStage", before: "Open", event: "the customer pays", outcome: "allowed", after: "Paid", effect: "none", observe: () => stage, act: () => void (stage = "Paid") });
+});
+`;
+
 test("installing into a fresh application gives a working skeleto-explorer command", { timeout: 540_000 }, async (t) => {
   if (!(await registryReachable())) {
     t.skip("the npm registry is not reachable, so install.sh cannot download its packages");
@@ -83,6 +97,20 @@ test("installing into a fresh application gives a working skeleto-explorer comma
     assert.match(id.stdout, /^[A-Z0-9]{6}\n$/);
     const checked = spawnSync("npx", ["skeleto-explorer", "check", "src"], { cwd: app, encoding: "utf8", env });
     assert.equal(checked.status, 0, checked.stdout + checked.stderr);
+    // The transition test helpers must be importable from the installed package (only dist is packed), and what they write must reach the viewer.
+    writeFileSync(`${app}/src/order.ts`, ORDER);
+    writeFileSync(`${app}/src/pay.ts`, PAY);
+    mkdirSync(`${app}/test`);
+    writeFileSync(`${app}/test/pay.test.ts`, PAY_TEST);
+    const tested = spawnSync("npm", ["test"], { cwd: app, encoding: "utf8", env });
+    assert.equal(tested.status, 0, tested.stdout + tested.stderr);
+    assert.match(tested.stdout, /127\.0\.0\.1:\d+/, "the live viewer address is printed");
+    const results = JSON.parse(readFileSync(`${app}/.skeleto/transitions/implPay.json`, "utf8")) as { cases: { name: string; passed: boolean }[]; combinations: { name: string; passed: boolean }[] };
+    assert.deepEqual(results.cases.map((c) => [c.name, c.passed]), [["a transition", true]]);
+    assert.deepEqual(results.combinations.map((c) => [c.name, c.passed]), [["a combination", true]]);
+    const built = spawnSync("npx", ["skeleto-explorer", "build", "src", "out"], { cwd: app, encoding: "utf8", env });
+    assert.equal(built.status, 0, built.stdout + built.stderr);
+    assert.match(readFileSync(`${app}/out/queue.html`, "utf8"), /Every risky use case has a passing transition test/);
   } finally {
     rmSync(app, { recursive: true, force: true });
   }

@@ -73,6 +73,7 @@ Aturan di [docs/konsep/use-case.md](docs/konsep/use-case.md).
 | UC-20 | Langkah bisnis di dalam use case dijelaskan dengan `// Step: <kata-kata>`, tepat di atas pernyataannya | Wajib | Mesin: explorer `check`, error kalau `// Step:` tidak tepat di atas pernyataan use case (tiket 261201211202) |
 | UC-21 | Request dan Response hanya memuat data murni: teks, angka, boolean, daftar, objek sederhana, dan nilai bernama; tanggal ditulis teks berformat ISO | Wajib | Mesin: explorer `check`, error kalau Request atau Response memuat entity, gateway, `Date`, `Map`, `Set`, kelas, atau fungsi (tiket 261201203304) |
 | UC-22 | Use case berisiko ditandai `"risk": true`, dan tes perpindahannya memakai pembantu tes explorer | Wajib | Mesin: explorer `check`, error kalau `risk` bukan `true` atau `false`; `build` menandai use case berisiko tanpa hasil tes yang lolos (tiket 261201203301) |
+| UC-23 | Sebelum kode use case ditulis, tiap transisinya punya satu `test.todo` di berkas tes yang mencerminkannya; saat use case dibangun, `test.todo` diganti tes `assertTransition` | Wajib | Reviewer: setiap entri `transitions` punya tes yang bernama `<UseCase>: <State> <from> -> <to>`; `test.todo` yang tersisa di use case yang sudah ada kodenya adalah temuan (halaman rencana dan viewer tes langsung menampilkannya kuning) |
 
 ## Gateway
 
@@ -94,7 +95,7 @@ Aturan di [docs/konsep/gateway.md](docs/konsep/gateway.md).
 | GW-12 | Gateway hanya bergantung pada config | Wajib | Mesin: Skeleto, saat startup |
 | GW-16 | Gateway menyatakan sistem luar yang dijangkaunya, dengan `@Gateway {"system": "..."}` | Wajib | Reviewer: explorer `check` hanya memeriksa kunci datanya (tiket 261201211201); apakah sistem luar yang disebut benar dibaca reviewer |
 | GW-17 | Gateway menyatakan jenisnya, dengan `@Gateway {"kind": "..."}` | Wajib | Mesin: explorer `check`, error kalau gateway tanpa `kind` atau `kind` selain tiga nilai itu (tiket 261202154301) |
-| GW-18 | Use case yang kelak memicu notifikasi memanggil gateway `effect` sejak awal, dengan implementasi pertama kosong yang ditandai utang | Wajib | Reviewer: penanda `// TechDebt Planned Notifications:` pada implementasi kosong; bentuk `Publish<Entity>Event` per entity hanya saran |
+| GW-18 | Use case yang kelak memicu notifikasi memanggil gateway `effect` sejak awal, dengan implementasi pertama kosong yang ditandai utang | Wajib | Reviewer: penanda `// TechDebt Planned Notifications:` pada implementasi kosong, dan use case yang sudah dibangun tidak lagi memuat penanda itu (tanda berpindah ke gateway saat use case dibangun); bentuk `Publish<Entity>Event` per entity hanya saran |
 | GW-13 | Pembaruan atomik atau optimisasi yang memindahkan aturan bisnis ke penyimpanan hanya boleh dengan alasan tertulis | Opsional | Reviewer |
 | GW-14 | Selama pengembangan, gateway boleh berupa dummy, di memori atau hardcode, di balik kontrak yang sama dengan yang asli | Opsional | Reviewer |
 | GW-15 | Gateway untuk menyisipkan, menyimpan, mencari satu, dan mencari banyak memakai bentuk standar | Opsional | Reviewer |

@@ -573,7 +573,7 @@ test("the process rules are split in two files: the front stage outside Skeleto,
 
 test("every code block of docs/ is a verbatim excerpt of the README example or of src/type.ts, or a whole file that type-checks and passes with the example", async () => {
   const tests = Object.keys(example.additions).filter((path) => path.endsWith(".test.ts"));
-  assert.deepEqual(tests.sort(), ["main.test.ts", "test/usecase/stock/stock_transfer.test.ts"]);
+  assert.deepEqual(tests.sort(), ["main.test.ts", "test/usecase/loan/request_loan.test.ts", "test/usecase/loan/return_book.test.ts", "test/usecase/stock/stock_transfer.test.ts"]);
   await withFixture({ ...installation(), ...example.files, ...example.additions }, async (directory) => {
     const checked = await run("tsc", ["-p", "."], directory);
     assert.equal(checked.code, 0, checked.stdout + checked.stderr);
@@ -581,6 +581,8 @@ test("every code block of docs/ is a verbatim excerpt of the README example or o
     assert.equal(tested.code, 0, tested.stdout + tested.stderr);
     assert.match(tested.stdout, /pass 3\b/);
     assert.match(tested.stdout, /fail 0\b/);
+    // The skeleton of UC-23 reports as todo, not as failed.
+    assert.match(tested.stdout, /todo 2\b/);
     // The added test files are left out of the scan: the example still prints exactly what the README shows.
     const started = await run("tsx", example.command, directory);
     assert.equal(started.code, 0, started.stderr);
@@ -770,7 +772,7 @@ test("docs/ states the rules of markers and concepts of 2026-12-01: one actor, a
   const useCase = docs["docs/konsep/use-case.md"] ?? "";
   const entity = docs["docs/konsep/entity.md"] ?? "";
   const component = docs["docs/teknis/komponen.md"] ?? "";
-  for (const number of ["ENT-10", "ENT-11", "ENT-12", "ENT-13", "ENT-14", "ENT-15", "UC-17", "UC-18", "UC-19", "UC-20", "UC-21", "UC-22", "GW-16", "GW-17", "KOM-13", "KOM-14"]) assert.equal(rule(number).level, "Wajib");
+  for (const number of ["ENT-10", "ENT-11", "ENT-12", "ENT-13", "ENT-14", "ENT-15", "UC-17", "UC-18", "UC-19", "UC-20", "UC-21", "UC-22", "UC-23", "GW-16", "GW-17", "KOM-13", "KOM-14"]) assert.equal(rule(number).level, "Wajib");
   assert.match(rule("UC-17").text, /satu aktor/);
   assert.match(useCase, /`"anyone"`/);
   assert.match(useCase, /tidak pernah, lewat dependency maupun lewat impor fungsinya/);

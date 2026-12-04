@@ -430,3 +430,11 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Pemeriksaan:** `skeleto-explorer check src` mencari di `src/../test`. `*.test.ts` yang masih di dalam `src/` adalah error yang menyebut berkasnya dan letak barunya; `*.test.ts` yatim di `test/` adalah error yang menyebut berkasnya. Berkas sumber tanpa tes tidak dilaporkan (itu urusan cakupan perpindahan, tiket 261201204107).
 - **Tes celah** pindah dari `test/gaps.test.ts` ke `gaps.test.ts` di akar proyek, bersebelahan dengan `main.test.ts`, karena tes di `test/` wajib punya pasangan di `src/`.
 - **Diselaraskan:** KOM-8 (tabel letak berkas), tabel nama use case dan contoh tesnya di `use-case.md` (UC-13), tes celah di `REVIEW_CHECKLIST.md`, skill `skeleto`, README explorer. Inti Skeleto tidak berubah (tesnya sudah di `test/`).
+
+## 26. Notifikasi lewat gateway `effect` sejak awal, ditandai utang, 2026-12-04
+
+- **Keputusan pemilik (2026-12-04, lewat sesi "Desain aplikasi flash sale"):** notifikasi sebagian ada di Core, tetapi ditandai utang dulu. Use case yang kelak memicu notifikasi memanggil gateway `kind` `effect` (misalnya `PublishContractEvent`) sejak awal; implementasi pertamanya kosong dan bertanda `// TechDebt Planned Notifications: <apa yang belum dikirim>`. Celah dengan id dipakai hanya bila belum diputuskan apakah notifikasi dikirim sama sekali.
+- **Jalur evolusi:** implementasi gateway diganti outbox atau broker, ditambah controller pendengar (consumer) yang memanggil use case notifikasi; use case pemicunya tidak berubah.
+- **Bentuk gateway:** satu per entity, `Publish<Entity>Event`, dengan nama peristiwa dan id entity. Ini bawaan yang disarankan dan keputusan rancangan aplikasi yang bisa diubah saat pengembangan, bukan keharusan yang diperiksa mesin.
+- **Pembagian kerja:** agent modeler menulis `// TechDebt Planned Notifications: <siapa diberi tahu tentang apa>` di kerangka use case yang prototipenya menampilkan notifikasi, dengan bukti berkas dan baris di laporannya, tanpa menulis gateway; agent yang membangun use case itu menulis gateway `effect` dan panggilannya.
+- **Ditulis di:** GW-18 (`docs/konsep/gateway.md`), baris di `docs/konsep/use-case.md`, `REVIEW_CHECKLIST.md`, skill `skeleto`, dan `agents/modeler.md`. Memilih broker atau outbox dan membangun controller pendengar di luar lingkup.

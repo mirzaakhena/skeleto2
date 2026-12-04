@@ -672,32 +672,38 @@ test("no page has a duplicate id, and every marker-end refers to a marker in its
   }
 });
 
-function cellsOf(page: string, title: string): string[] {
-  const row = [...page.matchAll(/<tr data-r="\d+">[\s\S]*?<\/tr>/g)].map((m) => m[0]).find((tr) => tr.includes(title)) ?? "";
-  return [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => [...(m[1] ?? "").matchAll(/<span class="t-\w+">(.)<\/span>/g)].map((x) => x[1]).join(""));
+/** The panel of one entity on the impact page, and what it says about one use case: the relation words in its row. */
+function panelOf(page: string, entity: string): string {
+  return page.match(new RegExp(`<section data-tab="e-${entity}" id="${entity}">[\\s\\S]*?</section>`))?.[0] ?? "";
+}
+function relationsOf(page: string, entity: string, title: string): string {
+  const row = [...panelOf(page, entity).matchAll(/<tr>[\s\S]*?<\/tr>/g)].map((m) => m[0]).find((tr) => tr.includes(title)) ?? "";
+  return [...row.matchAll(/<span class="t-\w+">([^<]*)<\/span>/g)].map((x) => x[1]).join(" | ");
 }
 
-test("the impact matrix of the library example: kinds told apart, grouped by state type, flags and links", () => {
+test("the impact page of the library example: one tab per entity, kinds in words, grouped by state type, notes and links", () => {
   const { files, cleanup } = buildTo(example);
   try {
     assertFrame(files, STATE_PAGES);
     const page = files["impact.html"] ?? "";
     assert.match(page, /<a href="impact.html" class="on" aria-current="page">Impact<\/a>/);
     assert.match(files["index.html"] ?? "", /<a href="impact.html"/);
-    for (const word of ["creates the entity", "moves its state", "calls a domain function", "only reads"]) assert.match(page, new RegExp(word));
-    assert.match(page, /<th colspan="1" scope="colgroup" class="grp">Tahap peminjaman<\/th>/);
-    assert.match(page, /<th colspan="3" scope="colgroup" class="grp"><span class="muted">No state type<\/span><\/th>/);
-    // columns: Book, Fine, Loan, Reservation, then the entities without a state type
-    assert.deepEqual(cellsOf(page, "Anggota mengajukan peminjaman").slice(0, 4), ["ƒ", "", "+", ""]);
-    assert.deepEqual(cellsOf(page, "Pustakawan menyetujui peminjaman").slice(0, 4), ["", "", "→ƒ", ""]);
-    assert.deepEqual(cellsOf(page, "Anggota melihat peminjamannya").slice(0, 4), ["", "", "ƒ", ""]);
-    assert.deepEqual(cellsOf(page, "Anggota mereservasi buku").slice(0, 4), ["ƒ", "", "○", "+ƒ"], "a gateway function that only reads marks the entities in its types (Loan: only the read of LoansOfBook)");
-    assert.match(page, /<a class="cell" href="sequence.html#implApproveLoan"/);
-    assert.match(page, /<a class="go" href="entity.html#Loan">card<\/a>/);
-    assert.match(page, /no use case creates it/);
+    assert.doesNotMatch(page, /<table id="matrix"|colgroup/);
+    for (const word of ["Creates it", "Moves its state", "Calls a domain function", "Only reads it"]) assert.match(page, new RegExp(word));
+    assert.match(page, /<div class="tabgroup" role="group" aria-label="Tahap peminjaman"><span class="gl">Tahap peminjaman<\/span>[^]*?<button role="tab" data-tab="e-Loan" aria-selected="false">Peminjaman<span class="n">\d+<\/span><\/button>/);
+    assert.match(page, /aria-label="No state type"/);
+    assert.equal(relationsOf(page, "Loan", "Anggota mengajukan peminjaman"), "Creates it");
+    assert.equal(relationsOf(page, "Book", "Anggota mengajukan peminjaman"), "Calls a domain function");
+    assert.equal(relationsOf(page, "Loan", "Pustakawan menyetujui peminjaman"), "Moves its state | Calls a domain function");
+    assert.equal(relationsOf(page, "Loan", "Anggota mereservasi buku"), "Only reads it", "a gateway function that only reads marks the entities in its types");
+    assert.equal(relationsOf(page, "Reservation", "Anggota mereservasi buku"), "Creates it | Calls a domain function");
+    assert.match(panelOf(page, "Loan"), /<a href="sequence.html#implApproveLoan"|<a class="go" href="sequence.html#implApproveLoan">sequence<\/a>/);
+    assert.match(panelOf(page, "Loan"), /<a class="go" href="entity.html#Loan">card<\/a>/);
+    assert.match(page, /No use case creates this entity\./);
     assert.match(page, /4 entities are created by no use case/);
     assert.match(page, /\(not built yet\)/);
-    assert.match(page, /addEventListener\("mouseover"/);
+    assert.match(page, /<section data-tab="none" id="no-entity">/);
+    assert.doesNotMatch(page, /touches no entity<\/span>/);
   } finally {
     cleanup();
   }
@@ -797,23 +803,28 @@ export function implIdle(): () => void {
 `,
 };
 
-test("the impact matrix of a small application: reads only without a stronger kind, empty rows and columns flagged, escaped titles, a linked reference", () => {
+test("the impact page of a small application: reads only without a stronger kind, empty panels and loose use cases gathered once, escaped titles, a linked reference", () => {
   withFixture(SMALL_IMPACT, (dir) => {
     const { files, cleanup } = buildTo(dir);
     try {
       assertFrame(files, ["entity.html", "state-OrderStage.html"]);
       const page = files["impact.html"] ?? "";
-      // columns: Order (state type OrderStage), then Shop (no state type)
-      assert.deepEqual(cellsOf(page, "Place an order"), ["+", "○"]);
-      assert.deepEqual(cellsOf(page, "Pay &lt;now&gt;"), ["→ƒ", "○"]);
-      assert.deepEqual(cellsOf(page, "Look at a shop"), ["", "○"]);
-      assert.deepEqual(cellsOf(page, "Do nothing"), ["", ""]);
-      assert.match(page, /Place an order <a href="queue.html#AAAAAA">AAAAAA<\/a>/);
+      assert.equal(relationsOf(page, "Order", "Place an order"), "Creates it");
+      assert.equal(relationsOf(page, "Shop", "Place an order"), "Only reads it");
+      assert.equal(relationsOf(page, "Order", "Pay &lt;now&gt;"), "Moves its state | Calls a domain function");
+      assert.equal(relationsOf(page, "Shop", "Pay &lt;now&gt;"), "Only reads it");
+      assert.equal(relationsOf(page, "Order", "Look at a shop"), "");
+      assert.equal(relationsOf(page, "Shop", "Look at a shop"), "Only reads it");
+      assert.match(panelOf(page, "Order"), /Place an order <a href="queue.html#AAAAAA">AAAAAA<\/a>/);
       assert.match(page, /Pay &lt;now&gt;/);
-      assert.match(page, /<br><span class="warn">touches no entity<\/span>/);
-      assert.match(page, /<th colspan="1" scope="colgroup" class="grp">Order stage<\/th>/);
-      assert.match(page, /Shop<br><a class="go" href="entity.html#Shop">card<\/a><br><span class="warn">no use case creates it<\/span>/);
-      assert.doesNotMatch(page, /Order<br><a class="go" href="entity.html#Order">card<\/a><br><span class="warn">/);
+      const loose = page.match(/<section data-tab="none" id="no-entity">[\s\S]*?<\/section>/)?.[0] ?? "";
+      assert.match(loose, /Do nothing/);
+      assert.doesNotMatch(loose, /Look at a shop/);
+      assert.equal((page.split("<main>")[1] ?? "").split("Do nothing").length - 1, 1, "a use case that touches nothing is listed once, not per entity");
+      assert.match(page, /<button role="tab" data-tab="none" aria-selected="false">No entity<span class="n">1<\/span>/);
+      assert.match(page, /aria-label="Order stage"/);
+      assert.match(panelOf(page, "Shop"), /<p class="warn">No use case creates this entity\.<\/p>/);
+      assert.doesNotMatch(panelOf(page, "Order"), /class="warn"/);
     } finally {
       cleanup();
     }

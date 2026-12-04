@@ -43,3 +43,4 @@ What earlier tickets learned about this project. Newest last; k2 keeps the last 
 - A docs example that names real example-domain types (use case, @State union) must match their real declarations: same members, same transitions, and no rule it breaks (e.g. UC-18 derived state)
 - A node:test reporter is loaded before tsx maps .js imports to .ts, so it must run as compiled JS (export the dist file); tests of it compile with tsc to a temp dir
 - node:test 22 sends test:start just before test:pass (use test:dequeue for running), and enqueues all top-level tests before nested ones; verify live reporters in a real multi-file run with nested describe.
+- Explorer wires.ts is inlined into entity.html as text, so any edit to it changes that page's bytes; compare the rest of the page when checking for unchanged output

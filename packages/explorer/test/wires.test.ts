@@ -150,3 +150,14 @@ test("the library component map has no bridge that a better lane order could rem
   const total = d.wires.reduce((n, w) => n + [...w.hops.values()].reduce((m, h) => m + h.length, 0), 0);
   assert.ok(total <= 105, `${total} bridges (it was 107 before the lane search moved lanes anywhere)`);
 });
+
+test("a gutter with many wires is laid out in seconds: moving a lane is priced from the pairs it passes, not by counting the gutter again", () => {
+  // 60 boxes in each of two columns, every box wired to three of the other column: one gutter with 180 lanes. Counting every move from scratch took minutes on an application this size.
+  const nodes = [0, 1].flatMap((col) => Array.from({ length: 60 }, (_, i) => ({ key: `c${col}-${i}`, title: `Box ${i}`, sub: "", col, badges: [] })));
+  const edges = Array.from({ length: 60 }, (_, i) => [1, 7, 23].map((k) => ({ from: `c0-${i}`, to: `c1-${(i * k) % 60}`, kind: "use" as const, labels: [] }))).flat();
+  const started = Date.now();
+  const drawing = drawWires({ nodes, edges, columns: [{ title: "" }, { title: "" }] });
+  const took = Date.now() - started;
+  assert.ok(drawing.wires.length > 100);
+  assert.ok(took < 5000, `took ${took} ms`);
+});

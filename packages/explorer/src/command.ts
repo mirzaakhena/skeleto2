@@ -19,9 +19,9 @@ const USAGE = [
 ].join("\n");
 
 /** Runs one command line. It only returns what to print and the exit code, so tests need no child process for most cases. */
-export function run(args: string[]): Outcome {
+export function run(args: string[], progress?: (line: string) => void): Outcome {
   const [command, ...rest] = args;
-  if (command === "build") return runBuild(rest);
+  if (command === "build") return runBuild(rest, progress);
   if (command === "check") return runCheck(rest);
   if (command === "affected") return runAffected(rest);
   if (command === "id") return runId(rest);
@@ -64,10 +64,10 @@ function runId(args: string[]): Outcome {
 }
 
 /** `build <dir> <out>`: the viewer pages, as static HTML in out. The code of dir is only read. */
-function runBuild(args: string[]): Outcome {
+function runBuild(args: string[], progress?: (line: string) => void): Outcome {
   if (args.length !== 2 || args.some((arg) => arg.startsWith("-"))) return { code: 2, out: "", err: `${USAGE}\n` };
   try {
-    const files = buildViewer(args[0] ?? "", args[1] ?? "");
+    const files = buildViewer(args[0] ?? "", args[1] ?? "", progress);
     return { code: 0, out: `${files.map((file) => `${args[1]}/${file}`).join("\n")}\n`, err: "" };
   } catch (error) {
     return { code: 1, out: "", err: `skeleto-explorer build: ${error instanceof Error ? error.message : String(error)}\n` };

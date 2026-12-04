@@ -22,17 +22,28 @@ function permutations<T>(list: T[]): T[][] {
 
 const factorial = (n: number): number => (n <= 1 ? 1 : n * factorial(n - 1));
 
+/** Pairs of positions `i < j` whose values stand in strictly decreasing order, counted with a tree over the values, so a long list costs n log n and not n squared. */
+function inversions(values: number[], size: number): number {
+  const tree = new Array<number>(size + 1).fill(0);
+  let count = 0;
+  values.forEach((v, seen) => {
+    let below = 0;
+    for (let k = v + 1; k > 0; k -= k & -k) below += tree[k] as number;
+    count += seen - below; // the earlier values that are greater than v
+    for (let k = v + 1; k <= size; k += k & -k) tree[k] = (tree[k] as number) + 1;
+  });
+  return count;
+}
+
 /** Crossing pairs among the wires of a use case to a gateway (one wire per pin, in the pin order of the use case), and among the wires of a gateway to its system. */
 export function crossings(uses: OrderUse[], gateways: string[], systemOf: Map<string, string>, systems: string[]): number {
   const gateAt = new Map(gateways.map((g, i) => [g, i]));
-  const wires: [number, number][] = [];
-  uses.forEach((u, ui) => u.takes.forEach((g, pin) => { if (gateAt.has(g)) wires.push([ui * 1000 + pin, gateAt.get(g) as number]); }));
-  let count = 0;
-  for (const [i, p] of wires.entries()) for (const q of wires.slice(i + 1)) if ((p[0] - q[0]) * (p[1] - q[1]) < 0) count++;
+  // The wires come in the order of their use case end, so two of them cross exactly when their gateway ends are in decreasing order.
+  const ends: number[] = [];
+  for (const u of uses) for (const g of u.takes) { const at = gateAt.get(g); if (at !== undefined) ends.push(at); }
   const systemAt = new Map(systems.map((s, i) => [s, i]));
-  const reach = gateways.flatMap((g, i) => (systemOf.has(g) ? [[i, systemAt.get(systemOf.get(g) as string) ?? 0] as [number, number]] : []));
-  for (const [i, p] of reach.entries()) for (const q of reach.slice(i + 1)) if ((p[0] - q[0]) * (p[1] - q[1]) < 0) count++;
-  return count;
+  const reach = gateways.flatMap((g) => (systemOf.has(g) ? [systemAt.get(systemOf.get(g) as string) ?? 0] : []));
+  return inversions(ends, gateways.length) + inversions(reach, systems.length);
 }
 
 /** Moves `list[i]` to the place `j` of a copy. */

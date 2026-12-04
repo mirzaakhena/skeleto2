@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readApp } from "./read.js";
+import { mirroredTests } from "./plan.js";
 import { readResults, resultsDir, unprovenRisky } from "./result.js";
 import { navBar, renderPage, type Page, type View } from "./view/page.js";
 import { areaView } from "./view/area.js";
@@ -11,13 +12,14 @@ import { complexityView } from "./view/complexity.js";
 import { entityView } from "./view/entity.js";
 import { impactView } from "./view/impact.js";
 import { indexView } from "./view/index.js";
+import { planView } from "./view/plan.js";
 import { queueView } from "./view/queue.js";
 import { rejectionView } from "./view/rejection.js";
 import { sequenceView } from "./view/sequence.js";
 import { stateView } from "./view/state.js";
 
 /** Every view, in the order of the top bar. A ticket that adds a view (state map, sequence, entity diagram) appends it here and nothing else in the shell changes. */
-const VIEWS: View[] = [indexView, areaView, queueView, stateView, sequenceView, entityView, impactView, complexityView, combinationView, actorView, rejectionView, componentView];
+const VIEWS: View[] = [indexView, areaView, queueView, planView, stateView, sequenceView, entityView, impactView, complexityView, combinationView, actorView, rejectionView, componentView];
 
 /** Reads the code of `root` and writes one static HTML page per page of every view into `out`. It never starts the application; returns the files written. */
 export function buildViewer(root: string, out: string): string[] {
@@ -25,10 +27,11 @@ export function buildViewer(root: string, out: string): string[] {
   // The result files of the transition tests sit next to `root`; no result at all is the same as no test, so every risky use case shows as unproven.
   const results = readResults(resultsDir(root));
   const unproven = unprovenRisky(app, results);
+  const mirrored = mirroredTests(root, app);
   const cards = VIEWS.flatMap((view) => view.cards(app, unproven, results));
   const pages: Page[] = [];
   const keys = new Set(VIEWS.map((view) => view.key));
-  for (const view of VIEWS) pages.push(...view.pages(app, { has: (key) => keys.has(key), cards, unproven, results }));
+  for (const view of VIEWS) pages.push(...view.pages(app, { has: (key) => keys.has(key), cards, unproven, results, mirrored }));
   mkdirSync(out, { recursive: true });
   return pages.map((page) => {
     writeFileSync(join(out, page.file), renderPage(page, navBar(cards, page.file)));

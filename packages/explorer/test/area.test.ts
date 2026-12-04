@@ -118,6 +118,14 @@ test("the Areas page lists each area with class, reason and decisions, and says 
     assert.match(page, /<a href="sequence.html#implDoIt">Title of implDoIt<\/a>/);
     assert.match(page, /<h2>Identity <span class="muted id">identity<\/span> <b class="class">Generic<\/b><\/h2>/);
     assert.match(page, /No use cases yet, assumed to exist\./);
+    const tab = (id: string): string => page.split(`<section data-tab="${id}">`)[1]?.split(/<section data-tab=|<script/)[0] ?? "";
+    assert.match(page, /<button role="tab" data-tab="Core" data-first="1" aria-selected="false">Core<span class="n">1<\/span><\/button>/);
+    assert.match(page, /<button role="tab" data-tab="Supporting" aria-selected="false">Supporting<span class="n">0<\/span><\/button>/);
+    assert.match(page, /<button role="tab" data-tab="Generic" aria-selected="false">Generic<span class="n">1<\/span><\/button>/);
+    assert.ok(!page.includes('data-tab="none"'), "no tab for unclassified areas when there are none");
+    assert.ok(tab("Core").includes("Loans") && !tab("Core").includes("Identity"));
+    assert.ok(tab("Generic").includes("Identity") && !tab("Generic").includes("Loans"));
+    assert.match(tab("Supporting"), /No Supporting area yet\./);
     assert.match(readFileSync(join(out, "index.html"), "utf8"), /<a href="areas.html"/);
     assert.match(readFileSync(join(out, "sequence.html"), "utf8"), /Area <a href="areas.html#loan">Loans<\/a>, Core/);
   } finally {
@@ -133,6 +141,24 @@ test("an application without area folders still builds an Areas page that says t
     writeFileSync(join(root, "a.ts"), useCase("implA", `{"actor": "Ann"}`));
     assert.equal(run(["build", root, out]).code, 0);
     assert.match(readFileSync(join(out, "areas.html"), "utf8"), /No area folder\./);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test("an area without a class, or with an unknown one, shows in its own tab", () => {
+  const root = mkdtempSync(join(tmpdir(), "explorer-area-"));
+  const out = mkdtempSync(join(tmpdir(), "explorer-area-out-"));
+  try {
+    mkdirSync(join(root, "usecase/loan"), { recursive: true });
+    mkdirSync(join(root, "usecase/misc"), { recursive: true });
+    writeFileSync(join(root, "usecase/loan/loan.ts"), areaFile("Loans", "Reason.", `{"class": "Core"}`));
+    writeFileSync(join(root, "usecase/misc/misc.ts"), areaFile("Misc", "Odd.", `{"class": "Weird"}`));
+    run(["build", root, out]);
+    const page = readFileSync(join(out, "areas.html"), "utf8");
+    assert.match(page, /<button role="tab" data-tab="none" aria-selected="false">No class<span class="n">1<\/span><\/button>/);
+    assert.match(page, /<section data-tab="none"><section id="misc">/);
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(out, { recursive: true, force: true });

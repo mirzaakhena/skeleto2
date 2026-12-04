@@ -34,7 +34,7 @@ test("the library example has the parts the ticket names, checked apart from the
   const app = readApp(example);
   assert.deepEqual(
     [app.useCases.length, app.gateways.length, app.entities.length, app.states.length, app.valueTypes.length, app.domainFunctions.length],
-    [16, 11, 7, 4, 1, 6],
+    [16, 11, 7, 4, 1, 9], // 6 domain functions plus the 3 controller functions, which the explorer lists as plain functions until it has a controller list
   );
   const approve = app.useCases.find((u) => u.name === "implApproveLoan");
   assert.equal(approve?.title, "Pustakawan menyetujui peminjaman");

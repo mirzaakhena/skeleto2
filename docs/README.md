@@ -10,7 +10,7 @@ Aturan di sini untuk aplikasi yang Anda bangun, bukan aturan framework. Yang dij
 
 ## Lingkup
 
-Skeleto dimulai dari **entity dan use case**. Cerita pengguna, klasifikasi area (Core, Supporting, Generic), dan prototipe mockup aplikasi berada di luar Skeleto; prototipe hanya dikenai batasan minimal supaya entity dan use case bisa disimpulkan darinya (DEV-16). Entity dan use case adalah hasil penyimpulan agent AI yang membaca kode prototipe: agent mengusulkan, pemilik memutuskan. Kontrak API antara frontend dan backend adalah artefak batas HTTP di luar Skeleto, dan berbeda dari kontrak use case (DEV-17).
+Skeleto dimulai dari **entity dan use case**. Cerita pengguna, klasifikasi area (Core, Supporting, Generic), dan prototipe mockup aplikasi berada di luar Skeleto; prototipe hanya dikenai batasan minimal supaya entity dan use case bisa disimpulkan darinya (DEV-16). Entity dan use case adalah hasil penyimpulan agent AI yang membaca kode prototipe: agent mengusulkan, pemilik memutuskan. Batas HTTP antara frontend dan backend ditulis agent sebagai kerangka controller di kode, satu berkas per area, bukan sebagai dokumen (DEV-17).
 
 ## Tujuan
 
@@ -71,7 +71,7 @@ Aturan dibaca **per lingkup**: reviewer yang sedang membaca use case cukup mener
 | [teknis/wrapper.md](teknis/wrapper.md) | `@Wrapper`; transaksi; pengamat gateway |
 | [teknis/config.md](teknis/config.md) | `@Config`; config asinkron |
 | [teknis/use-case-gateway-bawaan.md](teknis/use-case-gateway-bawaan.md) | `@UseCase` dan `@Gateway` sebagai jenis bawaan Skeleto |
-| [proses/tahap-depan.md](proses/tahap-depan.md) | tahap di luar Skeleto: wawancara, klasifikasi area, draft, prototipe, kontrak API, titik jenuh, dan usulan yang diserahkan ke tahap berikutnya (DEV-1 sampai DEV-6, DEV-15 sampai DEV-18) |
+| [proses/tahap-depan.md](proses/tahap-depan.md) | tahap di luar Skeleto: wawancara, klasifikasi area, draft, prototipe, kerangka controller, titik jenuh, dan usulan yang diserahkan ke tahap berikutnya (DEV-1 sampai DEV-6, DEV-15 sampai DEV-18) |
 | [proses/pengembangan.md](proses/pengembangan.md) | batas dan urutan membangun dari entity dan use case: kerangka, arsip draft, Core lebih dulu, urutan use case, seed (DEV-7 sampai DEV-14, DEV-19, DEV-20, DEV-22, DEV-23) |
 | [proses/utang-teknis.md](proses/utang-teknis.md) | celah, keputusan, asumsi, rekomendasi, id, stub, jalan pintas, dan kode usang |
 
@@ -148,7 +148,7 @@ Riwayat, sudah digantikan oleh paragraf di bawah: DEV-10 pernah diubah (keputusa
 
 DEV-10, UTG-1, UTG-2, dan UTG-3 diubah, dan ENT-10 sampai ENT-15, UC-17 sampai UC-20, GW-16, KOM-13, KOM-14, serta UTG-6 sampai UTG-9 ditambahkan (keputusan pemilik, 2026-12-01, `TEMUAN.md` bagian 21): celah tidak lagi didefinisikan sebagai id di peta skenario, dan peta JSON bukan sumber lagi. Celah terbuka `// TechDebt <id>`, dijawab `// Decision <id>` di tempat yang sama, asumsi dan rekomendasi ditulis di kode, id 6 karakter acak dari alat (keputusan pemilik, 2026-12-02), dan alur serta konsep dibaca dari penanda JSON, `@Entity`, `@State`, `@Ref`, judul dari baris pertama JSDoc, dan `// Step:`. UTG-2 tetap, dengan id 6 karakter. Peta uang dibuang tanpa aturan pengganti, dan urutan kotak di diagram adalah urusan explorer, bukan aturan. DEV-10 sebelumnya mengatur peta skenario; nomornya tidak dipakai ulang dan isinya diganti.
 
-DEV-16, DEV-17, dan DEV-19 diubah (keputusan pemilik, 2026-12-02, `TEMUAN.md` bagian 21): Skeleto dimulai dari entity dan use case, dan prototipe di luar Skeleto hanya dikenai batasan minimal (DEV-16); DEV-17 yang dulu mewajibkan `import type` kini menyatakan dua kontrak yang berbeda, kontrak API dan kontrak use case; prototipe bebas bahasa dan tidak diperlakukan khusus menurut bahasanya. Aturan kedua puluh satu dari awalan DEV, yang pernah mewajibkan `import type` untuk prototipe webapp TypeScript, dihapus karena backend menyimpulkan tipenya dari prototipe; nomornya tidak dipakai ulang.
+DEV-16, DEV-17, dan DEV-19 diubah (keputusan pemilik, 2026-12-02, `TEMUAN.md` bagian 21): Skeleto dimulai dari entity dan use case, dan prototipe di luar Skeleto hanya dikenai batasan minimal (DEV-16); DEV-17 yang dulu mewajibkan `import type` kini menyatakan bahwa batas HTTP ditulis sebagai kerangka controller (`TEMUAN.md` bagian 28 dan 32); prototipe bebas bahasa dan tidak diperlakukan khusus menurut bahasanya. Aturan kedua puluh satu dari awalan DEV, yang pernah mewajibkan `import type` untuk prototipe webapp TypeScript, dihapus karena backend menyimpulkan tipenya dari prototipe; nomornya tidak dipakai ulang.
 
 UC-21 ditambahkan (keputusan pemilik, 2026-12-01 dan 2026-12-02): Request dan Response hanya memuat data murni, dan tanggal ditulis teks berformat ISO. Himpunan yang sah disetujui pemilik pada 2026-12-02; `check` di explorer menjaganya.
 

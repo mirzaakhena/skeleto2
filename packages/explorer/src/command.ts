@@ -1,3 +1,4 @@
+import { affectedTests } from "./affected.js";
 import { checkApp, printFindings } from "./check.js";
 import { checkTests } from "./check/tests.js";
 import { buildViewer } from "./build.js";
@@ -13,6 +14,7 @@ const USAGE = [
   "  read [dir] [--json]   print what is read from the code of dir (default: src), as text or JSON",
   "  check <dir>           report errors and warnings found in the code of dir; exit code 1 on errors",
   "  build <dir> <out>     write the viewer pages (static HTML, read from the code of dir) into the folder out",
+  "  affected <dir> <file>...  print the test files affected by the changed files (area tests plus tests reaching them by imports); the reason to run all goes to stderr",
   "  id <dir> [--count <n>]  print n (default 1) new ids, unused in the code of dir",
 ].join("\n");
 
@@ -21,6 +23,7 @@ export function run(args: string[]): Outcome {
   const [command, ...rest] = args;
   if (command === "build") return runBuild(rest);
   if (command === "check") return runCheck(rest);
+  if (command === "affected") return runAffected(rest);
   if (command === "id") return runId(rest);
   if (command !== "read") return { code: 2, out: "", err: `${USAGE}\n` };
   const json = rest.includes("--json");
@@ -68,5 +71,16 @@ function runBuild(args: string[]): Outcome {
     return { code: 0, out: `${files.map((file) => `${args[1]}/${file}`).join("\n")}\n`, err: "" };
   } catch (error) {
     return { code: 1, out: "", err: `skeleto-explorer build: ${error instanceof Error ? error.message : String(error)}\n` };
+  }
+}
+
+/** `affected <dir> <file>...`: one test path per line, relative to the current folder; nothing printed and exit 0 when no test is affected. */
+function runAffected(args: string[]): Outcome {
+  if (args.length < 2 || args.some((arg) => arg.startsWith("-"))) return { code: 2, out: "", err: `${USAGE}\n` };
+  try {
+    const { tests, reason } = affectedTests(args[0] ?? "", args.slice(1));
+    return { code: 0, out: tests.map((test) => `${test}\n`).join(""), err: reason === undefined ? "" : `skeleto-explorer affected: ${reason}\n` };
+  } catch (error) {
+    return { code: 1, out: "", err: `skeleto-explorer affected: ${error instanceof Error ? error.message : String(error)}\n` };
   }
 }

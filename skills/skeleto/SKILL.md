@@ -95,6 +95,7 @@ Perintah `skeleto-explorer` (teks keluarannya berbahasa Inggris secara bawaan):
 - `skeleto-explorer id <dir>`: id baru untuk celah, keputusan, asumsi, dan rekomendasi. Jalankan setiap kali butuh id.
 - `skeleto-explorer check <dir>`: laporan error dan peringatan dari kode. Jalankan sebelum menyatakan selesai; error diperbaiki, peringatan dilaporkan kepada pemilik.
 - `skeleto-explorer build <dir> <out>`: halaman viewer statis yang dibaca pemilik; jalankan bila pemilik ingin melihat hasilnya.
+- `skeleto-explorer affected <dir> <berkas yang berubah>...`: berkas tes yang terdampak, satu per baris, dihitung dari kode setiap kali. **Selama mengerjakan, jalankan hanya tes itu** (`affected src $(git diff --name-only)`, lalu `tsx --test` atas daftarnya); seluruh suite dan tes integrasi (`main.test.ts`) hanya di gerbang akhir (review atau merge). Berkas di luar grafik atau terhapus mencetak semua tes; tanpa tes terdampak tidak ada yang dijalankan.
 - Tes celah di [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md) (bagian *Tes celah*) disalin ke akar proyek sebagai `gaps.test.ts` dan hanya menjalankan `check`. Tes satu berkas kode ditulis di `test/` pada path cermin `src/` (`src/usecase/a/b.ts` dites oleh `test/usecase/a/b.test.ts`), tidak di sebelah kodenya (KOM-8).
 
 ## Sebelum menyatakan selesai

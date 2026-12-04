@@ -466,3 +466,10 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Diubah:** DEV-5 (judul dan isi), DEV-20, KOM-8 (satu baris tabel), dokumen tahap depan dan pengembangan, `REVIEW_CHECKLIST.md`, agent modeler (menyerahkan berkas area, dengan `// Recommendation` untuk klasifikasi yang menunggu pemilik, bukan tabel), skill `skeleto` dan `discovery`, dan contoh perpustakaan di `packages/explorer/example/` (use case dipindah ke folder area, satu area tanpa use case).
 - **Visi dan alternatif yang ditolak (pemilik, 2026-12-04, "setuju semua"):** visi aplikasi ditulis di berkas area Core yang utama; alternatif yang ditolak ditulis di dalam `// Decision` yang bersangkutan sebagai bagian alasannya. Dokumen klasifikasi lama tidak dirujuk lagi oleh aturan mana pun, termasuk DEV-22.
 - **Status:** kalimat aturan DEV-5 disetujui pemilik (2026-12-04).
+
+## 30. Selama mengerjakan hanya tes yang terdampak yang dijalankan, 2026-12-04
+
+- **Keputusan pemilik (2026-12-04, tiket 261204091906):** menunggu dan memperbaiki seluruh tes terlalu lambat. Selama mengerjakan agent hanya menjalankan tes yang terdampak perubahan, ditentukan mesin; seluruh suite dan tes integrasi (`main.test.ts`) hanya di gerbang akhir (review atau merge).
+- **Rumusan terdampak:** gabungan (a) semua tes di area yang sama dengan berkas yang berubah (`test/usecase/<area>/`) dan (b) semua tes yang terhubung lewat jejak import (menangkap entity dan gateway lintas area); dihitung dari kode setiap kali, tanpa agent, tanpa disimpan.
+- **Perintah:** `skeleto-explorer affected <dir> <berkas>...`. Berkas di luar grafik (bukan `.ts`, atau `.ts` di luar `src/` dan `test/`) dan berkas terhapus mencetak semua tes dengan satu baris alasan di stderr; berkas tes yang berubah mencetak dirinya; tanpa tes terdampak tidak mencetak apa pun dan keluar 0; `main.test.ts` tidak pernah dicetak.
+- **Status:** kalimat aturan lapis tes menunggu persetujuan pemilik. Kerangka tes dari `transitions` dipisah ke tiket 261204092303.

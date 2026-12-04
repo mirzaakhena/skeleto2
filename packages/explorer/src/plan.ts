@@ -93,11 +93,13 @@ export function planOf(app: App, results: Map<string, TransitionResult>, mirrore
   return items.sort((a, b) => {
     const byPhase = PHASES.indexOf(a.phase) - PHASES.indexOf(b.phase);
     if (byPhase !== 0) return byPhase;
-    if (a.command && b.command) {
+    // Queries before commands inside any phase: Unclassified holds both kinds, and a rule that applied only to two commands would not order the mix.
+    if (a.command !== b.command) return a.command ? 1 : -1;
+    if (a.command) {
       const byGroup = groupOf(a.useCase) - groupOf(b.useCase);
       if (byGroup !== 0) return byGroup;
-      const byState = mainPosition(app, a.useCase) - mainPosition(app, b.useCase);
-      if (byState !== 0 && groupOf(a.useCase) === 1) return byState;
+      const byState = groupOf(a.useCase) === 1 ? mainPosition(app, a.useCase) - mainPosition(app, b.useCase) : 0;
+      if (byState !== 0) return byState;
     }
     return text(a.area, b.area) || text(a.useCase.name, b.useCase.name);
   });

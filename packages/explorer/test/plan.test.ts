@@ -149,3 +149,20 @@ test("when every area is classified there is no warning", () => {
     assert.doesNotMatch(readFileSync(join(out, "plan.html"), "utf8"), /class="warn"/);
   });
 });
+
+test("the order of a mixed phase (Unclassified) does not depend on how the use cases are spread over files", () => {
+  const cases = [
+    ["implA", `{"actor": "Ann", "transitions": [${move("Active", "Done")}]}`, true],
+    ["implB", `{"actor": "Ann"}`, false],
+    ["implC", `{"actor": "Ann", "transitions": [${move(null, "Open")}]}`, true],
+  ] as const;
+  const orders = [[0, 1, 2], [1, 0, 2], [1, 2, 0], [2, 1, 0]];
+  const seen = orders.map((order) => {
+    const files: Record<string, string> = { "entity/stage.ts": STATE };
+    order.forEach((index, at) => { const [name, data, transaction] = cases[index] as (typeof cases)[number]; files[`usecase/loose/${at}.ts`] = useCase(name, data, { transaction }); });
+    let found: string[] = [];
+    withApp(files, {}, (src) => { found = names(planOf(readApp(src), new Map(), new Set())); });
+    return found;
+  });
+  for (const found of seen) assert.deepEqual(found, ["Unclassified: implB", "Unclassified: implC", "Unclassified: implA"]);
+});

@@ -1,7 +1,5 @@
 goal: Wave 2 of the 2026-12-04 decisions: modeler writes controller skeletons, plan page, affected tests, transition test skeletons, notification debt marker moves to the gateway
 order:
-  - 261204092301   # Modeler menulis kerangka controller REST, bukan dokumen kontrak API
-  - 261204091905   # Halaman rencana dan kemajuan use case di viewer
   - 261204091906   # Hanya tes yang terdampak dijalankan selama mengerjakan
   - 261204092303   # Kerangka tes transisi tersedia sebelum kode use case ditulis
   - 261204125801   # Tanda utang notifikasi berpindah dari use case ke implementasi gateway saat use case dibangun

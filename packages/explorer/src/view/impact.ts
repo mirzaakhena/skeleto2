@@ -1,5 +1,6 @@
 import { isObject, textsOf } from "../check/util.js";
 import type { App, Entity, FlowNode, UseCase } from "../type.js";
+import { tabScript } from "./style.js";
 import { esc, linkify, type Card, type Page, type View } from "./page.js";
 
 const FILE = "impact.html";
@@ -8,12 +9,6 @@ const FILE = "impact.html";
 export type Touch = "born" | "moves" | "domain" | "reads";
 
 const TOUCHES: Touch[] = ["born", "moves", "domain", "reads"];
-const MARK: Record<Touch, { glyph: string; word: string }> = {
-  born: { glyph: "+", word: "creates" },
-  moves: { glyph: "→", word: "moves the state of" },
-  domain: { glyph: "ƒ", word: "calls a domain function of" },
-  reads: { glyph: "○", word: "only reads, through a gateway," },
-};
 
 /** The calls of a flow, branches and loops included, in the order written. */
 function callsIn(flow: FlowNode[]): Extract<FlowNode, { kind: "call" }>[] {
@@ -53,6 +48,8 @@ function groupOf(app: App, entity: Entity): string {
   return titles.length === 0 ? "" : titles.join(" · ");
 }
 
+const WORD: Record<Touch, string> = { born: "Creates it", moves: "Moves its state", domain: "Calls a domain function", reads: "Only reads it" };
+
 export function impactPage(app: App): Page {
   const ids = new Set(app.markers.flatMap((m) => (m.id === undefined ? [] : [m.id])));
   const grouped = new Map<string, Entity[]>();
@@ -61,48 +58,32 @@ export function impactPage(app: App): Page {
   const columns = keys.flatMap((k) => grouped.get(k) ?? []);
   const touches = app.useCases.map((u) => touchesOf(app, u));
   const unborn = columns.filter((e) => !touches.some((t) => t.get(e.name)?.has("born") === true));
+  const loose = app.useCases.filter((_, r) => (touches[r]?.size ?? 0) === 0);
 
-  const top = keys.map((k) => `<th colspan="${grouped.get(k)?.length ?? 1}" scope="colgroup" class="grp">${k === "" ? `<span class="muted">No state type</span>` : esc(k)}</th>`).join("");
-  const head = columns.map((e, c) => `<th scope="col" data-c="${c}">${linkify(e.title || e.name, ids)}<br><a class="go" href="entity.html#${esc(e.name)}">card</a>${unborn.includes(e) ? `<br><span class="warn">no use case creates it</span>` : ""}</th>`).join("");
-  const rows = app.useCases.map((u, r) => {
-    const mine = touches[r] ?? new Map<string, Set<Touch>>();
-    const cells = columns.map((e, c) => {
-      const set = mine.get(e.name);
-      if (set === undefined) return `<td data-r="${r}" data-c="${c}"></td>`;
-      const kinds = TOUCHES.filter((t) => set.has(t));
-      const tip = `${u.title}: ${kinds.map((t) => `${MARK[t].word} ${e.title || e.name}`).join("; ")}`.replace(/\s*\(:[^()\s]+\)/g, "");
-      return `<td data-r="${r}" data-c="${c}"><a class="cell" href="sequence.html#${esc(u.name)}" title="${esc(tip)}" aria-label="${esc(tip)}">${kinds.map((t) => `<span class="t-${t}">${MARK[t].glyph}</span>`).join("")}</a></td>`;
-    }).join("");
-    const lone = mine.size === 0;
-    return `<tr data-r="${r}"><th scope="row" data-r="${r}">${linkify(u.title, ids)}${u.planned || u.skeleton ? ` <span class="muted">(not built yet)</span>` : ""} <a class="go" href="sequence.html#${esc(u.name)}">sequence</a>${lone ? `<br><span class="warn">touches no entity</span>` : ""}</th>${cells}</tr>`;
-  }).join("");
+  const note = (u: UseCase): string => (u.planned || u.skeleton ? ` <span class="muted">(not built yet)</span>` : "");
+  const table = (rows: string[], head: string[]): string => `<div class="scroll"><table class="impact"><thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+  const panels = columns.map((e) => {
+    const mine = app.useCases.flatMap((u, r) => { const set = touches[r]?.get(e.name); return set === undefined ? [] : [{ u, kinds: TOUCHES.filter((t) => set.has(t)) }]; });
+    const warn = unborn.includes(e) ? `<p class="warn">No use case creates this entity.</p>` : "";
+    const list = mine.length === 0 ? `<p class="muted">No use case touches this entity yet.</p>` : table(mine.map(({ u, kinds }) => `<tr><td class="c-uc">${linkify(u.title, ids)}${note(u)} <a class="go" href="sequence.html#${esc(u.name)}">sequence</a></td><td class="c-rel">${kinds.map((t) => `<span class="t-${t}">${WORD[t]}</span>`).join(" · ")}</td></tr>`), ["Use case", "How it touches the entity"]);
+    return { e, count: mine.length, html: `<section data-tab="e-${esc(e.name)}" id="${esc(e.name)}"><h2>${linkify(e.title || e.name, ids)} <a class="go" href="entity.html#${esc(e.name)}">card</a></h2>${warn}${list}</section>` };
+  });
+  const looseHtml = `<section data-tab="none" id="no-entity"><h2>No entity</h2>${loose.length === 0 ? `<p class="muted">Every use case touches at least one entity.</p>` : `<p class="muted">These use cases touch no entity: no transition, no domain function and no gateway type names one.</p>${table(loose.map((u) => `<tr><td class="c-uc">${linkify(u.title, ids)}${note(u)} <a class="go" href="sequence.html#${esc(u.name)}">sequence</a></td></tr>`), ["Use case"])}`}</section>`;
 
-  const loose = touches.filter((t) => t.size === 0).length;
-  const body = `<h1>Impact</h1><p class="sub">Which use case touches which entity, read from the code: ${app.useCases.length} use cases, ${app.entities.length} entities. ${unborn.length} ${unborn.length === 1 ? "entity is" : "entities are"} created by no use case; ${loose} use ${loose === 1 ? "case touches" : "cases touch"} no entity.</p>
-<div class="legend"><span><b class="t-born">+</b> creates the entity: a transition from nothing into a state of it</span><span><b class="t-moves">→</b> moves its state: a transition from another state</span>
-<span><b class="t-domain">ƒ</b> calls a domain function written in the entity's file</span><span><b class="t-reads">○</b> only reads: the entity is named in a type of a gateway it takes, and it does neither of the above</span>
-<span>Columns are grouped by the state type of the entity. Point at a cell to light up its row and column; click it to open the use case, or the card of the entity from its column.</span></div>
-${app.useCases.length === 0 || columns.length === 0 ? `<p class="muted">Nothing to show: the matrix needs at least one use case and one entity.</p>` : `<div class="scroll"><table id="matrix"><thead><tr><th></th>${top}</tr><tr><th scope="col">Use case</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`}`;
+  const tabs = keys.map((k) => {
+    const label = k === "" ? "No state type" : esc(k);
+    const buttons = panels.filter((p) => (grouped.get(k) ?? []).includes(p.e)).map(({ e, count }) => `<button role="tab" data-tab="e-${esc(e.name)}" aria-selected="false">${esc(e.title || e.name)}<span class="n">${count}</span></button>`).join("");
+    return `<div class="tabgroup" role="group" aria-label="${label}"><span class="gl">${label}</span>${buttons}</div>`;
+  }).join("") + `<div class="tabgroup" role="group" aria-label="Use cases without entity"><span class="gl">Without entity</span><button role="tab" data-tab="none" aria-selected="false">No entity<span class="n">${loose.length}</span></button></div>`;
+
+  const body = `<h1>Impact</h1><p class="sub">Pick an entity to see which use cases touch it, read from the code: ${app.useCases.length} use cases, ${app.entities.length} entities. ${unborn.length} ${unborn.length === 1 ? "entity is" : "entities are"} created by no use case; ${loose.length} use ${loose.length === 1 ? "case touches" : "cases touch"} no entity. The number on a tab is the count of use cases touching it; tabs are grouped by the state type of the entity.</p>
+<div class="legend"><span><b class="t-born">Creates it</b>: a transition from nothing into a state of the entity</span><span><b class="t-moves">Moves its state</b>: a transition from another state</span>
+<span><b class="t-domain">Calls a domain function</b>: one written in the entity's file</span><span><b class="t-reads">Only reads it</b>: the entity is named in a type of a gateway the use case takes, and it does neither of the above</span></div>
+${columns.length === 0 ? `<p class="muted">Nothing to show: there is no entity.</p>` : `<div class="tabs" role="tablist">${tabs}</div>${panels.map((p) => p.html).join("")}${looseHtml}`}`;
   const css = `.legend{display:flex;flex-direction:column;gap:.3em;color:var(--muted);font-size:.87em;margin:1em 0}
-#matrix th.grp{text-align:center;border-inline:1px solid var(--line)}#matrix td{text-align:center}#matrix a.go{font-weight:400;font-size:.85em}
-#matrix a.cell{display:block;text-decoration:none;font-weight:700;letter-spacing:.1em;padding:.1em .3em}
-.t-born,.t-moves{color:var(--accent)}.t-domain{color:var(--timed)}.t-reads{color:var(--muted)}
-#matrix .hl{background:color-mix(in srgb,var(--accent) 12%,transparent)}#matrix td.hl a.cell{outline:1px solid var(--accent)}`;
-  const script = `(function () {
-  const table = document.getElementById("matrix");
-  if (!table) return;
-  function mark(row, col) {
-    for (const el of table.querySelectorAll(".hl")) el.classList.remove("hl");
-    if (row === undefined && col === undefined) return;
-    for (const el of table.querySelectorAll("[data-r],[data-c]")) { if ((row !== undefined && el.dataset.r === row) || (col !== undefined && el.dataset.c === col)) el.classList.add("hl"); }
-  }
-  function point(e) { const el = e.target.closest("[data-r],[data-c]"); if (el && table.contains(el)) mark(el.dataset.r, el.dataset.c); }
-  table.addEventListener("mouseover", point);
-  table.addEventListener("focusin", point);
-  table.addEventListener("mouseleave", () => mark());
-  table.addEventListener("focusout", () => mark());
-})();`;
-  return { key: "impact", file: FILE, label: "Impact", title: "Impact", body, css, script };
+table.impact a.go{font-weight:400;font-size:.85em}table.impact td.c-uc{min-width:14em}table.impact td.c-rel{white-space:nowrap}
+.t-born,.t-moves{color:var(--accent)}.t-domain{color:var(--timed)}.t-reads{color:var(--muted)}`;
+  return { key: "impact", file: FILE, label: "Impact", title: "Impact", body, css, script: tabScript };
 }
 
 export const impactView: View = {

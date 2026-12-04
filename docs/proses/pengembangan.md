@@ -1,10 +1,10 @@
 # Proses pengembangan: dari entity dan use case
 
-Urutan membangun aplikasi di atas Skeleto sesudah usulan disetujui pemilik, dan apa yang disepakati dengan pemilik sebelum dan sesudah kode ditulis. Dokumen ini memuat DEV-7 sampai DEV-14, DEV-19, DEV-20, DEV-22, dan DEV-23. Tahap sebelumnya (cerita pengguna, klasifikasi, prototipe, kontrak API, titik jenuh) di luar Skeleto dan ada di [tahap-depan.md](tahap-depan.md) (DEV-1 sampai DEV-6 dan DEV-15 sampai DEV-18).
+Urutan membangun aplikasi di atas Skeleto sesudah usulan disetujui pemilik, dan apa yang disepakati dengan pemilik sebelum dan sesudah kode ditulis. Dokumen ini memuat DEV-7 sampai DEV-14, DEV-19, DEV-20, DEV-22, dan DEV-23. Tahap sebelumnya (cerita pengguna, klasifikasi, prototipe, kerangka controller, titik jenuh) di luar Skeleto dan ada di [tahap-depan.md](tahap-depan.md) (DEV-1 sampai DEV-6 dan DEV-15 sampai DEV-18).
 
 ## Titik mulai
 
-Tahap ini mulai dari **usulan yang disetujui pemilik**: kerangka kode untuk entity dan use case yang diperiksa pemilik lewat viewer, ditambah berkas area di kode yang memuat klasifikasi area beserta alasannya (DEV-5) dan draf kontrak API (lihat [tahap-depan.md](tahap-depan.md)). Dari situ kerangka diisi dan dibangun, Core lebih dulu.
+Tahap ini mulai dari **usulan yang disetujui pemilik**: kerangka kode untuk entity dan use case yang diperiksa pemilik lewat viewer, ditambah berkas area di kode yang memuat klasifikasi area beserta alasannya (DEV-5) dan kerangka controller REST per area (lihat [tahap-depan.md](tahap-depan.md)). Dari situ kerangka diisi dan dibangun, Core lebih dulu.
 
 Skeleto tidak memeriksa aturan apa pun di sini, seperti di tahap depan. Aplikasi baru, atau bagian besar baru, yang melewatinya; perubahan pada aplikasi yang sudah ada dimulai dari use case yang disentuhnya.
 
@@ -128,7 +128,7 @@ Explorer membantu membuktikannya: `check` menghitung celah yang masih terbuka da
 
 ### DEV-19. Kerangka kode ditulis dengan dokumentasi inline, walaupun isinya masih kosong
 
-Sesudah titik jenuh, agent mengidentifikasi **entity dan kandidat use case**, lalu menulis kerangkanya dengan semua dokumentasi inline (JSDoc dan penanda), walaupun isinya masih kosong. Kerangka use case bertanda `Planned` dan terhitung (UTG-5). Celah, asumsi, dan rekomendasi yang muncul ditulis di tempat yang bersangkutan di kode, menurut aturan penanda di [utang-teknis.md](utang-teknis.md), bukan di dokumen. Request dan Response disimpulkan dari kode prototipe dan diputuskan pemilik (DEV-16, DEV-17). Use case yang mengubah data diberi `@Transaction` sejak kerangka, dengan bukti dari prototipe (berkas dan baris yang mengubah data), supaya query dan command sudah terbaca dari kerangka pertama (DEV-22); kerangka belum punya gateway, jadi tanda itulah satu-satunya pembeda. Setelah backend ada, tipe di backend menjadi sumber kebenaran untuk kontrak use case, dan prototipe mengikutinya dengan cara bahasanya sendiri; backend menyimpulkan tipenya dari prototipe, bukan sebaliknya.
+Sesudah titik jenuh, agent mengidentifikasi **entity dan kandidat use case**, lalu menulis kerangkanya dengan semua dokumentasi inline (JSDoc dan penanda), walaupun isinya masih kosong. Kerangka use case bertanda `Planned` dan terhitung (UTG-5). Celah, asumsi, dan rekomendasi yang muncul ditulis di tempat yang bersangkutan di kode, menurut aturan penanda di [utang-teknis.md](utang-teknis.md), bukan di dokumen. Request dan Response disimpulkan dari kode prototipe dan diputuskan pemilik (DEV-16). Controller REST ikut ditulis sebagai kerangka, satu berkas per area, yang sudah memanggil use case-nya (DEV-17). Use case yang mengubah data diberi `@Transaction` sejak kerangka, dengan bukti dari prototipe (berkas dan baris yang mengubah data), supaya query dan command sudah terbaca dari kerangka pertama (DEV-22); kerangka belum punya gateway, jadi tanda itulah satu-satunya pembeda. Setelah backend ada, tipe di backend menjadi sumber kebenaran untuk kontrak use case, dan prototipe mengikutinya dengan cara bahasanya sendiri; backend menyimpulkan tipenya dari prototipe, bukan sebaliknya.
 
 Dokumentasi inline adalah rumah yang tidak basi: ia berubah bersama kodenya. Kerangka yang kosong tetap bisa dibaca, dan dihitung sebagai pekerjaan yang belum selesai.
 
@@ -157,7 +157,7 @@ Why: urutan menurut abjad mengerjakan bagian yang tidak penting lebih dulu dan m
 
 ### DEV-23. Bentuk implementasi gateway ditanyakan sekali kepada pemilik, dan data contoh prototipe menjadi seed pada bentuk apa pun
 
-Keputusan pemilik (2026-12-04). **Sebelum gateway pertama dibangun**, agent menanyakan kepada pemilik, sekali per aplikasi, bentuk implementasi gateway: database sebenarnya atau memori. Jawabannya berlaku untuk semua entity; pemilik boleh menyebut pengecualian untuk entity tertentu, dan agent mencatatnya. Jawabannya ditulis satu baris `// Decision <id> (owner): Gateway implementation: real database or memory? => <jawaban>` (UTG-6) di `src/config.ts`; agent membacanya sebelum membangun gateway dan hanya bertanya bila baris itu belum ada.
+Keputusan pemilik (2026-12-04). **Sebelum gateway pertama dibangun**, agent menanyakan kepada pemilik, sekali per aplikasi, bentuk implementasi gateway: database sebenarnya atau memori. Jawabannya berlaku untuk semua entity; pemilik boleh menyebut pengecualian untuk entity tertentu, dan agent mencatatnya. Pertanyaan itu ditulis dulu sebagai celah `// TechDebt <id>: Gateway implementation: real database or memory?` di `src/config.ts`, dan setelah pemilik menjawab menjadi `// Decision <id> (TechDebt): Gateway implementation: real database or memory? => <jawaban>` (UTG-6); agent membacanya sebelum membangun gateway dan hanya bertanya bila belum ada.
 
 Yang dibangun:
 - **Gateway memori selalu dibangun** di `src/gateway/memory/<entity snake>.ts` (KOM-8), karena tes use case berjalan di atasnya.

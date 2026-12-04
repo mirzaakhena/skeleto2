@@ -2302,6 +2302,30 @@
   ],
   "domainFunctions": [
     {
+      "name": "mountFine",
+      "file": "controller/fine.ts",
+      "title": "Fine routes",
+      "description": "The routes of the fine area. A plain function: it carries no Skeleto marker and is no component.\nThe use cases are taken from the container once, at startup, by main.ts.",
+      "module": "fine",
+      "isEntity": false
+    },
+    {
+      "name": "mountLoan",
+      "file": "controller/loan.ts",
+      "title": "Loan routes",
+      "description": "The routes of the loan area. A plain function: it carries no Skeleto marker and is no component.\nThe use cases are taken from the container once, at startup, by main.ts.",
+      "module": "loan",
+      "isEntity": false
+    },
+    {
+      "name": "mountReservation",
+      "file": "controller/reservation.ts",
+      "title": "Reservation routes",
+      "description": "The routes of the reservation area. A plain function: it carries no Skeleto marker and is no component.\nThe use cases are taken from the container once, at startup, by main.ts.",
+      "module": "reservation",
+      "isEntity": false
+    },
+    {
       "name": "bookAvailabilityOf",
       "file": "entity/book.ts",
       "title": "Ketersediaan sebuah buku menurut peminjaman yang diberikan: sedang dipinjam selama ada peminjaman yang belum dikembalikan.",
@@ -2351,6 +2375,38 @@
     }
   ],
   "markers": [
+    {
+      "kind": "Gap",
+      "id": "3Q3BFE",
+      "text": "Paying a fine moves money. What happens when the same request is sent twice, for instance after a timeout: refused, or answered again as paid?",
+      "file": "controller/fine.ts",
+      "line": 31,
+      "owner": "mountFine"
+    },
+    {
+      "kind": "Gap",
+      "id": "19GEX1",
+      "text": "Which user may approve a loan, and how does the controller learn who is calling? The prototype has no login.",
+      "file": "controller/loan.ts",
+      "line": 34,
+      "owner": "mountLoan"
+    },
+    {
+      "kind": "Planned",
+      "layer": "Controller",
+      "text": "request shape not checked yet; the use case is still a skeleton, so this route answers 501 until it is built.",
+      "file": "controller/loan.ts",
+      "line": 44,
+      "owner": "mountLoan"
+    },
+    {
+      "kind": "Gap",
+      "id": "QY9YCD",
+      "text": "What does the body of an error answer look like for the screens: only a message, or also a code the screen can word itself?",
+      "file": "controller/reservation.ts",
+      "line": 16,
+      "owner": "mountReservation"
+    },
     {
       "kind": "Step",
       "text": "Peminjaman harus sudah dikembalikan",

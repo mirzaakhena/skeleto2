@@ -46,8 +46,8 @@ test("only the class name and the kind decide: other errors, other kinds and bod
   withFixture({ "a.ts": useCaseWith(returning('throw new BusinessError("conflict", "tech_debt");')) }, (directory) => assert.equal(readApp(directory).useCases[0]?.skeleton, false));
 });
 
-test("the library example has one skeleton, marked Planned, and check on it still reports no error", () => {
+test("the library example has one use case skeleton and one controller skeleton, both marked Planned, and check on it still reports no error", () => {
   const outcome = run(["check", new URL("../example", import.meta.url).pathname]);
   assert.equal(outcome.code, 0);
-  assert.match(outcome.out, /1 planned skeleton\(s\)\n$/);
+  assert.match(outcome.out, /2 planned skeleton\(s\)\n$/);
 });

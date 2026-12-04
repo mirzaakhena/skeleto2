@@ -182,7 +182,7 @@ Aturan di [docs/proses/tahap-depan.md](docs/proses/tahap-depan.md).
 | DEV-6 | Catat di `docs/GLOSSARY.md` hanya arti bisnis istilah yang tidak jelas dari kode | Wajib | Reviewer: `docs/GLOSSARY.md` ada, dan tidak mendaftar nama entity, use case, gateway, atau area |
 | DEV-15 | Hasil wawancara dan klasifikasi ditulis sebagai draft plaintext | Wajib | Proses |
 | DEV-16 | Prototipe di luar Skeleto, dengan batasan minimal agar entity dan use case bisa disimpulkan | Wajib | Reviewer: repository dummy dan repository API adalah dua implementasi satu antarmuka, satu metode satu use case, dan prototipe tidak ada di `docs/arsip/` |
-| DEV-17 | Kontrak API dan kontrak use case adalah dua hal, dan kontrak API ada di luar Skeleto | Wajib | Reviewer: kontrak API yang disetujui pemilik ada di repo sebagai artefak batas HTTP, dan controller sesuai dengan kontrak API dan kontrak use case |
+| DEV-17 | Batas HTTP ditulis sebagai kerangka controller, bukan dokumen kontrak API | Wajib | Reviewer: setiap area yang punya use case punya `src/controller/<area>.ts` yang memanggil use case-nya, pertanyaan terbuka batas HTTP ada di sana sebagai `TechDebt` atau `Decision`, dan tidak ada dokumen kontrak API |
 | DEV-18 | Titik jenuh: setiap layar dan setiap aksinya disepakati | Wajib | Proses |
 
 ## Pengembangan
@@ -202,7 +202,7 @@ Aturan di [docs/proses/pengembangan.md](docs/proses/pengembangan.md).
 | DEV-19 | Kerangka kode ditulis dengan dokumentasi inline, walaupun isinya masih kosong | Wajib | Reviewer: setiap kerangka use case punya JSDoc dan bertanda `Planned` |
 | DEV-20 | Draft diarsipkan ke `docs/arsip/` setelah isinya yang tidak punya rumah dipindahkan | Wajib | Reviewer: draft ada di `docs/arsip/`, dan isinya yang tidak punya rumah di kode ada di berkas area atau `docs/GLOSSARY.md` |
 | DEV-22 | Use case dikerjakan menurut fase: Core query, Core command, Supporting query, Supporting command, lalu Generic query dan Generic command | Wajib | Proses; reviewer: kerangka use case yang mengubah data bertanda `@Transaction` dengan bukti prototipe; mesin: `check` memberi peringatan untuk `@Transaction` pada use case yang hanya memanggil gateway `read` |
-| DEV-23 | Bentuk implementasi gateway ditanyakan sekali kepada pemilik, dan data contoh prototipe menjadi seed pada bentuk apa pun | Wajib | Reviewer: `// Decision` bentuk implementasi ada di `src/config.ts`, dan seed berupa konstanta bernama yang JSDoc-nya menyebut berkas dan baris prototipe |
+| DEV-23 | Bentuk implementasi gateway ditanyakan sekali kepada pemilik, dan data contoh prototipe menjadi seed pada bentuk apa pun | Wajib | Reviewer: celah `// TechDebt` bentuk implementasi, atau `// Decision <id> (TechDebt)` setelah dijawab, ada di `src/config.ts`, dan seed berupa konstanta bernama yang JSDoc-nya menyebut berkas dan baris prototipe |
 
 ## Utang teknis
 

@@ -20,6 +20,7 @@ ${dark("--run:#6aa2ff;--ok:#3fb950;--bad:#f85149;--hold:#d9a21b")}
 @media (prefers-reduced-motion:reduce){.s-running{animation:none}}
 .panel{border:1px solid var(--line);border-radius:.8em;background:var(--node);padding:.7em 1em;margin:1em 0}
 .panel pre{white-space:pre-wrap;margin:.4em 0 0;font-size:.85em}
+.events li{margin:.25em 0}.events .no{color:var(--bad)}.events .yes{color:var(--ok)}
 .fails li{margin:.3em 0;cursor:pointer}
 `;
 
@@ -27,7 +28,7 @@ const script = `
 (() => {
   const items = new Map(), els = new Map(); let selected = null, finished = false;
   const label = { queued: "not run yet", running: "running", pass: "passed", fail: "failed", skip: "skipped", todo: "todo" };
-  const groups = document.getElementById("groups"), sum = document.getElementById("sum"), detail = document.getElementById("detail"), fails = document.getElementById("fails"), follow = document.getElementById("follow");
+  const groups = document.getElementById("groups"), sum = document.getElementById("sum"), detail = document.getElementById("detail"), fails = document.getElementById("fails"), follow = document.getElementById("follow"), events = document.getElementById("events");
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const ms = (d) => (d === undefined ? "-" : d < 1000 ? Math.round(d) + " ms" : (d / 1000).toFixed(2) + " s");
   const groupBox = (name) => {
@@ -59,7 +60,7 @@ const script = `
   groups.addEventListener("click", (e) => { const b = e.target.closest(".box"); if (b) select(+b.dataset.id); });
   fails.addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) { select(+li.dataset.id); els.get(+li.dataset.id).scrollIntoView({ block: "center" }); } });
   const es = new EventSource("events");
-  es.onmessage = (e) => { const m = JSON.parse(e.data); if (m.done) { finished = true; es.close(); } else if (m.gone) { items.delete(m.id); if (els.has(m.id)) { els.get(m.id).remove(); els.delete(m.id); } } else put(m); refresh(); };
+  es.onmessage = (e) => { const m = JSON.parse(e.data); if (m.done) { finished = true; es.close(); } else if (m.business) { if (events.querySelector(".muted")) events.innerHTML = '<ul class="plain"></ul>'; const li = document.createElement("li"); li.className = m.passed ? "yes" : "no"; li.innerHTML = esc(m.text) + (m.message ? "<pre>" + esc(m.message) + "</pre>" : ""); events.firstChild.appendChild(li); } else if (m.gone) { items.delete(m.id); if (els.has(m.id)) { els.get(m.id).remove(); els.delete(m.id); } } else put(m); refresh(); };
   es.onerror = () => { if (finished) es.close(); };
 })();`;
 
@@ -69,6 +70,7 @@ export function livePage(): string {
 <div class="bar"><div id="sum" style="display:flex;gap:1em;flex-wrap:wrap"></div><label><input type="checkbox" id="follow" checked> Follow the running test</label></div>
 <div id="groups"></div>
 <h2>Details</h2><div class="panel" id="detail"><span class="muted">Click a box to see its name, group, duration, status and failure message.</span></div>
+<h2>Business events</h2><div class="panel events" id="events"><span class="muted">No transition or combination proven yet in this run.</span></div>
 <h2>Failed tests</h2><div class="panel" id="fails"><span class="muted">No failed test.</span></div>`;
   return renderPage({ key: "live", file: "live.html", label: "Tests", title: "Tests, live", body, css, script }, "");
 }

@@ -52,7 +52,7 @@ export async function assertTransition(check: TransitionCheck): Promise<void> {
   const app = readApp(check.root);
   const useCase = app.useCases.find((candidate) => candidate.name === check.useCase);
   const before = (await check.observe()) ?? null;
-  const outcome: TransitionCase = { name: check.name, state: check.state, before, after: null, passed: false };
+  const outcome: TransitionCase = { name: check.name, state: check.state, before, after: null, passed: false, at: Date.now() };
   let problem: string | undefined;
   if (useCase === undefined) problem = `${check.useCase} is not a use case of ${check.root}`;
   else if (!app.states.some((state) => state.name === check.state)) problem = `${check.state} is not a state of the application`;
@@ -167,7 +167,7 @@ export async function assertCombination(check: CombinationCheck): Promise<void> 
   const app = readApp(check.root);
   const useCase = app.useCases.find((candidate) => candidate.name === check.useCase);
   const seen = (await check.observe()) ?? null;
-  const outcome: CombinationCase = { name: check.name, state: check.state, before: seen, event: check.event, outcome: check.outcome, after: null, passed: false };
+  const outcome: CombinationCase = { name: check.name, state: check.state, before: seen, event: check.event, outcome: check.outcome, after: null, passed: false, at: Date.now() };
   if (check.effect !== undefined) outcome.effect = check.effect;
   const text = (value: string | null | undefined): string => value ?? "(none)";
   let problem: string | undefined;

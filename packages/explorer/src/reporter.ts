@@ -1,5 +1,7 @@
 import { createServer, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
+import { join } from "node:path";
+import { businessWatcher, type BusinessEvent } from "./business.js";
 import { livePage, type LiveItem } from "./view/live.js";
 
 /** The parts of a node:test event this reporter reads. */
@@ -20,11 +22,14 @@ function shortFile(file: string | undefined): string {
 /**
  * A node:test reporter that serves a live page while the run goes: `--test-reporter=skeleto-explorer/reporter`, next to the usual terminal reporter.
  * It yields only one line (the address); the terminal output stays the other reporter's. `SKELETO_LIVE=0` turns it off; `SKELETO_LIVE_PORT` chooses the port (default: a free one).
+ * Business events: the transition and combination cases that `assertTransition` and `assertCombination` write while the tests run are read from `.skeleto/transitions` in the working directory
+ * (`SKELETO_LIVE_RESULTS` names another folder) and shown as sentences; test files are not changed.
  * The server listens on 127.0.0.1 only and stops when the run ends; the page then keeps showing the last state.
  */
 export default async function* reporter(source: AsyncIterable<TestEvent>): AsyncGenerator<string> {
   if (process.env.SKELETO_LIVE === "0") { for await (const _ of source) { /* drain */ } return; }
   const items: LiveItem[] = [];
+  const events: BusinessEvent[] = [];
   const clients = new Set<ServerResponse>();
   const stack: string[] = [];
   const gone = new Set<number>();
@@ -37,6 +42,7 @@ export default async function* reporter(source: AsyncIterable<TestEvent>): Async
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" });
       // A page that connects late gets everything so far first, so it never misses a box.
       for (const item of items) if (!gone.has(item.id)) send(res, item);
+      for (const event of events) send(res, event);
       if (finished) { send(res, { done: true }); res.end(); return; }
       clients.add(res);
       req.on("close", () => clients.delete(res));
@@ -56,6 +62,13 @@ export default async function* reporter(source: AsyncIterable<TestEvent>): Async
   const find = (key: string, states: LiveItem["state"][]): LiveItem | undefined => { for (const state of states) { const hit = items.find((i) => keys.get(i.id) === key && i.state === state); if (hit !== undefined) return hit; } return undefined; };
   const keys = new Map<number, string>();
   const make = (d: TestEvent["data"]): LiveItem => { const item: LiveItem = { id: items.length, group: shortFile(d.file), name: d.name ?? "", state: "queued" }; items.push(item); keys.set(item.id, keyOf(d)); return item; };
+
+  const watcher = businessWatcher(process.env.SKELETO_LIVE_RESULTS ?? join(process.cwd(), ".skeleto", "transitions"), Date.now(), (event) => {
+    const full = { ...event, id: events.length };
+    events.push(full);
+    publish(full as unknown as LiveItem);
+  });
+  const timer = setInterval(watcher.poll, 100);
 
   for await (const event of source) {
     const d = event.data;
@@ -80,6 +93,8 @@ export default async function* reporter(source: AsyncIterable<TestEvent>): Async
       publish(item);
     }
   }
+  clearInterval(timer);
+  watcher.poll();
   finished = true;
   for (const res of clients) { send(res, { done: true }); res.end(); }
   clients.clear();

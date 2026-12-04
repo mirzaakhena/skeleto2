@@ -149,7 +149,10 @@ test("the queue has one tab per kind and shows a decision with its origin, quest
     assert.doesNotMatch(queue, /<td><code>[A-Z0-9]{6}<\/code>/);
     assert.match(queue, /code\.id\{white-space:nowrap;overflow-wrap:normal\}/);
     assert.match(queue, /\.scroll\{overflow-x:auto\}/);
-    assert.match(queue, /referred to 1×: <code>[^<]*approve_loan.ts:24<\/code>/);
+    // the list of referrers is folded by default: the summary names the count, the locations sit inside and break only at a slash
+    assert.match(queue, /<details class="refs"><summary>referred to 1×<\/summary><code>(?:[^<]|<wbr>)*approve_loan.ts:24<\/code><\/details>/);
+    assert.match(queue, /<th class="c-where">Where<\/th>/);
+    assert.match(queue, /th\.c-text,\.scroll td\.c-text\{min-width:16em\}/);
     assert.match(queue, /<td>Loans<\/td>/);
   } finally {
     cleanup();

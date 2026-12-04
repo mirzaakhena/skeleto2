@@ -550,10 +550,12 @@ test("docs/ states the scope boundary of 2026-12-02: Skeleto starts at entity an
   const process = docs["docs/proses/pengembangan.md"] ?? "";
   const claude = readFileSync(new URL("../CLAUDE.md", import.meta.url), "utf8");
   const temuan = readFileSync(new URL("../TEMUAN.md", import.meta.url), "utf8");
-  const sentence = "Kontrak API antara frontend dan backend diusulkan oleh agent AI dari hasil inferensi terhadap prototipe frontend, disetujui pemilik, dan disimpan di repo sebagai artefak batas HTTP di luar Skeleto. Frontend adalah pengguna backend, jadi backend wajib menyediakan apa yang diperlukan frontend. Lapis controller menerjemahkan antara kontrak API dan kontrak use case, dan harus sesuai dengan keduanya.";
+  const sentence = "Batas HTTP antara frontend dan backend tidak ditulis sebagai dokumen, tetapi sebagai **kerangka controller REST** di kode, oleh agent modeler dari prototipe frontend.";
   assert.match(claude, /Skeleto dimulai dari \*\*entity dan use case\*\*/);
   assert.match(front, /^## Batas lingkup$/m);
-  assert.ok(front.includes(sentence) && temuan.includes(sentence));
+  assert.ok(front.includes(sentence));
+  assert.match(temuan, /^## 30\. Modeler menulis kerangka controller/m);
+  assert.doesNotMatch(front + process + checklist, /API\.md/);
   // DEV-21 is retired: its number is not reused, and no practice text asks the prototype for `import type` or a language.
   assert.equal(allRules.some(({ number }) => number === "DEV-21"), false);
   assert.doesNotMatch(front + process, /DEV-21|import type|webapp|TypeScript/);

@@ -41,7 +41,7 @@ Aturan dibaca **per lingkup**: yang menulis use case membaca aturan use case, di
 | Operasi bisnis dan tesnya | [docs/konsep/use-case.md](docs/konsep/use-case.md), [docs/teknis/action.md](docs/teknis/action.md) |
 | Database, layanan luar, jam, id baru, perubahan bersamaan | [docs/konsep/gateway.md](docs/konsep/gateway.md), [docs/teknis/action.md](docs/teknis/action.md) |
 | HTTP, CLI, job: jalan masuk ke use case | [docs/konsep/controller.md](docs/konsep/controller.md) |
-| Nama, berkas, penanda, tes integrasi (berlaku untuk semua komponen) | [docs/teknis/komponen.md](docs/teknis/komponen.md) |
+| Nama, berkas, letak tes (folder `test/` mencerminkan `src/`), penanda, tes integrasi (berlaku untuk semua komponen) | [docs/teknis/komponen.md](docs/teknis/komponen.md) |
 | Transaksi, audit, pengamat: urusan lintas use case | [docs/teknis/wrapper.md](docs/teknis/wrapper.md) |
 | Koneksi, pengaturan, logger | [docs/teknis/config.md](docs/teknis/config.md) |
 | Kenapa use case dan gateway adalah jenis bawaan | [docs/teknis/use-case-gateway-bawaan.md](docs/teknis/use-case-gateway-bawaan.md) |
@@ -94,7 +94,7 @@ Perintah `skeleto-explorer` (teks keluarannya berbahasa Inggris secara bawaan):
 - `skeleto-explorer id <dir>`: id baru untuk celah, keputusan, asumsi, dan rekomendasi. Jalankan setiap kali butuh id.
 - `skeleto-explorer check <dir>`: laporan error dan peringatan dari kode. Jalankan sebelum menyatakan selesai; error diperbaiki, peringatan dilaporkan kepada pemilik.
 - `skeleto-explorer build <dir> <out>`: halaman viewer statis yang dibaca pemilik; jalankan bila pemilik ingin melihat hasilnya.
-- Tes celah di [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md) (bagian *Tes celah*) disalin ke aplikasi dan hanya menjalankan `check`.
+- Tes celah di [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md) (bagian *Tes celah*) disalin ke akar proyek sebagai `gaps.test.ts` dan hanya menjalankan `check`. Tes satu berkas kode ditulis di `test/` pada path cermin `src/` (`src/usecase/a/b.ts` dites oleh `test/usecase/a/b.test.ts`), tidak di sebelah kodenya (KOM-8).
 
 ## Sebelum menyatakan selesai
 

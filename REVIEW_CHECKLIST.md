@@ -220,10 +220,10 @@ Aturan di [docs/proses/utang-teknis.md](docs/proses/utang-teknis.md).
 
 ### Tes celah
 
-Satu berkas tes di akar aplikasi, disalin apa adanya. Ia hanya menjalankan `skeleto-explorer check src` dan gagal bila `check` melaporkan error; ia tidak menyalakan aplikasi dan tidak memuat pemeriksaan sendiri. Id ganda, rujukan menggantung, penanda yang bentuknya salah, dan kerangka tanpa `Planned` (UTG-3, UTG-5) semuanya diperiksa `check`, di satu tempat.
+Satu berkas tes di akar proyek (`gaps.test.ts`, bersebelahan dengan `main.test.ts`; bukan di `test/`, karena tes di sana wajib punya berkas sumber pasangannya, KOM-8), disalin apa adanya. Ia hanya menjalankan `skeleto-explorer check src` dan gagal bila `check` melaporkan error; ia tidak menyalakan aplikasi dan tidak memuat pemeriksaan sendiri. Id ganda, rujukan menggantung, penanda yang bentuknya salah, dan kerangka tanpa `Planned` (UTG-3, UTG-5) semuanya diperiksa `check`, di satu tempat.
 
 ```ts
-// test/gaps.test.ts
+// gaps.test.ts
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";

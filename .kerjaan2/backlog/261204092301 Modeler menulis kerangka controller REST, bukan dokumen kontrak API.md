@@ -3,9 +3,9 @@ type: feature
 priority: high
 lane: standard
 labels: []
-blocked_by: [261204091902]
+blocked_by: [261204091902, 261204104801]
 related: [261204091902, 261204091901]
-touches: [agents/modeler.md, skills/discovery/SKILL.md, skills/skeleto/SKILL.md, docs/proses/tahap-depan.md, docs/proses/pengembangan.md, docs/README.md, explorer/example, explorer/test, test/agent-modeler.test.ts, test/skill-discovery.test.ts, TEMUAN.md]
+touches: [agents/modeler.md, skills/discovery/SKILL.md, skills/skeleto/SKILL.md, docs/proses/tahap-depan.md, docs/proses/pengembangan.md, docs/README.md, packages/explorer/example, packages/explorer/test, test/agent-modeler.test.ts, test/skill-discovery.test.ts, TEMUAN.md]
 created: 2026-12-04 09:23
 ---
 
@@ -15,13 +15,13 @@ Split from 261204091902 (owner decision 2026-12-04, via the session "Desain apli
 
 ## Request
 
-The modeler agent and the front-stage skill write a REST controller skeleton for every use case, on the Express package of 261204091902, instead of `docs/API.md`; open HTTP-boundary questions are written as TechDebt or Decision in the controller and counted in the viewer Queue.
+The modeler agent and the front-stage skill write REST controller skeletons, one file per area holding a route for each of its use cases, on the Express package of 261204091902, instead of `docs/API.md`; open HTTP-boundary questions are written as TechDebt or Decision in the controller and counted in the viewer Queue.
 
 ## Done when
 
 - [ ] (owner) The new wording of DEV-17 (controller skeletons replace the API contract document) and of the related lines in tahap-depan.md is approved by the owner.
 - [ ] `agents/modeler.md` and `skills/discovery/SKILL.md` tell the agent to write controller skeletons that call their use case, and no longer write `docs/API.md`; every mention of `docs/API.md` in docs/, skills and agents is aligned.
-- [ ] The example the modeler copies from (`explorer/example/`) holds at least one controller skeleton with an open HTTP question written as TechDebt, and `skeleto-explorer build` counts it in the Queue, with a test.
+- [ ] The example the modeler copies from (`packages/explorer/example/`) holds at least one controller skeleton file per area (`src/controller/<area>.ts` form, one plain function holding all the area's routes, as decided on 261204091902 Q3) with an open HTTP question written as TechDebt, and `skeleto-explorer build` counts it in the Queue, with a test.
 - [ ] `skills/skeleto/SKILL.md` names controller skeletons as part of the approved proposal.
 - [ ] The decision is recorded in TEMUAN.md.
 - [ ] Typecheck, tests, and build pass.

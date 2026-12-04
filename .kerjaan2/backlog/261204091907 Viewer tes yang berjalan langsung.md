@@ -3,9 +3,9 @@ type: feature
 priority: low
 lane: standard
 labels: []
-blocked_by: []
+blocked_by: [261204104801]
 related: [261204091905, 261201204107, 261204092302]
-touches: [explorer/src, explorer/package.json, explorer/test, explorer/README.md, skills/skeleto/SKILL.md]
+touches: [packages/explorer/src, packages/explorer/package.json, packages/explorer/test, packages/explorer/README.md, skills/skeleto/SKILL.md]
 created: 2026-12-04 09:19
 ---
 

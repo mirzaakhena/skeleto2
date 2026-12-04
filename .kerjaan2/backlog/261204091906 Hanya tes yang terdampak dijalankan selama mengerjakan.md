@@ -3,9 +3,9 @@ type: feature
 priority: medium
 lane: standard
 labels: []
-blocked_by: [261204091903]
+blocked_by: [261204091903, 261204104801]
 related: [261204091903, 261204092303]
-touches: [explorer/src/command.ts, explorer/src, explorer/test, explorer/README.md, skills/skeleto/SKILL.md, docs/proses/pengembangan.md, REVIEW_CHECKLIST.md, TEMUAN.md]
+touches: [packages/explorer/src/command.ts, packages/explorer/src, packages/explorer/test, packages/explorer/README.md, skills/skeleto/SKILL.md, docs/proses/pengembangan.md, REVIEW_CHECKLIST.md, TEMUAN.md]
 created: 2026-12-04 09:19
 ---
 

@@ -3,7 +3,7 @@ type: feature
 priority: medium
 lane: standard
 labels: []
-blocked_by: [261204091903]
+blocked_by: [261204091903, 261204104801]
 related: [261204091906, 261204091903]
 touches: [docs, skills/skeleto/SKILL.md, TEMUAN.md]
 created: 2026-12-04 09:23

@@ -3,9 +3,9 @@ type: feature
 priority: high
 lane: standard
 labels: []
-blocked_by: []
+blocked_by: [261204104801]
 related: [261204091902]
-touches: [docs/proses/tahap-depan.md, docs/proses/pengembangan.md, docs/README.md, docs/teknis/komponen.md, docs/konsep/use-case.md, README.md, REVIEW_CHECKLIST.md, agents/modeler.md, skills/skeleto/SKILL.md, skills/discovery/SKILL.md, explorer/src/read.ts, explorer/src/type.ts, explorer/src/check, explorer/src/view, explorer/example, explorer/test, test/readme.test.ts, test/agent-modeler.test.ts, TEMUAN.md]
+touches: [docs/proses/tahap-depan.md, docs/proses/pengembangan.md, docs/README.md, docs/teknis/komponen.md, docs/konsep/use-case.md, README.md, REVIEW_CHECKLIST.md, agents/modeler.md, skills/skeleto/SKILL.md, skills/discovery/SKILL.md, packages/explorer/src/read.ts, packages/explorer/src/type.ts, packages/explorer/src/check, packages/explorer/src/view, packages/explorer/example, packages/explorer/test, test/readme.test.ts, test/agent-modeler.test.ts, TEMUAN.md]
 created: 2026-12-04 09:19
 ---
 
@@ -64,3 +64,5 @@ Bentuk kode area selain komentar (belum dibayangkan pemilik).
 ## Decisions
 - Lane standard: explorer reads a new file kind and gains a check and a viewer page; rules and agent text change too
 - Not solo, no blocker: runs beside 261204091903, 261204091904 and 261204091908; shared files (komponen.md table, README example, TEMUAN, skill, modeler) are settled by the merge queue
+- Explorer paths in this ticket's text (explorer/...) mean packages/explorer/... once 261204104801 has landed; this ticket waits for it
+- 2026-12-04 moved to todo: Owner approved wave 1 (2026-12-04)

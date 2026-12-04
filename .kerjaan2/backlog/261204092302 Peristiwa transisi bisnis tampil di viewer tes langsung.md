@@ -3,9 +3,9 @@ type: feature
 priority: low
 lane: standard
 labels: []
-blocked_by: [261204091907]
+blocked_by: [261204091907, 261204104801]
 related: [261204091907, 261204091905, 261201204107]
-touches: [explorer/src/transition.ts, explorer/src/result.ts, explorer/src, explorer/test]
+touches: [packages/explorer/src/transition.ts, packages/explorer/src/result.ts, packages/explorer/src, packages/explorer/test]
 created: 2026-12-04 09:23
 ---
 

@@ -2,10 +2,11 @@
 type: task
 priority: high
 lane: standard
+solo: true
 labels: []
 blocked_by: []
 related: [261204091902]
-touches: []
+touches: [explorer, packages/explorer, package.json, package-lock.json, tsconfig.json, skills/skeleto/scripts/install.sh, skills/skeleto/SKILL.md, agents/modeler.md, docs, README.md, REVIEW_CHECKLIST.md, CLAUDE.md, test/agent-modeler.test.ts, test/plugin.test.ts, test/readme.test.ts, .gitignore, TEMUAN.md]
 created: 2026-12-04 10:48
 ---
 
@@ -28,3 +29,10 @@ Explorer berada di folder paket bersama, semua rujukan ke letak lamanya diperbar
 ## Out of scope
 
 Membuat paket Express (tiket 261204091902); mengubah perilaku explorer.
+
+<!-- k2:record — written by k2 only; do not edit by hand -->
+
+## Decisions
+- Solo, first: moves explorer/ to packages/explorer/ (~70 files cite the path); every other ticket of the batch changes explorer or the docs that cite it, so all wait for it
+- Lane standard: a move across many files and the workspace setup; behaviour unchanged, proven by the full test suite
+- 2026-12-04 moved to todo: Owner approved wave 1 (2026-12-04)

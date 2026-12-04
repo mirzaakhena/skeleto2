@@ -3,7 +3,7 @@ type: task
 priority: medium
 lane: standard
 labels: []
-blocked_by: []
+blocked_by: [261204104801]
 related: [261204091902, 261204091904]
 touches: [docs/konsep/gateway.md, docs/konsep/use-case.md, docs/proses/utang-teknis.md, docs/README.md, REVIEW_CHECKLIST.md, skills/skeleto/SKILL.md, agents/modeler.md, TEMUAN.md]
 created: 2026-12-04 09:19
@@ -53,3 +53,5 @@ Memilih broker atau outbox; membangun controller pendengar.
 ## Decisions
 - Lane standard: rule text, skill and modeler only; a lower lane is the owner's call (k2 refused light without the owner's word)
 - No blocker: rule text only; runs beside the first wave
+- Explorer paths in this ticket's text (explorer/...) mean packages/explorer/... once 261204104801 has landed; this ticket waits for it
+- 2026-12-04 moved to todo: Owner approved wave 1 (2026-12-04)

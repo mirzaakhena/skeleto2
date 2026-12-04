@@ -3,9 +3,9 @@ type: feature
 priority: high
 lane: standard
 labels: []
-blocked_by: []
+blocked_by: [261204104801]
 related: [261204091906]
-touches: [docs/teknis/komponen.md, docs/konsep/use-case.md, docs/README.md, README.md, REVIEW_CHECKLIST.md, test/readme.test.ts, agents/modeler.md, skills/skeleto/SKILL.md, explorer/src/check.ts, explorer/src/check, explorer/test, explorer/README.md, TEMUAN.md]
+touches: [docs/teknis/komponen.md, docs/konsep/use-case.md, docs/README.md, README.md, REVIEW_CHECKLIST.md, test/readme.test.ts, agents/modeler.md, skills/skeleto/SKILL.md, packages/explorer/src/check.ts, packages/explorer/src/check, packages/explorer/test, packages/explorer/README.md, TEMUAN.md]
 created: 2026-12-04 09:19
 ---
 
@@ -59,3 +59,5 @@ Letak tes inti Skeleto sendiri (sudah di folder tes).
 ## Decisions
 - Lane standard: rule change plus a new check error in explorer and moved example tests; cheap to undo but not text only
 - Not solo, no blocker: runs beside 261204091901; 261204091906 and 261204092303 wait for it because they read the test-to-source mapping it defines
+- Explorer paths in this ticket's text (explorer/...) mean packages/explorer/... once 261204104801 has landed; this ticket waits for it
+- 2026-12-04 moved to todo: Owner approved wave 1 (2026-12-04)

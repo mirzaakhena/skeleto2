@@ -3,9 +3,9 @@ type: feature
 priority: medium
 lane: standard
 labels: []
-blocked_by: [261204091901, 261204091904]
+blocked_by: [261204091901, 261204091904, 261204104801]
 related: [261204091904, 261201204107, 261204091901]
-touches: [explorer/src/view, explorer/src/build.ts, explorer/src/result.ts, explorer/src/complexity.ts, explorer/test/build.test.ts, explorer/README.md]
+touches: [packages/explorer/src/view, packages/explorer/src/build.ts, packages/explorer/src/result.ts, packages/explorer/src/complexity.ts, packages/explorer/test/build.test.ts, packages/explorer/README.md]
 created: 2026-12-04 09:19
 ---
 

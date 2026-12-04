@@ -3,9 +3,9 @@ type: feature
 priority: high
 lane: standard
 labels: []
-blocked_by: []
+blocked_by: [261204104801]
 related: [261204091901, 261204091908, 261204092301]
-touches: [express, package.json, package-lock.json, docs/konsep/controller.md, docs/README.md, REVIEW_CHECKLIST.md, skills/skeleto/SKILL.md, skills/skeleto/scripts/install.sh, test/plugin.test.ts, TEMUAN.md]
+touches: [packages/express, package.json, package-lock.json, docs/konsep/controller.md, docs/README.md, REVIEW_CHECKLIST.md, skills/skeleto/SKILL.md, skills/skeleto/scripts/install.sh, test/plugin.test.ts, TEMUAN.md]
 created: 2026-12-04 09:19
 ---
 
@@ -59,3 +59,5 @@ Modeler dan skill tahap depan menulis kerangka controller dan perubahan DEV-17 (
 ## Decisions
 - Lane standard: new workspace package with an outside dependency (express); core must stay ts-morph-only
 - No blocker: new package beside core; may run beside the first wave
+- Explorer paths in this ticket's text (explorer/...) mean packages/explorer/... once 261204104801 has landed; this ticket waits for it
+- 2026-12-04 moved to todo: Owner approved wave 1 (2026-12-04)

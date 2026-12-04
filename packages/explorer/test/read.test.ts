@@ -157,7 +157,7 @@ test("a union of string literals is a value type unless it is a state", () => {
 
 test("only the reader modules import ts-morph", () => {
   const importing = readdirSync(join(here, "..", "src"), { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".ts") && /from "ts-morph"/.test(readFileSync(join(here, "..", "src", name), "utf8")));
-  assert.deepEqual(importing.sort(), ["contract.ts", "flow.ts", "read.ts"]);
+  assert.deepEqual(importing.sort(), ["affected.ts", "contract.ts", "flow.ts", "read.ts"]);
 });
 
 test("a Decision is read as id, origin, the question and the decision; a bare (<id>) is read as a reference without a colon", () => {

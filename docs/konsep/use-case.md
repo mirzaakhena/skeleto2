@@ -37,8 +37,8 @@ export type StockTransfer = ActionHandler<StockTransferRequest, StockTransferRes
 ```ts
 // src/usecase/stock/stock_transfer.ts (excerpt)
 import type { ActionHandler } from "skeleto";
-import * as Warehouse from "../../entity/warehouse.js";
-import type { LockWarehouses, NotifyWarehouses, SaveWarehouses } from "../../gateway/warehouse.js";
+import * as Warehouse from "../../../src/entity/warehouse.js";
+import type { LockWarehouses, NotifyWarehouses, SaveWarehouses } from "../../../src/gateway/warehouse.js";
 ```
 
 ```ts
@@ -78,7 +78,7 @@ Use case di atas tidak memutuskan apa pun tentang stok. Yang memutuskan adalah `
 | Input dan output-nya | `<UseCase>Request` dan `<UseCase>Response` | `StockTransferRequest`, `StockTransferResponse` |
 | Fungsinya | `impl<UseCase>` | `implStockTransfer` |
 | Berkasnya | `src/usecase/<area>/<use case snake>.ts`, dengan `<area>` kata pertama namanya | `src/usecase/stock/stock_transfer.ts` |
-| Tesnya | di sebelahnya, `<use case snake>.test.ts` | `src/usecase/stock/stock_transfer.test.ts` |
+| Tesnya | `test/usecase/<area>/<use case snake>.test.ts`, di folder tes yang mencerminkan `src/` | `test/usecase/stock/stock_transfer.test.ts` |
 
 Cara memecah nama menjadi nama berkas:
 1. Pisahkan nama sebelum setiap huruf besar: `StockTransfer` menjadi `Stock`, `Transfer`.
@@ -148,13 +148,13 @@ Keputusan hanya sebaik data yang menjadi dasarnya. Kalau permintaan lain menguba
 ### UC-13. Use case dites dengan memanggil fungsi `impl`-nya bersama fake buatan tangan yang bertipe kontrak gateway, tanpa menyalakan Skeleto dan tanpa pustaka mock
 
 ```ts
-// src/usecase/stock/stock_transfer.test.ts
+// test/usecase/stock/stock_transfer.test.ts
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { newContext } from "skeleto";
-import type { Warehouse } from "../../entity/warehouse.js";
-import type { LockWarehouses, NotifyWarehouses, SaveWarehouses } from "../../gateway/warehouse.js";
-import { implStockTransfer } from "./stock_transfer.js";
+import type { Warehouse } from "../../../src/entity/warehouse.js";
+import type { LockWarehouses, NotifyWarehouses, SaveWarehouses } from "../../../src/gateway/warehouse.js";
+import { implStockTransfer } from "../../../src/usecase/stock/stock_transfer.js";
 
 /** Fakes of the three gateways. What the store holds is fixed here, and what the use case saves and reports is recorded. */
 function fakeGateways(stored: Warehouse[]) {

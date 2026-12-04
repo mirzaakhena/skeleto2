@@ -111,10 +111,11 @@ Setiap kata ditulis dengan huruf besar di awal dan disambung tanpa pemisah: `Sto
 | Semua wrapper, satu berkas sebagai bawaan opsional; urutan penulisan adalah urutan lapisan (WRP-5), dan wrapper yang urutannya penting ditulis di satu berkas (WRP-7) | `src/wrappers.ts` |
 | Daftar penanda yang sah | `src/markers.ts` |
 | Awal aplikasi | `main.ts` di akar proyek |
-| Tes use case | di sebelahnya, `<use case snake>.test.ts` |
-| Satu tes integrasi | `main.test.ts` di akar proyek |
+| Tes satu berkas kode (use case, entity, gateway memori) | `test/<path di bawah src/>/<snake>.test.ts`, folder `test/` di akar proyek mencerminkan `src/` persis: `src/usecase/stock/stock_transfer.ts` dites oleh `test/usecase/stock/stock_transfer.test.ts` |
+| Tes seluruh aplikasi (satu tes integrasi, tes celah) | `main.test.ts` dan `gaps.test.ts` di akar proyek |
+| Berkas pembantu tes (seed, fixture bersama) | bebas di bawah `test/`, bukan `*.test.ts` |
 
-Skeleto mengabaikan path, jadi hanya aturan ini yang membuatnya bisa ditebak. Dengan aturan ini, berkas komponen mana pun, dan tes use case mana pun, ditemukan dari namanya tanpa mencari.
+Skeleto mengabaikan path, jadi hanya aturan ini yang membuatnya bisa ditebak. Dengan aturan ini, berkas komponen mana pun, dan tes use case mana pun, ditemukan dari namanya tanpa mencari. Tes tidak ditulis di sebelah kodenya, supaya folder sumber tidak berlipat jumlah berkasnya (keputusan pemilik, 2026-12-04). `skeleto-explorer check src` menolak `*.test.ts` yang masih di dalam `src/` dan `*.test.ts` di `test/` yang tidak punya berkas sumber di path cerminnya (tes yatim); berkas sumber tanpa tes tidak dilaporkan.
 
 ### KOM-9. Blok JSDoc berisi deskripsi lebih dulu, lalu penanda, satu per baris, tanpa apa pun setelah penanda selain datanya
 

@@ -1,4 +1,7 @@
-goal: Wave 2 of the 2026-12-04 decisions: modeler writes controller skeletons, plan page, affected tests, transition test skeletons, notification debt marker moves to the gateway
+goal: Wave 2 of the 2026-12-04 decisions (rest): transition test skeletons, notification debt marker, gateway database-or-memory question, live test viewer and its business events
 order:
   - 261204092303   # Kerangka tes transisi tersedia sebelum kode use case ditulis
   - 261204125801   # Tanda utang notifikasi berpindah dari use case ke implementasi gateway saat use case dibangun
+  - 261204122701   # Bentuk implementasi gateway ditanyakan kepada pemilik database sebenarnya atau memori
+  - 261204091907   # Viewer tes yang berjalan langsung
+  - 261204092302   # Peristiwa transisi bisnis tampil di viewer tes langsung

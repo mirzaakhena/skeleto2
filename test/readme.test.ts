@@ -573,7 +573,7 @@ test("the process rules are split in two files: the front stage outside Skeleto,
 
 test("every code block of docs/ is a verbatim excerpt of the README example or of src/type.ts, or a whole file that type-checks and passes with the example", async () => {
   const tests = Object.keys(example.additions).filter((path) => path.endsWith(".test.ts"));
-  assert.deepEqual(tests.sort(), ["main.test.ts", "test/usecase/loan/request_loan.test.ts", "test/usecase/stock/stock_transfer.test.ts"]);
+  assert.deepEqual(tests.sort(), ["main.test.ts", "test/usecase/loan/request_loan.test.ts", "test/usecase/loan/return_book.test.ts", "test/usecase/stock/stock_transfer.test.ts"]);
   await withFixture({ ...installation(), ...example.files, ...example.additions }, async (directory) => {
     const checked = await run("tsc", ["-p", "."], directory);
     assert.equal(checked.code, 0, checked.stdout + checked.stderr);

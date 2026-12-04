@@ -257,7 +257,7 @@ Use case berisiko yang tidak ditandai lolos dari UC-19 tanpa terlihat, dan penan
 
 Agent menulis kerangka tes dari `transitions` di `@UseCase` sebelum menulis kode use case (keputusan pemilik, 2026-12-04, tiket 261204092303). Tidak ada perintah pembangkit: kerangka ditulis agent yang dipandu skill `skeleto`, seperti kerangka lain. Letaknya di berkas tes yang mencerminkan berkas use case, `test/usecase/<area>/<use case snake>.test.ts` (DEV-19). Setiap entri `transitions` menjadi tepat satu `test.todo` bernama `<UseCase>: <State> <from> -> <to>`: `<UseCase>` nama tipe action, kelahiran (`from` kosong) ditulis `(none)`, dan entri yang `from`-nya beberapa nilai tetap satu `test.todo` dengan nilai-nilai itu digabung `|`, sama seperti pesan `assertTransition`. `node:test` melaporkan `test.todo` sebagai todo, bukan gagal, sehingga larinya tetap hijau dan halaman rencana serta viewer tes langsung menampilkannya sebagai pekerjaan yang belum selesai. Saat use case dibangun, setiap `test.todo` diganti tes `assertTransition` (UC-22) untuk transisi yang sama, dan todo yang tersisa berarti transisi itu belum terbukti.
 
-Contoh: kerangka satu use case dengan satu transisi biasa dan satu kelahiran:
+Contoh: kerangka `RequestLoan`, yang transisinya satu kelahiran, dan kerangka `ReturnBook`, yang `from`-nya dua nilai; masing-masing cocok dengan `transitions` use case contoh perpustakaan di jalur cerminannya:
 
 ```ts
 // test/usecase/loan/request_loan.test.ts
@@ -265,7 +265,14 @@ import { test } from "node:test";
 
 // Skeleton written from the transitions of the @UseCase marker of RequestLoan, before its code exists.
 test.todo("RequestLoan: LoanStage (none) -> Requested");
-test.todo("RequestLoan: BookAvailability Available|Reserved -> Reserved");
+```
+
+```ts
+// test/usecase/loan/return_book.test.ts
+import { test } from "node:test";
+
+// Skeleton written from the transitions of the @UseCase marker of ReturnBook, before its code exists.
+test.todo("ReturnBook: LoanStage Borrowed|Overdue -> Returned");
 ```
 
 Tanpa kerangka, transisi yang tidak punya tes tidak terlihat sampai tinjauan, dan tes yang ditulis sesudah kodenya cenderung mengikuti kodenya, bukan yang dijanjikan `transitions`.

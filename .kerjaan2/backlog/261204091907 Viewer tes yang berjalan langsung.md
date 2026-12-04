@@ -17,12 +17,18 @@ Pemilik ingin melihat apa yang sedang dites dan sudah sampai mana: viewer terpis
 
 ## Request
 
+Rancangan tampilan dari pemilik (2026-12-04): kotak-kotak kecil per tes seperti defragment cakram, berwarna menurut status, dikelompokkan, panel rincian di bawah saat kotak diklik, panel khusus tes gagal, realtime lewat SSE, gulir otomatis.
+
 Selama tes berjalan, pemilik bisa membuka viewer langsung yang menampilkan tes yang sedang berjalan, yang lulus dan gagal, durasinya, dan transisi bisnis yang terbukti, tanpa mengubah kode tes.
 
 ## Done when
 
 - [ ] Reporter tes menghasilkan event mulai, lulus, gagal, dan durasi tanpa perubahan pada kode tes.
 - [ ] Viewer hanya terbuka selama tes berjalan dan terpisah dari viewer statis.
+- [ ] Halaman menampilkan setiap tes sebagai kotak kecil, dikelompokkan (misalnya per berkas tes), seperti tampilan defragment cakram: abu-abu belum dijalankan, hijau lulus, merah gagal, kuning untuk tes yang dilewati (skip) atau belum diisi (todo); kotak yang sedang berjalan terlihat berbeda (berkedip atau berbingkai).
+- [ ] Mengklik sebuah kotak menampilkan rinciannya di panel di bawah kotak-kotak: nama tes yang jelas, kelompoknya, durasi, status, dan pesan kegagalannya bila gagal.
+- [ ] Semua tes yang gagal dikumpulkan di satu panel tersendiri.
+- [ ] Halaman diperbarui seketika lewat server-sent events (SSE) tanpa dimuat ulang, dan bergulir otomatis mengikuti tes yang sedang berjalan bila jumlahnya banyak.
 - [ ] Dites pada contoh aplikasi.
 - [ ] (owner) Pemilik menjalankan tes contoh aplikasi dan menyatakan kemajuan tes terbaca langsung.
 
@@ -33,8 +39,10 @@ Menyimpan riwayat jalannya tes; event bermakna bisnis dari helper transisi dan k
 <!-- k2:record — written by k2 only; do not edit by hand -->
 
 ## Questions
-- Q1 [blocking] How is the live viewer opened and closed? Recommended: the reporter starts a local HTTP server on 127.0.0.1 when the run starts, on a free port (override with an environment variable, e.g. SKELETO_LIVE_PORT), prints the URL once, pushes events to the page as they happen, and stops when the run ends; the page then keeps showing the final state but no longer updates. No browser is opened automatically (agents run tests headless). Alternative: open the browser automatically.
-- Q2 [blocking] How is it switched on, and does the normal terminal output stay? Recommended: opt-in by the test command only, e.g. 'tsx --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=skeleto-explorer/reporter --test-reporter-destination=stdout test/**/*.test.ts', with the reporter exported from the skeleto-explorer package; the usual spec output stays. Test files are not changed. Alternative: always on whenever skeleto-explorer is installed.
+- Q1 [answered] How is the live viewer opened and closed? Recommended: the reporter starts a local HTTP server on 127.0.0.1 when the run starts, on a free port (override with an environment variable, e.g. SKELETO_LIVE_PORT), prints the URL once, pushes events to the page as they happen, and stops when the run ends; the page then keeps showing the final state but no longer updates. No browser is opened automatically (agents run tests headless). Alternative: open the browser automatically.
+  → Saya setuju dengan saranmu (server lokal di port kosong, alamat dicetak sekali, halaman diperbarui langsung, server berhenti saat tes selesai, browser tidak dibuka otomatis) (owner, 2026-12-04)
+- Q2 [answered] How is it switched on, and does the normal terminal output stay? Recommended: opt-in by the test command only, e.g. 'tsx --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=skeleto-explorer/reporter --test-reporter-destination=stdout test/**/*.test.ts', with the reporter exported from the skeleto-explorer package; the usual spec output stays. Test files are not changed. Alternative: always on whenever skeleto-explorer is installed.
+  → By default selalu menyala (b). Warna kuning untuk tes yang dilewati atau belum diisi: setuju. (Viewer menyala setiap kali tes dijalankan selama explorer terpasang, tiap jalannya di port kosong sendiri; tampilan terminal biasa tetap ada; kode tes tidak diubah.) (owner, 2026-12-04)
 
 ## Assumptions
 - A1 [unseen] The live viewer is one self-contained page served by the reporter, using the shared style module for light and dark and narrow screens, and it is not linked from or built into the static viewer.

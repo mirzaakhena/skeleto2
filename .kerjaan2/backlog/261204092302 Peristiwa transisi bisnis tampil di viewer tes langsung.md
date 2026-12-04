@@ -32,7 +32,8 @@ Keeping a history of runs; the static viewer's coverage pages (261204091905, 261
 <!-- k2:record — written by k2 only; do not edit by hand -->
 
 ## Questions
-- Q1 [blocking] How do business events reach the live viewer, given node:test runs each test file in a child process while the reporter runs in the parent? Options: (a) the live server watches .skeleto/transitions/*.json, which assertTransition and assertCombination already write after every case, and turns each new or changed case into an event; no change to the helpers' API or to test code; (b) the helpers emit node:test diagnostics, which needs the test context passed in and so changes test code. Recommended: (a).
+- Q1 [answered] How do business events reach the live viewer, given node:test runs each test file in a child process while the reporter runs in the parent? Options: (a) the live server watches .skeleto/transitions/*.json, which assertTransition and assertCombination already write after every case, and turns each new or changed case into an event; no change to the helpers' API or to test code; (b) the helpers emit node:test diagnostics, which needs the test context passed in and so changes test code. Recommended: (a).
+  → setuju (opsi a: viewer tes langsung membaca berkas hasil di .skeleto/transitions/ yang sudah ditulis assertTransition dan assertCombination, menampilkan kalimat bisnis seperti 'PayFine: FineStatus Unpaid -> Paid terbukti'; kode tes tidak berubah) (owner, 2026-12-04)
 
 ## Decisions
 - Lane standard: live viewer reads helper results as they are written

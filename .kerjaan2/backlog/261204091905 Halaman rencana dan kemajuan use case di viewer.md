@@ -35,9 +35,12 @@ Viewer tes yang berjalan langsung (tiket terpisah).
 <!-- k2:record — written by k2 only; do not edit by hand -->
 
 ## Questions
-- Q1 [blocking] What status does a use case with no transitions in its marker (most queries) reach? whyUnproven would call it 'no transition test has run' forever. Options: (a) three statuses Planned (body is the UTG-5 skeleton), Built, Proven; a use case with no transitions stops at Built and is shown 'nothing to prove' and counted as done; (b) a fourth status 'Built, no transitions'; (c) it counts as Proven once Built. Recommended: (a).
-- Q2 [blocking] Where does a use case go whose area has no area file or no valid class (261204091901)? Recommended: a last phase 'Unclassified' with a warning line at the top of the page naming the areas, so nothing disappears from the plan. Alternative: leave it off the page.
-- Q3 [blocking] Is a failing transition test its own status? Recommended: yes, 'Failing' shown in red between Built and Proven, using whyUnproven's reason (failed case, marker changed since the test ran, transition not covered), so the owner sees regressions. Alternative: just 'not proven' with the reason as a tooltip.
+- Q1 [answered] What status does a use case with no transitions in its marker (most queries) reach? whyUnproven would call it 'no transition test has run' forever. Options: (a) three statuses Planned (body is the UTG-5 skeleton), Built, Proven; a use case with no transitions stops at Built and is shown 'nothing to prove' and counted as done; (b) a fourth status 'Built, no transitions'; (c) it counts as Proven once Built. Recommended: (a).
+  → saya setuju (use case tanpa transitions dianggap selesai bila sudah dibangun dan punya berkas tes pasangannya di test/; tampil 'Dibangun dan dites, tidak ada transisi yang perlu dibuktikan'; ini menambah ketergantungan pada tiket 03) (owner, 2026-12-04)
+- Q2 [answered] Where does a use case go whose area has no area file or no valid class (261204091901)? Recommended: a last phase 'Unclassified' with a warning line at the top of the page naming the areas, so nothing disappears from the plan. Alternative: leave it off the page.
+  → saya setuju (fase terakhir 'Belum diklasifikasi' setelah Generic, dengan peringatan di atas halaman yang menyebut areanya) (owner, 2026-12-04)
+- Q3 [answered] Is a failing transition test its own status? Recommended: yes, 'Failing' shown in red between Built and Proven, using whyUnproven's reason (failed case, marker changed since the test ran, transition not covered), so the owner sees regressions. Alternative: just 'not proven' with the reason as a tooltip.
+  → setuju (status 'Gagal' merah di antara Dibangun dan Terbukti, dengan alasannya) (owner, 2026-12-04)
 
 ## Assumptions
 - A1 [unseen] Proven is computed exactly as the Queue computes it today: readResults(resultsDir(root)) and whyUnproven in explorer/src/result.ts; no new test-status source. 261201204107 (per-transition coverage on the state map) reads the same files and neither ticket waits for the other.

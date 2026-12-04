@@ -1,0 +1,37 @@
+---
+type: bug
+priority: medium
+lane: standard
+labels: []
+blocked_by: []
+related: [261204091908]
+touches: []
+created: 2026-12-04 12:58
+---
+
+## Background
+
+Aturan GW-18 (tiket 261204091908, sudah di main) membuat agent modeler menulis tanda utang terencana notifikasi (`// TechDebt Planned Notifications: ...`) di dalam kerangka use case yang prototipenya menampilkan notifikasi, dan menaruh tanda yang sama pada implementasi gateway notifikasi yang masih kosong. Reviewer tiket itu menemukan (follow-up F1) bahwa tidak ada aturan yang meminta tanda di use case dihapus ketika use case dibangun, sementara explorer menganggap use case yang memuat tanda utang terencana sebagai belum dibangun. Akibatnya use case yang selesai tetap tampil "belum dibangun" di viewer dan di halaman rencana.
+
+Keputusan pemilik (2026-12-04): tanda itu berpindah saat use case dibangun. Agent yang membangun use case menulis panggilan gateway notifikasi, menghapus tanda dari use case, dan memasangnya pada implementasi gateway yang masih kosong.
+
+## How to reproduce
+
+1. Ambil kerangka use case yang diberi tanda utang terencana notifikasi oleh modeler.
+2. Bangun isi use case itu, termasuk panggilan gateway notifikasi, tanpa menghapus tandanya.
+3. Bangun viewer: use case itu tampil sebagai belum dibangun.
+
+## Request
+
+Setelah use case yang memicu notifikasi dibangun, tanda utang notifikasinya hanya ada pada implementasi gateway yang masih kosong, sehingga viewer menampilkan use case itu sebagai sudah dibangun dan utang notifikasinya tetap terhitung.
+
+## Done when
+
+- [ ] (owner) Kalimat aturan tambahan di GW-18 disetujui pemilik.
+- [ ] GW-18 dan skill `skeleto` menyatakan bahwa tanda utang notifikasi dipindah dari use case ke implementasi gateway kosong saat use case dibangun.
+- [ ] Daftar periksa reviewer memuat pemeriksaan bahwa use case yang sudah dibangun tidak lagi memuat tanda utang notifikasi.
+- [ ] Keputusan tercatat di TEMUAN.md.
+
+## Out of scope
+
+Mengubah cara explorer mengenali use case yang belum dibangun.

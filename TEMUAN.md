@@ -422,3 +422,11 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Keputusan pemilik (2026-12-04):** semua paket tambahan di luar inti berada dalam satu folder akar `packages/`: `packages/explorer/` (dulu `explorer/`) dan kelak `packages/express/` (tiket 261204091902). Nama `plugin` dihindari karena repo ini sudah punya plugin Claude Code (`.claude-plugin/`).
 - **Yang berubah:** daftar workspace, tsconfig, skrip pemasangan skill, tes, dan semua dokumen, skill, dan agent yang menyebut letaknya. Nama paket (`skeleto-explorer`), perintahnya, dan perilakunya tetap. Bin hasil build kini `dist/packages/explorer/src/cli.js`.
 - Penyebutan `explorer/` di bagian-bagian di atas adalah catatan sejarah dan tidak diubah.
+
+## 25. Tes dipisah dari kode ke folder `test/` yang mencerminkan `src/`, 2026-12-04
+
+- **Keputusan pemilik (2026-12-04, lewat sesi "Desain aplikasi flash sale"):** tes aplikasi tidak lagi ditulis di sebelah kodenya, karena jumlah berkas di folder sumber berlipat. Letaknya `test/` di akar proyek, bersebelahan dengan `src/`, dengan path yang sama di bawahnya: `src/usecase/contract/contract_accept.ts` dites oleh `test/usecase/contract/contract_accept.test.ts`. Hubungannya bisa ditebak mesin tanpa opsi atau konfigurasi.
+- **Cakupan:** setiap `*.test.ts` di `test/` (use case, entity, gateway memori) wajib punya berkas sumber di path cerminnya. `main.test.ts` tetap di akar proyek dan tidak diperiksa; berkas pembantu yang bukan tes (seed, fixture bersama) bebas dan tidak diperiksa.
+- **Pemeriksaan:** `skeleto-explorer check src` mencari di `src/../test`. `*.test.ts` yang masih di dalam `src/` adalah error yang menyebut berkasnya dan letak barunya; `*.test.ts` yatim di `test/` adalah error yang menyebut berkasnya. Berkas sumber tanpa tes tidak dilaporkan (itu urusan cakupan perpindahan, tiket 261201204107).
+- **Tes celah** pindah dari `test/gaps.test.ts` ke `gaps.test.ts` di akar proyek, bersebelahan dengan `main.test.ts`, karena tes di `test/` wajib punya pasangan di `src/`.
+- **Diselaraskan:** KOM-8 (tabel letak berkas), tabel nama use case dan contoh tesnya di `use-case.md` (UC-13), tes celah di `REVIEW_CHECKLIST.md`, skill `skeleto`, README explorer. Inti Skeleto tidak berubah (tesnya sudah di `test/`).

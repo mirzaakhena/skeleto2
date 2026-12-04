@@ -35,7 +35,7 @@ const answers = { validation: "rejected", not_found: "unknown", conflict: "refus
 | Apa | Berkas |
 | --- | --- |
 | Awal aplikasi, yang menyalakan Skeleto dan menyerahkan use case ke controller | `main.ts` di akar proyek |
-| Satu tes integrasi yang menyalakan Skeleto | `main.test.ts` di akar proyek |
+| Satu tes integrasi yang menyalakan Skeleto | `main.test.ts` di akar proyek (KOM-8) |
 
 > **Usulan, belum diputuskan pemilik.** Belum ada aturan nama dan letak berkas controller selain `main.ts`. Kalau aplikasi punya banyak controller (banyak rute HTTP, banyak job), perlu aturan nama dan folder sendiri, misalnya `src/controller/<channel>/<use case snake>.ts`. Karena controller bukan komponen, berkas itu boleh di dalam `src/` tanpa penanda, atau di luar `src/`.
 

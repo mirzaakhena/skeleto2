@@ -466,3 +466,9 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Diubah:** DEV-5 (judul dan isi), DEV-20, KOM-8 (satu baris tabel), dokumen tahap depan dan pengembangan, `REVIEW_CHECKLIST.md`, agent modeler (menyerahkan berkas area, dengan `// Recommendation` untuk klasifikasi yang menunggu pemilik, bukan tabel), skill `skeleto` dan `discovery`, dan contoh perpustakaan di `packages/explorer/example/` (use case dipindah ke folder area, satu area tanpa use case).
 - **Visi dan alternatif yang ditolak (pemilik, 2026-12-04, "setuju semua"):** visi aplikasi ditulis di berkas area Core yang utama; alternatif yang ditolak ditulis di dalam `// Decision` yang bersangkutan sebagai bagian alasannya. Dokumen klasifikasi lama tidak dirujuk lagi oleh aturan mana pun, termasuk DEV-22.
 - **Status:** kalimat aturan DEV-5 disetujui pemilik (2026-12-04).
+
+## 30. Tanda utang notifikasi berpindah ke implementasi gateway saat use case dibangun, 2026-12-04
+
+- **Keputusan pemilik (2026-12-04, tiket 261204125801):** explorer menganggap use case yang masih memuat tanda utang terencana sebagai belum dibangun, jadi tanda `// TechDebt Planned Notifications:` di use case harus hilang saat use case dibangun. Agent yang membangun use case menulis panggilan gateway notifikasi, menghapus tanda dari use case, dan memasangnya pada implementasi gateway yang masih kosong. Dengan begitu viewer menampilkan use case itu sebagai sudah dibangun dan utang notifikasinya tetap terhitung.
+- **Ditulis di:** GW-18 (`docs/konsep/gateway.md`), skill `skeleto`, dan `REVIEW_CHECKLIST.md` (use case yang sudah dibangun tidak lagi memuat tanda). Cara explorer mengenali use case belum dibangun tidak diubah.
+- **Status:** kalimat tambahan di GW-18 menunggu persetujuan pemilik.

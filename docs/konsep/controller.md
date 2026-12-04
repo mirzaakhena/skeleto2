@@ -37,7 +37,17 @@ const answers = { validation: "rejected", not_found: "unknown", conflict: "refus
 | Awal aplikasi, yang menyalakan Skeleto dan menyerahkan use case ke controller | `main.ts` di akar proyek |
 | Satu tes integrasi yang menyalakan Skeleto | `main.test.ts` di akar proyek (KOM-8) |
 
-> **Usulan, belum diputuskan pemilik.** Belum ada aturan nama dan letak berkas controller selain `main.ts`. Kalau aplikasi punya banyak controller (banyak rute HTTP, banyak job), perlu aturan nama dan folder sendiri, misalnya `src/controller/<channel>/<use case snake>.ts`. Karena controller bukan komponen, berkas itu boleh di dalam `src/` tanpa penanda, atau di luar `src/`.
+Controller HTTP (semuanya REST) ditulis sebagai **kerangka sejak awal**, bersama kerangka entity dan use case, oleh agent modeler: implementasinya boleh masih kosong, tetapi ia sudah memanggil use case-nya. Kerangka ini menggantikan dokumen kontrak API. Dokumentasinya satu dengan kodenya: pertanyaan terbuka tentang batas HTTP (bentuk dan kode status error, autentikasi dan kepemilikan, idempotensi aksi uang, unggah berkas, paging, kalimat layar) ditulis sebagai `TechDebt` atau `Decision` di controller, sehingga masuk antrean viewer.
+
+| Apa | Aturannya |
+| --- | --- |
+| Letak dan nama | `src/controller/<area>.ts`: satu berkas per area, berisi satu fungsi biasa yang memasang semua route area itu; use case dari semua area tidak dicampur dalam satu berkas |
+| Bentuk | fungsi biasa tanpa penanda Skeleto, bukan komponen; menerima router dan use case yang sudah diambil dari container (CTL-5); `main.ts` memasang semuanya |
+| Route | GET untuk use case query, POST untuk command (tanda `@Transaction`); path `/<area>/<use case kebab>` (contoh `POST /contract/contract-accept`); path yang sudah dipanggil prototipe menang; ini hanya bawaan kerangka |
+| Paket | `skeleto-express` di `packages/express`, di luar inti: satu fungsi `mount` yang memasang satu route, memanggil use case, menjawab Response sebagai JSON 200, dan menerjemahkan jenis error bisnis ke kode status (`validation` 400, `not_found` 404, `conflict` 409, `tech_debt` 501, selain itu 500; bisa ditimpa per route). Bentuk isi error tetap pertanyaan terbuka yang dibawa controller sebagai `TechDebt` |
+| Contoh yang menyala | `packages/express/example`, dinyalakan Skeleto dan dites lewat HTTP |
+
+Controller pendengar event (consumer), OpenAPI, dan kerangka kerja HTTP lain belum diputuskan. Daftar controller di explorer ditunda.
 
 ## Aturan wajib
 
@@ -81,7 +91,7 @@ Membengkokkan use case yang sudah ada supaya memberi satu screen data yang diing
 | Context | dibuat controller dengan `newContext()`, beserta apa yang mengenali panggilan, misalnya trace id |
 | Container | dibaca sekali oleh awal aplikasi (CTL-5) |
 | Skeleto | tidak mengenal controller |
-| Kontrak API | controller menerjemahkan antara kontrak API (batas HTTP, di luar Skeleto) dan kontrak use case, dan sesuai dengan keduanya (DEV-17) |
+| Kontrak API | tidak lagi dokumen terpisah: kerangka controller adalah kontrak batas HTTP, dan controller menerjemahkan antara batas itu dan kontrak use case |
 
 ## Status implementasi
 

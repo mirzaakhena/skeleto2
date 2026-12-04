@@ -39,7 +39,7 @@ async function runLive(env: Record<string, string>): Promise<{ msgs: Msg[]; html
     const child = spawn(tsx, ["--test", "--test-reporter=spec", "--test-reporter-destination=stdout", `--test-reporter=${reporter}`, "--test-reporter-destination=stdout", "a.test.ts"], { cwd: dir, env: childEnv });
     let out = "";
     const code = new Promise<number | null>((resolve) => child.on("close", resolve));
-    const url = await new Promise<string>((resolve) => { child.stdout.on("data", (c: Buffer) => { out += c.toString(); const m = /Live tests: (\S+)/.exec(out); if (m) resolve(m[1]); }); child.on("close", () => resolve("")); });
+    const url = await new Promise<string>((resolve) => { child.stdout.on("data", (c: Buffer) => { out += c.toString(); const m = /Live tests: (\S+)/.exec(out); if (m?.[1] !== undefined) resolve(m[1]); }); child.on("close", () => resolve("")); });
     if (url === "") return { msgs: [], html: "", out, code: await code, refusedAfter: false };
     const html = await (await fetch(url)).text();
     const msgs: Msg[] = [];

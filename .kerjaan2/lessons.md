@@ -36,3 +36,5 @@ What earlier tickets learned about this project. Newest last; k2 keeps the last 
 - A module inlined into a page (view/inline.ts) must import only esc and wires: imports are stripped and esc is defined by the page
 - Explorer lives at packages/explorer; doc excerpt headers cite packages/explorer/example/...; test/plugin.test.ts clones the committed state, so commit before running k2 test
 - docs/ may not name any framework (test/readme.test.ts bans Express); write 'kerangka kerja HTTP' there and name the package only in packages/*/README
+- A comparator applying a rule only when both items share a kind must order the kinds first; otherwise a mixed list (Unclassified: queries and commands) sorts non-transitively, by file layout.
+- When an artifact is replaced, grep for its description too (e.g. 'draf kontrak API'), not only its file name (docs/API.md)

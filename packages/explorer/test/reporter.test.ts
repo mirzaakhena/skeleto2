@@ -20,7 +20,10 @@ after(() => rmSync(built, { recursive: true, force: true }));
 
 const FIXTURE = `import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-describe("group", () => { test("passes", () => {}); });
+describe("group", () => { describe("inner", () => { test("passes", () => {}); }); test("beside", () => {}); });
+test("dup", () => {});
+test("dup", () => {});
+for (const n of [1, 2]) test("loop", () => {});
 test("slow", async () => { await new Promise((r) => setTimeout(r, 1500)); });
 test("fails", () => { assert.equal(1, 2); });
 test("skipped", { skip: true }, () => {});
@@ -34,9 +37,10 @@ async function runLive(env: Record<string, string>): Promise<{ msgs: Msg[]; html
   const dir = mkdtempSync(join(tmpdir(), "live-"));
   try {
     writeFileSync(join(dir, "a.test.ts"), FIXTURE);
+    writeFileSync(join(dir, "b.test.ts"), `import { test } from "node:test";\ntest("other", () => {});\n`);
     const childEnv = { ...process.env, ...env };
     delete childEnv.NODE_TEST_CONTEXT;
-    const child = spawn(tsx, ["--test", "--test-reporter=spec", "--test-reporter-destination=stdout", `--test-reporter=${reporter}`, "--test-reporter-destination=stdout", "a.test.ts"], { cwd: dir, env: childEnv });
+    const child = spawn(tsx, ["--test", "--test-reporter=spec", "--test-reporter-destination=stdout", `--test-reporter=${reporter}`, "--test-reporter-destination=stdout", "a.test.ts", "b.test.ts"], { cwd: dir, env: childEnv });
     let out = "";
     const code = new Promise<number | null>((resolve) => child.on("close", resolve));
     const url = await new Promise<string>((resolve) => { child.stdout.on("data", (c: Buffer) => { out += c.toString(); const m = /Live tests: (\S+)/.exec(out); if (m?.[1] !== undefined) resolve(m[1]); }); child.on("close", () => resolve("")); });
@@ -66,15 +70,22 @@ test("the live reporter sends start, pass, fail, skip, todo and duration, and th
   const last = new Map<number, Msg>();
   for (const m of run.msgs) { if (m.gone) last.delete(m.id); else if (!m.done) last.set(m.id, m); }
   const byName = (name: string): Msg | undefined => [...last.values()].find((m) => m.name === name);
-  assert.equal(byName("group > passes")?.state, "pass");
+  assert.equal(byName("group > inner > passes")?.state, "pass");
+  assert.equal(byName("group > beside")?.state, "pass");
   assert.equal(byName("fails")?.state, "fail");
   assert.ok(byName("fails")?.message?.includes("1 !== 2") || byName("fails")?.message?.includes("Expected"), byName("fails")?.message);
   assert.equal(byName("skipped")?.state, "skip");
   assert.equal(byName("todo")?.state, "todo");
   assert.ok((byName("slow")?.durationMs ?? 0) >= 1000);
   assert.equal(byName("group"), undefined, "a suite has no box");
-  assert.equal(byName("group > passes")?.group, "a.test.ts");
-  assert.ok(run.msgs.some((m) => m.state === "running" && m.name === "slow") || run.msgs.some((m) => m.name === "slow" && m.state === "pass"));
+  assert.equal(byName("group > inner > passes")?.group, "a.test.ts");
+  // A box must be seen running before it is seen passed: node 22 sends test:start only after the test, so running comes from test:dequeue.
+  const slow = run.msgs.filter((m) => m.name === "slow").map((m) => m.state);
+  assert.ok(slow.includes("running") && slow.indexOf("running") < slow.indexOf("pass"), slow.join());
+  assert.deepEqual([...last.values()].filter((m) => m.name === "dup" || m.name === "loop").map((m) => `${m.name}:${m.state}`).sort(), ["dup:pass", "dup:pass", "loop:pass", "loop:pass"]);
+  assert.equal(byName("other")?.group, "b.test.ts");
+  assert.deepEqual([...last.values()].filter((m) => m.state === "queued" || m.state === "running"), [], "no box stays grey or running after the run");
+  assert.equal(last.size, 11, "one box per test: no box for a suite or for a file");
   assert.equal(run.msgs.at(-1)?.done, true);
   assert.ok(run.out.includes("✖ fails") || run.out.includes("fails"), "the usual terminal reporter still prints");
   assert.notEqual(run.code, 0, "a failing test still fails the run");

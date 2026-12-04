@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import { livePage, type LiveItem } from "./view/live.js";
 
 /** The parts of a node:test event this reporter reads. */
-type TestEvent = { type: string; data: { name?: string; nesting?: number; file?: string; skip?: unknown; todo?: unknown; details?: { duration_ms?: number; type?: string; error?: { message?: string; stack?: string; cause?: { message?: string; stack?: string } } } } };
+type TestEvent = { type: string; data: { name?: string; nesting?: number; file?: string; line?: number; column?: number; skip?: unknown; todo?: unknown; details?: { duration_ms?: number; type?: string; error?: { message?: string; stack?: string; cause?: { message?: string; stack?: string } } } } };
 
 /** A failure as text: the assertion's own message (node wraps it as the `cause` of "test failed"), cut to a size a panel can hold. */
 function failureText(error: NonNullable<NonNullable<TestEvent["data"]["details"]>["error"]>): string {
@@ -49,27 +49,31 @@ export default async function* reporter(source: AsyncIterable<TestEvent>): Async
   await new Promise<void>((resolve, reject) => { server.once("error", reject); server.listen(Number.isInteger(port) ? port : 0, "127.0.0.1", resolve); });
   yield `Live tests: http://127.0.0.1:${(server.address() as AddressInfo).port}/\n`;
 
-  // Events carry no id, so a box is found again by file and full name; the first one not yet finished wins (two tests may share a name).
-  const find = (group: string, name: string, states: LiveItem["state"][]): LiveItem | undefined => items.find((i) => i.group === group && i.name === name && states.includes(i.state));
-  const make = (group: string, name: string): LiveItem => { const item: LiveItem = { id: items.length, group, name, state: "queued" }; items.push(item); return item; };
+  // Events carry no id, so a box is found again by where the test is declared (file, line, column, name); the first one in the wanted state wins, because a loop makes
+  // several tests with one position and name. The parents are not known when a test is enqueued (node enqueues all tests of one level before the nested ones),
+  // but they are when it is dequeued, which is when it starts to run: `stack` follows the chain being run, and the box gets its full name then.
+  const keyOf = (d: TestEvent["data"]): string => `${d.file}\0${d.line}\0${d.column}\0${d.name}`;
+  const find = (key: string, states: LiveItem["state"][]): LiveItem | undefined => { for (const state of states) { const hit = items.find((i) => keys.get(i.id) === key && i.state === state); if (hit !== undefined) return hit; } return undefined; };
+  const keys = new Map<number, string>();
+  const make = (d: TestEvent["data"]): LiveItem => { const item: LiveItem = { id: items.length, group: shortFile(d.file), name: d.name ?? "", state: "queued" }; items.push(item); keys.set(item.id, keyOf(d)); return item; };
 
   for await (const event of source) {
     const d = event.data;
     if (d === undefined || d.name === undefined) continue;
-    const group = shortFile(d.file), nesting = d.nesting ?? 0;
-    if (event.type === "test:enqueue" || event.type === "test:start") {
+    const nesting = d.nesting ?? 0, key = keyOf(d);
+    // The test file itself is announced as a test of its own; it only gets a box when the file fails as a whole (cannot be loaded).
+    const isFile = nesting === 0 && d.file !== undefined && (d.file === d.name || d.file.endsWith("/" + d.name));
+    if (event.type === "test:enqueue") {
+      if (!isFile) publish(make(d));
+    } else if (event.type === "test:dequeue") {
       stack.length = nesting;
       stack[nesting] = d.name;
-      const name = stack.join(" > ");
-      let item = find(group, name, ["queued"]) ?? find(group, name, ["running"]);
-      if (item === undefined) item = make(group, name);
-      if (event.type === "test:start") item.state = "running";
-      publish(item);
+      const item = find(key, ["queued"]);
+      if (item !== undefined) { item.name = stack.join(" > "); item.state = "running"; publish(item); }
     } else if (event.type === "test:pass" || event.type === "test:fail") {
-      const name = [...stack.slice(0, nesting), d.name].join(" > ");
-      const item = find(group, name, ["running"]) ?? find(group, name, ["queued"]) ?? make(group, name);
-      // A suite is a group of tests, not a test: its box (made when it started) is taken away again.
-      if (d.details?.type === "suite") { gone.add(item.id); for (const res of clients) send(res, { id: item.id, gone: true }); continue; }
+      const item = find(key, ["running", "queued"]) ?? make(d);
+      // A suite is a group of tests, not a test: its box is taken away again.
+      if (d.details?.type === "suite" && (event.type === "test:pass" || (d.details.error as { failureType?: string } | undefined)?.failureType === "subtestsFailed")) { gone.add(item.id); for (const res of clients) send(res, { id: item.id, gone: true }); continue; }
       item.state = event.type === "test:fail" ? "fail" : d.skip !== undefined && d.skip !== false ? "skip" : d.todo !== undefined && d.todo !== false ? "todo" : "pass";
       item.durationMs = d.details?.duration_ms;
       if (d.details?.error !== undefined) item.message = failureText(d.details.error);

@@ -8,7 +8,7 @@ import { esc } from "./page.js";
 export type WireKind = "main" | "use" | "timed" | "planned";
 export type Badge = { text: string; cls: string };
 /** `body`, when given, is the inside of the box (the caller draws it, and `h` is its height); otherwise the box shows `title` (wrapped, never cut), `sub` and the badges. */
-export type WireNode = { key: string; title: string; sub: string; col: number; badges: Badge[]; h?: number; body?: string; actors?: string[] };
+export type WireNode = { key: string; title: string; sub: string; col: number; badges: Badge[]; /** extra lines under `sub`, wrapped, for a box with no `body` */ note?: string; h?: number; body?: string; actors?: string[] };
 /** One wire per pair of different boxes. `outDy` makes it leave at that height of the box (a field row) instead of being spread along the side. */
 export type WireEdge = { from: string; to: string; kind: WireKind; no?: number | string; labels: string[]; outDy?: number; actors?: string[]; /** extra classes on the wire, for a page that styles some wires of its own */ cls?: string };
 export type WireModel = { nodes: WireNode[]; edges: WireEdge[]; columns: { title: string }[]; /** put before the arrow ids, so a page with several diagrams has no id twice */ idPrefix?: string };
@@ -128,11 +128,12 @@ export function drawWires(model: WireModel): Drawing {
   }
   const room = Math.floor((COL_W - 24) / 7.4);
   const titleLines = new Map(nodes.map((n) => [n.key, wrap(n.title, room)]));
+  const noteLines = new Map(nodes.map((n) => [n.key, n.note === undefined ? [] : wrap(n.note, room)]));
   const pos = new Map<string, Box>();
   const colY = columns.map(() => top);
   for (const n of nodes) {
     const c = sides(n.key);
-    const own = n.h ?? 38 + (must(titleLines.get(n.key), "title").length - 1) * 15 + (n.badges.length > 0 ? 38 : 20);
+    const own = n.h ?? 38 + (must(titleLines.get(n.key), "title").length - 1) * 15 + must(noteLines.get(n.key), "note").length * 13 + (n.badges.length > 0 ? 38 : 20);
     const h = Math.max((Math.max(c.l, c.r) + 1) * PORT_GAP, own);
     pos.set(n.key, { x: colX(n.col), y: must(colY[n.col], "column"), w: COL_W, h });
     colY[n.col] = must(colY[n.col], "column") + h + ROW_GAP;
@@ -317,7 +318,7 @@ export function drawWires(model: WireModel): Drawing {
     }).join("");
     const title = lines.map((line, i) => `<text x="${p.x + 12}" y="${p.y + 22 + i * 15}" class="nm">${esc(line)}</text>`).join("");
     out += `<g class="snode" data-key="${esc(n.key)}"${actorsAttr(n.actors)}><rect x="${p.x + 3}" y="${p.y + 4}" width="${p.w}" height="${p.h}" rx="10" class="shadow"/><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="10" class="box"/>`
-      + `${title}<text x="${p.x + 12}" y="${p.y + 38 + (lines.length - 1) * 15}" class="sb">${esc(n.sub)}</text>${badges}</g>`;
+      + `${title}<text x="${p.x + 12}" y="${p.y + 38 + (lines.length - 1) * 15}" class="sb">${esc(n.sub)}</text>${must(noteLines.get(n.key), "note").map((line, i) => `<text x="${p.x + 12}" y="${p.y + 51 + (lines.length - 1) * 15 + i * 13}" class="sb">${esc(line)}</text>`).join("")}${badges}</g>`;
   }
   const width = colX(columns.length - 1) + COL_W + wide(columns.length - 1), height = bottom + 40 + bottomLanes * 15;
   return {

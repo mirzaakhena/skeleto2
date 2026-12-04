@@ -234,6 +234,27 @@ Ke mana gateway pergi tetap dinyatakan `system` (GW-16). Cara mencapainya (HTTP,
 
 `kind` wajib di setiap gateway. Gateway tanpa `kind` tidak memberi tahu pembaca maupun mesin apakah use case yang memakainya mengubah sesuatu, jadi use case yang menulis bisa lolos sebagai query. Mesin memeriksanya: `check` di explorer melaporkan sebagai error gateway tanpa `kind` dan nilai `kind` selain tiga di atas, dengan menyebut gateway-nya. Pemeriksaan yang memakainya ada di UC-16.
 
+### GW-18. Use case yang kelak memicu notifikasi memanggil gateway `effect` sejak awal, dengan implementasi pertama kosong yang ditandai utang
+
+Keputusan pemilik (2026-12-04). Notifikasi, misalnya "Mitra diberi tahu kontrak diterima", sebagian ada di Core, tetapi pengirimnya (push, kotak masuk, surel, SMS) belum tentu dibangun bersama use case-nya. Kalau use case baru diberi panggilan notifikasi setelah pengirimnya ada, setiap use case yang memicunya harus dibuka lagi, dan sampai saat itu agent yang menulis kodenya tidak tahu ada notifikasi yang harus dipanggil. Karena itu use case yang kelak memicu notifikasi menulis panggilannya sejak awal, ke gateway `effect` (GW-17), setelah perpindahan keadaan yang diberitahukan:
+
+```ts
+// packages/explorer/example/usecase/approve_loan.ts (excerpt)
+      // Step: Jadwalkan pengingat jatuh tempo
+      await scheduleReminder(ctx, { loanId, at: approved.dueAt as Date });
+```
+
+Implementasi pertama gateway itu kosong: ia mengembalikan hasil kontraknya tanpa mengirim apa pun, dan bertanda `// TechDebt Planned Notifications: <apa yang belum dikirim>` tepat di atas isinya (UTG-1), misalnya `// TechDebt Planned Notifications: Mitra belum diberi tahu bahwa kontraknya diterima.` Layer yang melunasinya adalah notifikasi, jadi `Notifications` dipakai sebagai `<layer>`, dan jumlah notifikasi yang belum dikirim bisa dihitung dengan mencari penanda itu. Kalau belum diputuskan apakah suatu notifikasi dikirim sama sekali, yang ditulis bukan penanda ini, melainkan celah `// TechDebt <id>: <pertanyaan>` (UTG-1).
+
+**Bentuk yang disarankan** (bukan keharusan, dan tidak diperiksa mesin; ini keputusan rancangan aplikasi yang boleh diubah saat pengembangan): satu gateway `effect` untuk setiap entity, bernama `Publish<Entity>Event` (misalnya `PublishContractEvent`), dengan request berisi nama peristiwa dan id entity. Use case memanggilnya sekali setelah setiap perpindahan keadaan yang memberi tahu seseorang. Satu gateway per entity menjaga daftar gateway pendek dan cocok dengan topik per entity di broker kelak.
+
+**Jalur evolusinya.** Use case tidak berubah ketika notifikasi benar-benar dibangun, karena yang diganti hanya di belakang kontrak (GW-3, GW-14):
+1. Implementasi gateway diganti menulis pesan sebagai rekaman outbox di transaksi use case itu (GW-10), atau menerbitkannya ke broker setelah commit kalau pesan boleh hilang. Penanda `Planned` dihapus.
+2. Pengirim dan penerima menjadi controller pendengar (consumer) yang memanggil use case notifikasi (CTL-1). Use case notifikasi itu tidak bergantung pada use case pemicunya.
+3. Penerima pesan tahan terhadap duplikat (GW-11).
+
+Gateway `effect` membuat use case pemicunya ditandai `@Transaction` (UC-16) dan efeknya berjalan setelah commit (GW-9) sejak implementasi kosongnya, jadi tidak ada aturan yang berubah saat implementasi diganti.
+
 ## Aturan opsional
 
 ### GW-13. Pembaruan atomik atau optimisasi yang memindahkan aturan bisnis ke penyimpanan hanya boleh dengan alasan tertulis
@@ -284,4 +305,4 @@ Entity baru dari `new<Entity>` selalu lewat Insert, tidak pernah lewat Save. Sav
 | Penolakan gateway yang bergantung pada use case, saat startup | terealisasi, dijaga Skeleto |
 | Optimisasi | dipimpin manusia (keputusan pemilik) |
 | `kind` setiap gateway, dan `@Transaction` pada use case yang bergantung pada gateway `write` atau `effect` (GW-17, UC-16) | terealisasi, dijaga `check` di explorer |
-| Aturan lain di dokumen ini | dijaga reviewer |
+| Aturan lain di dokumen ini, termasuk GW-18 | dijaga reviewer |

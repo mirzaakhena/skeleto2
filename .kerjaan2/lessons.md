@@ -35,3 +35,4 @@ What earlier tickets learned about this project. Newest last; k2 keeps the last 
 - Every docs/ code block must be an excerpt of README or src/type.ts (first line '// path (excerpt)') or a whole file at a new path; no bare fences, even ASCII diagrams
 - A module inlined into a page (view/inline.ts) must import only esc and wires: imports are stripped and esc is defined by the page
 - Explorer lives at packages/explorer; doc excerpt headers cite packages/explorer/example/...; test/plugin.test.ts clones the committed state, so commit before running k2 test
+- docs/ may not name any framework (test/readme.test.ts bans Express); write 'kerangka kerja HTTP' there and name the package only in packages/*/README

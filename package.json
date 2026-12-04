@@ -17,8 +17,8 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test test/*.test.ts && npm test -w skeleto-explorer",
-    "build": "rm -rf dist && tsc -p tsconfig.build.json && npm run build -w skeleto-explorer"
+    "test": "tsx --test test/*.test.ts && npm test -w skeleto-explorer && npm test -w skeleto-express",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && npm run build -w skeleto-explorer && npm run build -w skeleto-express"
   },
   "dependencies": {
     "ts-morph": "^28.0.0"
@@ -29,6 +29,7 @@
     "typescript": "^7.0.2"
   },
   "workspaces": [
-    "packages/explorer"
+    "packages/explorer",
+    "packages/express"
   ]
 }

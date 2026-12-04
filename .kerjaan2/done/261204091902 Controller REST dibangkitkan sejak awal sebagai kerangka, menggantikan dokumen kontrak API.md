@@ -27,11 +27,11 @@ Controller REST ditulis sebagai kerangka sejak awal oleh agent modeler, memanggi
 
 ## Done when
 
-- [ ] (owner) Kalimat aturan baru tentang controller (letak, nama, hubungannya dengan use case) di docs/konsep/controller.md disetujui pemilik.
-- [ ] Ada paket controller Express di repo skeleto, terpisah dari inti; inti tetap tanpa pengetahuan HTTP dan tetap hanya bergantung pada ts-morph.
-- [ ] Sebuah controller kerangka di contoh aplikasi memanggil use case-nya dan menyala di bawah Skeleto, dengan tes.
-- [ ] Keputusan tercatat di TEMUAN.md; skill `skeleto` mengetahuinya.
-- [ ] Typecheck, tes, dan build lulus.
+- [x] (owner) Kalimat aturan baru tentang controller (letak, nama, hubungannya dengan use case) di docs/konsep/controller.md disetujui pemilik.
+- [x] Ada paket controller Express di repo skeleto, terpisah dari inti; inti tetap tanpa pengetahuan HTTP dan tetap hanya bergantung pada ts-morph.
+- [x] Sebuah controller kerangka di contoh aplikasi memanggil use case-nya dan menyala di bawah Skeleto, dengan tes.
+- [x] Keputusan tercatat di TEMUAN.md; skill `skeleto` mengetahuinya.
+- [x] Typecheck, tes, dan build lulus.
 
 ## Out of scope
 
@@ -55,9 +55,34 @@ Modeler dan skill tahap depan menulis kerangka controller dan perubahan DEV-17 (
 - A1 [unseen] The decision goes in a new section appended at the end of TEMUAN.md, numbered with the next free number when the ticket merges (renumbered on rebase if a sibling landed first).
   Why: TEMUAN.md sections are numbered in order (last is 23) and several tickets of this batch append one; the merge queue settles order
   If wrong: Renumber the section
+- A2 [unseen] TEMUAN section number 27 and the install.sh packing of skeleto-express
+  Why: next free number; Q1 asked for packing like the explorer
+  If wrong: renumber the section; drop the express pack lines in install.sh
 
 ## Decisions
 - Lane standard: new workspace package with an outside dependency (express); core must stay ts-morph-only
 - No blocker: new package beside core; may run beside the first wave
 - Explorer paths in this ticket's text (explorer/...) mean packages/explorer/... once 261204104801 has landed; this ticket waits for it
 - 2026-12-04 moved to todo: Owner approved wave 1 (2026-12-04)
+
+## Manual checks
+- M1 [ok] (item 1) 1. Open docs/konsep/controller.md, section 'Nama dan berkas'.
+  2. Read the table of rules for location (src/controller/<area>.ts), shape, route, package.
+  3. You should see them match your answers to Q3 and Q4, and no code block.
+  Checked by owner, 2026-12-04
+
+## Handoff
+Added packages/express (skeleto-express, private, own express 5 dependency, wired into root test/build/typecheck and install.sh). mount(router, route) calls a use case and answers JSON 200; statusOf maps error kind (validation 400, not_found 404, conflict 409, tech_debt 501, else 500, per-route override) reading only the kind field. Example app in packages/express/example is started under Skeleto and tested over HTTP. docs/konsep/controller.md now states controller location/route rules; TEMUAN 27. Must not break: core src/ has no HTTP and only ts-morph; docs/ must not name Express (readme test bans framework names).
+
+## Review
+- 2026-12-04 standard, round 1, at 3e51036: passed.
+  1: (owner) not blocking; M1 steps checked: docs/konsep/controller.md has section 'Nama dan berkas' (line 33) with the location/shape/route/package table matching Q3/Q4 answers, no code block in it
+  2: git diff main...HEAD -- src is empty; root package.json dependencies are only ts-morph; packages/express is workspace skeleto-express with its own express ^5 dependency; packed it via install.sh from an archive copy into a fresh app and the tarball loads there
+  3: k2 test -- npm test -w skeleto-express: 6/6 pass (HTTP 200/400/404 on an ephemeral port after Skeleto.start, status map). Also ran the example main.ts in a fresh app against the installed packed packages: 200 {shelf:north,books:4}, 400, 404 as expected
+  4: TEMUAN.md section 27 records the decision (location, route defaults, package, open questions as TechDebt/Decision); skills/skeleto/SKILL.md controller row names src/controller/<area>.ts and skeleto-express; skill docs/ is a symlink to the rewritten docs (by reading)
+  5: recorded k2 test run on c06195b88e passed typecheck, test, build; not rerun per brief
+  note: the skeleto-express tarball also ships a compiled copy of core under dist/src (rootDir ../.., same pattern as the explorer); unused at runtime since route.js imports 'skeleto'
+  note: skeleto-express imports 'skeleto' without declaring it as a (peer) dependency; works because install.sh installs both
+  note: the install test in test/skill.test.ts only checks install.sh text for skeleto-express; it never imports the installed package in the fresh app
+- 2026-12-04 conflict resolution, at 377cf30: passed.
+  Merge 377cf30 fixed only a TEMUAN.md conflict: main's section 27 (effect-gateway notifications) is kept byte-for-byte; this ticket's section is appended unchanged as 28 (A1). git diff 36530af HEAD shows the same 20 files and 1220 insertions as the reviewed change: nothing else added.

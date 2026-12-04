@@ -47,10 +47,10 @@ test("SKILL.md and README.md point to each other's subject: the skill, the explo
   assert.ok(!text.includes("peta skenario"), "SKILL.md must not mention the retired scenario map");
 });
 
-test("install.sh packs both packages", () => {
+test("install.sh packs all three packages", () => {
   // Needs no network, so it always runs; the real installation below is skipped when the registry is out of reach.
   const script = readFileSync(`${skill}scripts/install.sh`, "utf8");
-  assert.ok(script.includes("skeleto-$version.tgz") && script.includes("skeleto-explorer-$explorer.tgz"), "install.sh must install both skeleto and skeleto-explorer");
+  assert.ok(script.includes("skeleto-$version.tgz") && script.includes("skeleto-explorer-$explorer.tgz") && script.includes("skeleto-express-$express.tgz"), "install.sh must install skeleto, skeleto-explorer and skeleto-express");
 });
 
 /** True when the npm registry answers within a few seconds. SKELETO_TEST_OFFLINE=1 simulates a missing network. */

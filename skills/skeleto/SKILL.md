@@ -40,7 +40,7 @@ Aturan dibaca **per lingkup**: yang menulis use case membaca aturan use case, di
 | Objek bisnis, aturannya, error bisnis | [docs/konsep/entity.md](docs/konsep/entity.md) |
 | Operasi bisnis dan tesnya | [docs/konsep/use-case.md](docs/konsep/use-case.md), [docs/teknis/action.md](docs/teknis/action.md) |
 | Database, layanan luar, jam, id baru, perubahan bersamaan | [docs/konsep/gateway.md](docs/konsep/gateway.md), [docs/teknis/action.md](docs/teknis/action.md) |
-| HTTP, CLI, job: jalan masuk ke use case | [docs/konsep/controller.md](docs/konsep/controller.md) |
+| HTTP, CLI, job: jalan masuk ke use case; controller REST ditulis sebagai kerangka sejak awal di `src/controller/<area>.ts` di atas paket `skeleto-express` | [docs/konsep/controller.md](docs/konsep/controller.md) |
 | Nama, berkas, letak tes (folder `test/` mencerminkan `src/`), penanda, tes integrasi (berlaku untuk semua komponen) | [docs/teknis/komponen.md](docs/teknis/komponen.md) |
 | Transaksi, audit, pengamat: urusan lintas use case | [docs/teknis/wrapper.md](docs/teknis/wrapper.md) |
 | Koneksi, pengaturan, logger | [docs/teknis/config.md](docs/teknis/config.md) |
@@ -72,6 +72,7 @@ Ringkasan ini hanya pengingat dan penunjuk; aturannya, alasannya, dan contohnya 
 - **Kontrak murni**: Request dan Response hanya memuat teks, angka, boolean, daftar, objek sederhana, dan nilai bernama; tanggal ditulis teks ISO (UC-21).
 - **Jangan mengarang aturan bisnis.** Kondisi yang belum dijawab pemilik menjadi **celah** `// TechDebt <id>: <pertanyaan>` (DEV-10, UTG-1) dan cabangnya menolak dengan `tech_debt` yang membawa id itu (UTG-2). Celah yang dijawab menjadi `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` di tempat yang sama (UTG-6); asumsi dan rekomendasi memakai bentuk di UTG-7; bagian lain merujuknya dengan `(:<id>)` di JSDoc (UTG-9).
 - **Kerangka `Planned`:** use case yang belum diisi hanya berisi tepat satu `throw new BusinessError("tech_debt", ...)` tanpa `gap`, dan bertanda `// TechDebt Planned <layer>: <alasan>` (UTG-5).
+- **Notifikasi lewat gateway `effect` sejak awal (GW-18):** use case yang kelak memicu notifikasi memanggil gateway `effect` (disarankan satu per entity, `Publish<Entity>Event`) setelah perpindahan keadaannya, dengan implementasi pertama kosong bertanda `// TechDebt Planned Notifications: <apa yang belum dikirim>`. Kerangka yang bertanda `Planned Notifications` dari modeler berarti kamu menulis gateway dan panggilannya saat membangun use case itu. Beralih ke outbox atau broker kelak tidak mengubah use case.
 - **Id 6 karakter dibuat alat, tidak ditulis tangan:** `npx skeleto-explorer id src` (UTG-8; alfabetnya ada di sana).
 - **Kutip aturan dengan nomornya** saat menjelaskan keputusan kepada pemilik atau menulis temuan review.
 

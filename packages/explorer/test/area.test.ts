@@ -126,7 +126,7 @@ test("the Areas page lists each area with class, reason and decisions, and says 
     assert.ok(tab("Core").includes("Loans") && !tab("Core").includes("Identity"));
     assert.ok(tab("Generic").includes("Identity") && !tab("Generic").includes("Loans"));
     assert.match(tab("Supporting"), /No Supporting area yet\./);
-    assert.match(readFileSync(join(out, "index.html"), "utf8"), /<a class="card" href="areas.html"><b>Areas<\/b><span>2 areas: 1 Core, 0 Supporting, 1 Generic<\/span>/);
+    assert.match(readFileSync(join(out, "index.html"), "utf8"), /<a href="areas.html"/);
     assert.match(readFileSync(join(out, "sequence.html"), "utf8"), /Area <a href="areas.html#loan">Loans<\/a>, Core/);
   } finally {
     rmSync(root, { recursive: true, force: true });

@@ -69,16 +69,18 @@ test("build on the example writes the index and the queue, framed alike", () => 
   try {
     assertFrame(files, STATE_PAGES);
     const index = files["index.html"] ?? "";
-    assert.match(index, /<a class="card hot" href="queue.html">/);
-    assert.match(index, /<a class="card hot" href="queue.html"><b>Queue<\/b><span>\d+ open items? waits? for the owner's answer \(gaps, assumptions and recommendations\)\. Open the queue to answer\.[^<]*<\/span>/);
-    assert.doesNotMatch(index, /planned ·|decisions<\/span>| · \d+ planned/);
-    assert.match(index, /Use cases by actor/);
-    assert.match(index, /<h3>Pustakawan <span/);
-    assert.match(index, /<h3>Anggota <span class="muted">9</);
+    assert.match(index, /<h1>Actors<\/h1>/);
+    assert.match(index, /<title>Actors<\/title>/);
+    assert.doesNotMatch(index, /Use cases by actor|<h2>Views<\/h2>|class="card/);
+    assert.match(index, /<a href="index.html" class="on" aria-current="page">Actors<\/a>/);
+    assert.match(index, /<button role="tab" data-tab="actor-\d+"[^>]*>Pustakawan<span class="n">\d+<\/span><\/button>/);
+    assert.match(index, /<button role="tab" data-tab="actor-\d+"[^>]*>Anggota<span class="n">9<\/span><\/button>/);
+    assert.match(index, /<section data-tab="actor-\d+"><div class="scroll"><table>/);
+    assert.doesNotMatch(index, /<ul class="plain">/);
     assert.match(index, /Perpanjang/i);
     assert.match(index, /\(not built yet\)/);
     assert.match(index, /<a href="sequence.html#implExtendLoan">/);
-    assert.match(index, /<a class="card" href="sequence.html">/);
+    assert.match(index, /<a href="sequence.html"/);
   } finally {
     cleanup();
   }
@@ -100,7 +102,7 @@ test("the top bar has one State menu and one button per menu, and no number with
       assert.match(state, /^<a href="states\.html"[^>]*>All states<\/a>/, `${name} State menu starts with All states`);
       assert.doesNotMatch(nav.replace(/<details[\s\S]*?<\/details>/g, ""), /state-\w+\.html/, name);
       // the top level of the bar is the three links, the three menus and the theme button
-      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Viewer", "Areas", "Queue", "Plan", "Impact", "Complexity", "Combinations", "Rejections", "Components"], name);
+      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Actors", "Areas", "Queue", "Plan", "Impact", "Complexity", "Combinations", "Rejections", "Components"], name);
       assert.doesNotMatch(nav, /class="pill"|<span/, `${name} shows a number without a label`);
       // a menu opens under its own button, and opening one closes the others, a click outside or Escape too
       assert.match(whole, /nav\.top details\.menu\{position:relative\}/, name);
@@ -184,12 +186,11 @@ test("a small application is framed alike; an unknown reference is not a link an
       assert.doesNotMatch(queue, /<a href="queue.html#CCCCCC"/);
       assert.doesNotMatch(queue, /class="summary"|class="chip/);
       assert.match(queue, /<h1>Queue<\/h1>/);
-      assert.match(files["index.html"] ?? "", /<b>Queue<\/b><span>\d+ open items? waits? for the owner's answer/);
       assert.match(queue, /nothing waits on them/);
       for (const [name, page] of Object.entries(files)) if (name.endsWith(".html")) assert.doesNotMatch(page, /\(:[A-Z0-9]{6}\)/, name);
       assert.match(queue, /Is it &lt;fast&gt; enough/);
       assert.match(queue, /as <a href="queue.html#AAAAAA">AAAAAA<\/a> says &amp; more/);
-      assert.match(files["index.html"] ?? "", /<h3>Anyone <span/);
+      assert.match(files["index.html"] ?? "", />Anyone<span class="n">/);
     } finally {
       cleanup();
     }
@@ -352,7 +353,7 @@ test("the state map of the example: a page per state with wires, numbered table,
     assert.match(loan, /\.toolbar|class="toolbar/);
     assert.match(loan, /svg\.focus \.e\.on/);
     // every page of a state is in the bar and on the index
-    assert.match(files["index.html"] ?? "", /<a class="card" href="state-LoanStage.html">/);
+    assert.match(files["index.html"] ?? "", /<a href="state-LoanStage.html"/);
   } finally {
     cleanup();
   }
@@ -453,7 +454,7 @@ test("the actors page of a small application: one diagram per state, Anyone and 
       assert.match(page, /#actor=/);
       assert.match(page, /replaceState/);
       assert.match(page, /svg\.pick \.snode\{opacity:\.3\}/);
-      assert.match(files["index.html"] ?? "", /<a class="card" href="states.html"><b>All states<\/b>/);
+      assert.match(files["index.html"] ?? "", /<a href="states.html"[^>]*>All states<\/a>/);
     } finally {
       cleanup();
     }
@@ -514,7 +515,7 @@ test("the entity page of the example: one diagram, boxes with wires from @Ref ro
     assert.match(page, /<h3>Value types<\/h3>/);
     // the entity menu is in the bar of every page
     for (const html of Object.values(files)) assert.match(html, /<a href="entity.html#Loan">Peminjaman<\/a>/);
-    assert.match(files["index.html"] ?? "", /<a class="card" href="entity.html">/);
+    assert.match(files["index.html"] ?? "", /<a href="entity.html"/);
     assert.match(page, /--k-use:#4a72b8/);
     assert.match(page, /prefers-color-scheme:dark\)\{:root:not\(\[data-theme=light\]\)\{--paper/);
   } finally {
@@ -682,7 +683,7 @@ test("the impact matrix of the library example: kinds told apart, grouped by sta
     assertFrame(files, STATE_PAGES);
     const page = files["impact.html"] ?? "";
     assert.match(page, /<a href="impact.html" class="on" aria-current="page">Impact<\/a>/);
-    assert.match(files["index.html"] ?? "", /<a class="card" href="impact.html">/);
+    assert.match(files["index.html"] ?? "", /<a href="impact.html"/);
     for (const word of ["creates the entity", "moves its state", "calls a domain function", "only reads"]) assert.match(page, new RegExp(word));
     assert.match(page, /<th colspan="1" scope="colgroup" class="grp">Tahap peminjaman<\/th>/);
     assert.match(page, /<th colspan="3" scope="colgroup" class="grp"><span class="muted">No state type<\/span><\/th>/);
@@ -832,7 +833,7 @@ test("the complexity page ranks the use cases of the library example, states its
     assert.match(page, /id="f-actor"/);
     assert.match(page, /id="f-entity"/);
     assert.match(page, /<a class="bar" href="sequence.html#\w+"/);
-    assert.match(files["index.html"] ?? "", /<a class="card" href="complexity.html">/);
+    assert.match(files["index.html"] ?? "", /<a href="complexity.html"/);
   } finally {
     cleanup();
   }
@@ -922,7 +923,7 @@ test("the rejections page lists every throw once with its condition, place, erro
       assert.match(rows[3] ?? "", />Nobody gets past here<\/a><\/td><td>always<\/td>/);
       assert.match(page, /<p class="warn">1 of 4 rules have no business wording yet/);
       assert.match(page, /id="f-actor"[\s\S]*id="f-entity"[\s\S]*id="f-group"[\s\S]*id="q"|id="q"[\s\S]*id="f-actor"[\s\S]*id="f-entity"[\s\S]*id="f-group"/);
-      assert.match(files["index.html"] ?? "", /<a class="card" href="rejections.html"><b>Rejections<\/b><span>4 rules that refuse · 1 without business wording yet<\/span>/);
+      assert.match(files["index.html"] ?? "", /<a href="rejections.html"/);
       // the sequence page marks the branch a rule links to
       assert.match(files["sequence.html"] ?? "", /<g class="msg err" data-line="\d+">/);
     } finally {

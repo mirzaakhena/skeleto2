@@ -37,8 +37,8 @@ export type StockTransfer = ActionHandler<StockTransferRequest, StockTransferRes
 ```ts
 // src/usecase/stock/stock_transfer.ts (excerpt)
 import type { ActionHandler } from "skeleto";
-import * as Warehouse from "../../../src/entity/warehouse.js";
-import type { LockWarehouses, NotifyWarehouses, SaveWarehouses } from "../../../src/gateway/warehouse.js";
+import * as Warehouse from "../../entity/warehouse.js";
+import type { LockWarehouses, NotifyWarehouses, SaveWarehouses } from "../../gateway/warehouse.js";
 ```
 
 ```ts

@@ -12,10 +12,10 @@ npm pkg set type=module >/dev/null
 
 (cd "$repo" && npm install --silent && npm run --silent build)
 version=$(node -p "require('$repo/package.json').version")
-explorer=$(node -p "require('$repo/explorer/package.json').version")
+explorer=$(node -p "require('$repo/packages/explorer/package.json').version")
 mkdir -p "$app/vendor"
 (cd "$repo" && npm pack --silent --pack-destination "$app/vendor" >/dev/null)
-(cd "$repo/explorer" && npm pack --silent --pack-destination "$app/vendor" >/dev/null)
+(cd "$repo/packages/explorer" && npm pack --silent --pack-destination "$app/vendor" >/dev/null)
 npm install "./vendor/skeleto-$version.tgz" "./vendor/skeleto-explorer-$explorer.tgz"
 npm install --save-dev tsx typescript @types/node
 echo "skeleto $version and skeleto-explorer $explorer installed from $repo"

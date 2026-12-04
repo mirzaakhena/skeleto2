@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { Node, Project, SyntaxKind, ts } from "ts-morph";
 import type { FunctionDeclaration, JSDoc, SourceFile, TypeAliasDeclaration, TypeNode } from "ts-morph";
-import { readDecorators } from "../../src/decorator.js";
+import { readDecorators } from "../../../src/decorator.js";
 import { ID_ALPHABET, ID_LENGTH } from "./id.js";
 import { readContracts } from "./contract.js";
 import { flowOfUseCase } from "./flow.js";

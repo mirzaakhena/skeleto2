@@ -81,7 +81,7 @@ test("the skill links lead to files after the repository is cloned elsewhere, an
     // install.sh finds the repository two folders above its skill, which is where a plugin install puts it.
     const script = join(clone, "skills/skeleto/scripts/install.sh");
     const root = execFileSync("sh", ["-c", 'here=$(cd "$(dirname "$1")" && pwd -P); cd "$here/../../.." && pwd -P', "sh", script], { encoding: "utf8" }).trim();
-    assert.ok(existsSync(join(root, "package.json")) && existsSync(join(root, "explorer/package.json")) && existsSync(join(root, ".claude-plugin/plugin.json")));
+    assert.ok(existsSync(join(root, "package.json")) && existsSync(join(root, "packages/explorer/package.json")) && existsSync(join(root, ".claude-plugin/plugin.json")));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

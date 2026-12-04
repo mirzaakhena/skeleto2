@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "skeleto-explorer": "dist/explorer/src/cli.js"
+    "skeleto-explorer": "dist/packages/explorer/src/cli.js"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

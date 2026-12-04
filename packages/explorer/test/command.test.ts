@@ -71,7 +71,7 @@ test("read on a directory that does not exist fails with a message", () => {
 test("the bin runs from the command line", () => {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
-  const child = spawnSync(join(here, "..", "..", "node_modules", ".bin", "tsx"), [join(here, "..", "src", "cli.ts"), "read", example, "--json"], { encoding: "utf8", env });
+  const child = spawnSync(join(here, "..", "..", "..", "node_modules", ".bin", "tsx"), [join(here, "..", "src", "cli.ts"), "read", example, "--json"], { encoding: "utf8", env });
   assert.equal(child.status, 0);
   assert.equal(JSON.parse(child.stdout).entities.length, 7);
 });

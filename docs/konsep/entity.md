@@ -146,7 +146,7 @@ Tipe entity ditandai `@Entity` di JSDoc-nya, dengan data JSON opsional `{"invari
 Contoh, dari contoh perpustakaan:
 
 ```ts
-// explorer/example/entity/loan.ts (excerpt)
+// packages/explorer/example/entity/loan.ts (excerpt)
 /**
  * Peminjaman
  *
@@ -165,7 +165,7 @@ Union keadaan ditandai `@State {"entity": "<Entity>"}`, dan setiap anggotanya ad
 Contoh, keadaan yang dihitung dari tanggal dan bergerak karena waktu:
 
 ```ts
-// explorer/example/entity/loan.ts (excerpt)
+// packages/explorer/example/entity/loan.ts (excerpt)
   readonly requestedAt: Date;
   readonly approvedAt?: Date;
   readonly dueAt?: Date;
@@ -218,7 +218,7 @@ Fase yang tidak berjudul tidak bisa dibaca, dan anggota yang tertinggal membuat 
 Contoh, ketersediaan buku diturunkan dari tahap peminjaman:
 
 ```ts
-// explorer/example/entity/book.ts (excerpt)
+// packages/explorer/example/entity/book.ts (excerpt)
  *
  * @State {
  *   "entity": "Book",
@@ -245,7 +245,7 @@ Field yang menyimpan id entity lain ditandai `@Ref {"entity": "<Entity>"}` di JS
 Contoh:
 
 ```ts
-// explorer/example/entity/loan.ts (excerpt)
+// packages/explorer/example/entity/loan.ts (excerpt)
   readonly id: string;
 
   /**
@@ -270,7 +270,7 @@ Field yang hanya boleh berisi beberapa nilai tetap memakai alias bernama untuk g
 Contoh, field memakai tipe nilai bernama, bukan gabungan yang ditulis di tempat:
 
 ```ts
-// explorer/example/entity/reservation.ts (excerpt)
+// packages/explorer/example/entity/reservation.ts (excerpt)
   /** Cara reservasi ditutup */
   readonly closedAs?: ClosedAs;
 };

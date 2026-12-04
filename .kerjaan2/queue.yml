@@ -1,6 +1,5 @@
 goal: Wave 1 of the 2026-12-04 decisions: move explorer to packages/ alone first, then area files, mirrored tests, work order, notification debt rule, Express package
 order:
-  - 261204104801   # Paket explorer dipindah ke folder packages bersama paket tambahan lain
   - 261204091901   # Klasifikasi area ditulis di kode, satu berkas per folder area, dan tampil di viewer
   - 261204091903   # Tes dipisah dari kode utama ke folder tes yang mencerminkan struktur sumber
   - 261204091904   # Urutan pengerjaan use case menurut fase Core, Supporting, Generic, query lalu command

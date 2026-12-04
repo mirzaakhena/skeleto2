@@ -34,3 +34,4 @@ What earlier tickets learned about this project. Newest last; k2 keeps the last 
 - When removing a concept, grep every document for all its phrasings (e.g. 'action polos', 'tiga jenis action', '@Action', '@action', 'tes arsitektur'), not only the lines already edited
 - Every docs/ code block must be an excerpt of README or src/type.ts (first line '// path (excerpt)') or a whole file at a new path; no bare fences, even ASCII diagrams
 - A module inlined into a page (view/inline.ts) must import only esc and wires: imports are stripped and esc is defined by the page
+- Explorer lives at packages/explorer; doc excerpt headers cite packages/explorer/example/...; test/plugin.test.ts clones the committed state, so commit before running k2 test

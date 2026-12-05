@@ -151,6 +151,9 @@ test("the queue has one tab per kind and shows a decision with its origin, quest
     assert.doesNotMatch(queue, /<td><code>[A-Z0-9]{6}<\/code>/);
     assert.match(queue, /code\.id\{white-space:nowrap;overflow-wrap:normal\}/);
     assert.match(queue, /\.scroll\{overflow-x:auto\}/);
+    // Shared rule: break-word keeps a short cell as wide as its word (anywhere would let a column shrink to one letter); a long unbroken string still stays inside the page.
+    assert.match(queue, /body\{[^}]*overflow-wrap:break-word\}/);
+    assert.doesNotMatch(queue, /overflow-wrap:anywhere/);
     // the list of referrers is folded by default: the summary names the count, the locations sit inside and break only at a slash
     assert.match(queue, /<details class="refs"><summary>referred to 1×<\/summary><code>(?:[^<]|<wbr>)*approve_loan.ts:24<\/code><\/details>/);
     assert.match(queue, /<th class="c-where">Where<\/th>/);

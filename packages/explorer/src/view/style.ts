@@ -37,29 +37,39 @@ ul.plain{margin:.2em 0 .8em;padding-left:1.3em}
 /** The frame that pans and zooms a diagram: a stage inside a canvas, and the toolbar over it. Pages with a diagram add this and `panZoomScript`. */
 export const panZoomCss = `
 .canvas{position:relative;overflow:hidden;cursor:grab;user-select:none;touch-action:none;border:1px solid var(--line);border-radius:.8em;background:var(--node)}.canvas.dragging{cursor:grabbing}.stage{transform-origin:0 0;width:max-content}.stage svg{display:block}
+.canvas[data-fill]{height:100%;min-height:16em}.canvas:fullscreen{height:100vh;border-radius:0}.canvas.full{position:fixed;inset:0;z-index:100;height:100vh;border-radius:0}
 .toolbar{position:absolute;top:.5em;right:.5em;display:flex;gap:.25em;z-index:2;cursor:default}.toolbar button{font:.8em system-ui,sans-serif;border:1px solid var(--line);background:var(--node);color:var(--fg);border-radius:.5em;padding:.2em .6em;cursor:pointer}
 `;
 
 /**
  * Pan by dragging, zoom with the buttons or pinch (ctrl/cmd + wheel), and start fitted to the frame. Works on every `.canvas` of the page.
- * `data-maxh` on the canvas caps its height (default 720). Runs in the page, so it is text.
+ * `data-maxh` on the canvas caps its height (default 720). A canvas with `data-fill` is sized by CSS instead (it fills its parent), starts at a readable size
+ * (at least 60%, never past 100%) rather than squeezed whole, and gets a full-screen button; "fit" still fits the whole diagram. Runs in the page, so it is text.
  */
 export const panZoomScript = `
 (() => {
   const init = (host) => {
     const stage = host.querySelector(".stage"); if (!stage) return;
     let s = 1, x = 0, y = 0, moved = false, drag = null, touched = false;
-    host.insertAdjacentHTML("beforeend", '<div class="toolbar"><button data-z="out" title="Zoom out">-</button><button data-z="pct" title="Actual size (100%)">100%</button><button data-z="in" title="Zoom in">+</button><button data-z="fit" title="Fit to frame">fit</button></div>');
+    host.insertAdjacentHTML("beforeend", '<div class="toolbar"><button data-z="out" title="Zoom out">-</button><button data-z="pct" title="Actual size (100%)">100%</button><button data-z="in" title="Zoom in">+</button><button data-z="fit" title="Fit to frame">fit</button>' + (host.hasAttribute("data-fill") ? '<button data-z="full" title="Full screen (Esc to leave)">full screen</button>' : "") + "</div>");
     const bar = host.querySelector(".toolbar"), pct = bar.querySelector('[data-z="pct"]');
     const size = () => { const svg = [...stage.querySelectorAll("svg")].find((v) => v.getClientRects().length > 0); return svg ? { w: +svg.getAttribute("width"), h: +svg.getAttribute("height") } : { w: 1, h: 1 }; };
     const apply = () => { stage.style.transform = "translate(" + x + "px," + y + "px) scale(" + s + ")"; pct.textContent = Math.round(s * 100) + "%"; };
     const zoomAt = (factor, px, py) => { touched = true; const ns = Math.min(3, Math.max(0.2, s * factor)); x = px - (px - x) * (ns / s); y = py - (py - y) * (ns / s); s = ns; apply(); };
-    const fit = () => { if (host.clientWidth < 50) return; touched = false; const { w, h } = size(); s = Math.min(1, (host.clientWidth - 8) / w); x = 4; y = 4; host.style.height = Math.min(Math.max(h * s + 8, 220), +(host.dataset.maxh || 720)) + "px"; apply(); };
+    const fill = host.hasAttribute("data-fill");
+    const fit = (whole) => {
+      if (host.clientWidth < 50) return; touched = false; const { w, h } = size(); s = Math.min(1, (host.clientWidth - 8) / w); x = 4; y = 4;
+      if (!fill) host.style.height = Math.min(Math.max(h * s + 8, 220), +(host.dataset.maxh || 720)) + "px";
+      else if (whole === true) { s = Math.min(1, s, (host.clientHeight - 8) / h); x = Math.max(4, (host.clientWidth - w * s) / 2); } else s = Math.max(s, 0.6);
+      apply();
+    };
     host._fit = () => { if (!touched) fit(); };
+    const full = () => { const on = document.fullscreenElement === host || host.classList.contains("full"); if (on) { if (document.fullscreenElement) document.exitFullscreen(); host.classList.remove("full"); } else if (host.requestFullscreen) host.requestFullscreen().catch(() => host.classList.add("full")); else host.classList.add("full"); };
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") host.classList.remove("full"); });
     bar.addEventListener("pointerdown", (e) => e.stopPropagation());
     bar.addEventListener("click", (e) => {
       const z = e.target.dataset.z; if (!z) return; const cx = host.clientWidth / 2, cy = host.clientHeight / 2;
-      if (z === "in") zoomAt(1.25, cx, cy); else if (z === "out") zoomAt(0.8, cx, cy); else if (z === "pct") zoomAt(1 / s, cx, cy); else fit();
+      if (z === "in") zoomAt(1.25, cx, cy); else if (z === "out") zoomAt(0.8, cx, cy); else if (z === "pct") zoomAt(1 / s, cx, cy); else if (z === "full") full(); else fit(true);
     });
     host.addEventListener("pointerdown", (e) => { if (e.button !== 0) return; drag = { px: e.clientX, py: e.clientY, x, y }; moved = false; });
     window.addEventListener("pointermove", (e) => {

@@ -228,6 +228,14 @@ test("the sequence page shows one use case at a time, with the flow read from th
     for (const id of ["prev", "pick", "next", "q", "f-actor", "f-entity", "f-state", "f-system", "f-status", "f-domain"]) assert.match(page, new RegExp(`id="${id}"`));
     assert.match(page, /<details class="filterbox"><summary id="filter-label">Filter<\/summary>/);
     assert.match(page, /All outside systems/);
+    // the diagram is the main part: the page is one screen high, the canvas fills what the bar and the filter row leave, and the explanations are folded
+    assert.match(page, /<div class="seqpage"><div class="filters">/);
+    assert.match(page, /\.seqpage\{[^}]*height:calc\(100dvh/);
+    assert.equal([...page.matchAll(/<div class="canvas" data-fill="1"/g)].length, 15, "one filling canvas per built use case");
+    assert.match(page, /<summary>About<\/summary>/);
+    assert.equal([...page.matchAll(/<summary>Details<\/summary>/g)].length, 16, "each use case folds its area and description");
+    assert.match(page, /data-z="full"/, "a full-screen button");
+    assert.match(page, /data-z="fit"/, "the fit button stays");
     assert.match(page, /<option value="planned">Not built yet<\/option>/);
     // the nav menu on every page, grouped by actor
     for (const html of Object.values(files)) {

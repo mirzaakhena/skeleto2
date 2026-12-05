@@ -1,6 +1,7 @@
 import type { App, UseCase } from "../type.js";
 import { complexityOf, DEFAULT_THRESHOLD, KINDS, WEIGHTS } from "../complexity.js";
 import { actorLabel } from "./index.js";
+import { areaOf, classLabel } from "./area.js";
 import { esc, linkify, type View } from "./page.js";
 import { factsOf } from "./sequence.js";
 
@@ -33,7 +34,7 @@ const complexityScript = `
   th.forEach((b, i) => b.addEventListener("click", () => {
     const dir = b.getAttribute("aria-sort") === "descending" ? "ascending" : "descending";
     th.forEach((x) => x.removeAttribute("aria-sort")); b.setAttribute("aria-sort", dir);
-    const key = (r) => { const v = r.children[i].dataset.v; return i < 2 ? v.toLowerCase() : Number(v); };
+    const key = (r) => { const v = r.children[i].dataset.v; return i < 3 ? v.toLowerCase() : Number(v); };
     rows.sort((a, c) => (key(a) < key(c) ? -1 : key(a) > key(c) ? 1 : 0) * (dir === "ascending" ? 1 : -1));
     rows.forEach((r) => body.appendChild(r));
   }));
@@ -63,9 +64,15 @@ export const complexityView: View = {
       const inner = `<i style="width:${Math.round((score / max) * 100)}%"></i><b>${score}</b>`;
       return open(u) === "" ? `<span class="bar">${inner}</span>` : `<a class="bar" href="${open(u)}" title="Open the sequence">${inner}</a>`;
     };
+    const areaCell = (u: UseCase): string => {
+      const area = areaOf(app, u);
+      if (area === undefined) return `<td data-v="(no area)"><span class="flag">no area</span></td>`;
+      const name = links.has("areas") ? `<a href="areas.html#${esc(area.name)}">${esc(area.name)}</a>` : esc(area.name);
+      return `<td data-v="${esc(area.name)}">${name} <span class="muted">${esc(classLabel(area))}</span></td>`;
+    };
     const tr = ({ u, c, f }: (typeof rows)[number]): string =>
-      `<tr data-actor="${esc(f.actor)}" data-entities="${esc(f.entities.join("|"))}" data-score="${c.score}"><td data-v="${esc(u.title)}">${linkify(u.title, ids)} <span class="muted"><code>${esc(u.name)}</code></span> <span class="flag" hidden>complex</span></td><td data-v="${esc(f.actor)}">${esc(f.actor)}</td><td class="barcell" data-v="${c.score}">${bar(u, c.score)}</td>${KINDS.map((k) => `<td class="num" data-v="${c.counts[k.kind]}">${c.counts[k.kind]}</td>`).join("")}</tr>`;
-    const heads = ["Use case", "Actor", "Score", ...KINDS.map((k) => k.label)];
+      `<tr data-actor="${esc(f.actor)}" data-entities="${esc(f.entities.join("|"))}" data-score="${c.score}"><td data-v="${esc(u.title)}">${linkify(u.title, ids)} <span class="muted"><code>${esc(u.name)}</code></span> <span class="flag" hidden>complex</span></td><td data-v="${esc(f.actor)}">${esc(f.actor)}</td>${areaCell(u)}<td class="barcell" data-v="${c.score}">${bar(u, c.score)}</td>${KINDS.map((k) => `<td class="num" data-v="${c.counts[k.kind]}">${c.counts[k.kind]}</td>`).join("")}</tr>`;
+    const heads = ["Use case", "Actor", "Area", "Score", ...KINDS.map((k) => k.label)];
     const body = `<h1>Complexity of use cases</h1><p class="sub">One row per use case, the most complex first. Read from the code. Open a bar to see the sequence of its use case.</p>${formula}
 <div class="filters"><label>Threshold <input id="limit" type="number" min="0" value="${DEFAULT_THRESHOLD}"></label>${select("f-actor", "All actors", distinct((r) => [r.f.actor]), (v) => v)}${select("f-entity", "All entities", distinct((r) => r.f.entities), entityTitle)}<span id="count" class="muted"></span></div>
 ${rows.length === 0 ? `<p class="muted">No use case.</p>` : `<div class="scroll"><table><thead><tr>${heads.map((h) => `<th><button type="button">${esc(h)}</button></th>`).join("")}</tr></thead><tbody id="rows">${rows.map(tr).join("")}</tbody></table></div>`}`;

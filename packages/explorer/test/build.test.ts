@@ -846,6 +846,8 @@ test("the complexity page ranks the use cases of the library example, states its
     assert.match(page, /id="limit" type="number" min="0" value="15"/);
     assert.match(page, /id="f-actor"/);
     assert.match(page, /id="f-entity"/);
+    assert.match(page, /<th><button type="button">Area<\/button><\/th>/);
+    assert.match(page, /<td data-v="[^"]+"><a href="areas.html#[^"]+">[^<]+<\/a> <span class="muted">(Core|Supporting|Generic)<\/span><\/td>/);
     assert.match(page, /<a class="bar" href="sequence.html#\w+"/);
     assert.match(files["index.html"] ?? "", /<a href="complexity.html"/);
   } finally {
@@ -860,6 +862,7 @@ test("the complexity of a small application is the plain sum of branches, loops,
       const page = files["complexity.html"] ?? "";
       // 2 loops (for, while) + 1 if + 1 switch + 1 gateway call + 1 throw = 6; no marker inside
       assert.match(page, /data-score="6"/);
+      assert.match(page, /<td data-v="\(no area\)"><span class="flag">no area<\/span><\/td>/);
       assert.match(page, /(<td class="num" data-v="\d+">\d+<\/td>){6}/);
       for (const [n, label] of [[2, "Branches"], [2, "Loops"], [1, "Gateway calls"], [0, "Domain calls"], [1, "Rejections"], [0, "Open notes"]] as const) assert.match(page, new RegExp(label));
       assert.match(page, /data-v="2">2<\/td><td class="num" data-v="2">2<\/td><td class="num" data-v="1">1<\/td><td class="num" data-v="0">0<\/td><td class="num" data-v="1">1<\/td><td class="num" data-v="0">0<\/td>/);

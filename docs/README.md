@@ -16,6 +16,14 @@ Skeleto dimulai dari **entity dan use case**. Cerita pengguna, klasifikasi area 
 
 Skeleto memberi kode buatan AI satu struktur standar yang dijaga mesin, supaya manusia bisa mereview dengan cepat dan bisnis bisa dibangun dari bagian yang paling penting lebih dulu.
 
+## Prinsip data
+
+Tiga prinsip ini berlaku untuk semua aplikasi di atas Skeleto (keputusan pemilik, 2026-12-05, `TEMUAN.md` bagian 35). Data di prototipe frontend hanya dummy untuk ditunjukkan ke klien, bukan kebenaran; setelah integrasi, frontend tidak tahu apa-apa soal data dan semua data berasal dari backend. Alur, aturan, dan cara layar merangkai kalimat tetap diambil dari prototipe; nilainya tidak.
+
+1. Backend tidak wajib berisi data, dan datanya tidak harus berasal dari prototipe. Database boleh kosong.
+2. Yang diuji adalah logic, bukan data. Kalau aplikasi dijalankan, semua aturan yang sudah disepakati harus berjalan dengan benar. Contohnya tahap Kontrak, Offer yang tidak dijawab sampai batas waktu, uang yang ditahan dan dilepas, serta siapa boleh melihat apa.
+3. Setiap tes menyiapkan data rekayasanya sendiri. Data itu dibuat hanya untuk membawa sistem ke kondisi tertentu, misalnya "Kontrak sedang Berjalan dan Mitra meminta tambah jam". Setelah itu logic-nya dijalankan dan hasilnya diperiksa. Data rekayasa ini bukan acuan, hanya alat untuk menguji.
+
 ## Dua lapis
 
 | Lapis | Isi | Siapa yang menjaga |
@@ -72,7 +80,7 @@ Aturan dibaca **per lingkup**: reviewer yang sedang membaca use case cukup mener
 | [teknis/config.md](teknis/config.md) | `@Config`; config asinkron |
 | [teknis/use-case-gateway-bawaan.md](teknis/use-case-gateway-bawaan.md) | `@UseCase` dan `@Gateway` sebagai jenis bawaan Skeleto |
 | [proses/tahap-depan.md](proses/tahap-depan.md) | tahap di luar Skeleto: wawancara, klasifikasi area, draft, prototipe, kerangka controller, titik jenuh, dan usulan yang diserahkan ke tahap berikutnya (DEV-1 sampai DEV-6, DEV-15 sampai DEV-18) |
-| [proses/pengembangan.md](proses/pengembangan.md) | batas dan urutan membangun dari entity dan use case: kerangka, arsip draft, Core lebih dulu, urutan use case, seed (DEV-7 sampai DEV-14, DEV-19, DEV-20, DEV-22, DEV-23) |
+| [proses/pengembangan.md](proses/pengembangan.md) | batas dan urutan membangun dari entity dan use case: kerangka, arsip draft, Core lebih dulu, urutan use case, bentuk implementasi gateway (DEV-7 sampai DEV-14, DEV-19, DEV-20, DEV-22, DEV-23) |
 | [proses/utang-teknis.md](proses/utang-teknis.md) | celah, keputusan, asumsi, rekomendasi, id, stub, jalan pintas, dan kode usang |
 
 ## Cara membaca aturan
@@ -137,6 +145,8 @@ Nomor 1 dari awalan ACT ("setiap action adalah use case atau gateway") dihapus s
 Aturan yang dirumuskan baru dari isi lama: CFG-3 (bagian pengecualian T2), GW-12 (bagian B8), dan UTG-2 (bagian B25). Aturan yang tidak punya padanan lama: GW-17 (jenis gateway, keputusan pemilik, 2026-12-02), GW-18 (notifikasi lewat gateway `effect` bertanda utang, keputusan pemilik, 2026-12-04), ACT-2, ACT-3 (keputusan pemilik tentang context), ACT-4 (keputusan pemilik, 2026-12-02: setiap use case dan gateway memakai `ActionHandler`), WRP-5 (urutan lapisan wrapper), WRP-7 (wrapper yang urutannya penting ditulis di satu berkas), dan UC-16 (use case yang menulis ditandai `@Transaction`, query tidak). DEV-13 menuliskan keputusan pemilik tentang urutan kerja di dalam satu area.
 
 B10 terbagi dua (keputusan pemilik, 2026-11-22): UC-7 mempertahankan "query tidak pernah menulis", dan UC-16 mewajibkan `@Transaction` di setiap use case, termasuk query. Aturan UC-16 diubah (keputusan pemilik, 2026-11-25): hanya use case yang menulis memakai `@Transaction`, query tidak; config `Database` menyerahkan transaksi dari context kalau ada dan koneksi biasa kalau tidak. Tingkat B1 berubah dari Opsional menjadi Wajib sebagai DEV-2 (keputusan pemilik, 2026-11-22).
+
+Seed dari prototipe ditiadakan (keputusan pemilik, 2026-12-05, `TEMUAN.md` bagian 35): bagian seed di DEV-23 dan di catatan di bawah ini tidak berlaku lagi dan tidak diganti aturan peralihan; DEV-23 hanya mengatur bentuk implementasi gateway. Gantinya tiga prinsip data di atas.
 
 DEV-23 diubah (keputusan pemilik, 2026-12-04, `TEMUAN.md` bagian 34): bentuk implementasi gateway, database sebenarnya atau memori, ditanyakan sekali per aplikasi sebelum gateway pertama dibangun, ditulis sebagai celah `// TechDebt` lalu `// Decision <id> (TechDebt)`, dan seed dari prototipe dipakai pada bentuk apa pun.
 

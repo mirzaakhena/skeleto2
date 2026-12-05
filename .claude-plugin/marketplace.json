@@ -7,7 +7,7 @@
     {
       "name": "skeleto",
       "description": "Skills and an agent for building applications on Skeleto.",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "source": "./",
       "category": "development",
       "license": "MIT"

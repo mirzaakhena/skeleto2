@@ -427,7 +427,7 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 ## 25. Tes dipisah dari kode ke folder `test/` yang mencerminkan `src/`, 2026-12-04
 
 - **Keputusan pemilik (2026-12-04, lewat sesi "Desain aplikasi flash sale"):** tes aplikasi tidak lagi ditulis di sebelah kodenya, karena jumlah berkas di folder sumber berlipat. Letaknya `test/` di akar proyek, bersebelahan dengan `src/`, dengan path yang sama di bawahnya: `src/usecase/contract/contract_accept.ts` dites oleh `test/usecase/contract/contract_accept.test.ts`. Hubungannya bisa ditebak mesin tanpa opsi atau konfigurasi.
-- **Cakupan:** setiap `*.test.ts` di `test/` (use case, entity, gateway memori) wajib punya berkas sumber di path cerminnya. `main.test.ts` tetap di akar proyek dan tidak diperiksa; berkas pembantu yang bukan tes (seed, fixture bersama) bebas dan tidak diperiksa.
+- **Cakupan:** setiap `*.test.ts` di `test/` (use case, entity, gateway memori) wajib punya berkas sumber di path cerminnya. `main.test.ts` tetap di akar proyek dan tidak diperiksa; berkas pembantu yang bukan tes (pembangun data rekayasa, fixture bersama) bebas dan tidak diperiksa.
 - **Pemeriksaan:** `skeleto-explorer check src` mencari di `src/../test`. `*.test.ts` yang masih di dalam `src/` adalah error yang menyebut berkasnya dan letak barunya; `*.test.ts` yatim di `test/` adalah error yang menyebut berkasnya. Berkas sumber tanpa tes tidak dilaporkan (itu urusan cakupan perpindahan, tiket 261201204107).
 - **Tes celah** pindah dari `test/gaps.test.ts` ke `gaps.test.ts` di akar proyek, bersebelahan dengan `main.test.ts`, karena tes di `test/` wajib punya pasangan di `src/`.
 - **Diselaraskan:** KOM-8 (tabel letak berkas), tabel nama use case dan contoh tesnya di `use-case.md` (UC-13), tes celah di `REVIEW_CHECKLIST.md`, skill `skeleto`, README explorer. Inti Skeleto tidak berubah (tesnya sudah di `test/`).
@@ -439,7 +439,7 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 - **Query atau command dibaca dari `@Transaction`**, bukan dari jenis gateway, karena kerangka belum punya gateway. Agent modeler menulis `@Transaction` di kerangka pada use case yang mengubah data, dengan bukti prototipe. Setelah gateway ada, `check` menjaga tanda itu: tanpa `@Transaction` dengan gateway `write` atau `effect` adalah error (sudah ada, UC-16), dan `@Transaction` pada use case yang hanya memanggil gateway `read` kini peringatan.
 - **Urutan di dalam fase:** query menurut area lalu nama; command Core menurut peta keadaan (kelahiran dari `null`, jalur utama `main: true` menurut urutan anggota `@State`, cabang, lalu command tanpa `transitions`; seri menurut area lalu nama). **Skor kompleksitas tidak dipakai**: skor baru ada setelah kode terhubung ke gateway dan entity, jadi hanya informasi di halaman Complexity.
 - **Dummy bertanda `TechDebt`** untuk yang belum diputuskan atau belum ada (alamat peta, payment gateway); sebagian utang Core selesai di fase Supporting, sebagian boleh tersisa sampai Generic selesai.
-- **Seed (DEV-23):** data contoh prototipe menjadi konstanta bernama di gateway memori setiap entity, JSDoc menyebut berkas dan baris asal; tes yang butuh data lain memberi datanya sendiri.
+- **Seed (DEV-23), ditiadakan 2026-12-05 (bagian 35):** data contoh prototipe menjadi konstanta bernama di gateway memori setiap entity, JSDoc menyebut berkas dan baris asal; tes yang butuh data lain memberi datanya sendiri.
 - Halaman viewer yang menampilkan urutan ini ada di tiket 261204091905.
 - Versi plugin skeleto: 0.3.0 (dinaikkan sekali setelah gelombang keputusan 2026-12-04).
 
@@ -509,9 +509,16 @@ Reviewer independen (tidak membaca `TEMUAN.md` dan papan) memeriksa `src/`, tes,
 ## 34. Bentuk implementasi gateway ditanyakan kepada pemilik, 2026-12-04
 
 - **Keputusan pemilik (2026-12-04, tiket 261204122701):** bentuk implementasi gateway, database sebenarnya atau memori, ditanyakan sekali per aplikasi sebelum gateway pertama dibangun. Jawabannya berlaku untuk semua entity; pengecualian per entity boleh disebut pemilik dan dicatat agent.
-- **Dibangun:** gateway memori (seed DEV-23) selalu dibuat karena tes use case berjalan di atasnya; bila jawabannya database, dibuat juga `src/gateway/<teknologi>/<entity snake>.ts` dengan kontrak yang sama (GW-14), dan `main.ts` memakainya.
-- **Seed pada database sebenarnya:** konstanta seed (bentuk dan aturan asal-usul sama dengan DEV-23) ditulis di berkas gateway teknologi, dan dimasukkan oleh satu langkah pengisian data yang hanya dijalankan untuk pengembangan dan tes, tidak pernah di produksi.
+- **Dibangun:** gateway memori selalu dibuat karena tes use case berjalan di atasnya; bila jawabannya database, dibuat juga `src/gateway/<teknologi>/<entity snake>.ts` dengan kontrak yang sama (GW-14), dan `main.ts` memakainya.
+- **Seed pada database sebenarnya (ditiadakan 2026-12-05, bagian 35):** konstanta seed (bentuk dan aturan asal-usul sama dengan DEV-23) ditulis di berkas gateway teknologi, dan dimasukkan oleh satu langkah pengisian data yang hanya dijalankan untuk pengembangan dan tes, tidak pernah di produksi.
 - **Tempat jawaban:** pertanyaan ditulis dulu sebagai celah `// TechDebt <id>: Gateway implementation: real database or memory?` di `src/config.ts` (masuk antrean viewer); setelah dijawab menjadi `// Decision <id> (TechDebt): Gateway implementation: real database or memory? => <jawaban>` (UTG-6); agent membacanya dan hanya bertanya bila belum ada.
 - **Ditulis di:** DEV-23 (judulnya diubah), GW-14, `REVIEW_CHECKLIST.md`, dan skill `skeleto`.
 - **Status:** kalimat aturan disetujui pemilik (2026-12-04), dengan perbaikan bentuk Decision di atas.
 - Versi plugin skeleto: 0.3.0 (dinaikkan sekali setelah gelombang keputusan 2026-12-04).
+
+## 35. Seed dari prototipe ditiadakan, diganti prinsip data, 2026-12-05
+
+- **Keputusan pemilik (2026-12-05, tiket 261205173401; dikonfirmasi "ya. itu permintaan saya."):** data di prototipe frontend hanya dummy untuk ditunjukkan ke klien, bukan kebenaran. Aturan seed dari prototipe (bagian DEV-23 dari bagian 26 dan 34) ditiadakan sepenuhnya, tanpa aturan peralihan untuk aplikasi lama.
+- **Gantinya tiga prinsip data**, dengan kata-kata pemilik, di `docs/README.md` (bagian "Prinsip data") dan diringkas di skill `skeleto`: backend tidak wajib berisi data; yang diuji adalah logic, bukan data; setiap tes menyiapkan data rekayasanya sendiri. Alur, aturan, dan cara layar merangkai kalimat tetap diambil dari prototipe, nilainya tidak.
+- **DEV-23** hanya mengatur bentuk implementasi gateway (database atau memori, ditanyakan sekali); judul, isi, dan butir periksanya disesuaikan. Tidak ditaruh di CLAUDE.md.
+- Versi plugin skeleto: 0.4.0.

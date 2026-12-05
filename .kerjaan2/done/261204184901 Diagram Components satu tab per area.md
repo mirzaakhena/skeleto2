@@ -32,9 +32,10 @@ Halaman Components punya satu tab per area (gaya tab seperti halaman Queue dan A
 <!-- k2:record — written by k2 only; do not edit by hand -->
 
 ## Assumptions
-- A1 [unseen] Gateways no use case takes, and use cases in no area, share one extra tab 'No area'; areas with no use cases still get a tab saying so
+- A1 [confirmed] Gateways no use case takes, and use cases in no area, share one extra tab 'No area'; areas with no use cases still get a tab saying so
   Why: so nothing drops out of sight, like the Areas page
   If wrong: drop the loose tab filter / skip empty areas in pages() of component.ts
+  Confirmed by owner, 2026-12-05
 
 ## Decisions
 - 2026-12-04 the owner changed what this ticket asks for: salah ketik di Done when (antarardea -> antararea), oleh foreman sebelum worker mulai

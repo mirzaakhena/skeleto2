@@ -202,7 +202,7 @@ Aturan di [docs/proses/pengembangan.md](docs/proses/pengembangan.md).
 | DEV-19 | Kerangka kode ditulis dengan dokumentasi inline, walaupun isinya masih kosong | Wajib | Reviewer: setiap kerangka use case punya JSDoc dan bertanda `Planned` |
 | DEV-20 | Draft diarsipkan ke `docs/arsip/` setelah isinya yang tidak punya rumah dipindahkan | Wajib | Reviewer: draft ada di `docs/arsip/`, dan isinya yang tidak punya rumah di kode ada di berkas area atau `docs/GLOSSARY.md` |
 | DEV-22 | Use case dikerjakan menurut fase: Core query, Core command, Supporting query, Supporting command, lalu Generic query dan Generic command | Wajib | Proses; reviewer: kerangka use case yang mengubah data bertanda `@Transaction` dengan bukti prototipe; mesin: `check` memberi peringatan untuk `@Transaction` pada use case yang hanya memanggil gateway `read` |
-| DEV-23 | Bentuk implementasi gateway ditanyakan sekali kepada pemilik, dan data contoh prototipe menjadi seed pada bentuk apa pun | Wajib | Reviewer: celah `// TechDebt` bentuk implementasi, atau `// Decision <id> (TechDebt)` setelah dijawab, ada di `src/config.ts`, dan seed berupa konstanta bernama yang JSDoc-nya menyebut berkas dan baris prototipe |
+| DEV-23 | Bentuk implementasi gateway ditanyakan sekali kepada pemilik | Wajib | Reviewer: celah `// TechDebt` bentuk implementasi, atau `// Decision <id> (TechDebt)` setelah dijawab, ada di `src/config.ts` |
 
 ## Utang teknis
 

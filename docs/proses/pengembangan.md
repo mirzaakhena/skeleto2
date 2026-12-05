@@ -40,7 +40,7 @@ Kode adalah satu-satunya sumber kebenaran (keputusan pemilik, 2026-12-01), jadi 
 | Kerangka kode | entity dan kerangka use case dengan dokumentasi inline | DEV-19 |
 | Arsip draft | berkas area di kode, `docs/GLOSSARY.md`, `docs/arsip/` | DEV-5, DEV-6, DEV-9, DEV-20 |
 | Kode, Core lebih dulu | kode, tes, penanda utang | DEV-7 sampai DEV-14 |
-| Urutan use case dan seed | urutan pengerjaan menurut fase, query lalu command; data contoh prototipe sebagai seed | DEV-22, DEV-23 |
+| Urutan use case dan bentuk gateway | urutan pengerjaan menurut fase, query lalu command; bentuk implementasi gateway ditanyakan sekali | DEV-22, DEV-23 |
 
 Celah (DEV-10) dan penanda utang ([utang-teknis.md](utang-teknis.md)) tidak diatur ulang oleh alur ini.
 
@@ -155,7 +155,7 @@ Bagian yang butuh data atau layanan yang belum diputuskan atau belum ada (alamat
 
 Why: urutan menurut abjad mengerjakan bagian yang tidak penting lebih dulu dan menyembunyikan bagian bisnis yang harus ada. Query lebih dulu memberi sesuatu yang bisa dilihat dan dites dengan cepat, dan command yang mengikuti peta keadaan dibangun dalam urutan yang sama dengan hidup datanya, sehingga setiap command bertumpu pada yang sudah teruji.
 
-### DEV-23. Bentuk implementasi gateway ditanyakan sekali kepada pemilik, dan data contoh prototipe menjadi seed pada bentuk apa pun
+### DEV-23. Bentuk implementasi gateway ditanyakan sekali kepada pemilik
 
 Keputusan pemilik (2026-12-04). **Sebelum gateway pertama dibangun**, agent menanyakan kepada pemilik, sekali per aplikasi, bentuk implementasi gateway: database sebenarnya atau memori. Jawabannya berlaku untuk semua entity; pemilik boleh menyebut pengecualian untuk entity tertentu, dan agent mencatatnya. Pertanyaan itu ditulis dulu sebagai celah `// TechDebt <id>: Gateway implementation: real database or memory?` di `src/config.ts`, dan setelah pemilik menjawab menjadi `// Decision <id> (TechDebt): Gateway implementation: real database or memory? => <jawaban>` (UTG-6); agent membacanya sebelum membangun gateway dan hanya bertanya bila belum ada.
 
@@ -163,11 +163,7 @@ Yang dibangun:
 - **Gateway memori selalu dibangun** di `src/gateway/memory/<entity snake>.ts` (KOM-8), karena tes use case berjalan di atasnya.
 - **Bila jawabannya database sebenarnya**, dibangun juga gateway di `src/gateway/<teknologi>/<entity snake>.ts` dengan kontrak yang sama (GW-14), dan `main.ts` memakai yang itu.
 
-Data contoh di prototipe (dunia contoh yang dilihat client) disalin menjadi **konstanta bernama** di berkas gateway memori setiap entity, dan gateway itu mulai dari konstanta tersebut. JSDoc konstanta menyebut berkas dan baris prototipe asalnya. Tes yang butuh data lain memberi datanya sendiri dan tidak mengubah seed.
-
-Bila jawabannya database sebenarnya, konstanta seed dengan bentuk dan aturan asal-usul yang sama ditulis juga di berkas gateway teknologi itu sendiri, dan dimasukkan ke database oleh satu langkah pengisian data yang hanya dijalankan untuk pengembangan dan tes, tidak pernah di produksi, tidak otomatis saat startup.
-
-Why: bentuk implementasi menentukan apa yang dibangun, dan hanya pemilik yang tahu apakah database sungguhan sudah dibutuhkan; menanyakannya sekali dan mencatatnya di kode mencegah pertanyaan berulang. Query diuji pada data yang sama dengan yang dilihat client, jadi hasilnya bisa dibandingkan langsung dengan prototipe, dan asal setiap data bisa ditelusuri reviewer.
+Why: bentuk implementasi menentukan apa yang dibangun, dan hanya pemilik yang tahu apakah database sungguhan sudah dibutuhkan; menanyakannya sekali dan mencatatnya di kode mencegah pertanyaan berulang.
 
 ## Yang bisa diperiksa reviewer
 
@@ -177,4 +173,4 @@ Sebagian besar proses ini disepakati di percakapan dan tidak terlihat di repo. Y
 - tidak ada berkas peta atau daftar celah di luar kode, dan setiap kondisi yang hanya diduga ditulis sebagai celah di kodenya (DEV-10);
 - syarat Core selesai (DEV-14), dan aturan utang di [utang-teknis.md](utang-teknis.md): id 6 karakter yang unik, rujukan yang menunjuk id yang ada, celah yang dijawab menjadi keputusan di tempatnya, tidak ada kode usang, dan setiap kerangka use case bertanda `Planned`.
 
-Aturan lainnya diperiksa bersama pemilik, bukan di kode: penanganan kebutuhan Core, urutan kerja termasuk urutan lapisnya (DEV-12), urutan use case menurut fase (DEV-22), seed dari prototipe (DEV-23), dan satu area satu sesi AI (DEV-13). Yang bisa dilihat reviewer: kerangka use case yang mengubah data bertanda `@Transaction` dengan bukti prototipe (DEV-19, DEV-22), dan konstanta seed yang menyebut asalnya (DEV-23).
+Aturan lainnya diperiksa bersama pemilik, bukan di kode: penanganan kebutuhan Core, urutan kerja termasuk urutan lapisnya (DEV-12), urutan use case menurut fase (DEV-22), bentuk implementasi gateway (DEV-23), dan satu area satu sesi AI (DEV-13). Yang bisa dilihat reviewer: kerangka use case yang mengubah data bertanda `@Transaction` dengan bukti prototipe (DEV-19, DEV-22), dan celah atau keputusan bentuk implementasi gateway di `src/config.ts` (DEV-23).

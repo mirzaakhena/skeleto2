@@ -178,13 +178,18 @@ svg text{fill:var(--fg);font:12px system-ui,sans-serif}.node path{fill:var(--nod
 .node.dom path{stroke:var(--dom)}.msg.dom path{stroke:var(--dom)}.msg.dom text{fill:var(--dom)}.msg.err path{stroke:var(--timed)}.msg.err text{fill:var(--timed)}
 .stage .g-fn{display:none}body.bygateway .g-fn{display:block}body.bygateway .g-sys:not(:only-child){display:none}
 .stage .v-plain{display:none}body.nodomain .v-plain{display:block}body.nodomain .v-domain:not(:only-child){display:none}
-.filters{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;margin:0 0 1em;position:sticky;top:2.9em;background:var(--bg);padding:.5em 0;z-index:3}
+main{max-width:none;padding:.5em 1em}
+.seqpage{display:flex;flex-direction:column;height:calc(100vh - 4em);height:calc(100dvh - 4em);min-height:24em}
+.seqpage h1{font-size:1.05em;margin:0}.seqpage h2{font-size:1em;margin:0}
+.filters{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;margin:0 0 .5em;background:var(--bg);z-index:3}
+.filterbox>div.about{min-width:min(34em,85vw);max-height:60vh;overflow:auto}.about p{margin:0}.about p.sub{margin:0}
+section.seq{display:flex;flex-direction:column;flex:1;min-height:0}section.seq>.head{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;margin:0 0 .5em}section.seq .skeleton{overflow:auto}
 .filters input,.filters select,.filters button,.filterbox summary{font:inherit;border:1px solid var(--line);background:var(--node);color:var(--fg);border-radius:.5em;padding:.25em .7em}
 .filters button{cursor:pointer}.filters button:disabled{opacity:.4;cursor:default}.filters #pick{min-width:min(18em,100%);max-width:100%}
 .filterbox{position:relative}.filterbox summary{cursor:pointer;list-style:none}.filterbox summary::-webkit-details-marker{display:none}.filterbox.active summary{border-color:var(--accent);color:var(--accent)}
 .filterbox>div{position:absolute;top:calc(100% + .4em);left:0;z-index:5;display:flex;flex-direction:column;gap:.5em;padding:.8em;min-width:min(17em,80vw);border:1px solid var(--line);border-radius:.7em;background:var(--node);box-shadow:0 6px 20px rgba(0,0,0,.12)}
 .filterbox>div select,.filterbox>div input{width:100%}
-section[hidden]{display:none}h2 .id{font-size:.7em;font-weight:400}.plan{color:var(--plan)}section.seq{margin-top:.8em}
+section[hidden]{display:none}h2 .id{font-size:.7em;font-weight:400}.plan{color:var(--plan)}
 .skeleton{border:1px dashed var(--plan);border-radius:.8em;padding:1em;color:var(--muted)}
 `;
 
@@ -207,7 +212,7 @@ const sequenceScript = `
     if (!list.some((el) => el.id === current)) current = list[0]?.id;
     count.textContent = list.length + " of " + sections.length + " use cases"; none.hidden = list.length > 0;
     const on = fields.filter((e) => e.value !== "").length + (q.value !== "" ? 1 : 0);
-    document.getElementById("filter-label").textContent = on ? "Filter · " + on : "Filter"; document.querySelector(".filterbox").classList.toggle("active", on > 0);
+    document.getElementById("filter-label").textContent = on ? "Filter · " + on : "Filter"; document.getElementById("filter-label").parentElement.classList.toggle("active", on > 0);
     pick.replaceChildren(...list.map((el) => { const o = document.createElement("option"); o.value = el.id; o.textContent = el.dataset.title; return o; }));
     pick.value = current ?? "";
     const i = list.findIndex((el) => el.id === current);
@@ -249,10 +254,11 @@ export const sequenceView: View = {
     const titleOf = (list: { name: string; title: string }[], name: string): string => list.find((x) => x.name === name)?.title || name;
     const option = (value: string, text = value): string => `<option value="${esc(value)}">${esc(text)}</option>`;
     const select = (id: string, all: string, options: string[]): string => `<select id="${id}" aria-label="${esc(all)}"><option value="">${esc(all)}</option>${options.join("")}</select>`;
-    const filters = `<div class="filters"><button id="prev" title="Previous use case">←</button><select id="pick" title="Pick a use case"></select><button id="next" title="Next use case">→</button>
+    const about = `<details class="filterbox about"><summary>About</summary><div class="about"><p class="sub">Read from the code: calls to gateways, branches (<code>if</code>, <code>else</code>, <code>switch</code>, <code>try</code>/<code>catch</code>) and loops (<code>for</code>, <code>while</code>), worded by the <code>// Step:</code> comments. Calls to domain functions are purple and can be hidden. Other patterns (<code>Promise.all</code>, <code>.map</code>) are not followed yet.</p></div></details>`;
+    const filters = `<div class="filters"><h1>Sequence</h1><button id="prev" title="Previous use case">←</button><select id="pick" title="Pick a use case"></select><button id="next" title="Next use case">→</button>
 <details class="filterbox"><summary id="filter-label">Filter</summary><div><input id="q" type="search" placeholder="Search use cases">${select("f-actor", "All actors", distinct((f) => [f.actor]).map((a) => option(a)))}${select("f-entity", "All entities", distinct((f) => f.entities).map((e) => option(e, titleOf(app.entities, e))))}${select("f-state", "All states", distinct((f) => f.states).map((s) => option(s, titleOf(app.states, s))))}${select("f-system", "All outside systems", distinct((f) => f.systems).map((s) => option(s)))}${select("f-status", "All statuses", [option("built", "Built"), option("planned", "Not built yet")])}</div></details>
 <label class="muted"><input id="f-bygw" type="checkbox"> one column per gateway function</label>
-<label class="muted"><input id="f-domain" type="checkbox" checked> domain logic</label><span id="count" class="muted"></span></div>`;
+<label class="muted"><input id="f-domain" type="checkbox" checked> domain logic</label><span id="count" class="muted"></span>${about}</div>`;
 
     const areaLine = (u: UseCase): string => {
       const area = areaOf(app, u);
@@ -267,12 +273,12 @@ export const sequenceView: View = {
       const groupings: Grouping[] = callsOf(u.flow).some((c) => c.domain !== true) ? ["system", "function"] : ["system"];
       const diagram = unbuilt
         ? `<div class="skeleton"><b>Not built yet.</b> This use case is a skeleton: its code does not do the work, so there is no flow to draw.${reasons}</div>`
-        : `<div class="canvas" data-maxh="1100"><div class="stage">${groupings.map((by) => `<div class="${by === "system" ? "g-sys" : "g-fn"}"><div class="v-domain">${sequence(app, u, u.flow, ids, "domain", by)}</div>${hasDomain ? `<div class="v-plain">${sequence(app, u, withoutDomain(u.flow), ids, "plain", by)}</div>` : ""}</div>`).join("")}</div></div>`;
+        : `<div class="canvas" data-fill="1" data-maxh="1100"><div class="stage">${groupings.map((by) => `<div class="${by === "system" ? "g-sys" : "g-fn"}"><div class="v-domain">${sequence(app, u, u.flow, ids, "domain", by)}</div>${hasDomain ? `<div class="v-plain">${sequence(app, u, withoutDomain(u.flow), ids, "plain", by)}</div>` : ""}</div>`).join("")}</div></div>`;
       const notes = `${!unbuilt && u.calls.length === 0 ? '<p class="muted">Calls no gateway.</p>' : ""}${u.unusedSteps > 0 ? `<p class="warn">${u.unusedSteps} <code>// Step:</code> comment(s) did not land on a statement; one must sit right above its statement, without a blank line.</p>` : ""}`;
-      return `<section class="seq" id="${esc(u.name)}" hidden data-actor="${esc(f.actor)}" data-entities="${esc(f.entities.join("|"))}" data-states="${esc(f.states.join("|"))}" data-systems="${esc(f.systems.join("|"))}" data-status="${unbuilt ? "planned" : "built"}" data-title="${esc(u.title)}" data-text="${esc(`${u.title} ${u.name} ${u.description}`)}"><h2>${esc(u.title)} <span class="muted id">${esc(u.name)}</span></h2>${areaLine(u)}<p class="sub">${linkify(u.description, ids)}${unbuilt ? ' <b class="plan">(not built yet)</b>' : ""}</p>${diagram}${notes}</section>`;
+      return `<section class="seq" id="${esc(u.name)}" hidden data-actor="${esc(f.actor)}" data-entities="${esc(f.entities.join("|"))}" data-states="${esc(f.states.join("|"))}" data-systems="${esc(f.systems.join("|"))}" data-status="${unbuilt ? "planned" : "built"}" data-title="${esc(u.title)}" data-text="${esc(`${u.title} ${u.name} ${u.description}`)}"><div class="head"><h2>${esc(u.title)} <span class="muted id">${esc(u.name)}</span>${unbuilt ? ' <b class="plan">(not built yet)</b>' : ""}</h2><details class="filterbox about"><summary>Details</summary><div class="about">${areaLine(u)}<p class="sub">${linkify(u.description, ids)}</p>${notes}</div></details></div>${diagram}</section>`;
     };
 
-    const body = `<h1>Sequence of a use case</h1><p class="sub">Read from the code: calls to gateways, branches (<code>if</code>, <code>else</code>, <code>switch</code>, <code>try</code>/<code>catch</code>) and loops (<code>for</code>, <code>while</code>), worded by the <code>// Step:</code> comments. Calls to domain functions are purple and can be hidden. Other patterns (<code>Promise.all</code>, <code>.map</code>) are not followed yet.</p>${filters}<p id="none" class="muted" hidden>No use case matches the filter.</p>${app.useCases.map(section).join("")}`;
+    const body = `<div class="seqpage">${filters}<p id="none" class="muted" hidden>No use case matches the filter.</p>${app.useCases.map(section).join("")}</div>`;
     return [{ key: "sequence", file: MENU_ALL, label: "Sequence", title: "Sequence of a use case", body, css: sequenceCss, script: `${sequenceScript}${panZoomScript}` }];
   },
 };

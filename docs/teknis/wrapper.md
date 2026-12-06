@@ -167,4 +167,3 @@ Wrapper bukan alat validasi struktur. Aturan antara use case dan gateway dijaga 
 | --- | --- |
 | `@Wrapper`, urutan penulisan sebagai urutan lapisan (WRP-5), dan pembungkusan | terealisasi |
 | Wrapper transaksi, audit, pengamat gateway | kode contoh di `README.md`, disalin setiap aplikasi |
-| Wrapper siap pakai dari Skeleto | belum diputuskan (`TEMUAN.md`, temuan 12) |

@@ -4,7 +4,7 @@ Dokumen di folder ini disusun **per komponen**: setiap berkas membahas satu hal,
 
 ## Status
 
-Folder ini adalah **satu-satunya rangkaian aturan** untuk aplikasi yang dibangun di atas Skeleto. Tidak ada dokumen praktik lain. Tiga berkas di akar repo (`BEST_PRACTICES.md`, `TECHNICAL_PRACTICES.md`, `DEVELOPMENT_PROCESS.md`) sudah dihapus; riwayat keputusan dan pemetaan nomor lama ada di `TEMUAN.md` bagian 36. Selain itu, `REVIEW_CHECKLIST.md` memuat setiap aturan folder ini dalam satu daftar untuk reviewer. Tes repo (`test/readme.test.ts`) memeriksa strukturnya: nomor aturan, setiap kutipan nomor, isi checklist, dan contoh kodenya terhadap contoh di README.
+Folder ini adalah **satu-satunya rangkaian aturan** untuk aplikasi yang dibangun di atas Skeleto. Tidak ada dokumen praktik lain. Tiga berkas di akar repo (`BEST_PRACTICES.md`, `TECHNICAL_PRACTICES.md`, `DEVELOPMENT_PROCESS.md`) sudah dihapus. Selain itu, `REVIEW_CHECKLIST.md` memuat setiap aturan folder ini dalam satu daftar untuk reviewer. Tes repo (`test/readme.test.ts`) memeriksa strukturnya: nomor aturan, setiap kutipan nomor, isi checklist, dan contoh kodenya terhadap contoh di README.
 
 Aturan di sini untuk aplikasi yang Anda bangun, bukan aturan framework. Yang dijaga Skeleto sendiri saat startup (jenis komponen dan dependency-nya, urutan lapisan wrapper) ditandai **Mesin** di checklist; selebihnya Skeleto tidak memeriksanya, dan aplikasi yang tersusun lain tetap menyala.
 
@@ -18,7 +18,7 @@ Skeleto memberi kode buatan AI satu struktur standar yang dijaga mesin, supaya m
 
 ## Prinsip data
 
-Tiga prinsip ini berlaku untuk semua aplikasi di atas Skeleto (keputusan pemilik, 2026-12-05, `TEMUAN.md` bagian 35). Data di prototipe frontend hanya dummy untuk ditunjukkan ke klien, bukan kebenaran; setelah integrasi, frontend tidak tahu apa-apa soal data dan semua data berasal dari backend. Alur, aturan, dan cara layar merangkai kalimat tetap diambil dari prototipe; nilainya tidak.
+Tiga prinsip ini berlaku untuk semua aplikasi di atas Skeleto (keputusan pemilik, 2026-12-05). Data di prototipe frontend hanya dummy untuk ditunjukkan ke klien, bukan kebenaran; setelah integrasi, frontend tidak tahu apa-apa soal data dan semua data berasal dari backend. Alur, aturan, dan cara layar merangkai kalimat tetap diambil dari prototipe; nilainya tidak.
 
 1. Backend tidak wajib berisi data, dan datanya tidak harus berasal dari prototipe. Database boleh kosong.
 2. Yang diuji adalah logic, bukan data. Kalau aplikasi dijalankan, semua aturan yang sudah disepakati harus berjalan dengan benar. Contohnya tahap Kontrak, Offer yang tidak dijawab sampai batas waktu, uang yang ditahan dan dilepas, serta siapa boleh melihat apa.
@@ -87,9 +87,3 @@ Setiap aturan punya nomor dengan awalan dokumennya (`ENT-1`, `UC-3`, `GW-6`, ...
 | --- | --- |
 | **Wajib** | kode yang melanggarnya salah, atau akan salah setelah perubahan berikutnya; review meminta perbaikan |
 | **Opsional** | anjuran; kode yang menyimpang menuliskan alasannya |
-
-Selain itu ada satu tanda di dalam teks:
-
-| Tanda | Artinya |
-| --- | --- |
-| **Usulan, belum diputuskan pemilik** | belum berlaku; dicatat supaya bisa diputuskan |

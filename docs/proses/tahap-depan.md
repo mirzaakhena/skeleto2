@@ -78,11 +78,11 @@ Kelasnya diukur dari **kapan bagian itu harus ada** (keputusan pemilik, 2026-11-
 
 Supporting bisa sangat penting bagi bisnis (cara menghitung harga sering justru pembedanya). Ia Supporting bukan karena kurang penting, tetapi karena bisa **digantikan sementara** sampai Core selesai.
 
-**Kualitas bukan kelas.** Query yang optimal dan keamanan bukan area. Optimisasi dipimpin manusia (GW-13 di [gateway.md](../konsep/gateway.md)). Identitas dan otorisasi belum punya aturan (`TEMUAN.md`, temuan 15).
+**Kualitas bukan kelas.** Query yang optimal dan keamanan bukan area. Optimisasi dipimpin manusia (GW-13 di [gateway.md](../konsep/gateway.md)).
 
 Dengan ukuran yang sama setiap kali, dua agent berbeda memberi jawaban yang sama.
 
-> Definisi lama (dulu P2) mengikuti subdomain DDD: Core "kalau salah, bisnis kehilangan alasan keberadaannya", Supporting "khas bisnis ini tetapi bukan pembeda", Generic "dimiliki hampir setiap aplikasi". Diganti atas keputusan pemilik (`TEMUAN.md`, temuan 17).
+> Definisi lama (dulu P2) mengikuti subdomain DDD: Core "kalau salah, bisnis kehilangan alasan keberadaannya", Supporting "khas bisnis ini tetapi bukan pembeda", Generic "dimiliki hampir setiap aplikasi". Diganti atas keputusan pemilik.
 
 ### DEV-4. Pemilik yang memutuskan klasifikasi; agent hanya mengusulkan beserta alasannya
 
@@ -130,8 +130,6 @@ Glosarium adalah bentuk tertulis dari **ubiquitous language** dalam Domain-Drive
 - Glosarium diubah ketika bahasanya berubah, dan nama di kode ikut diubah.
 
 Istilah yang artinya hanya ada di kepala pemilik dan ditebak agent menyebar ke setiap berkas yang memakainya. Mengganti nama belakangan lebih mahal daripada sepakat lebih dulu, dan dua nama untuk satu hal menjadi dua entity. Daftar nama yang hanya mengulang kode tidak menambah apa pun, dan pasti basi.
-
-> **Belum diputuskan pemilik.** Dalam DDD, ubiquitous language berlaku di dalam satu **bounded context**, dan kata yang sama boleh berarti lain di context lain. Aturan di atas ("satu kata untuk satu hal") berlaku untuk seluruh aplikasi, lebih ketat dari DDD (`TEMUAN.md`, temuan 16).
 
 ### DEV-15. Hasil wawancara dan klasifikasi ditulis sebagai draft plaintext
 

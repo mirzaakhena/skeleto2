@@ -27,7 +27,7 @@ Skeleto tidak pernah membuka definisi tipe. Dependency dicocokkan dengan nama ko
 | `@Gateway` | `@Config` |
 | `@UseCase` | `@Gateway` |
 
-Kontrak lengkap perilaku Skeleto ada di `CLAUDE.md` bagian 4 dan di `README.md`.
+Kontrak lengkap perilaku Skeleto ada di `README.md`.
 
 ## Aturan wajib
 
@@ -241,5 +241,3 @@ Alat yang membaca atau memeriksa aplikasi dari luar (explorer) boleh mengandalka
 - Alat yang mengamati sebuah jalan menemukan pengamatnya di `ctx.data.gatewayObserver`, kalau aplikasi punya wrapper pengamat gateway ([wrapper.md](wrapper.md), WRP-6).
 
 Alat tidak mengambil apa pun selain itu dari aplikasi, dan container dibaca sekali, saat alat itu mulai (CTL-5).
-
-> **Akan diteliti (arahan pemilik, 2026-11-22).** Skeleto berperan sebagai *penyedia informasi*: yang hanya dibutuhkan penjejak tidak dibuat di Skeleto, tetapi yang bermanfaat umum boleh diformalkan. Penjejak scenario-explorer ternyata mengandalkan lebih dari daftar di atas: `ctx.data.transaction` dan `ctx.data.afterCommit` dari wrapper transaksi, bentuk `BusinessError` (`name`, `kind`, `gap`), pola teks penanda utang, dan alias `type X = ActionHandler<Input, Output>` yang dibaca isinya. Kontrak itu sekarang tersebar dan sebagian tidak tertulis di sisi Skeleto. Mana yang diformalkan belum diputuskan (`TEMUAN.md`, temuan 14).

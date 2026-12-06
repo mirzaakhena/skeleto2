@@ -132,14 +132,15 @@ function scriptOf(facts: Facts, order: string[], folded: string[]): string {
   const entities = ${json(facts.diagram)}, relations = ${json(facts.relations)}, order = ${json(order)};
   let folded = ${json(folded)};
   const canvas = document.getElementById("diagram"), stage = canvas.querySelector(".stage");
-  const sections = [...document.querySelectorAll("section.ent")], pick = document.getElementById("pick"), prev = document.getElementById("prev"), next = document.getElementById("next");
+  const sections = [...document.querySelectorAll("section.ent")], menu = [...document.querySelectorAll("nav.entmenu a")], prev = document.getElementById("prev"), next = document.getElementById("next");
   const wanted = () => decodeURIComponent(location.hash.slice(1));
   let current = sections.some((s) => s.id === wanted()) ? wanted() : sections[0]?.id;
   const mark = () => stage.querySelectorAll(".snode").forEach((n) => n.classList.toggle("pick", n.dataset.key === current));
   const draw = () => { stage.innerHTML = drawEntities(entities, relations, folded, order).svg; mark(); canvas._fit && canvas._fit(); };
   const show = () => {
     sections.forEach((s) => { s.hidden = s.id !== current; });
-    pick.value = current ?? ""; const i = sections.findIndex((s) => s.id === current);
+    menu.forEach((a) => { if (a.dataset.id === current) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    const on = menu.find((a) => a.dataset.id === current), nav = on?.parentElement; if (on && nav) { if (on.offsetTop < nav.scrollTop) nav.scrollTop = on.offsetTop; else if (on.offsetTop + on.offsetHeight > nav.scrollTop + nav.clientHeight) nav.scrollTop = on.offsetTop + on.offsetHeight - nav.clientHeight; } const i = sections.findIndex((s) => s.id === current);
     prev.disabled = i <= 0; next.disabled = i < 0 || i >= sections.length - 1; mark();
   };
   const go = (id) => { if (id) location.hash = id; };
@@ -149,7 +150,6 @@ function scriptOf(facts: Facts, order: string[], folded: string[]): string {
     const name = node.dataset.key; folded = folded.includes(name) ? folded.filter((n) => n !== name) : [...folded, name]; draw();
   });
   document.querySelectorAll("[data-all]").forEach((b) => b.addEventListener("click", () => { folded = b.dataset.all === "fold" ? entities.map((e) => e.name) : []; draw(); }));
-  pick.addEventListener("input", () => go(pick.value));
   prev.addEventListener("click", () => go(sections[sections.findIndex((s) => s.id === current) - 1]?.id));
   next.addEventListener("click", () => go(sections[sections.findIndex((s) => s.id === current) + 1]?.id));
   window.addEventListener("hashchange", () => { if (sections.some((s) => s.id === wanted())) { current = wanted(); show(); window.scrollTo(0, 0); } });
@@ -162,21 +162,30 @@ const entityCss = `
 .snode .title{font:700 14px system-ui,sans-serif;text-anchor:middle}.snode .id{fill:var(--muted);font-size:11px}.snode .sep{stroke:var(--line)}.snode .field{font:12px ui-monospace,monospace}.snode .field.ref{fill:var(--k-use);font-weight:700}
 .snode .type{font:11px ui-monospace,monospace;fill:var(--muted)}.snode .fold{fill:var(--muted);font-size:13px}.snode .head{cursor:pointer}.snode .hit{fill:transparent;stroke:none}.snode.pick .box{stroke:var(--accent);stroke-width:3}
 .tools,.filters{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;margin:0 0 .8em}.filters{position:sticky;top:2.9em;background:var(--bg);padding:.5em 0;z-index:3}
-.tools button,.filters button,.filters select{font:inherit;border:1px solid var(--line);background:var(--node);color:var(--fg);border-radius:.5em;padding:.25em .7em;cursor:pointer}.filters button:disabled{opacity:.4;cursor:default}.filters #pick{min-width:min(18em,100%);max-width:100%}
+.tools button,.filters button{font:inherit;border:1px solid var(--line);background:var(--node);color:var(--fg);border-radius:.5em;padding:.25em .7em;cursor:pointer}.filters button:disabled{opacity:.4;cursor:default}
+.entbody{display:grid;grid-template-columns:minmax(12em,18em) minmax(0,1fr);gap:1.2em;align-items:start}.entmain{min-width:0}
+.entmenu{display:flex;flex-direction:column;gap:.3em;position:sticky;top:3.4em;max-height:calc(100vh - 4em);overflow-y:auto}.entmenu .gl{margin:.6em .3em 0;color:var(--muted);font-size:.85em}.entmenu .gl:first-child{margin-top:0}
+.entmenu a{display:block;padding:.35em .7em;border:1px solid var(--line);border-radius:.5em;background:var(--node);color:var(--fg);text-decoration:none}.entmenu a:hover{border-color:var(--accent)}.entmenu a[aria-current=page]{background:var(--fg);color:var(--bg)}
+@media (max-width:46em){.entbody{grid-template-columns:minmax(0,1fr)}.entmenu{position:static;max-height:16em}}
 section[hidden]{display:none}section.ent{margin-top:1em}h2 .id{font-size:.7em;font-weight:400}abbr{text-decoration:underline dotted;cursor:help}
 `;
+
+/** The entities by the folder of their file: the groups of the menu on the page. */
+function groupsOf(app: App): { group: string; items: Entity[] }[] {
+  const groups = new Map<string, Entity[]>();
+  for (const e of app.entities) {
+    const dir = e.file.includes("/") ? e.file.slice(0, e.file.lastIndexOf("/")) : "Entities";
+    groups.set(dir, [...(groups.get(dir) ?? []), e]);
+  }
+  return [...groups.keys()].sort().map((group) => ({ group, items: groups.get(group) ?? [] }));
+}
 
 export const entityView: View = {
   key: "entities",
   cards: (app): Card[] => {
     if (app.entities.length === 0) return [];
     const relations = factsOf(app).relations.length;
-    const groups = new Map<string, Entity[]>();
-    for (const e of app.entities) {
-      const dir = e.file.includes("/") ? e.file.slice(0, e.file.lastIndexOf("/")) : "Entities";
-      groups.set(dir, [...(groups.get(dir) ?? []), e]);
-    }
-    const menu = [...groups.keys()].sort().map((group) => ({ group, items: (groups.get(group) ?? []).map((e) => ({ href: `${FILE}#${e.name}`, label: e.title || e.name })) }));
+    const menu = groupsOf(app).map(({ group, items }) => ({ group, items: items.map((e) => ({ href: `${FILE}#${e.name}`, label: e.title || e.name })) }));
     return [{ href: FILE, label: "Entity", summary: `${app.entities.length} entities · ${relations} relations`, menu }];
   },
   pages: (app, links): Page[] => {
@@ -186,12 +195,13 @@ export const entityView: View = {
     const order = orderOf(facts.diagram, facts.relations);
     const folded = facts.diagram.filter((e) => e.fields.length > FOLD_ABOVE).map((e) => e.name);
     const svg = drawEntities(facts.diagram, facts.relations, folded, order).svg;
-    const options = app.entities.map((e) => `<option value="${esc(e.name)}">${esc(e.title || e.name)}</option>`).join("");
+    const side = groupsOf(app).map(({ group, items }) => `<span class="gl">${esc(group)}</span>${items.map((e) => `<a href="#${esc(e.name)}" data-id="${esc(e.name)}">${esc(e.title || e.name)}</a>`).join("")}`).join("");
     const body = `${pageHead("Entity", `<p>${app.entities.length} entities and the relations between them, read from the code. A wire leaves the row of a field marked <code>@Ref</code> and ends at the entity it points at.</p><p>Click a title to fold or open a box, click its fields to open its card. Drag to pan; +, - or pinch to zoom.</p>`)}
+<div class="entbody"><nav class="entmenu" aria-label="Entities">${side}</nav><div class="entmain">
 <p class="tools"><button data-all="open">Open all</button><button data-all="fold">Fold all</button></p>
 <div class="canvas" id="diagram" data-maxh="900"><div class="stage">${svg}</div></div>
-<div class="filters"><button id="prev" title="Previous entity">←</button><select id="pick" title="Pick an entity">${options}</select><button id="next" title="Next entity">→</button></div>
-${app.entities.map((e) => card(app, e, facts, links, ids)).join("")}`;
+<div class="filters"><button id="prev" title="Previous entity">←</button><button id="next" title="Next entity">→</button></div>
+${app.entities.map((e) => card(app, e, facts, links, ids)).join("")}</div></div>`;
     return [{ key: "entities", file: FILE, label: "Entity", title: "Entity", body, css: `${panZoomCss}${wireCss}${entityCss}`, script: `${focusScript}${panZoomScript}${scriptOf(facts, order, folded)}` }];
   },
 };

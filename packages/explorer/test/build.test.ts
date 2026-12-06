@@ -562,7 +562,10 @@ test("the entity page of the example: one diagram, boxes with wires from @Ref ro
   try {
     const page = files["entity.html"] ?? "";
     assert.match(page, /<h1>Entity<\/h1>/);
-    for (const id of ["prev", "pick", "next", "diagram"]) assert.match(page, new RegExp(`id="${id}"`));
+    for (const id of ["prev", "next", "diagram"]) assert.match(page, new RegExp(`id="${id}"`));
+    assert.doesNotMatch(page, /id="pick"|<select/);
+    // the entities are a menu on the left of the page, not a combo box
+    assert.match(page, /<nav class="entmenu" aria-label="Entities">[\s\S]*<a href="#Loan" data-id="Loan">Peminjaman<\/a>/);
     assert.match(page, /data-all="fold"/);
     // the diagram is drawn by the shared wires module: boxes with a field list, a wire from each @Ref row, a bridge where two cross
     assert.match(page, /<g class="snode" data-key="Loan" transform=/);

@@ -185,10 +185,16 @@ main{max-width:none;padding:.5em 1em}
 .filterbox>div.about{min-width:min(34em,85vw);max-height:60vh;overflow:auto}.about p{margin:0}.about p.sub{margin:0}
 section.seq{display:flex;flex-direction:column;flex:1;min-height:0}section.seq>.head{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;margin:0 0 .5em}section.seq .skeleton{overflow:auto}
 .filters input,.filters select,.filters button,.filterbox summary{font:inherit;border:1px solid var(--line);background:var(--node);color:var(--fg);border-radius:.5em;padding:.25em .7em}
-.filters button{cursor:pointer}.filters button:disabled{opacity:.4;cursor:default}.filters #pick{min-width:min(18em,100%);max-width:100%}
+.filters button{cursor:pointer}.filters button:disabled{opacity:.4;cursor:default}
 .filterbox{position:relative}.filterbox summary{cursor:pointer;list-style:none}.filterbox summary::-webkit-details-marker{display:none}.filterbox.active summary{border-color:var(--accent);color:var(--accent)}
 .filterbox>div{position:absolute;top:calc(100% + .4em);left:0;z-index:5;display:flex;flex-direction:column;gap:.5em;padding:.8em;min-width:min(17em,80vw);border:1px solid var(--line);border-radius:.7em;background:var(--node);box-shadow:0 6px 20px rgba(0,0,0,.12)}
 .filterbox>div select,.filterbox>div input{width:100%}
+.seqbody{display:grid;grid-template-columns:minmax(12em,18em) minmax(0,1fr);gap:1.2em;flex:1;min-height:0}
+.seqmenu{display:flex;flex-direction:column;gap:.3em;overflow-y:auto;min-height:0}.seqmenu a[hidden]{display:none}
+.seqmenu a{display:block;padding:.35em .7em;border:1px solid var(--line);border-radius:.5em;background:var(--node);color:var(--fg);text-decoration:none}
+.seqmenu a:hover{border-color:var(--accent)}.seqmenu a[aria-current=page]{background:var(--fg);color:var(--bg)}.seqmenu a[aria-current=page] .muted{color:inherit}
+.seqmain{display:flex;flex-direction:column;min-height:0;min-width:0}
+@media (max-width:46em){.seqpage{height:auto}.seqbody{grid-template-columns:minmax(0,1fr);display:flex;flex-direction:column}.seqmenu{max-height:14em;flex:none}.seqmain{min-height:30em}}
 section[hidden]{display:none}h2 .id{font-size:.7em;font-weight:400}.plan{color:var(--plan)}
 .skeleton{border:1px dashed var(--plan);border-radius:.8em;padding:1em;color:var(--muted)}
 `;
@@ -197,14 +203,17 @@ const sequenceScript = `
 (() => {
   document.querySelectorAll("svg[data-w]").forEach((s) => { s.setAttribute("width", s.dataset.w); s.setAttribute("height", s.dataset.h); });
   const sections = [...document.querySelectorAll("section[data-actor]")], q = document.getElementById("q"), count = document.getElementById("count");
-  const pick = document.getElementById("pick"), prev = document.getElementById("prev"), next = document.getElementById("next"), none = document.getElementById("none");
-  const fields = [...document.querySelectorAll(".filters select:not(#pick)")];
+  const all = document.getElementById("f-all"), menu = [...document.querySelectorAll("nav.seqmenu a")], prev = document.getElementById("prev"), next = document.getElementById("next"), none = document.getElementById("none");
+  const fields = [...document.querySelectorAll(".filters select")];
   const val = (id) => document.getElementById(id).value, has = (list, v) => v === "" || list.split("|").includes(v);
-  const passes = (el) => (q.value === "" || (el.dataset.text || "").toLowerCase().includes(q.value.toLowerCase())) && (val("f-actor") === "" || el.dataset.actor === val("f-actor")) && has(el.dataset.entities, val("f-entity")) && has(el.dataset.states, val("f-state")) && has(el.dataset.systems, val("f-system")) && (val("f-status") === "" || el.dataset.status === val("f-status"));
+  const passes = (el) => (all.checked || el.dataset.status === "built") && (q.value === "" || (el.dataset.text || "").toLowerCase().includes(q.value.toLowerCase())) && (val("f-actor") === "" || el.dataset.actor === val("f-actor")) && has(el.dataset.entities, val("f-entity")) && has(el.dataset.states, val("f-state")) && has(el.dataset.systems, val("f-system")) && (val("f-status") === "" || el.dataset.status === val("f-status"));
   // #implX picks a use case; #implX/22 also marks the rejection written on line 22 of it (the link of the Rejections page)
   const wanted = () => decodeURIComponent(location.hash.slice(1)).split("/")[0];
   const mark = () => { const line = decodeURIComponent(location.hash.slice(1)).split("/")[1]; document.querySelectorAll(".msg.hit").forEach((g) => g.classList.remove("hit")); if (line) document.querySelectorAll('section:not([hidden]) .msg[data-line="' + line + '"]').forEach((g) => g.classList.add("hit")); };
-  let current = sections.some((el) => el.id === wanted()) ? wanted() : sections[0]?.id;
+  // a link to a use case that is not built yet switches the checkbox on, so that the use case is in the menu
+  const unbuiltLink = () => sections.some((el) => el.id === wanted() && el.dataset.status === "planned");
+  if (unbuiltLink()) all.checked = true;
+  let current = sections.some((el) => el.id === wanted()) ? wanted() : sections.find(passes)?.id;
   const fit = () => document.querySelectorAll(".canvas").forEach((h) => h._fit && h._fit());
   // One use case at a time: the filters decide which ones can be picked, and the diagram shows the picked one.
   const render = () => {
@@ -213,8 +222,8 @@ const sequenceScript = `
     count.textContent = list.length + " of " + sections.length + " use cases"; none.hidden = list.length > 0;
     const on = fields.filter((e) => e.value !== "").length + (q.value !== "" ? 1 : 0);
     document.getElementById("filter-label").textContent = on ? "Filter · " + on : "Filter"; document.getElementById("filter-label").parentElement.classList.toggle("active", on > 0);
-    pick.replaceChildren(...list.map((el) => { const o = document.createElement("option"); o.value = el.id; o.textContent = el.dataset.title; return o; }));
-    pick.value = current ?? "";
+    menu.forEach((a) => { const el = sections.find((x) => x.id === a.dataset.id); a.hidden = !list.includes(el); if (a.dataset.id === current) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    menu.find((a) => a.dataset.id === current)?.scrollIntoView({ block: "nearest" });
     const i = list.findIndex((el) => el.id === current);
     prev.disabled = i <= 0; next.disabled = i < 0 || i >= list.length - 1;
     sections.forEach((el) => { el.hidden = el.id !== current; });
@@ -222,8 +231,9 @@ const sequenceScript = `
   };
   const go = (id) => { if (id) location.hash = id; };
   const neighbour = (d) => { const list = sections.filter(passes), i = list.findIndex((el) => el.id === current); return list[i + d]?.id; };
-  [...fields, q].forEach((el) => el.addEventListener("input", render));
-  pick.addEventListener("input", () => go(pick.value));
+  [...fields, q, all].forEach((el) => el.addEventListener("input", render));
+  // asking for the ones not built yet while they are left out would list nothing
+  document.getElementById("f-status").addEventListener("input", (e) => { if (e.target.value === "planned") all.checked = true; render(); });
   prev.addEventListener("click", () => go(neighbour(-1)));
   next.addEventListener("click", () => go(neighbour(1)));
   document.getElementById("f-bygw").addEventListener("input", (e) => { document.body.classList.toggle("bygateway", e.target.checked); fit(); });
@@ -232,7 +242,7 @@ const sequenceScript = `
   domain.addEventListener("input", showDomain);
   showDomain();
   // a link from the menu or from another page picks a use case; if the filters hide it, they are cleared
-  window.addEventListener("hashchange", () => { const el = sections.find((x) => x.id === wanted()); if (!el) return; if (!passes(el)) { q.value = ""; fields.forEach((e) => { e.value = ""; }); } current = el.id; render(); window.scrollTo(0, 0); });
+  window.addEventListener("hashchange", () => { const el = sections.find((x) => x.id === wanted()); if (!el) return; if (el.dataset.status === "planned") all.checked = true; if (!passes(el)) { q.value = ""; fields.forEach((e) => { e.value = ""; }); } current = el.id; render(); window.scrollTo(0, 0); });
   document.addEventListener("click", (e) => { for (const d of document.querySelectorAll("details.filterbox[open], details.menu[open]")) if (!d.contains(e.target) || e.target.closest("a")) d.removeAttribute("open"); });
   render();
 })();`;
@@ -258,8 +268,9 @@ export const sequenceView: View = {
     const option = (value: string, text = value): string => `<option value="${esc(value)}">${esc(text)}</option>`;
     const select = (id: string, all: string, options: string[]): string => `<select id="${id}" aria-label="${esc(all)}"><option value="">${esc(all)}</option>${options.join("")}</select>`;
     const about = `<details class="filterbox about"><summary>About</summary><div class="about"><p class="sub">Read from the code: calls to gateways, branches (<code>if</code>, <code>else</code>, <code>switch</code>, <code>try</code>/<code>catch</code>) and loops (<code>for</code>, <code>while</code>), worded by the <code>// Step:</code> comments. Calls to domain functions are hidden until <b>domain logic</b> is checked, and drawn purple. Other patterns (<code>Promise.all</code>, <code>.map</code>) are not followed yet.</p></div></details>`;
-    const filters = `<div class="filters"><h1>Sequence</h1><button id="prev" title="Previous use case">←</button><select id="pick" title="Pick a use case"></select><button id="next" title="Next use case">→</button>
+    const filters = `<div class="filters"><h1>Sequence</h1><button id="prev" title="Previous use case">←</button><button id="next" title="Next use case">→</button>
 <details class="filterbox"><summary id="filter-label">Filter</summary><div><input id="q" type="search" placeholder="Search use cases">${select("f-actor", "All actors", distinct((f) => [f.actor]).map((a) => option(a)))}${select("f-entity", "All entities", distinct((f) => f.entities).map((e) => option(e, titleOf(app.entities, e))))}${select("f-state", "All states", distinct((f) => f.states).map((s) => option(s, titleOf(app.states, s))))}${select("f-system", "All outside systems", distinct((f) => f.systems).map((s) => option(s)))}${select("f-status", "All statuses", [option("built", "Built"), option("planned", "Not built yet")])}</div></details>
+<label class="muted"><input id="f-all" type="checkbox"> include use cases not built yet</label>
 <label class="muted"><input id="f-bygw" type="checkbox"> one column per gateway function</label>
 <label class="muted"><input id="f-domain" type="checkbox"> domain logic</label><span id="count" class="muted"></span>${about}</div>`;
 
@@ -281,7 +292,8 @@ export const sequenceView: View = {
       return `<section class="seq" id="${esc(u.name)}" hidden data-actor="${esc(f.actor)}" data-entities="${esc(f.entities.join("|"))}" data-states="${esc(f.states.join("|"))}" data-systems="${esc(f.systems.join("|"))}" data-status="${unbuilt ? "planned" : "built"}" data-title="${esc(u.title)}" data-text="${esc(`${u.title} ${u.name} ${u.description}`)}"><div class="head"><h2>${esc(u.title)} <span class="muted id">${esc(u.name)}</span>${unbuilt ? ' <b class="plan">(not built yet)</b>' : ""}</h2><details class="filterbox about"><summary>Details</summary><div class="about">${areaLine(u)}<p class="sub">${linkify(u.description, ids)}</p>${notes}</div></details></div>${diagram}</section>`;
     };
 
-    const body = `<div class="seqpage">${filters}<p id="none" class="muted" hidden>No use case matches the filter.</p>${app.useCases.map(section).join("")}</div>`;
+    const menuLinks = app.useCases.map((u) => `<a href="#${esc(u.name)}" data-id="${esc(u.name)}" hidden>${esc(u.title)}${u.planned || u.skeleton ? ' <span class="muted">(not built yet)</span>' : ""}</a>`).join("");
+    const body = `<div class="seqpage">${filters}<div class="seqbody"><nav class="seqmenu" aria-label="Use cases">${menuLinks}<p id="none" class="muted" hidden>No use case matches the filter.</p></nav><div class="seqmain">${app.useCases.map(section).join("")}</div></div></div>`;
     return [{ key: "sequence", file: MENU_ALL, label: "Sequence", title: "Sequence of a use case", body, css: sequenceCss, script: `${sequenceScript}${panZoomScript}` }];
   },
 };

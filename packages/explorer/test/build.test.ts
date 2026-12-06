@@ -1044,3 +1044,14 @@ test("every state page and All states have the actor picker; no actors.html is l
     cleanup();
   }
 });
+
+test("the queue has a search box, hidden until its script runs", () => {
+  const { files, cleanup } = buildTo(example);
+  try {
+    const queue = files["queue.html"] ?? "";
+    assert.match(queue, /<div class="search" role="search" hidden><input type="search"[^>]*aria-label="Search the queue"/);
+    assert.match(queue, /No row matches/);
+  } finally {
+    cleanup();
+  }
+});

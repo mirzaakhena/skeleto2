@@ -1,6 +1,6 @@
 # Proses pengembangan: dari entity dan use case
 
-Urutan membangun aplikasi di atas Skeleto sesudah usulan disetujui pemilik, dan apa yang disepakati dengan pemilik sebelum dan sesudah kode ditulis. Dokumen ini memuat DEV-7 sampai DEV-14 (tanpa DEV-12), DEV-19, DEV-20, DEV-22, DEV-23, dan DEV-24. Tahap sebelumnya (cerita pengguna, klasifikasi, prototipe, kerangka controller, titik jenuh) di luar Skeleto dan ada di [tahap-depan.md](tahap-depan.md) (DEV-1 sampai DEV-6 dan DEV-15 sampai DEV-18).
+Urutan membangun aplikasi di atas Skeleto sesudah usulan disetujui pemilik, dan apa yang disepakati dengan pemilik sebelum dan sesudah kode ditulis. Dokumen ini memuat DEV-7 sampai DEV-14, DEV-19, DEV-20, DEV-22, DEV-23, dan DEV-24. Tahap sebelumnya (cerita pengguna, klasifikasi, prototipe, kerangka controller, titik jenuh) di luar Skeleto dan ada di [tahap-depan.md](tahap-depan.md) (DEV-1 sampai DEV-6 dan DEV-15 sampai DEV-18).
 
 ## Titik mulai
 
@@ -84,7 +84,7 @@ Alur yang ditulis sebagai prosa di dokumen menyembunyikan lubangnya dan berbeda 
 
 ### DEV-11. Tulis kode hanya setelah titik jenuh, dan tulis Core lebih dulu, sampai tuntas, sebelum lapis lain
 
-Tidak ada kode aplikasi sebelum area bisnis diklasifikasi dan diputuskan (DEV-3 sampai DEV-5) dan titik jenuh tercapai (DEV-18). Prototipe (DEV-16) ada sejak awal di luar Skeleto, dan bukan kode backend. Lalu kerangka ditulis (DEV-19), dan Core dibangun lebih dulu, sampai tuntas: entity-nya, use case-nya, dan tesnya, sampai berjalan. Core tuntas (DEV-14) sebelum Supporting dimulai; sesudahnya Supporting dan Generic dibangun seluruhnya menurut urutan DEV-22, bukan hanya sejauh yang dibutuhkan Core. Utang yang tercatat Core yang berupa stub atau dummy menjadi bagian pekerjaan itu. Nomor DEV-12 tidak dipakai lagi.
+Tidak ada kode aplikasi sebelum area bisnis diklasifikasi dan diputuskan (DEV-3 sampai DEV-5) dan titik jenuh tercapai (DEV-18). Prototipe (DEV-16) ada sejak awal di luar Skeleto, dan bukan kode backend. Lalu kerangka ditulis (DEV-19), dan Core dibangun lebih dulu, sampai tuntas: entity-nya, use case-nya, dan tesnya, sampai berjalan. Core tuntas (DEV-14) sebelum Supporting dimulai; sesudahnya Supporting dan Generic dibangun seluruhnya menurut urutan DEV-22, bukan hanya sejauh yang dibutuhkan Core. Utang yang tercatat Core yang berupa stub atau dummy menjadi bagian pekerjaan itu.
 
 Kode yang ditulis sebelum kesepakatan ditulis berdasarkan tebakan, dan harus dibongkar ketika tebakannya salah. Membangun Core lebih dulu membuat bagian tempat bisnis berdiri menjadi bagian yang paling teruji, dan sisanya dibangun di atas sesuatu yang berjalan.
 

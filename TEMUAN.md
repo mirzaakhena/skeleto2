@@ -541,7 +541,7 @@ Dipindahkan dari `docs/README.md` (keputusan pemilik, 2026-12-06, tiket 26120622
 | B8 | UC-4, GW-12 | | T8 | KOM-8 | | P8 | DEV-11 |
 | B9 | UC-5 | | T9 | KOM-9 | | P9 | DEV-9 |
 | B10 | UC-7, UC-16 | | T10 | KOM-10 | | P10 | DEV-10 |
-| B11 | ENT-1 | | T11 | WRP-1 | | P11 | DEV-12 |
+| B11 | ENT-1 | | T11 | WRP-1 | | P11 | DEV-11, DEV-22 |
 | B12 | ENT-2 | | T12 | WRP-2 | | P12 | DEV-14 |
 | B13 | ENT-3 | | T13 | GW-5, CFG-2 | | P13 | UTG-4 |
 | B14 | UC-8 | | T14 | WRP-3 | | P14 | UTG-5 |

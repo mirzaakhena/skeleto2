@@ -1,7 +1,7 @@
 import { isObject, textsOf } from "../check/util.js";
 import type { App, Entity, FlowNode, UseCase } from "../type.js";
 import { tabScript } from "./style.js";
-import { esc, linkify, type Card, type Page, type View } from "./page.js";
+import { esc, pageHead, linkify, type Card, type Page, type View } from "./page.js";
 
 const FILE = "impact.html";
 
@@ -79,9 +79,8 @@ export function impactPage(app: App): Page {
     return mine.length === 1 ? `<div class="tabgroup single">${buttons}</div>` : `<div class="tabgroup" role="group" aria-label="${label}"><span class="gl">${label}</span>${buttons}</div>`;
   }).join("") + `<div class="tabgroup single"><button role="tab" data-tab="none" aria-selected="false"><span class="bt">No entity</span><span class="n">${loose.length}</span></button></div>`;
 
-  const body = `<h1>Impact</h1><p class="sub">Pick an entity to see which use cases touch it, read from the code: ${app.useCases.length} use cases, ${app.entities.length} entities. ${unborn.length} ${unborn.length === 1 ? "entity is" : "entities are"} created by no use case; ${loose.length} use ${loose.length === 1 ? "case touches" : "cases touch"} no entity. The number beside an entity is the count of use cases touching it; entities that share a state type are grouped under its name.</p>
-<div class="legend"><span><b class="t-born">Creates it</b>: a transition from nothing into a state of the entity</span><span><b class="t-moves">Moves its state</b>: a transition from another state</span>
-<span><b class="t-domain">Calls a domain function</b>: one written in the entity's file</span><span><b class="t-reads">Only reads it</b>: the entity is named in a type of a gateway the use case takes, and it does neither of the above</span></div>
+  const body = `${pageHead("Impact", `<p>Pick an entity to see which use cases touch it, read from the code: ${app.useCases.length} use cases, ${app.entities.length} entities. ${unborn.length} ${unborn.length === 1 ? "entity is" : "entities are"} created by no use case; ${loose.length} use ${loose.length === 1 ? "case touches" : "cases touch"} no entity. The number beside an entity is the count of use cases touching it; entities that share a state type are grouped under its name.</p><div class="legend"><span><b class="t-born">Creates it</b>: a transition from nothing into a state of the entity</span><span><b class="t-moves">Moves its state</b>: a transition from another state</span>
+<span><b class="t-domain">Calls a domain function</b>: one written in the entity's file</span><span><b class="t-reads">Only reads it</b>: the entity is named in a type of a gateway the use case takes, and it does neither of the above</span></div>`)}
 ${columns.length === 0 ? `<p class="muted">Nothing to show: there is no entity.</p>` : `<div class="impact-layout"><div class="tabs" role="tablist" aria-orientation="vertical">${tabs}</div><div class="impact-panels">${panels.map((p) => p.html).join("")}${looseHtml}</div></div>`}`;
   const css = `.legend{display:flex;flex-direction:column;gap:.3em;color:var(--muted);font-size:.87em;margin:1em 0}
 table.impact a.go{font-weight:400;font-size:.85em}table.impact td.c-uc{min-width:14em}table.impact td.c-rel{white-space:nowrap}

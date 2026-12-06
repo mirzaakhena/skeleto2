@@ -1,7 +1,7 @@
 import type { CombinationCase } from "../result.js";
 import type { App } from "../type.js";
 import { actorLabel } from "./index.js";
-import { esc, type Page, type View } from "./page.js";
+import { esc, pageHead, type Page, type View } from "./page.js";
 import { tabScript } from "./style.js";
 
 type Row = { actor: string; useCase: string; title: string; state: string; stateTitle: string; c: CombinationCase };
@@ -47,7 +47,7 @@ export const combinationView: View = {
     const byState = groups((r) => r.state, (r) => r.stateTitle, ["Before", "Event", "Actor", "Use case", "Outcome", "After", "Effect"],
       (r) => [nameOf(r.c.before), detail(r), esc(r.actor), `${esc(r.title)}<br><code>${esc(r.useCase)}</code>`, outcome(r.c), nameOf(r.c.after), effect(r)]);
     const tabs = `<div class="tabs" role="tablist"><button role="tab" data-tab="actor" data-first="1" aria-selected="false">By actor</button><button role="tab" data-tab="state" aria-selected="false">By state</button></div>`;
-    const body = `<h1>Combinations</h1><p class="sub">One row per combination test: the state before, the event, whether the use case allows or refuses it, and what follows. Read from the result files the tests write; what the screen shows is the frontend's.</p>${
+    const body = `${pageHead("Combinations", `<p>One row per combination test: the state before, the event, whether the use case allows or refuses it, and what follows. Read from the result files the tests write; what the screen shows is the frontend's.</p>`)}${
       rows.length === 0 ? empty : `${tabs}<section data-tab="actor">${byActor}</section><section data-tab="state">${byState}</section>`}`;
     const page: Page = { key: "combinations", file: "combinations.html", label: "Combinations", title: "Combinations", body, css: combinationCss, script: rows.length === 0 ? undefined : tabScript };
     return [page];

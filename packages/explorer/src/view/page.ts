@@ -18,6 +18,11 @@ export type View = { key: string; pages: (app: App, links: Links) => Page[]; car
 /** A risky use case (`"risk": true`) without a passing transition test, and why it counts as unproven. Read from the result files by `build`; `check` never sees them. */
 export type Unproven = { useCase: UseCase; reason: string };
 
+/** The page's title with its About button beside it: what only explains the page (how to read it, its legend) goes behind the button, closed when the page opens. `inner` is HTML. */
+export function pageHead(title: string, inner: string): string {
+  return `<div class="pagehead"><h1>${title}</h1><details class="about-box"><summary>About</summary><div>${inner}</div></details></div>`;
+}
+
 /** What a page may link to: the pages that exist in this build (a link to a page that is not built would be dead), and the cards of all views. */
 export type Links = { has: (key: string) => boolean; cards: Card[]; unproven: Unproven[]; results: Map<string, TransitionResult>; /** The use case files that have a test at their mirrored path. */ mirrored: ReadonlySet<string> };
 

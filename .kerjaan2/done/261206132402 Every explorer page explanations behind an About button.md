@@ -31,3 +31,11 @@ In the owner's words: the information on how the score is calculated on the Comp
 
 ## Handoff
 Added pageHead(title, innerHtml) in packages/explorer/src/view/page.ts: h1 plus a closed About details button, with shared css in baseCss and a click-outside close in menuScript (style.ts). Every page's intro, legends and how-to hints now go through it (Sequence keeps its own filterbox version). Facts about the shown thing (entity/state descriptions, warnings) stay open. Do not put a page's explanatory paragraphs back in the open; new pages should use pageHead.
+
+## Review
+- 2026-12-06 standard, round 1, at 24da20a: passed.
+  1: built viewer from nukitu/src with the worktree CLI, headless Chrome screenshot of complexity.html shows only title + About closed; with the details forced open the formula, weights and note are all visible
+  2: all 20 built pages (Actors, Areas, Queue, Plan, State menu pages, Entity, Impact, Complexity, Combinations, Rejections, Components, All states) screenshotted closed; each shows only title + About button above content. Tests live is not a static page: judged by reading live.ts (uses pageHead)
+  3: screenshots show tabs, filters, tables, diagrams, Open all/Fold all, state description (Keadaan tagihan), rejection warning count and the combinations no-result status line still in the open
+  4: built the same app on main and on the branch and diffed the word multiset of every page: 0 words lost on all 20 pages, only 'About' added
+  5: (owner) not blocking; screenshots above look fine. Note: manual check M1 says Esc closes About, but menuScript only closes it on click outside (Escape there is for nav menus); Sequence About behaves the same, so the button is consistent but the manual-check text is wrong

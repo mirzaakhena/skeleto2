@@ -1,5 +1,5 @@
 import type { App, FlowNode, UseCase } from "../type.js";
-import { esc, linkify, type View } from "./page.js";
+import { esc, pageHead, linkify, type View } from "./page.js";
 import { factsOf } from "./sequence.js";
 
 /** One `throw` a built use case can reach, worded for a business reader. */
@@ -88,7 +88,7 @@ export const rejectionView: View = {
       + `${select("f-group", "No grouping", [["entity", "Group by entity"], ["useCase", "Group by use case"]])}<label><input id="f-bare" type="checkbox"> without wording only</label><span id="count" class="muted"></span></div>`;
     const heads = ["Rule", "Condition", "Error", "Use case", "Where"];
     const table = `<div class="scroll"><table><thead><tr>${heads.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody id="rows">${rules.map(tr).join("")}</tbody></table></div>`;
-    const body = `<h1>Rules that refuse</h1><p class="sub">Every <code>throw</code> a use case can reach, with the condition it sits under. Read from the code; throws inside domain functions are not followed. Open a rule to see its use case at that branch.</p>${warning}${
+    const body = `${pageHead("Rules that refuse", `<p>Every <code>throw</code> a use case can reach, with the condition it sits under. Read from the code; throws inside domain functions are not followed. Open a rule to see its use case at that branch.</p>`)}${warning}${
       rules.length === 0 ? '<p class="muted">No rule that refuses was found.</p>' : `${filters}${table}`}`;
     return [{ key: "rejections", file: "rejections.html", label: "Rejections", title: "Rules that refuse", body, css: rejectionCss, script: rules.length === 0 ? undefined : rejectionScript }];
   },

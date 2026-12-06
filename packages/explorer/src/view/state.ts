@@ -1,7 +1,7 @@
 import { isObject, textsOf } from "../check/util.js";
 import type { App, State } from "../type.js";
 import { actorLabel } from "./index.js";
-import { esc, linkify, type Card, type Page, type View } from "./page.js";
+import { esc, pageHead, linkify, type Card, type Page, type View } from "./page.js";
 import { actorCss, actorScript, pickerHtml } from "./picker.js";
 import { focusScript, panZoomCss, panZoomScript, wireCss } from "./style.js";
 import { drawWires, type WireEdge, type WireKind, type WireModel, type WireNode } from "./wires.js";
@@ -170,10 +170,10 @@ function pageOf(app: App, state: State, ids: ReadonlySet<string>): Page | undefi
   }).join("");
   const notes = state.members.filter((m) => m.description !== "").map((m) => `<dt>${esc(titleOf(m.name))}</dt><dd>${linkify(m.description, ids)}</dd>`).join("");
   const entity = typeof state.data.entity === "string" ? state.data.entity : "?";
-  const body = `<h1>${esc(state.title || state.name)}</h1><p class="sub">${linkify(state.description, ids)}${state.description === "" ? "" : " · "}of <b>${esc(entity)}</b> · read from <code>${esc(state.file)}</code></p>
+  const body = `${pageHead(esc(state.title || state.name), `<div class="legend"><span><i class="k-main"></i>main path</span><span><i class="k-use"></i>other transition</span><span><i class="k-timed"></i>timed (clock)</span><span><i class="k-planned"></i>not built yet</span>
+<span>A number on a wire is its row in the table (0 is a birth, ↺ stays in the same state). Point at a state to light up its wires. Drag to pan; +, - or pinch to zoom.</span></div>`)}
+<p class="sub">${linkify(state.description, ids)}${state.description === "" ? "" : " · "}of <b>${esc(entity)}</b> · read from <code>${esc(state.file)}</code></p>
 ${pickerHtml([...new Set(transitions.map((t) => t.actor))].sort())}<div class="canvas"><div class="stage">${drawing.svg}</div></div>
-<div class="legend"><span><i class="k-main"></i>main path</span><span><i class="k-use"></i>other transition</span><span><i class="k-timed"></i>timed (clock)</span><span><i class="k-planned"></i>not built yet</span>
-<span>A number on a wire is its row in the table (0 is a birth, ↺ stays in the same state). Point at a state to light up its wires. Drag to pan; +, - or pinch to zoom.</span></div>
 <h2>Transitions</h2><div class="scroll"><table><thead><tr><th>#</th><th>From</th><th>To</th><th>Actor</th><th>Use case or cause</th></tr></thead><tbody>${rows}</tbody></table></div>
 ${notes === "" ? "" : `<h2>The states</h2><dl>${notes}</dl>`}`;
   const css = `${panZoomCss}${wireCss}${actorCss}

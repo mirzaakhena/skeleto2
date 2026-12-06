@@ -1,6 +1,6 @@
 import { PHASES, STATUSES, planOf, unclassifiedAreas, type PlanItem, type Status } from "../plan.js";
 import { actorLabel } from "./index.js";
-import { esc, type View } from "./page.js";
+import { esc, pageHead, type View } from "./page.js";
 
 const CSS = `
 .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8em,100%),1fr));gap:.6em;margin:.5em 0 1em}.sum div{border:1px solid var(--line);border-radius:.7em;padding:.5em .8em;background:var(--node)}.sum b{display:block;font-size:1.3em}.sum span{color:var(--muted);font-size:.85em}
@@ -36,7 +36,7 @@ export const planView: View = {
       const rows = list.map((i, index) => `<tr id="${esc(i.useCase.name)}"><td class="n">${index + 1}</td><td>${link(i.useCase)}<br><code>${esc(i.useCase.name)}</code></td><td>${esc(i.area || "none")}</td><td>${esc(actorLabel(i.useCase.data.actor))}</td><td><span class="badge s-${i.status}">${i.status}</span>${i.reason === undefined ? "" : `<br><span class="${i.status === "Failing" ? "s-Failing" : "muted"}">${esc(i.reason)}</span>`}</td></tr>`);
       return `<section id="${phase.replace(/ /g, "-")}"><h2>${phase} <span class="muted">${list.length}</span></h2>${list.length === 0 ? `<p class="muted">Nothing in this phase.</p>` : `<div class="scroll"><table><thead><tr><th>#</th><th>Use case</th><th>Area</th><th>Actor</th><th>Status</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`}</section>`;
     };
-    const body = `<h1>Plan</h1><p class="sub">Every use case in the order of work: Core, then Supporting, then Generic, queries before commands (a command is a use case marked <code>@Transaction</code>). Inside a phase a query follows its area and name, and a command follows the state map (birth, main path, branch), then its area and name. Computed from the code and the transition test results at every build.</p>
+    const body = `${pageHead("Plan", `<p>Every use case in the order of work: Core, then Supporting, then Generic, queries before commands (a command is a use case marked <code>@Transaction</code>). Inside a phase a query follows its area and name, and a command follows the state map (birth, main path, branch), then its area and name. Computed from the code and the transition test results at every build.</p>`)}
 ${warnings.map((w) => `<p class="warn">${w}</p>`).join("")}${summary}${phaseTable}${PHASES.map(section).join("")}`;
     return [{ key: "plan", file: "plan.html", label: "Plan", title: "Plan", body, css: COLOURS + CSS }];
   },

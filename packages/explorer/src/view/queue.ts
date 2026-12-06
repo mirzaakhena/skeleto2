@@ -40,7 +40,50 @@ export function waitingCount(app: App): number {
 
 /** Column sizes: Id and Where keep their own width (a file path breaks only at a slash), the text column takes what is left; a narrow screen scrolls. */
 const queueCss = `.scroll th.c-id,.scroll td.c-id{white-space:nowrap;width:1%}.scroll th.c-where,.scroll td.c-where{min-width:15em;width:1%}.scroll th.c-text,.scroll td.c-text{min-width:16em}.scroll th{white-space:nowrap}
-.scroll td code{overflow-wrap:normal;word-break:normal}details.refs{margin-top:.2em}details.refs summary{cursor:pointer;color:var(--muted)}details.refs code{display:block}`;
+.scroll td code{overflow-wrap:normal;word-break:normal}details.refs{margin-top:.2em}details.refs summary{cursor:pointer;color:var(--muted)}details.refs code{display:block}
+.search{margin:0}.search input{font:inherit;width:100%;max-width:28em;border:1px solid var(--line);background:var(--node);color:var(--fg);border-radius:.5em;padding:.35em .7em}.search span{margin-left:.7em;color:var(--muted);font-size:.87em}`;
+
+/**
+ * The search box leaves the rows with a cell that contains the typed text, in every tab at once; each tab then counts "matches of all".
+ * A link to a row the search hides clears the search, so the item still opens. Runs after `tabScript`, in the page, so it is text; without script the box stays hidden.
+ */
+export const queueSearchScript = `
+(() => {
+  const box = document.querySelector(".search"), input = box.querySelector("input"), status = box.querySelector("span");
+  const fold = (text) => text.replace(/\\s+/g, " ").toLowerCase();
+  // What a reader sees as separate lines must not join into one word; a <wbr> inside a path must not split it.
+  const read = (node) => (node.nodeType === 3 ? node.data : node.nodeName === "BR" ? " " : [...node.childNodes].map(read).join("") + (node.nodeName === "CODE" || node.nodeName === "SUMMARY" ? " " : ""));
+  const panels = [...document.querySelectorAll("section[data-tab]")].map((panel) => {
+    const count = document.querySelector('[role=tab][data-tab="' + panel.dataset.tab + '"] .n');
+    const rows = [...panel.querySelectorAll("tbody tr")].map((row) => ({ row, cells: [...row.cells].map((c) => fold(read(c))) }));
+    const none = document.createElement("p"); none.className = "muted nomatch"; none.hidden = true; panel.append(none);
+    return { count, rows, none, table: panel.querySelector(".scroll"), empty: panel.querySelector(":scope > p:not(.nomatch)"), total: count.textContent };
+  });
+  const apply = () => {
+    const typed = input.value.trim(), wanted = fold(typed); let all = 0;
+    panels.forEach((p) => {
+      let found = 0;
+      p.rows.forEach(({ row, cells }) => { row.hidden = !cells.some((c) => c.includes(wanted)); if (!row.hidden) found++; });
+      all += found;
+      p.count.textContent = wanted === "" ? p.total : found + " of " + p.total;
+      if (p.table) p.table.hidden = wanted !== "" && found === 0;
+      if (p.empty) p.empty.hidden = wanted !== "";
+      p.none.hidden = wanted === "" || found > 0;
+      p.none.textContent = 'No row matches "' + typed + '".';
+    });
+    status.textContent = wanted === "" ? "" : all + (all === 1 ? " matching row" : " matching rows") + " in all tabs";
+  };
+  const reveal = (hash) => {
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (target === null || !target.hidden) return;
+    input.value = ""; apply(); target.scrollIntoView();
+  };
+  input.addEventListener("input", apply);
+  window.addEventListener("hashchange", () => reveal(location.hash));
+  // Following the link the address already names fires no hashchange, so one is sent: the item's tab opens and a search that hides it clears.
+  document.addEventListener("click", (e) => { const link = e.target.closest('a[href^="queue.html#"]'); if (link && link.hash === location.hash) window.dispatchEvent(new HashChangeEvent("hashchange")); });
+  box.hidden = false; apply();
+})();`;
 /** A path may break only after a slash, so a location stays readable instead of splitting letter by letter. */
 const path = (p: string): string => esc(p).replace(/\//g, "/<wbr>");
 const colClass = (h: string): string => (h === "Id" || h === "Layer" || h === "Use case" ? "c-id" : h === "Where" ? "c-where" : "c-text");
@@ -93,12 +136,13 @@ export const queueView: View = {
     /** A use case marked `"risk": true` needs a passing transition test (UC-19, UC-22); the tests write result files that `build` reads. */
     const unprovenBody = links.unproven.length === 0 ? `<p class="muted">Every risky use case has a passing transition test.</p>` : table(["Use case", "Why", "Where"], links.unproven.map(({ useCase, reason }) => `<tr id="unproven-${esc(useCase.name)}"><td class="c-id">${esc(useCase.title)}<br><code>${esc(useCase.name)}</code></td><td class="c-text">${esc(reason)}</td><td class="c-where"><span class="muted"><code>${path(useCase.file)}</code></span></td></tr>`));
     const html = `<h1>Queue</h1><p class="sub">Open gaps, assumptions and recommendations wait for an answer from the owner. Planned skeletons, shortcuts and decisions are notes only: nothing waits on them. A risky use case (marked <code>"risk": true</code>) without a passing transition test is listed under Risky, not proven. Read from the comments in the code.</p>
+<div class="search" role="search" hidden><input type="search" placeholder="Search the queue" aria-label="Search the queue" autocomplete="off"><span role="status"></span></div>
 <div class="tabs" role="tablist">${GROUPS.map((g) => {
       const mine = lists.filter((l) => g.ids.includes(l.tab.id));
       const label = `${g.label} · ${mine.reduce((sum, l) => sum + l.count, 0)}`;
       return `<div class="tabgroup" role="group" aria-label="${label}"><span class="gl">${label}</span>${mine.map(({ tab, count }) => `<button role="tab" data-tab="${tab.id}"${tab.id === firstFilled ? ' data-first="1"' : ""} aria-selected="false">${tab.label}<span class="n">${count}</span></button>`).join("")}</div>`;
     }).join("")}</div>
 ${lists.map(({ tab, list }) => `<section data-tab="${tab.id}"><h2>${tab.label}</h2>${tab.id === "unproven" ? unprovenBody : body(tab, list)}</section>`).join("")}`;
-    return [{ key: "queue", file: "queue.html", label: "Queue", title: "Queue", body: html, css: queueCss, script: tabScript }];
+    return [{ key: "queue", file: "queue.html", label: "Queue", title: "Queue", body: html, css: queueCss, script: `${tabScript}${queueSearchScript}` }];
   },
 };

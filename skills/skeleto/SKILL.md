@@ -82,7 +82,7 @@ Ringkasan ini hanya pengingat dan penunjuk; aturannya, alasannya, dan contohnya 
 
 **Tes** (berlaku untuk setiap tes aplikasi)
 
-- Setiap tes menyiapkan keadaannya sendiri dan lulus sendirian, dalam urutan apa pun; tidak ada penyimpanan atau backend bersama (KOM-15).
+- Setiap tes menyiapkan keadaannya sendiri dan lulus sendirian, dalam urutan apa pun; tidak ada penyimpanan atau backend bersama. `Skeleto.start` dua kali untuk folder yang sama memberi container yang sama, jadi tes yang menyalakan aplikasi menyalakan container baru lewat tautan simbolik ke folder sumber (KOM-15).
 - Waktu dan nilai acak ditetapkan tes, tidak pernah dari jam dinding (UC-14).
 - Tes penjaga menjalankan sendiri yang dijaganya, tidak membaca hasil tes lain (KOM-16).
 - Setiap cabang baru, juga di controller dan layar, punya tes yang kamu lihat gagal setelah cabangnya dirusak sementara; sebutkan kerusakannya di catatan perubahan (KOM-17).

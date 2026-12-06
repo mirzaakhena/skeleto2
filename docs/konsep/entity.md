@@ -309,4 +309,4 @@ Constraint di penyimpanan (nilai tidak boleh negatif, id harus unik) menangkap y
 
 ## Status implementasi
 
-Tidak ada yang bergantung pada jenis bawaan `@UseCase` dan `@Gateway` (lihat [use-case-gateway-bawaan.md](../teknis/use-case-gateway-bawaan.md)). Skeleto tidak memeriksa aturan di sini. Penanda tipe (ENT-10 sampai ENT-15) dibaca dan diperiksa explorer lewat `check` (tiket 261201211201 untuk penanda dan keadaan, 261201211202 untuk judul dan tipe nilai); selebihnya dijaga reviewer.
+Tidak ada yang bergantung pada jenis bawaan `@UseCase` dan `@Gateway` (lihat [use-case-gateway-bawaan.md](../teknis/use-case-gateway-bawaan.md)). Skeleto tidak memeriksa aturan di sini. Penanda tipe (ENT-10 sampai ENT-15) dibaca dan diperiksa explorer lewat `check`; selebihnya dijaga reviewer.

@@ -600,3 +600,16 @@ UC-23 ditambahkan (keputusan pemilik, 2026-12-04, `TEMUAN.md` bagian 31): sebelu
 DEV-16 diubah (keputusan pemilik, 2026-12-03, `TEMUAN.md` bagian 23): repository dummy prototipe boleh menjalankan logika bisnis, dan logika yang ada saat titik jenuh adalah aturan yang disepakati dengan client, bukan dugaan; agent modeler membacanya sebagai sumber aturan dengan bukti berkas dan baris. Yang tidak dijalankan dan tidak tampak tetap menjadi celah. Satu metode repository sama dengan satu use case tidak berubah.
 
 KOM-15 sampai KOM-19 dan DEV-24 ditambahkan, dan UC-14 serta UTG-6 diperluas, atas permintaan pemilik (2026-12-06) supaya pelajaran tentang tes, penanda keputusan, dan hasil `check` dari pekerjaan aplikasi menjadi aturan umum: tes yang berdiri sendiri, tidak bergantung pada jam dinding, penjaga yang memeriksa sendiri, cabang yang tesnya terbukti bisa gagal, pembanding yang tidak disamakan, `Decision` yang hanya memuat jawaban pemilik, dan `check` tanpa peringatan baru. Aturan yang hanya berlaku untuk satu aplikasi ditulis di `CLAUDE.md` aplikasi itu (DEV-24).
+
+## 37. Catatan terbuka yang dipindahkan dari `docs/`, 2026-12-06
+
+Dokumen di `docs/` dibaca di repo aplikasi, tempat TEMUAN.md dan tiket tidak ada, dan hanya memuat yang mengikat. Catatan berikut dulu ada di dokumen aturan dan belum diputuskan pemilik:
+
+- **Kontrak dengan alat luar** (dulu di `docs/teknis/komponen.md` dan `use-case-gateway-bawaan.md`): bagian mana dari kebutuhan penjejak yang diformalkan di sisi Skeleto (`ctx.data.transaction`, `ctx.data.afterCommit`, bentuk `BusinessError`, pola teks penanda utang, alias `ActionHandler<Input, Output>`). Lihat temuan 14.
+- **Wrapper siap pakai dari Skeleto** (dulu di `docs/teknis/wrapper.md`): belum diputuskan; sekarang tetap kode contoh di README. Lihat temuan 12.
+- **Controller** (dulu di `docs/konsep/controller.md`): apakah Skeleto kelak mengenal controller, consumer event, OpenAPI, dan kerangka kerja HTTP lain; daftar controller di explorer ditunda.
+- **Ubiquitous language per bounded context** (dulu di `docs/proses/tahap-depan.md`): aturan "satu kata untuk satu hal" berlaku untuk seluruh aplikasi, lebih ketat dari DDD; belum diputuskan. Lihat temuan 16.
+- **Identitas dan otorisasi** (dulu di `docs/proses/tahap-depan.md`): belum punya aturan. Lihat temuan 15.
+- **Ukuran inti** (dulu di `docs/teknis/use-case-gateway-bawaan.md`): pemilik minta diingatkan. Lihat temuan 1.
+- **Bentuk penanda `@Area`** (dulu di `docs/proses/tahap-depan.md`, DEV-5): dipakai sementara; pemilik menolaknya sebagai bentuk final dan bentuk pengganti belum ditetapkan. Lihat bagian 29 (butir "Penanda `@Area` sementara"). Sampai ada penggantinya, docs/ menyatakan bentuk ini tanpa catatan sementara.
+- Tanda "Usulan, belum diputuskan pemilik" dihapus dari `docs/README.md`: tidak ada aturan yang memakainya.

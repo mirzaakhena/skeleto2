@@ -47,8 +47,6 @@ Controller HTTP (semuanya REST) ditulis sebagai **kerangka sejak awal**, bersama
 | Paket | `skeleto-express` di `packages/express`, di luar inti: satu fungsi `mount` yang memasang satu route, memanggil use case, menjawab Response sebagai JSON 200, dan menerjemahkan jenis error bisnis ke kode status (`validation` 400, `not_found` 404, `conflict` 409, `tech_debt` 501, selain itu 500; bisa ditimpa per route). Bentuk isi error tetap pertanyaan terbuka yang dibawa controller sebagai `TechDebt` |
 | Contoh yang menyala | `packages/express/example`, dinyalakan Skeleto dan dites lewat HTTP |
 
-Controller pendengar event (consumer), OpenAPI, dan kerangka kerja HTTP lain belum diputuskan. Daftar controller di explorer ditunda.
-
 ## Aturan wajib
 
 ### CTL-1. Controller membuat context dan hanya memanggil use case, tidak pernah gateway
@@ -95,4 +93,4 @@ Membengkokkan use case yang sudah ada supaya memberi satu screen data yang diing
 
 ## Status implementasi
 
-Controller tidak terpengaruh jenis bawaan `@UseCase` dan `@Gateway`. Belum diputuskan apakah Skeleto kelak akan mengenal controller. Semua aturan di sini dijaga reviewer.
+Controller tidak terpengaruh jenis bawaan `@UseCase` dan `@Gateway`. Semua aturan di sini dijaga reviewer.

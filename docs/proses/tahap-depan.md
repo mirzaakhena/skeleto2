@@ -78,11 +78,11 @@ Kelasnya diukur dari **kapan bagian itu harus ada** (keputusan pemilik, 2026-11-
 
 Supporting bisa sangat penting bagi bisnis (cara menghitung harga sering justru pembedanya). Ia Supporting bukan karena kurang penting, tetapi karena bisa **digantikan sementara** sampai Core selesai.
 
-**Kualitas bukan kelas.** Query yang optimal dan keamanan bukan area. Optimisasi dipimpin manusia (GW-13 di [gateway.md](../konsep/gateway.md)). Identitas dan otorisasi belum punya aturan (`TEMUAN.md`, temuan 15).
+**Kualitas bukan kelas.** Query yang optimal dan keamanan bukan area. Optimisasi dipimpin manusia (GW-13 di [gateway.md](../konsep/gateway.md)).
 
 Dengan ukuran yang sama setiap kali, dua agent berbeda memberi jawaban yang sama.
 
-> Definisi lama (dulu P2) mengikuti subdomain DDD: Core "kalau salah, bisnis kehilangan alasan keberadaannya", Supporting "khas bisnis ini tetapi bukan pembeda", Generic "dimiliki hampir setiap aplikasi". Diganti atas keputusan pemilik (`TEMUAN.md`, temuan 17).
+> Definisi lama (dulu P2) mengikuti subdomain DDD: Core "kalau salah, bisnis kehilangan alasan keberadaannya", Supporting "khas bisnis ini tetapi bukan pembeda", Generic "dimiliki hampir setiap aplikasi". Diganti atas keputusan pemilik.
 
 ### DEV-4. Pemilik yang memutuskan klasifikasi; agent hanya mengusulkan beserta alasannya
 
@@ -92,9 +92,9 @@ Apa yang menjadi tujuan sebuah bisnis hanya diketahui pemiliknya. Kelas yang sal
 
 ### DEV-5. Tulis klasifikasi area di berkas area, di kode
 
-Setiap area bisnis adalah folder di bawah folder use case, `src/usecase/<area>/`, dan punya **satu berkas area yang namanya sama dengan foldernya**: area `loan` punya `src/usecase/loan/loan.ts`. Namanya bukan `area.ts` dan bukan `README.md` (meminjam cara Java: nama konstruktor sama dengan nama kelasnya). Berkas itu hanya berisi **komentar**: bentuk kodenya belum ditetapkan.
+Setiap area bisnis adalah folder di bawah folder use case, `src/usecase/<area>/`, dan punya **satu berkas area yang namanya sama dengan foldernya**: area `loan` punya `src/usecase/loan/loan.ts`. Namanya bukan `area.ts` dan bukan `README.md` (meminjam cara Java: nama konstruktor sama dengan nama kelasnya). Berkas itu hanya berisi **komentar**.
 
-- Satu blok JSDoc di awal berkas. Baris pertamanya judul area, lalu alasan klasifikasinya menurut DEV-3 dalam kalimat biasa, lalu satu baris penanda `@Area {"class": "Core"}`. `class` salah satu dari `Core`, `Supporting`, atau `Generic`, persis begitu tulisannya. Penanda `@Area` dibaca explorer dari komentar; ia bukan penanda Skeleto dan tidak menjadikan apa pun komponen (sementara, keputusan pemilik, 2026-12-04; bentuk final belum ditetapkan).
+- Satu blok JSDoc di awal berkas. Baris pertamanya judul area, lalu alasan klasifikasinya menurut DEV-3 dalam kalimat biasa, lalu satu baris penanda `@Area {"class": "Core"}`. `class` salah satu dari `Core`, `Supporting`, atau `Generic`, persis begitu tulisannya. Penanda `@Area` dibaca explorer dari komentar; ia bukan penanda Skeleto dan tidak menjadikan apa pun komponen (keputusan pemilik, 2026-12-04).
 - Keputusan pemilik tentang area itu ditulis di bawah blok, sebagai `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` (UTG-6), dengan pemilik dan tanggalnya. Keputusan yang membentuk beberapa area ditulis **sekali**, di berkas area yang paling berkaitan, dan tempat lain merujuknya dengan `(:<id>)` (UTG-9). Tidak ada dokumen terpisah untuk klasifikasi atau keputusan area.
 - Area tanpa use case, misalnya Generic yang dianggap sudah ada (identitas pengguna), tetap ditulis: foldernya hanya berisi berkas areanya.
 - Use case ditulis di dalam folder area, bukan langsung di `src/usecase/`.
@@ -130,8 +130,6 @@ Glosarium adalah bentuk tertulis dari **ubiquitous language** dalam Domain-Drive
 - Glosarium diubah ketika bahasanya berubah, dan nama di kode ikut diubah.
 
 Istilah yang artinya hanya ada di kepala pemilik dan ditebak agent menyebar ke setiap berkas yang memakainya. Mengganti nama belakangan lebih mahal daripada sepakat lebih dulu, dan dua nama untuk satu hal menjadi dua entity. Daftar nama yang hanya mengulang kode tidak menambah apa pun, dan pasti basi.
-
-> **Belum diputuskan pemilik.** Dalam DDD, ubiquitous language berlaku di dalam satu **bounded context**, dan kata yang sama boleh berarti lain di context lain. Aturan di atas ("satu kata untuk satu hal") berlaku untuk seluruh aplikasi, lebih ketat dari DDD (`TEMUAN.md`, temuan 16).
 
 ### DEV-15. Hasil wawancara dan klasifikasi ditulis sebagai draft plaintext
 

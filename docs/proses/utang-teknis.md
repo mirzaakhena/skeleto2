@@ -116,8 +116,6 @@ Teks bebas dengan id tetap cukup untuk ditelusuri alat, dan tidak menambah kosak
 | Explorer, perintah `check` | penanda UTG-1, UTG-6, dan UTG-7 serta rujukan UTG-9 di kode: id ganda, rujukan menggantung, bentuk salah, antrean menunggu pemilik, dan jumlah kerangka `Planned` |
 | Penjejak runtime | `kind` dan `gap` dari error `tech_debt` yang dilempar |
 
-> **Catatan.** Pola teks penanda adalah kontrak antara dokumen ini dan explorer; ia tidak tertulis sebagai kontrak di sisi Skeleto (`TEMUAN.md`, temuan 14).
-
 ## Status implementasi
 
-Tidak ada yang diperiksa Skeleto. Pemeriksaan id, rujukan, dan bentuk penanda (UTG-1, UTG-3, UTG-8, UTG-9) dikerjakan explorer `check`; sampai ada, reviewer memeriksanya. Aturan lain dijaga reviewer. Kerangka tanpa `Planned` (UTG-5) adalah error `check`, dan jumlah kerangka `Planned` dilaporkan `check`.
+Tidak ada yang diperiksa Skeleto. Pemeriksaan id, rujukan, dan bentuk penanda (UTG-1, UTG-3, UTG-8, UTG-9) dikerjakan explorer `check`, dan reviewer memeriksa yang tidak dijangkaunya. Aturan lain dijaga reviewer. Kerangka tanpa `Planned` (UTG-5) adalah error `check`, dan jumlah kerangka `Planned` dilaporkan `check`.

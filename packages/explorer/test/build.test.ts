@@ -286,7 +286,7 @@ test("the sequence page shows one use case at a time, with the flow read from th
     const page = sequenceOf(files);
     // one section per use case, all but the picked one hidden by the script; the picker, neighbours and the collapsed filter exist
     assert.equal([...page.matchAll(/<section class="seq" id="impl/g)].length, 16);
-    for (const id of ["prev", "pick", "next", "q", "f-actor", "f-entity", "f-state", "f-system", "f-status", "f-domain"]) assert.match(page, new RegExp(`id="${id}"`));
+    for (const id of ["prev", "f-all", "next", "q", "f-actor", "f-entity", "f-state", "f-system", "f-status", "f-domain"]) assert.match(page, new RegExp(`id="${id}"`));
     assert.match(page, /<details class="filterbox"><summary id="filter-label">Filter<\/summary>/);
     assert.match(page, /All outside systems/);
     // the diagram is the main part: the page is one screen high, the canvas fills what the bar and the filter row leave, and the explanations are folded

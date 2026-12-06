@@ -318,6 +318,8 @@ test("the sequence page shows one use case at a time, with the flow read from th
     assert.match(approve, /LoanStage: Requested → Borrowed/);
     assert.match(approve, /<g class="msg dom">/, "domain calls are marked");
     assert.match(approve, /class="v-plain"/, "a second drawing without domain calls");
+    assert.match(page, /<label class="muted"><input id="f-domain" type="checkbox"> domain logic<\/label>/, "the domain logic box starts unchecked");
+    assert.match(page, /toggle\("nodomain", !domain\.checked\)[^\n]*\n[^\n]*\n\s*showDomain\(\);/, "the script applies the box on opening, not only on a click");
     assert.match(approve, /data-status="built"/);
     assert.doesNotMatch(approve, /\swidth="/);
   } finally {
@@ -1099,6 +1101,17 @@ test("every state page and All states have the actor picker; no actors.html is l
       }
       for (const m of html.matchAll(/<a [^>]*href="([^"#]+\.html)(#[^"]*)?"/g)) assert.ok(files[m[1] ?? ""] !== undefined, `${name} links to missing ${m[1]}`);
     }
+  } finally {
+    cleanup();
+  }
+});
+
+test("the queue has a search box, hidden until its script runs", () => {
+  const { files, cleanup } = buildTo(example);
+  try {
+    const queue = files["queue.html"] ?? "";
+    assert.match(queue, /<div class="search" role="search" hidden><input type="search"[^>]*aria-label="Search the queue"/);
+    assert.match(queue, /No row matches/);
   } finally {
     cleanup();
   }

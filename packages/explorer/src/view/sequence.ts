@@ -227,7 +227,10 @@ const sequenceScript = `
   prev.addEventListener("click", () => go(neighbour(-1)));
   next.addEventListener("click", () => go(neighbour(1)));
   document.getElementById("f-bygw").addEventListener("input", (e) => { document.body.classList.toggle("bygateway", e.target.checked); fit(); });
-  document.getElementById("f-domain").addEventListener("input", (e) => { document.body.classList.toggle("nodomain", !e.target.checked); fit(); });
+  // the drawing follows the box from the start: it is unchecked, but a browser may restore a checked one on reload
+  const domain = document.getElementById("f-domain"), showDomain = () => { document.body.classList.toggle("nodomain", !domain.checked); fit(); };
+  domain.addEventListener("input", showDomain);
+  showDomain();
   // a link from the menu or from another page picks a use case; if the filters hide it, they are cleared
   window.addEventListener("hashchange", () => { const el = sections.find((x) => x.id === wanted()); if (!el) return; if (!passes(el)) { q.value = ""; fields.forEach((e) => { e.value = ""; }); } current = el.id; render(); window.scrollTo(0, 0); });
   document.addEventListener("click", (e) => { for (const d of document.querySelectorAll("details.filterbox[open], details.menu[open]")) if (!d.contains(e.target) || e.target.closest("a")) d.removeAttribute("open"); });
@@ -254,11 +257,11 @@ export const sequenceView: View = {
     const titleOf = (list: { name: string; title: string }[], name: string): string => list.find((x) => x.name === name)?.title || name;
     const option = (value: string, text = value): string => `<option value="${esc(value)}">${esc(text)}</option>`;
     const select = (id: string, all: string, options: string[]): string => `<select id="${id}" aria-label="${esc(all)}"><option value="">${esc(all)}</option>${options.join("")}</select>`;
-    const about = `<details class="filterbox about"><summary>About</summary><div class="about"><p class="sub">Read from the code: calls to gateways, branches (<code>if</code>, <code>else</code>, <code>switch</code>, <code>try</code>/<code>catch</code>) and loops (<code>for</code>, <code>while</code>), worded by the <code>// Step:</code> comments. Calls to domain functions are purple and can be hidden. Other patterns (<code>Promise.all</code>, <code>.map</code>) are not followed yet.</p></div></details>`;
+    const about = `<details class="filterbox about"><summary>About</summary><div class="about"><p class="sub">Read from the code: calls to gateways, branches (<code>if</code>, <code>else</code>, <code>switch</code>, <code>try</code>/<code>catch</code>) and loops (<code>for</code>, <code>while</code>), worded by the <code>// Step:</code> comments. Calls to domain functions are hidden until <b>domain logic</b> is checked, and drawn purple. Other patterns (<code>Promise.all</code>, <code>.map</code>) are not followed yet.</p></div></details>`;
     const filters = `<div class="filters"><h1>Sequence</h1><button id="prev" title="Previous use case">←</button><select id="pick" title="Pick a use case"></select><button id="next" title="Next use case">→</button>
 <details class="filterbox"><summary id="filter-label">Filter</summary><div><input id="q" type="search" placeholder="Search use cases">${select("f-actor", "All actors", distinct((f) => [f.actor]).map((a) => option(a)))}${select("f-entity", "All entities", distinct((f) => f.entities).map((e) => option(e, titleOf(app.entities, e))))}${select("f-state", "All states", distinct((f) => f.states).map((s) => option(s, titleOf(app.states, s))))}${select("f-system", "All outside systems", distinct((f) => f.systems).map((s) => option(s)))}${select("f-status", "All statuses", [option("built", "Built"), option("planned", "Not built yet")])}</div></details>
 <label class="muted"><input id="f-bygw" type="checkbox"> one column per gateway function</label>
-<label class="muted"><input id="f-domain" type="checkbox" checked> domain logic</label><span id="count" class="muted"></span>${about}</div>`;
+<label class="muted"><input id="f-domain" type="checkbox"> domain logic</label><span id="count" class="muted"></span>${about}</div>`;
 
     const areaLine = (u: UseCase): string => {
       const area = areaOf(app, u);

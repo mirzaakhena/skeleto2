@@ -20,16 +20,11 @@ tr:target td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 nav.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;flex-wrap:wrap;gap:.15em;padding:.3em 1em;background:var(--bg);border-bottom:1px solid var(--line);font-size:.93em}
 nav.top a{color:var(--fg);text-decoration:none;padding:.4em .8em;border-radius:.5em}
 nav.top a:hover{background:var(--line)}nav.top a.brand{font-weight:700;margin-right:.5em}nav.top a.on{background:var(--line);font-weight:600}
-nav.top details.menu{position:relative}
 .pagehead{position:relative;display:flex;flex-wrap:wrap;gap:.3em 1em;align-items:center;margin:0 0 .8em}.pagehead h1{margin:0}
 details.about-box summary{font:inherit;border:1px solid var(--line);background:var(--node);color:var(--fg);border-radius:.5em;padding:.25em .7em;cursor:pointer;list-style:none}details.about-box summary::-webkit-details-marker{display:none}
 details.about-box[open] summary{border-color:var(--accent);color:var(--accent)}
 details.about-box>div{position:absolute;top:calc(100% + .4em);left:0;z-index:10;display:flex;flex-direction:column;gap:.6em;padding:.8em;inline-size:min(40em,100%);max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:.7em;background:var(--node);box-shadow:0 6px 20px rgba(0,0,0,.12);font-size:.93em}
 details.about-box p,details.about-box .legend{margin:0}
-nav.top details.menu summary{cursor:pointer;list-style:none;padding:.4em .8em;border-radius:.5em}nav.top details.menu summary::-webkit-details-marker{display:none}nav.top details.menu summary::after{content:" ▾"}nav.top details.menu summary:hover,nav.top details.menu summary.on{background:var(--line)}nav.top details.menu summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-nav.top details.menu>div{position:absolute;left:0;top:100%;z-index:30;min-width:100%;width:max-content;max-width:calc(100vw - 2em);max-height:75vh;overflow:auto;padding:.4em .8em .8em;border:1px solid var(--line);border-radius:.7em;background:var(--node);box-shadow:0 6px 20px rgba(0,0,0,.12)}
-@media (max-width:40em){nav.top details.menu{position:static}nav.top details.menu>div{left:1em;right:1em;width:auto;min-width:0;max-width:none}}
-nav.top details.menu h4{margin:.8em 0 .2em;color:var(--muted);font-size:.85em}nav.top details.menu>div a{display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16em,100%),1fr));gap:.8em}
 .card{display:block;border:1px solid var(--line);border-radius:.8em;padding:.9em 1em;background:var(--node);color:inherit;text-decoration:none}.card:hover{border-color:var(--accent)}.card b{display:block;font-size:1.05em}.card span{color:var(--muted);font-size:.87em}.card.hot{border-color:var(--timed)}
 nav.top button.theme{margin-left:auto;font:inherit;border:1px solid var(--line);background:var(--node);color:var(--fg);border-radius:.5em;padding:.3em .8em;cursor:pointer}nav.top button.theme:hover{border-color:var(--accent)}nav.top button.theme:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -152,12 +147,8 @@ export const themeScript = `
   button.hidden = false; label();
 })();`;
 
-/** Runs right after the top bar: opening one menu closes the others, and a click outside a menu, a click on a link in it, or Escape closes it (Escape gives the focus back to its button). Runs in the page, so it is text. */
-export const menuScript = `
+/** Runs right after the top bar: a click outside an open About box closes it. Runs in the page, so it is text. */
+export const aboutScript = `
 (() => {
-  const menus = [...document.querySelectorAll("nav.top details.menu")];
-  menus.forEach((m) => m.addEventListener("toggle", () => { if (m.open) menus.forEach((o) => { if (o !== m) o.removeAttribute("open"); }); }));
-  document.addEventListener("click", (e) => { menus.forEach((m) => { if (m.open && (!m.contains(e.target) || e.target.closest("div a"))) m.removeAttribute("open"); }); });
   document.addEventListener("click", (e) => { document.querySelectorAll("details.about-box[open]").forEach((d) => { if (!d.contains(e.target)) d.removeAttribute("open"); }); });
-  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; menus.forEach((m) => { if (m.open) { m.removeAttribute("open"); m.querySelector("summary").focus(); } }); });
 })();`;

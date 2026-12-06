@@ -186,13 +186,3 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:.4em 1em}dt{font-weigh
 
 /** The page of every state type is `states.html` (see `actor.ts`); a state type is chosen by its name in the address, `states.html#LoanStage`. */
 export const fileOf = (state: State): string => `states.html#${state.name}`;
-
-/** The cards of the state types, which the top bar and the other pages link to; the page itself is built by `actorView`. */
-export const stateView: View = {
-  key: "states",
-  cards: (app): Card[] => app.states.filter((s) => s.members.length > 0).map((s) => {
-    const count = transitionsOf(app, s).length;
-    return { href: fileOf(s), label: s.title || s.name, summary: `State of ${typeof s.data.entity === "string" ? s.data.entity : "?"} · ${s.members.length} states · ${count} transitions`, under: { menu: "State", group: typeof s.data.entity === "string" ? s.data.entity : "" } };
-  }),
-  pages: () => [],
-};

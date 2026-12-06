@@ -243,7 +243,7 @@ const sequenceScript = `
   showDomain();
   // a link from the menu or from another page picks a use case; if the filters hide it, they are cleared
   window.addEventListener("hashchange", () => { const el = sections.find((x) => x.id === wanted()); if (!el) return; if (el.dataset.status === "planned") all.checked = true; if (!passes(el)) { q.value = ""; fields.forEach((e) => { e.value = ""; }); } current = el.id; render(); window.scrollTo(0, 0); });
-  document.addEventListener("click", (e) => { for (const d of document.querySelectorAll("details.filterbox[open], details.menu[open]")) if (!d.contains(e.target) || e.target.closest("a")) d.removeAttribute("open"); });
+  document.addEventListener("click", (e) => { for (const d of document.querySelectorAll("details.filterbox[open]")) if (!d.contains(e.target) || e.target.closest("a")) d.removeAttribute("open"); });
   render();
 })();`;
 
@@ -252,11 +252,8 @@ const MENU_ALL = "sequence.html";
 export const sequenceView: View = {
   key: "sequence",
   cards: (app) => {
-    const groups = new Map<string, UseCase[]>();
-    for (const u of app.useCases) groups.set(actorLabel(u.data.actor), [...(groups.get(actorLabel(u.data.actor)) ?? []), u]);
-    const menu = [...groups.keys()].sort().map((group) => ({ group, items: (groups.get(group) ?? []).map((u) => ({ href: `${MENU_ALL}#${u.name}`, label: u.title })) }));
     const unbuilt = app.useCases.filter((u) => u.planned || u.skeleton).length;
-    const card: Card = { href: MENU_ALL, label: "Sequence", summary: `${app.useCases.length} use cases · ${unbuilt} not built yet`, menu };
+    const card: Card = { href: MENU_ALL, label: "Sequence", summary: `${app.useCases.length} use cases · ${unbuilt} not built yet` };
     return [card];
   },
   pages: (app) => {

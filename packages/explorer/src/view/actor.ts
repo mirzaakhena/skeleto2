@@ -15,7 +15,7 @@ const FILE = "states.html";
  * that lights up only that actor's moves. The state type is named in the address (`states.html#LoanStage`); none named means the first. Drawn from the code alone. */
 export const actorView: View = {
   key: "allstates",
-  cards: (app): Card[] => app.states.every((s) => s.members.length === 0) ? [] : [{ href: FILE, label: "All states", summary: `Every state map, with a choice of actor to see which moves it can make · ${actorsOf(app).length} actors`, under: { menu: "State", group: "", first: true } }],
+  cards: (app): Card[] => app.states.every((s) => s.members.length === 0) ? [] : [{ href: FILE, label: "State", summary: `Every state map, with a choice of actor to see which moves it can make · ${actorsOf(app).length} actors` }],
   pages: (app): Page[] => {
     const ids = new Set(app.markers.flatMap((m) => (m.id === undefined ? [] : [m.id])));
     const states = app.states.filter((s) => s.members.length > 0);

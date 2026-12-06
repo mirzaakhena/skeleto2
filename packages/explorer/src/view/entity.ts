@@ -112,7 +112,7 @@ function card(app: App, e: Entity, facts: Facts, links: Links, ids: ReadonlySet<
   }).join("");
   const values = used.map((v) => `<tr><td><b>${esc(v.title || v.name)}</b><br><code>${esc(v.name)}</code></td><td>${v.members.map((m) => `<code>${esc(m.name)}</code> ${esc(m.title)}${m.description === "" ? "" : ` <span class="muted">· ${linkify(m.description, ids)}</span>`}`).join("<br>")}</td></tr>`).join("");
   const rules = textsOf(e.data.invariants).map((rule) => `<li>${linkify(rule, ids)}</li>`).join("");
-  const owned = app.states.filter((s) => s.data.entity === e.name).map((s) => `<li>${links.has("states") && s.members.length > 0 ? `<a href="${esc(stateFile(s))}">${esc(s.title || s.name)}</a>` : esc(s.title || s.name)} <span class="muted">(${esc(s.members.map((m) => m.title || m.name).join(", "))})</span></li>`).join("");
+  const owned = app.states.filter((s) => s.data.entity === e.name).map((s) => `<li>${links.has("allstates") && s.members.length > 0 ? `<a href="${esc(stateFile(s))}">${esc(s.title || s.name)}</a>` : esc(s.title || s.name)} <span class="muted">(${esc(s.members.map((m) => m.title || m.name).join(", "))})</span></li>`).join("");
   const by = facts.relations.filter((r) => r.to === e.name).map((r) => `<li><a href="${FILE}#${esc(r.from)}">${esc(titleOf(r.from))}</a> through <code>${esc(r.field)}</code></li>`).join("");
   return `<section class="ent" id="${esc(e.name)}" hidden data-title="${esc(e.title || e.name)}"><h2>${esc(e.title || e.name)} <span class="muted id">${esc(e.name)}</span></h2><p class="sub">${linkify(e.description, ids)}${e.description === "" ? "" : " · "}read from <code>${esc(e.file)}</code></p>
 <div class="scroll"><table><thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -153,7 +153,6 @@ function scriptOf(facts: Facts, order: string[], folded: string[]): string {
   prev.addEventListener("click", () => go(sections[sections.findIndex((s) => s.id === current) - 1]?.id));
   next.addEventListener("click", () => go(sections[sections.findIndex((s) => s.id === current) + 1]?.id));
   window.addEventListener("hashchange", () => { if (sections.some((s) => s.id === wanted())) { current = wanted(); show(); window.scrollTo(0, 0); } });
-  document.addEventListener("click", (e) => { for (const d of document.querySelectorAll("details.menu[open]")) if (!d.contains(e.target) || e.target.closest("a")) d.removeAttribute("open"); });
   show();
 })();`;
 }
@@ -185,8 +184,7 @@ export const entityView: View = {
   cards: (app): Card[] => {
     if (app.entities.length === 0) return [];
     const relations = factsOf(app).relations.length;
-    const menu = groupsOf(app).map(({ group, items }) => ({ group, items: items.map((e) => ({ href: `${FILE}#${e.name}`, label: e.title || e.name })) }));
-    return [{ href: FILE, label: "Entity", summary: `${app.entities.length} entities · ${relations} relations`, menu }];
+    return [{ href: FILE, label: "Entity", summary: `${app.entities.length} entities · ${relations} relations` }];
   },
   pages: (app, links): Page[] => {
     if (app.entities.length === 0) return [];

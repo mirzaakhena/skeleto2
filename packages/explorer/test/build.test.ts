@@ -62,8 +62,7 @@ function assertFrame(files: Record<string, string>, pages: string[] = []): void 
     // zero is not a fixed width: `min-width:0` is how a box is allowed to shrink
     assert.doesNotMatch(html, /(?:^|[^-\w])(?:min-|max-)?width:\s*[1-9]\d*(?:px)?\s*[;}]/, `${name} has a fixed width`);
     assert.doesNotMatch(html, /\swidth="/, name);
-    // on a phone the open menu is pinned 1em from both edges; its desktop min-width:100% would push it 1em past the right edge, so the phone rule must reset it
-    assert.match(html, /@media \(max-width:40em\)\{nav\.top details\.menu\{position:static\}nav\.top details\.menu>div\{left:1em;right:1em;width:auto;min-width:0;max-width:none\}\}/, `${name} menu stays inside a phone screen`);
+    assert.doesNotMatch(html, /details\.menu|menuScript/, `${name} has no drop-down code`);
     assert.match(html, /<nav class="top">/, name);
     for (const target of ["index.html", "areas.html", "queue.html", "plan.html", "rejections.html", "sequence.html", "impact.html", "combinations.html", "components.html", ...(pages.includes("states.html") ? ["states.html"] : [])]) assert.match(html, new RegExp(`<a href="${target}"`), `${name} links to ${target}`);
     const marked = [...html.matchAll(/<a href="([^"]+)" class="on" aria-current="page"/g)].map((m) => m[1]);
@@ -154,30 +153,19 @@ test("the status filter of the Actors page holds on every tab, and a tab without
   });
 });
 
-test("the top bar has one State menu and one button per menu, and no number without a label", () => {
+test("the top bar is plain links: State, Sequence and Entity go straight to their pages and nothing opens a drop-down", () => {
   const { files, cleanup } = buildTo(example);
   try {
     for (const [name, whole] of Object.entries(files)) {
       const nav = /<nav class="top">[\s\S]*?<\/nav>/.exec(whole)?.[0] ?? "";
-      const menus = [...nav.matchAll(/<details class="menu"><summary(?: class="on")?>([^<]*)<\/summary>/g)].map((m) => m[1]);
-      assert.deepEqual(menus, ["State", "Sequence", "Entity"], `${name} has the menus in order`);
-      // the label and the arrow are one summary (the arrow is drawn by the style), and no stray arrow sits beside it
-      assert.doesNotMatch(nav, /▾/, name);
-      assert.equal((nav.match(/<summary/g) ?? []).length, 3, name);
-      // the four state maps are in the State menu, not links of their own in the bar
-      const state = /<details class="menu"><summary[^>]*>State<\/summary><div>([\s\S]*?)<\/div><\/details>/.exec(nav)?.[1] ?? "";
-      assert.equal((state.match(/href="states\.html#\w+"/g) ?? []).length, 4, name);
-      assert.match(state, /^<a href="states\.html"[^>]*>All states<\/a>/, `${name} State menu starts with All states`);
-      assert.doesNotMatch(nav, /state-\w+\.html/, name);
-      // the top level of the bar is the three links, the three menus and the theme button
-      assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Actors", "Areas", "Queue", "Plan", "Impact", "Complexity", "Combinations", "Rejections", "Components"], name);
-      assert.doesNotMatch(nav, /class="pill"|<span/, `${name} shows a number without a label`);
-      // a menu opens under its own button, and opening one closes the others, a click outside or Escape too
-      assert.match(whole, /nav\.top details\.menu\{position:relative\}/, name);
-      assert.match(whole, /key !== "Escape"/, name);
-      assert.match(whole, /o !== m\) o\.removeAttribute\("open"\)/, name);
+      assert.doesNotMatch(nav, /<details|<summary|▾|<span|class="pill"/, name);
+      assert.doesNotMatch(whole, /nav\.top details|class="menu"/, `${name} keeps no drop-down code`);
+      assert.doesNotMatch(nav, /state-\w+\.html|#/, `${name} links only to whole pages`);
+      const links = [...nav.matchAll(/<a href="([^"]+)"[^>]*>([^<]*)<\/a>/g)].map((m) => [m[2], m[1]]);
+      assert.deepEqual(links.filter(([label]) => ["State", "Sequence", "Entity"].includes(label ?? "")), [["State", "states.html"], ["Sequence", "sequence.html"], ["Entity", "entity.html"]], name);
     }
-    assert.match(files["entity.html"] ?? "", /<h4>Entity<\/h4>/);
+    assert.match(files["entity.html"] ?? "", /<a href="entity\.html" class="on" aria-current="page">Entity<\/a>/);
+    assert.match(files["states.html"] ?? "", /<a href="states\.html" class="on" aria-current="page">State<\/a>/);
   } finally {
     cleanup();
   }
@@ -305,12 +293,8 @@ test("the sequence page shows one use case at a time, with the flow read from th
     assert.match(page, /data-z="full"/, "a full-screen button");
     assert.match(page, /data-z="fit"/, "the fit button stays");
     assert.match(page, /<option value="planned">Not built yet<\/option>/);
-    // the nav menu on every page, grouped by actor
-    for (const html of Object.values(files)) {
-      assert.match(html, /<details class="menu">/);
-      assert.match(html, /<h4>Pustakawan<\/h4>/);
-      assert.match(html, /<a href="sequence.html#implApproveLoan">/);
-    }
+    // the use cases are reached from the menu on the page itself, not from the top bar
+    assert.match(page, /<nav class="seqmenu" aria-label="Use cases">[\s\S]*<a href="#implApproveLoan"/);
     // approve_loan: gateways as lifelines, the system, the try/catch frame and the Step wording
     const approve = /<section class="seq" id="implApproveLoan".*?<\/section>/s.exec(page)?.[0] ?? "";
     assert.match(approve, /<text [^>]*class="title">email<\/text><text [^>]*class="id">outside system<\/text>/);
@@ -439,8 +423,9 @@ test("the state map of the example: a page per state with wires, numbered table,
     assert.match(whole, /class="states-layout"/);
     assert.match(whole, /@media \(max-width:46em\)\{\.states-layout\{grid-template-columns:minmax\(0,1fr\)\}/);
     assert.deepEqual(Object.keys(files).filter((n) => n.startsWith("state-")), []);
-    // the bar and the other pages reach a state type by its name in the address
-    assert.match(files["index.html"] ?? "", /<a href="states\.html#LoanStage"/);
+    // the bar reaches the page, the entity page reaches a state type by its name in the address
+    assert.match(files["index.html"] ?? "", /<a href="states\.html">State<\/a>/);
+    assert.match(files["entity.html"] ?? "", /<a href="states\.html#LoanStage"/);
   } finally {
     cleanup();
   }
@@ -541,7 +526,7 @@ test("the actors page of a small application: one diagram per state, Anyone and 
       assert.match(page, /&actor=/);
       assert.match(page, /replaceState/);
       assert.match(page, /svg\.pick \.snode\{opacity:\.3\}/);
-      assert.match(files["index.html"] ?? "", /<a href="states.html"[^>]*>All states<\/a>/);
+      assert.match(files["index.html"] ?? "", /<a href="states.html"[^>]*>State<\/a>/);
     } finally {
       cleanup();
     }
@@ -607,8 +592,6 @@ test("the entity page of the example: one diagram, boxes with wires from @Ref ro
     // a field typed by a value type shows its values on hover, and the card lists the type with its values
     assert.match(page, /<abbr title="[^"]+: [^"]+">/);
     assert.match(page, /<h3>Value types<\/h3>/);
-    // the entity menu is in the bar of every page
-    for (const html of Object.values(files)) assert.match(html, /<a href="entity.html#Loan">Peminjaman<\/a>/);
     assert.match(files["index.html"] ?? "", /<a href="entity.html"/);
     assert.match(page, /--k-use:#4a72b8/);
     assert.match(page, /prefers-color-scheme:dark\)\{:root:not\(\[data-theme=light\]\)\{--paper/);

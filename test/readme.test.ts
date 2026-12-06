@@ -482,9 +482,9 @@ test("every rule number cited in docs/, the README, CLAUDE.md and the checklist 
   }
 });
 
-test("every old rule number in the table of docs/README.md maps to rules that exist", () => {
+test("every old rule number in the table of TEMUAN.md maps to rules that exist", () => {
   const known = new Set(allRules.map(({ number }) => number));
-  const rows = [...(docs["docs/README.md"] ?? "").matchAll(/\| ([BTP]\d+) \| ([^|]+) \|/g)];
+  const rows = [...readFileSync(`${repo}TEMUAN.md`, "utf8").matchAll(/\| ([BTP]\d+) \| ([^|]+) \|/g)];
   assert.ok(rows.length >= 78, "the table of old numbers is incomplete");
   for (const [, old, replacement] of rows) for (const [number] of (replacement ?? "").matchAll(/[A-Z]+-\d+/g)) assert.ok(known.has(number), `${old} maps to ${number}, which does not exist`);
 });

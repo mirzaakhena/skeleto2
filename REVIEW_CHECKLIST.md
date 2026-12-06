@@ -9,7 +9,7 @@ Setiap aturan di [docs/](docs/README.md), dalam satu daftar, untuk siapa pun yan
 - Aturan **Proses** diperiksa bersama pemilik, bukan di kode: repo tidak memperlihatkannya, jadi reviewer tidak mencarinya di sana.
 - Perubahan yang melanggar aturan **Wajib** selalu mendapat temuan.
 - Perubahan yang menyimpang dari aturan **Opsional** mendapat temuan hanya kalau tidak menuliskan alasannya di komentar.
-- Kutip aturan hanya dengan nomornya (`UC-9`, `WRP-5`, `DEV-5`). Nomor tidak pernah dipakai ulang, jadi kutipan tetap bermakna. Nomor lama (`B8`, `T11`, `P4`) dicari di tabel pemetaan di [docs/README.md](docs/README.md#pemetaan-nomor-lama-ke-nomor-baru).
+- Kutip aturan hanya dengan nomornya (`UC-9`, `WRP-5`, `DEV-5`). Nomor tidak pernah dipakai ulang, jadi kutipan tetap bermakna.
 
 ## Menulis temuan
 

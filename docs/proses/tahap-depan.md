@@ -92,9 +92,9 @@ Apa yang menjadi tujuan sebuah bisnis hanya diketahui pemiliknya. Kelas yang sal
 
 ### DEV-5. Tulis klasifikasi area di berkas area, di kode
 
-Setiap area bisnis adalah folder di bawah folder use case, `src/usecase/<area>/`, dan punya **satu berkas area yang namanya sama dengan foldernya**: area `loan` punya `src/usecase/loan/loan.ts`. Namanya bukan `area.ts` dan bukan `README.md` (meminjam cara Java: nama konstruktor sama dengan nama kelasnya). Berkas itu hanya berisi **komentar**: bentuk kodenya belum ditetapkan.
+Setiap area bisnis adalah folder di bawah folder use case, `src/usecase/<area>/`, dan punya **satu berkas area yang namanya sama dengan foldernya**: area `loan` punya `src/usecase/loan/loan.ts`. Namanya bukan `area.ts` dan bukan `README.md` (meminjam cara Java: nama konstruktor sama dengan nama kelasnya). Berkas itu hanya berisi **komentar**.
 
-- Satu blok JSDoc di awal berkas. Baris pertamanya judul area, lalu alasan klasifikasinya menurut DEV-3 dalam kalimat biasa, lalu satu baris penanda `@Area {"class": "Core"}`. `class` salah satu dari `Core`, `Supporting`, atau `Generic`, persis begitu tulisannya. Penanda `@Area` dibaca explorer dari komentar; ia bukan penanda Skeleto dan tidak menjadikan apa pun komponen (sementara, keputusan pemilik, 2026-12-04; bentuk final belum ditetapkan).
+- Satu blok JSDoc di awal berkas. Baris pertamanya judul area, lalu alasan klasifikasinya menurut DEV-3 dalam kalimat biasa, lalu satu baris penanda `@Area {"class": "Core"}`. `class` salah satu dari `Core`, `Supporting`, atau `Generic`, persis begitu tulisannya. Penanda `@Area` dibaca explorer dari komentar; ia bukan penanda Skeleto dan tidak menjadikan apa pun komponen (keputusan pemilik, 2026-12-04).
 - Keputusan pemilik tentang area itu ditulis di bawah blok, sebagai `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` (UTG-6), dengan pemilik dan tanggalnya. Keputusan yang membentuk beberapa area ditulis **sekali**, di berkas area yang paling berkaitan, dan tempat lain merujuknya dengan `(:<id>)` (UTG-9). Tidak ada dokumen terpisah untuk klasifikasi atau keputusan area.
 - Area tanpa use case, misalnya Generic yang dianggap sudah ada (identitas pengguna), tetap ditulis: foldernya hanya berisi berkas areanya.
 - Use case ditulis di dalam folder area, bukan langsung di `src/usecase/`.

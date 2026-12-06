@@ -611,4 +611,5 @@ Dokumen di `docs/` dibaca di repo aplikasi, tempat TEMUAN.md dan tiket tidak ada
 - **Ubiquitous language per bounded context** (dulu di `docs/proses/tahap-depan.md`): aturan "satu kata untuk satu hal" berlaku untuk seluruh aplikasi, lebih ketat dari DDD; belum diputuskan. Lihat temuan 16.
 - **Identitas dan otorisasi** (dulu di `docs/proses/tahap-depan.md`): belum punya aturan. Lihat temuan 15.
 - **Ukuran inti** (dulu di `docs/teknis/use-case-gateway-bawaan.md`): pemilik minta diingatkan. Lihat temuan 1.
+- **Bentuk penanda `@Area`** (dulu di `docs/proses/tahap-depan.md`, DEV-5): dipakai sementara; pemilik menolaknya sebagai bentuk final dan bentuk pengganti belum ditetapkan. Lihat bagian 29 (butir "Penanda `@Area` sementara"). Sampai ada penggantinya, docs/ menyatakan bentuk ini tanpa catatan sementara.
 - Tanda "Usulan, belum diputuskan pemilik" dihapus dari `docs/README.md`: tidak ada aturan yang memakainya.

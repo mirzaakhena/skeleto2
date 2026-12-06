@@ -32,3 +32,13 @@ In the owner's words: make a tab for each of "Core query", "Core command" and th
 
 ## Handoff
 Plan page (packages/explorer/src/view/plan.ts) now shows one tab per phase using the shared tabScript: each phase section carries data-tab, a tablist with counts sits under the summary and phase table, the first non-empty phase has data-first. A small planScript re-fires hashchange when a phase-table link names the address already open, so the tab still switches. Section ids stay the phase slug (Core-query). test/plan.test.ts asserts tabs, panels, order and first tab. Must not break: phase-table links and #use-case deep links.
+
+## Review
+- 2026-12-06 standard, round 1, at 6233034: passed.
+  1: built example viewer, headless Chrome real mouse clicks on all 7 tabs: labels carry counts (4|3|1|8|0|0|0), each click shows only that phase section
+  2: opened plan.html with no hash: Core query selected, only Core-query section visible
+  3: summary and phase table sit above the tablist (bounding boxes); real clicks on phase-table links Supporting-command, Core-query, Unclassified switched tab; link to the address already open (after choosing another tab) also switches back
+  4: Generic query/command and Unclassified tabs show Nothing in this phase (clicked and via #Unclassified)
+  5: plan.html#implExtendLoan opened Core query, #implAssessFine opened Supporting command; setting location.hash in-page also works
+  6: (owner) not blocking; Manual checks M1 has cold-start steps ending in what to see
+  note: new test is a string-match on HTML; behaviour proven only by my browser run. Project CLAUDE.md rules respected; no extra check commands exist beyond typecheck/test/build already passed

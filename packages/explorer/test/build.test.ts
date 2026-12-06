@@ -78,12 +78,73 @@ test("build on the example writes the index and the queue, framed alike", () => 
     assert.match(index, /<section data-tab="actor-\d+"><div class="scroll"><table>/);
     assert.doesNotMatch(index, /<ul class="plain">/);
     assert.match(index, /Perpanjang/i);
-    assert.match(index, /\(not built yet\)/);
+    assert.doesNotMatch(index, /\(not built yet\)/);
+    assert.match(index, /<th>Use case<\/th><th>Name<\/th><th>Status<\/th>/);
+    assert.match(index, /<tr data-status="planned"><td><a href="sequence.html#implExtendLoan">[^<]*<\/a><\/td><td><code>implExtendLoan<\/code><\/td><td class="c-status"><span class="warn">Not built yet<\/span><\/td><\/tr>/);
+    assert.match(index, /<tr data-status="built">.*?<td class="c-status">Built<\/td><\/tr>/);
+    assert.match(index, /<div class="status" role="group" aria-label="Build status" hidden>.*data-show="all" aria-pressed="true">All<.*data-show="built" aria-pressed="false">Built<.*data-show="planned" aria-pressed="false">Not built yet</);
     assert.match(index, /<a href="sequence.html#implExtendLoan">/);
     assert.match(index, /<a href="sequence.html"/);
   } finally {
     cleanup();
   }
+});
+
+const useCaseFile = (name: string, actor: string, planned: boolean): string => `/**
+ * ${name} a thing
+ *
+ * @UseCase {"actor": "${actor}"}
+ */
+export function impl${name}(): ${name} {
+${planned ? "  // TechDebt Planned: not written yet.\n" : ""}  return () => {};
+}
+`;
+
+/** A stand-in for the page: only what the filter script of the Actors page touches, filled from the written html. */
+function filterPage(html: string) {
+  const panels = [...html.matchAll(/<section data-tab="[^"]+">([\s\S]*?)<\/section>/g)].map((m) => {
+    const rows = [...(m[1] ?? "").matchAll(/<tr data-status="(\w+)">/g)].map((r) => ({ dataset: { status: r[1] }, hidden: false }));
+    const table = { hidden: false }, none = { hidden: true, textContent: "" };
+    return { rows, table, none, querySelectorAll: () => rows, querySelector: (q: string) => (q === ".scroll" ? table : none) };
+  });
+  const buttons = [...html.matchAll(/data-show="(\w+)" aria-pressed="(\w+)"/g)].map((m) => {
+    const button = { dataset: { show: m[1] ?? "" }, pressed: m[2] ?? "", click: () => {}, setAttribute: (_: string, v: string) => { button.pressed = v; }, addEventListener: (_: string, run: () => void) => { button.click = run; } };
+    return button;
+  });
+  const bar = { hidden: true, querySelectorAll: () => buttons };
+  const document = { querySelector: () => bar, querySelectorAll: (q: string) => (q === "section[data-tab]" ? panels : []) };
+  // the page script is the tab script followed by the filter script: only the second is run here
+  const script = html.slice(html.lastIndexOf("<script>") + "<script>".length, html.lastIndexOf("</script>"));
+  new Function("document", script.slice(script.lastIndexOf("(() => {")))(document);
+  const press = (show: string): void => buttons.find((b) => b.dataset.show === show)?.click();
+  const seen = () => panels.map((p) => ({ rows: p.rows.filter((r) => !r.hidden).map((r) => r.dataset.status), table: !p.table.hidden, says: p.none.hidden ? "" : p.none.textContent }));
+  return { bar, buttons, press, seen };
+}
+
+test("the status filter of the Actors page holds on every tab, and a tab without a match says so", () => {
+  // Ann has one of each, Bob only a built one, Cid only a planned one
+  withFixture({ "a.ts": useCaseFile("A", "Ann", false), "b.ts": useCaseFile("B", "Ann", true), "c.ts": useCaseFile("C", "Bob", false), "d.ts": useCaseFile("D", "Cid", true) }, (dir) => {
+    const { files, cleanup } = buildTo(dir);
+    try {
+      const page = filterPage(files["index.html"] ?? "");
+      const pressed = () => page.buttons.map((b) => b.pressed);
+      const all = [{ rows: ["built", "planned"], table: true, says: "" }, { rows: ["built"], table: true, says: "" }, { rows: ["planned"], table: true, says: "" }];
+      assert.equal(page.bar.hidden, false);
+      assert.deepEqual(pressed(), ["true", "false", "false"]);
+      assert.deepEqual(page.seen(), all);
+      page.press("built");
+      assert.deepEqual(pressed(), ["false", "true", "false"]);
+      assert.deepEqual(page.seen(), [{ rows: ["built"], table: true, says: "" }, { rows: ["built"], table: true, says: "" }, { rows: [], table: false, says: "No use case of this actor is built yet." }]);
+      page.press("planned");
+      assert.deepEqual(pressed(), ["false", "false", "true"]);
+      assert.deepEqual(page.seen(), [{ rows: ["planned"], table: true, says: "" }, { rows: [], table: false, says: "Every use case of this actor is built." }, { rows: ["planned"], table: true, says: "" }]);
+      page.press("all");
+      assert.deepEqual(pressed(), ["true", "false", "false"]);
+      assert.deepEqual(page.seen(), all);
+    } finally {
+      cleanup();
+    }
+  });
 });
 
 test("the top bar has one State menu and one button per menu, and no number without a label", () => {

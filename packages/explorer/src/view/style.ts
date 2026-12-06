@@ -91,7 +91,7 @@ export const panZoomScript = `
  */
 export const tabScript = `
 (() => {
-  const tabs = [...document.querySelectorAll("[role=tab]")], panels = [...document.querySelectorAll("section[data-tab]")];
+  const tabs = [...document.querySelectorAll("[role=tab][data-tab]")], panels = [...document.querySelectorAll("section[data-tab]")];
   if (tabs.length === 0) return;
   const show = (id) => { panels.forEach((p) => { p.hidden = p.dataset.tab !== id; }); tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === id))); };
   const fromHash = () => { const el = document.getElementById(decodeURIComponent(location.hash.slice(1))); const panel = el && el.closest("section[data-tab]"); if (panel) { show(panel.dataset.tab); el.scrollIntoView(); } };

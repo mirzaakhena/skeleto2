@@ -22,7 +22,14 @@ function withFixture(files: Record<string, string>, body: (dir: string) => void)
   }
 }
 
-const STATE_PAGES = ["entity.html", "state-BookAvailability.html", "state-FineStatus.html", "state-LoanStage.html", "state-ReservationStage.html"];
+/** The content of one state type on the states page: what its own page held before they were joined. */
+function stateSection(page: string, name: string): string {
+  const found = new RegExp(`<section data-state="${name}"[\\s\\S]*?</section>`).exec(page)?.[0];
+  assert.ok(found !== undefined, `no section for ${name}`);
+  return found;
+}
+
+const STATE_PAGES = ["entity.html", "states.html"];
 const example = join(dirname(fileURLToPath(import.meta.url)), "..", "example");
 
 function buildTo(dir: string): { out: string; files: Record<string, string>; cleanup: () => void } {
@@ -35,7 +42,7 @@ function buildTo(dir: string): { out: string; files: Record<string, string>; cle
 
 /** What every page must satisfy, whatever the application: both colour schemes, nothing from outside, nothing of fixed width, a bar that marks the open page. */
 function assertFrame(files: Record<string, string>, pages: string[] = []): void {
-  assert.deepEqual(Object.keys(files).sort(), [...(pages.some((p) => p.startsWith("state-")) ? ["states.html"] : []), "areas.html", "combinations.html", "complexity.html", "components.html", "impact.html", "index.html", "plan.html", "queue.html", "rejections.html", "sequence.html", ...pages].sort());
+  assert.deepEqual(Object.keys(files).sort(), ["areas.html", "combinations.html", "complexity.html", "components.html", "impact.html", "index.html", "plan.html", "queue.html", "rejections.html", "sequence.html", ...pages].sort());
   for (const [name, whole] of Object.entries(files)) {
     // the geometry inside a diagram (`<svg>`) is its own drawing, scaled by the frame around it; only the page around it must not have a fixed width.
     // A script may hold the code that draws it again, whose template writes `width="${...}"` on svg parts; only those are set aside, so the rest of a script is still checked.
@@ -58,7 +65,7 @@ function assertFrame(files: Record<string, string>, pages: string[] = []): void 
     // on a phone the open menu is pinned 1em from both edges; its desktop min-width:100% would push it 1em past the right edge, so the phone rule must reset it
     assert.match(html, /@media \(max-width:40em\)\{nav\.top details\.menu\{position:static\}nav\.top details\.menu>div\{left:1em;right:1em;width:auto;min-width:0;max-width:none\}\}/, `${name} menu stays inside a phone screen`);
     assert.match(html, /<nav class="top">/, name);
-    for (const target of ["index.html", "areas.html", "queue.html", "plan.html", "rejections.html", "sequence.html", "impact.html", "combinations.html", "components.html", ...(pages.some((p) => p.startsWith("state-")) ? ["states.html"] : [])]) assert.match(html, new RegExp(`<a href="${target}"`), `${name} links to ${target}`);
+    for (const target of ["index.html", "areas.html", "queue.html", "plan.html", "rejections.html", "sequence.html", "impact.html", "combinations.html", "components.html", ...(pages.includes("states.html") ? ["states.html"] : [])]) assert.match(html, new RegExp(`<a href="${target}"`), `${name} links to ${target}`);
     const marked = [...html.matchAll(/<a href="([^"]+)" class="on" aria-current="page"/g)].map((m) => m[1]);
     assert.deepEqual(marked, [name], `${name} marks itself`);
   }
@@ -159,9 +166,9 @@ test("the top bar has one State menu and one button per menu, and no number with
       assert.equal((nav.match(/<summary/g) ?? []).length, 3, name);
       // the four state maps are in the State menu, not links of their own in the bar
       const state = /<details class="menu"><summary[^>]*>State<\/summary><div>([\s\S]*?)<\/div><\/details>/.exec(nav)?.[1] ?? "";
-      assert.equal((state.match(/href="state-\w+\.html"/g) ?? []).length, 4, name);
+      assert.equal((state.match(/href="states\.html#\w+"/g) ?? []).length, 4, name);
       assert.match(state, /^<a href="states\.html"[^>]*>All states<\/a>/, `${name} State menu starts with All states`);
-      assert.doesNotMatch(nav.replace(/<details[\s\S]*?<\/details>/g, ""), /state-\w+\.html/, name);
+      assert.doesNotMatch(nav, /state-\w+\.html/, name);
       // the top level of the bar is the three links, the three menus and the theme button
       assert.deepEqual([...nav.replace(/<details[\s\S]*?<\/details>/g, "").matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map((m) => m[1]), ["Actors", "Areas", "Queue", "Plan", "Impact", "Complexity", "Combinations", "Rejections", "Components"], name);
       assert.doesNotMatch(nav, /class="pill"|<span/, `${name} shows a number without a label`);
@@ -402,8 +409,9 @@ test("a small application: loops, branches, switch, jumps and a throw are drawn;
 test("the state map of the example: a page per state with wires, numbered table, timed, planned and derived transitions", () => {
   const { files, cleanup } = buildTo(example);
   try {
-    const loan = files["state-LoanStage.html"] ?? "";
-    assert.match(loan, /<h1>Tahap peminjaman<\/h1>/);
+    const whole = files["states.html"] ?? "";
+    const loan = stateSection(whole, "LoanStage");
+    assert.match(loan, /<h2>Tahap peminjaman<\/h2>/);
     // columns come from the phases, and a title is shown whole
     for (const phase of ["Pengajuan", "Masa pinjam", "Selesai"]) assert.match(loan, new RegExp(`class="colno">0\\d</tspan> ${phase}`));
     for (const kind of ["main", "timed"]) assert.match(loan, new RegExp(`<g class="e k-${kind}"`));
@@ -418,16 +426,21 @@ test("the state map of the example: a page per state with wires, numbered table,
     assert.match(loan, /<i>not built yet<\/i>/, "the skeleton use case is told apart");
     assert.match(loan, /main path/);
     // the derived state shows the transitions of its source, marked, and writes none of its own
-    const book = files["state-BookAvailability.html"] ?? "";
+    const book = stateSection(whole, "BookAvailability");
     assert.match(book, /derived from Tahap peminjaman/);
     assert.match(book, /class="e k-main"/);
     // both colour schemes and the pan and zoom frame
-    assert.match(loan, /--k-main:#5d9a3a/);
-    assert.match(loan, /prefers-color-scheme:dark\)\{:root:not\(\[data-theme=light\]\)\{--paper/);
-    assert.match(loan, /\.toolbar|class="toolbar/);
-    assert.match(loan, /svg\.focus \.e\.on/);
-    // every page of a state is in the bar and on the index
-    assert.match(files["index.html"] ?? "", /<a href="state-LoanStage.html"/);
+    assert.match(whole, /--k-main:#5d9a3a/);
+    assert.match(whole, /prefers-color-scheme:dark\)\{:root:not\(\[data-theme=light\]\)\{--paper/);
+    assert.match(whole, /\.toolbar|class="toolbar/);
+    assert.match(whole, /svg\.focus \.e\.on/);
+    // one page for all the state types: a menu of their titles on the left (buttons, not a drop-down), and no page of its own for one
+    assert.deepEqual([...whole.matchAll(/<button role="tab" data-state="(\w+)" aria-selected="false">([^<]*)</g)].map((m) => `${m[1]}:${m[2]}`), ["BookAvailability:Ketersediaan buku", "FineStatus:Status denda", "LoanStage:Tahap peminjaman", "ReservationStage:Tahap reservasi"]);
+    assert.match(whole, /class="states-layout"/);
+    assert.match(whole, /@media \(max-width:46em\)\{\.states-layout\{grid-template-columns:minmax\(0,1fr\)\}/);
+    assert.deepEqual(Object.keys(files).filter((n) => n.startsWith("state-")), []);
+    // the bar and the other pages reach a state type by its name in the address
+    assert.match(files["index.html"] ?? "", /<a href="states\.html#LoanStage"/);
   } finally {
     cleanup();
   }
@@ -480,8 +493,8 @@ test("the state map of a small application: skeleton and timed transitions, a lo
   withFixture(SMALL_STATE, (dir) => {
     const { files, cleanup } = buildTo(dir);
     try {
-      assertFrame(files, ["entity.html", "state-OrderStage.html"]);
-      const page = files["state-OrderStage.html"] ?? "";
+      assertFrame(files, ["entity.html", "states.html"]);
+      const page = stateSection(files["states.html"] ?? "", "OrderStage");
       const longTitle = "A really rather long state title that has to be shown whole and not cut off at all";
       assert.ok(longTitle.length > 40);
       const lines = [...page.matchAll(/class="nm">([^<]*)</g)].map((m) => m[1]);
@@ -511,7 +524,7 @@ test("the actors page of a small application: one diagram per state, Anyone and 
   withFixture(SMALL_STATE, (dir) => {
     const { files, cleanup } = buildTo(dir);
     try {
-      assertFrame(files, ["entity.html", "state-OrderStage.html"]);
+      assertFrame(files, ["entity.html", "states.html"]);
       const page = files["states.html"] ?? "";
       for (const actor of ["Anyone", "Customer", "Time"]) assert.match(page, new RegExp(`<button type="button" data-actor="${actor}" aria-pressed="false">${actor}</button>`));
       assert.match(page, /<button type="button" data-clear="1" aria-pressed="true">Everyone<\/button>/);
@@ -523,9 +536,9 @@ test("the actors page of a small application: one diagram per state, Anyone and 
       assert.equal(actorParts(page, "Customer").wires.length, 1);
       assert.equal(actorParts(page, "Time").wires.length, 1);
       assert.ok(actorParts(page, "Customer").boxes.length < (page.match(/<g class="snode"/g) ?? []).length, "a box with no move of the actor is left out, so it fades");
-      assert.match(page, /<tr data-actor="Time"><td>[^<]*<\/td><td>[^<]*<\/td><td>Time<\/td><td>nobody pays in time<\/td><\/tr>/);
+      assert.match(page, /<tr data-actor="Time"><td>[^<]*<\/td><td>[^<]*<\/td><td>[^<]*<\/td><td>Time<\/td><td>nobody pays in time <span class="muted">· timed<\/span><\/td><\/tr>/);
       assert.match(page, /<a href="queue.html#AAAAAA">AAAAAA<\/a> open|<td>Place an order<\/td>/);
-      assert.match(page, /#actor=/);
+      assert.match(page, /&actor=/);
       assert.match(page, /replaceState/);
       assert.match(page, /svg\.pick \.snode\{opacity:\.3\}/);
       assert.match(files["index.html"] ?? "", /<a href="states.html"[^>]*>All states<\/a>/);
@@ -542,8 +555,12 @@ test("the actors page of the library example: every state drawn, every actor of 
     assert.equal((page.match(/<div class="canvas">/g) ?? []).length, 4);
     const actors = [...page.matchAll(/<button type="button" data-actor="([^"]*)"/g)].map((m) => m[1]);
     assert.ok(actors.includes("Sistem") && actors.includes("Time") && !actors.includes("System") && actors.includes("Anggota") && actors.includes("Pustakawan"), actors.join());
-    assert.equal(new Set(actors).size, actors.length);
-    assert.equal(new Set(actors.map((a) => String(a).toLowerCase())).size, actors.length, "no two buttons differ only in case");
+    // each state type has its own picker, so an actor repeats across them but never inside one
+    for (const part of page.split("<section data-state=").slice(1)) {
+      const mine = [...part.matchAll(/<button type="button" data-actor="([^"]*)"/g)].map((m) => String(m[1]));
+      assert.equal(new Set(mine).size, mine.length);
+      assert.equal(new Set(mine.map((a) => a.toLowerCase())).size, mine.length, "no two buttons differ only in case");
+    }
     assert.match(page, /color-scheme:light dark/);
     assert.match(page, /:root\[data-theme=dark\]\{--bg:#14171c/);
     // a move of one actor is drawn without the other's name on its box
@@ -582,7 +599,7 @@ test("the entity page of the example: one diagram, boxes with wires from @Ref ro
     assert.match(loan, /<code>bookId<\/code>/);
     assert.match(loan, /→ <a href="entity.html#Book">/);
     assert.match(loan, /<h3>Rules it keeps<\/h3><ul><li>Masa pinjam 14 hari sejak disetujui<\/li>/);
-    assert.match(loan, /<h3>States it owns<\/h3><ul><li><a href="state-LoanStage.html">Tahap peminjaman<\/a>/);
+    assert.match(loan, /<h3>States it owns<\/h3><ul><li><a href="states.html#LoanStage">Tahap peminjaman<\/a>/);
     assert.match(section(page, "Book"), /<h3>Referred by<\/h3>[\s\S]*<a href="entity.html#Loan">Peminjaman<\/a> through <code>bookId<\/code>/);
     // a field typed by a value type shows its values on hover, and the card lists the type with its values
     assert.match(page, /<abbr title="[^"]+: [^"]+">/);
@@ -883,7 +900,7 @@ test("the impact page of a small application: reads only without a stronger kind
   withFixture(SMALL_IMPACT, (dir) => {
     const { files, cleanup } = buildTo(dir);
     try {
-      assertFrame(files, ["entity.html", "state-OrderStage.html"]);
+      assertFrame(files, ["entity.html", "states.html"]);
       const page = files["impact.html"] ?? "";
       assert.equal(relationsOf(page, "Order", "Place an order"), "Creates it");
       assert.equal(relationsOf(page, "Shop", "Place an order"), "Only reads it");
@@ -1089,17 +1106,22 @@ test("an application with its own actor named Time: the clock gets another name,
   });
 });
 
-test("every state page and All states have the actor picker; no actors.html is left; no link in any page is dead", () => {
+test("every state type on the states page has the actor picker; no actors.html is left; no link in any page is dead", () => {
   const { files, cleanup } = buildTo(example);
   try {
     assert.equal(files["actors.html"], undefined);
     for (const [name, html] of Object.entries(files)) {
       assert.doesNotMatch(html, /actors\.html/, name);
-      if (/^state-.*\.html$/.test(name) || name === "states.html") {
-        assert.match(html, /<div class="picker"[^>]* hidden>/, `${name} has the picker`);
-        const buttons = [...html.matchAll(/data-actor="([^"]*)" aria-pressed/g)].map((m) => m[1]);
-        assert.equal(new Set(buttons).size, buttons.length, `${name} has two buttons with one name`);
-        assert.match(html, /#actor=/, name);
+      assert.ok(!/^state-.*\.html$/.test(name), `${name} should not exist: one page holds every state type`);
+      if (name === "states.html") {
+        const sections = html.split("<section data-state=").slice(1);
+        assert.equal(sections.length, 4);
+        for (const part of sections) {
+          assert.match(part, /<div class="picker"[^>]* hidden>/, `${name} has the picker in every state type`);
+          const buttons = [...part.matchAll(/data-actor="([^"]*)" aria-pressed/g)].map((m) => m[1]);
+          assert.equal(new Set(buttons).size, buttons.length, `${name} has two buttons with one name`);
+        }
+        assert.match(html, /#actor=|&actor=/, name);
       }
       for (const m of html.matchAll(/<a [^>]*href="([^"#]+\.html)(#[^"]*)?"/g)) assert.ok(files[m[1] ?? ""] !== undefined, `${name} links to missing ${m[1]}`);
     }

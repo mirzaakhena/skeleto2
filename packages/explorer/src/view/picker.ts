@@ -1,25 +1,40 @@
 import { esc } from "./page.js";
 
-/** Pressing an actor lights up its moves in every diagram and fades the rest; pressing it again, or Everyone, clears it. The choice is in the address (`#actor=Name`) so a reload keeps it. Runs in the page, so it is text. */
+/**
+ * The states page: the menu on the left chooses one state type, the actor buttons of that state type light up one actor's moves and fade the rest.
+ * Both choices are in the address (`#LoanStage&actor=Name`) so a link or a reload keeps them. Runs in the page, so it is text.
+ */
 export const actorScript = `
 (() => {
-  const buttons = [...document.querySelectorAll("button[data-actor]")]; if (buttons.length === 0) return;
+  const tabs = [...document.querySelectorAll("[role=tab][data-state]")], panels = [...document.querySelectorAll("section[data-state]")];
+  if (tabs.length === 0) return;
   const list = (el) => { try { return JSON.parse(el.dataset.actors ?? "[]"); } catch (e) { return []; } };
-  const show = (actor) => {
+  const read = () => {
+    let state = "", actor = "";
+    for (const part of location.hash.slice(1).split("&")) { if (part.startsWith("actor=")) actor = decodeURIComponent(part.slice(6)); else if (part !== "") state = decodeURIComponent(part); }
+    return { state: panels.some((p) => p.dataset.state === state) ? state : panels[0].dataset.state, actor };
+  };
+  const show = (state, wanted) => {
+    const panel = panels.find((p) => p.dataset.state === state);
+    const actor = [...panel.querySelectorAll("button[data-actor]")].some((b) => b.dataset.actor === wanted) ? wanted : "";
+    panels.forEach((p) => { p.hidden = p !== panel; });
+    tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.state === state)));
     document.querySelectorAll(".canvas svg").forEach((svg) => {
       svg.classList.toggle("pick", actor !== "");
       svg.querySelectorAll(".e,.snode").forEach((el) => el.classList.toggle("mine", actor !== "" && list(el).includes(actor)));
     });
     document.querySelectorAll("tr[data-actor]").forEach((row) => { row.classList.toggle("faded", actor !== "" && row.dataset.actor !== actor); });
-    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.actor === actor)));
-    document.querySelector("button[data-clear]").setAttribute("aria-pressed", String(actor === ""));
+    document.querySelectorAll("button[data-actor]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.actor === actor)));
+    document.querySelectorAll("button[data-clear]").forEach((b) => b.setAttribute("aria-pressed", String(actor === "")));
+    return actor;
   };
-  const fromHash = () => { const m = /^#actor=(.*)$/.exec(location.hash); const name = m === null ? "" : decodeURIComponent(m[1]); show(buttons.some((b) => b.dataset.actor === name) ? name : ""); };
-  const set = (actor) => { history.replaceState(null, "", actor === "" ? location.pathname + location.search : "#actor=" + encodeURIComponent(actor)); fromHash(); };
-  buttons.forEach((b) => b.addEventListener("click", () => set(b.getAttribute("aria-pressed") === "true" ? "" : b.dataset.actor)));
-  document.querySelector("button[data-clear]").addEventListener("click", () => set(""));
-  window.addEventListener("hashchange", fromHash);
-  document.querySelector(".picker").hidden = false; fromHash();
+  const apply = () => { const now = read(); show(now.state, now.actor); };
+  const set = (state, actor) => { const shown = show(state, actor); history.replaceState(null, "", location.pathname + location.search + "#" + encodeURIComponent(state) + (shown === "" ? "" : "&actor=" + encodeURIComponent(shown))); };
+  tabs.forEach((t) => t.addEventListener("click", () => set(t.dataset.state, read().actor)));
+  document.querySelectorAll("button[data-actor]").forEach((b) => b.addEventListener("click", () => set(read().state, b.getAttribute("aria-pressed") === "true" ? "" : b.dataset.actor)));
+  document.querySelectorAll("button[data-clear]").forEach((b) => b.addEventListener("click", () => set(read().state, "")));
+  window.addEventListener("hashchange", apply);
+  document.querySelectorAll(".picker").forEach((p) => { p.hidden = false; }); apply();
 })();`;
 
 export const actorCss = `

@@ -1,9 +1,8 @@
 import { isObject, textsOf } from "../check/util.js";
 import type { App, State } from "../type.js";
 import { actorLabel } from "./index.js";
-import { esc, pageHead, linkify, type Card, type Page, type View } from "./page.js";
-import { actorCss, actorScript, pickerHtml } from "./picker.js";
-import { focusScript, panZoomCss, panZoomScript, wireCss } from "./style.js";
+import { esc, linkify, type Card, type View } from "./page.js";
+import { pickerHtml } from "./picker.js";
 import { drawWires, type WireEdge, type WireKind, type WireModel, type WireNode } from "./wires.js";
 
 /** One move between two members of a state: written by a use case, by a timed rule, or derived from another state. `from` is null for a birth. */
@@ -152,10 +151,10 @@ export function modelOf(app: App, state: State): { model: WireModel; transitions
   return { model: { nodes, edges: [...wires.values()], columns }, transitions, titleOf, numberOf };
 }
 
-function pageOf(app: App, state: State, ids: ReadonlySet<string>): Page | undefined {
-  if (state.members.length === 0) return undefined;
+/** The content of one state type on the states page: its diagram, its numbered table of transitions and the notes on its states. */
+export function sectionOf(app: App, state: State, ids: ReadonlySet<string>): string {
   const { model, transitions, titleOf, numberOf } = modelOf(app, state);
-  const drawing = drawWires(model);
+  const drawing = drawWires({ ...model, idPrefix: `${state.name}-` });
   // Births are number 0 and come first, then the wires in their order, then the moves that stay in the same state.
   const place = (t: Transition): number => { const n = numberOf(t); return typeof n === "number" ? n : Infinity; };
   const viaTitle = (name: string): string => app.states.find((s) => s.name === name)?.title || name;
@@ -170,30 +169,30 @@ function pageOf(app: App, state: State, ids: ReadonlySet<string>): Page | undefi
   }).join("");
   const notes = state.members.filter((m) => m.description !== "").map((m) => `<dt>${esc(titleOf(m.name))}</dt><dd>${linkify(m.description, ids)}</dd>`).join("");
   const entity = typeof state.data.entity === "string" ? state.data.entity : "?";
-  const body = `${pageHead(esc(state.title || state.name), `<div class="legend"><span><i class="k-main"></i>main path</span><span><i class="k-use"></i>other transition</span><span><i class="k-timed"></i>timed (clock)</span><span><i class="k-planned"></i>not built yet</span>
-<span>A number on a wire is its row in the table (0 is a birth, ↺ stays in the same state). Point at a state to light up its wires. Drag to pan; +, - or pinch to zoom.</span></div>`)}
+  return `<section data-state="${esc(state.name)}" id="${esc(state.name)}"><h2>${esc(state.title || state.name)}</h2>
 <p class="sub">${linkify(state.description, ids)}${state.description === "" ? "" : " · "}of <b>${esc(entity)}</b> · read from <code>${esc(state.file)}</code></p>
 ${pickerHtml([...new Set(transitions.map((t) => t.actor))].sort())}<div class="canvas"><div class="stage">${drawing.svg}</div></div>
-<h2>Transitions</h2><div class="scroll"><table><thead><tr><th>#</th><th>From</th><th>To</th><th>Actor</th><th>Use case or cause</th></tr></thead><tbody>${rows}</tbody></table></div>
-${notes === "" ? "" : `<h2>The states</h2><dl>${notes}</dl>`}`;
-  const css = `${panZoomCss}${wireCss}${actorCss}
-.legend{display:flex;flex-wrap:wrap;gap:.4em 1.2em;color:var(--muted);font-size:.87em;margin:1em 0}.legend i{display:inline-block;inline-size:1.6em;border-top:3px solid;vertical-align:middle;margin-right:.4em}
-.legend .k-main{color:var(--k-main)}.legend .k-use{color:var(--k-use)}.legend .k-timed{color:var(--k-timed);border-top-style:dashed}.legend .k-planned{color:var(--k-planned);border-top-style:dotted}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:.4em 1em}dt{font-weight:600}dd{margin:0;color:var(--muted)}@media (max-width:40em){dl{grid-template-columns:1fr}}`;
-  return { key: "states", file: fileOf(state), label: state.title || state.name, title: state.title || state.name, body, css, script: `${focusScript}${panZoomScript}${actorScript}` };
+<h3>Transitions</h3><div class="scroll"><table><thead><tr><th>#</th><th>From</th><th>To</th><th>Actor</th><th>Use case or cause</th></tr></thead><tbody>${rows}</tbody></table></div>
+${notes === "" ? "" : `<h3>The states</h3><dl>${notes}</dl>`}</section>`;
 }
 
-export const fileOf = (state: State): string => `state-${state.name}.html`;
+/** What the states page explains behind its About button: the four kinds of wire and how to read the numbers. */
+export const stateLegend = `<div class="legend"><span><i class="k-main"></i>main path</span><span><i class="k-use"></i>other transition</span><span><i class="k-timed"></i>timed (clock)</span><span><i class="k-planned"></i>not built yet</span>
+<span>A number on a wire is its row in the table (0 is a birth, ↺ stays in the same state). Point at a state to light up its wires. Drag to pan; +, - or pinch to zoom.</span></div>`;
 
-/** The state map: one page per state type, drawn from the code alone. Each page has a card, so the bar and the index list the states without a change to them. */
+export const stateCss = `.legend{display:flex;flex-wrap:wrap;gap:.4em 1.2em;color:var(--muted);font-size:.87em;margin:1em 0}.legend i{display:inline-block;inline-size:1.6em;border-top:3px solid;vertical-align:middle;margin-right:.4em}
+.legend .k-main{color:var(--k-main)}.legend .k-use{color:var(--k-use)}.legend .k-timed{color:var(--k-timed);border-top-style:dashed}.legend .k-planned{color:var(--k-planned);border-top-style:dotted}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.4em 1em}dt{font-weight:600}dd{margin:0;color:var(--muted)}@media (max-width:40em){dl{grid-template-columns:1fr}}`;
+
+/** The page of every state type is `states.html` (see `actor.ts`); a state type is chosen by its name in the address, `states.html#LoanStage`. */
+export const fileOf = (state: State): string => `states.html#${state.name}`;
+
+/** The cards of the state types, which the top bar and the other pages link to; the page itself is built by `actorView`. */
 export const stateView: View = {
   key: "states",
   cards: (app): Card[] => app.states.filter((s) => s.members.length > 0).map((s) => {
     const count = transitionsOf(app, s).length;
     return { href: fileOf(s), label: s.title || s.name, summary: `State of ${typeof s.data.entity === "string" ? s.data.entity : "?"} · ${s.members.length} states · ${count} transitions`, under: { menu: "State", group: typeof s.data.entity === "string" ? s.data.entity : "" } };
   }),
-  pages: (app) => {
-    const ids = new Set(app.markers.flatMap((m) => (m.id === undefined ? [] : [m.id])));
-    return app.states.flatMap((s) => pageOf(app, s, ids) ?? []);
-  },
+  pages: () => [],
 };

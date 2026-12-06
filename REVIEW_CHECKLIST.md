@@ -201,8 +201,7 @@ Aturan di [docs/proses/pengembangan.md](docs/proses/pengembangan.md).
 | DEV-9 | Rancangan Core hidup di kode, bukan di dokumen | Wajib | Reviewer: tidak ada dokumen yang mendaftar use case, entity, gateway, stub, anggapan, atau penyederhanaan |
 | DEV-10 | Kondisi yang belum dijawab pemilik ditulis sebagai celah di kode, bukan dikarang sebagai cabang | Wajib | Reviewer: tidak ada berkas peta atau daftar celah di luar kode, dan setiap kondisi yang hanya diduga ada sebagai penanda `TechDebt` |
 | DEV-11 | Tulis kode hanya setelah titik jenuh, dan tulis Core lebih dulu, sampai tuntas, sebelum lapis lain | Wajib | Proses |
-| DEV-12 | Bangun area Supporting dan Generic hanya sejauh yang dibutuhkan utang Core yang tercatat | Wajib | Proses |
-| DEV-13 | Di dalam satu area, kerja berputar satu use case setiap kali, dan satu area dikerjakan satu sesi AI | Wajib | Proses |
+| DEV-13 | Di dalam satu area, kerja berputar satu use case setiap kali, dan satu area dikerjakan satu sesi AI pada satu waktu | Wajib | Proses |
 | DEV-14 | Kerangka Core dan Core selesai | Wajib | Reviewer: setiap celah punya penanda `TechDebt` atau sudah menjadi `Decision` di kode, dan setiap cabang punya tes |
 | DEV-19 | Kerangka kode ditulis dengan dokumentasi inline, walaupun isinya masih kosong | Wajib | Reviewer: explorer `check` menolak kerangka use case tanpa `Planned` (UTG-5); reviewer memeriksa bahwa setiap kerangka use case punya JSDoc dan bertanda `Planned` |
 | DEV-20 | Draft diarsipkan ke `docs/arsip/` setelah isinya yang tidak punya rumah dipindahkan | Wajib | Reviewer: draft ada di `docs/arsip/`, dan isinya yang tidak punya rumah di kode ada di berkas area atau `docs/GLOSSARY.md` |

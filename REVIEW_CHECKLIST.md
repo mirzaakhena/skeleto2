@@ -65,7 +65,7 @@ Aturan di [docs/konsep/use-case.md](docs/konsep/use-case.md).
 | UC-11 | Use case meneruskan context tanpa pernah membacanya | Wajib | Reviewer |
 | UC-12 | Use case yang membaca, memutuskan, lalu menulis dilindungi gateway-nya dari perubahan yang terjadi bersamaan | Wajib | Reviewer |
 | UC-13 | Use case dites dengan memanggil fungsi `impl`-nya bersama fake buatan tangan yang bertipe kontrak gateway, tanpa menyalakan Skeleto dan tanpa pustaka mock | Wajib | Reviewer |
-| UC-14 | Fake menetapkan setiap nilai tak terduga | Wajib | Reviewer |
+| UC-14 | Tes menetapkan setiap nilai tak terduga, termasuk waktu sekarang; tidak ada tes yang bergantung pada jam dinding | Wajib | Reviewer: tidak ada tes, tes use case atau bukan, yang membaca jam sistem atau sumber acak; waktu datang dari fake, argumen, atau gateway jam yang diatur tes |
 | UC-15 | Setiap use case bisa dijalankan sendirian | Wajib | Reviewer |
 | UC-17 | Setiap use case menyatakan satu aktor, dengan `@UseCase {"actor": "..."}` | Wajib | Mesin: explorer `check`, error kalau aktor bukan satu teks atau ditulis dengan dua ejaan, peringatan kalau aktor hanya dipakai satu use case (tiket 261201211201) |
 | UC-18 | Use case yang mengubah keadaan menulis transisinya di `transitions`, dan tidak menulis keadaan turunan | Wajib | Mesin: explorer `check`, error kalau transisi menyebut keadaan atau anggota yang tidak ada, atau keadaan yang tidak pernah dicapai, peringatan kalau menulis keadaan turunan (tiket 261201211201); benarnya perpindahan diuji tes perpindahan (UC-19) |
@@ -133,6 +133,11 @@ Aturan di [docs/teknis/komponen.md](docs/teknis/komponen.md).
 | KOM-12 | Berkas tes dan berkas hasil generator dikecualikan dari pemindaian | Wajib | Reviewer |
 | KOM-13 | Judul tampilan adalah baris pertama JSDoc, dan penjelasan menyusul sesudah satu baris kosong | Wajib | Mesin: explorer `check`, error kalau judul anggota keadaan, entity, use case, atau gateway kosong, berakhir titik, lebih dari satu baris, atau kembar; peringatan kalau lebih dari 40 karakter (tiket 261201211202) |
 | KOM-14 | Data penanda utama kosong atau satu objek JSON, dan setiap kuncinya dikenal | Wajib | Mesin: Skeleto menolak data yang bukan objek JSON saat startup, dan explorer `check` menolak kunci yang tidak dikenal (tiket 261201211201) |
+| KOM-15 | Setiap tes menyiapkan keadaannya sendiri dan lulus saat dijalankan sendirian; tes tidak berbagi penyimpanan atau backend | Wajib | Reviewer: setiap berkas tes lulus saat dijalankan sendirian, dan tidak ada penyimpanan atau backend tingkat modul yang dipakai lebih dari satu tes |
+| KOM-16 | Tes penjaga memanggil sendiri yang dijaganya, dan tidak membaca hasil tes lain | Wajib | Reviewer: tes penjaga menjalankan pemeriksaannya sendiri dan tidak membaca berkas hasil, log, atau keadaan dari tes lain |
+| KOM-17 | Setiap cabang baru punya tes yang terbukti bisa gagal, termasuk cabang di sisi pemanggil | Wajib | Reviewer: setiap cabang baru, juga di controller dan layar, punya tes yang melewatinya, dan catatan perubahan menyebut kerusakan yang membuat tes itu gagal |
+| KOM-18 | Tes pembanding membandingkan kedua sisi apa adanya, dan tidak menyamakannya sampai perbedaannya hilang | Wajib | Reviewer: tes pembanding tidak mengurutkan ulang, membuang field, atau membulatkan salah satu sisi tanpa alasan tertulis dari aturannya |
+| KOM-19 | Perubahan tidak menambah peringatan `check`: `check` bersih berarti tanpa error dan tanpa peringatan baru | Wajib | Reviewer: `check` dijalankan sebelum dan sesudah perubahan; peringatan yang hanya ada sesudahnya, tanpa alasan tertulis di tempatnya, adalah temuan |
 
 ## Action
 
@@ -203,6 +208,7 @@ Aturan di [docs/proses/pengembangan.md](docs/proses/pengembangan.md).
 | DEV-20 | Draft diarsipkan ke `docs/arsip/` setelah isinya yang tidak punya rumah dipindahkan | Wajib | Reviewer: draft ada di `docs/arsip/`, dan isinya yang tidak punya rumah di kode ada di berkas area atau `docs/GLOSSARY.md` |
 | DEV-22 | Use case dikerjakan menurut fase: Core query, Core command, Supporting query, Supporting command, lalu Generic query dan Generic command | Wajib | Proses; reviewer: kerangka use case yang mengubah data bertanda `@Transaction` dengan bukti prototipe; mesin: `check` memberi peringatan untuk `@Transaction` pada use case yang hanya memanggil gateway `read` |
 | DEV-23 | Bentuk implementasi gateway ditanyakan sekali kepada pemilik | Wajib | Reviewer: celah `// TechDebt` bentuk implementasi, atau `// Decision <id> (TechDebt)` setelah dijawab, ada di `src/config.ts` |
+| DEV-24 | Aturan yang hanya berlaku untuk satu aplikasi ditulis di `CLAUDE.md` aplikasi itu, bukan di rangkaian aturan Skeleto | Wajib | Reviewer: aturan khusus aplikasi yang dipakai di tinjauan atau di catatan perubahan ada di `CLAUDE.md` di akar repo aplikasi |
 
 ## Utang teknis
 
@@ -215,7 +221,7 @@ Aturan di [docs/proses/utang-teknis.md](docs/proses/utang-teknis.md).
 | UTG-3 | Setiap id celah, keputusan, asumsi, dan rekomendasi unik, dan setiap rujukan `(:<id>)` menunjuk id yang ada | Wajib | Mesin: explorer `check`, yang juga dijalankan tes celah (di bawah tabel ini); id ganda dan rujukan `(:<id>)` yang menggantung adalah error (tiket 261201211202) |
 | UTG-4 | Kode usang dihapus dalam perubahan yang menggantikannya, bersama penandanya | Wajib | Reviewer: tidak ada kode usang yang tersisa, dan tidak ada penanda yang utangnya sudah lunas |
 | UTG-5 | Kerangka use case boleh ada di area mana pun, asal bertanda `Planned` dan terhitung | Wajib | Mesin: explorer `check`, error kalau use case yang hanya melempar `BusinessError` `tech_debt` tanpa `gap` tidak bertanda `// TechDebt Planned <layer>: <reason>` |
-| UTG-6 | Celah yang dijawab menjadi `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` di tempat yang sama, dan tidak dihapus | Wajib | Reviewer: tidak ada celah yang dijawab lalu dihapus atau dibiarkan terbuka |
+| UTG-6 | Celah yang dijawab menjadi `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` di tempat yang sama, dan tidak dihapus; `Decision` hanya memuat jawaban pemilik | Wajib | Reviewer: tidak ada celah yang dijawab lalu dihapus atau dibiarkan terbuka; setiap `Decision` memuat jawaban pemilik dengan tanggalnya, dan pilihan agent yang belum dijawab, juga yang mempersempit permintaan, ditulis `Assumption` atau `Recommendation` |
 | UTG-7 | Asumsi dan rekomendasi ditulis di kode sebagai `// Assumption <id>: ...` dan `// Recommendation <id>: ...` | Wajib | Reviewer: pilihan agent yang menunggu pemilik ada sebagai penanda di tempatnya, bukan di percakapan |
 | UTG-8 | Id adalah 6 karakter acak dari alfabet 32 karakter, dibuat oleh alat, bukan ditulis tangan, dan unik di kode aplikasi | Wajib | Mesin: explorer `check`, error kalau id tidak berbentuk 6 karakter alfabet itu atau dipakai dua kali (tiket 261201211202); bahwa alat yang membuatnya, bukan tangan, tidak terlihat dari kode |
 | UTG-9 | Rujukan antarbagian ditulis `(:<id>)` di JSDoc, dalam teks biasa | Wajib | Mesin: explorer `check`, error kalau `(:<id>)` tidak bertemu penanda, dan peringatan untuk `(<id>)` tanpa titik dua (tiket 261201211202) |

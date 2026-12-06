@@ -1,6 +1,6 @@
 # Proses pengembangan: dari entity dan use case
 
-Urutan membangun aplikasi di atas Skeleto sesudah usulan disetujui pemilik, dan apa yang disepakati dengan pemilik sebelum dan sesudah kode ditulis. Dokumen ini memuat DEV-7 sampai DEV-14, DEV-19, DEV-20, DEV-22, dan DEV-23. Tahap sebelumnya (cerita pengguna, klasifikasi, prototipe, kerangka controller, titik jenuh) di luar Skeleto dan ada di [tahap-depan.md](tahap-depan.md) (DEV-1 sampai DEV-6 dan DEV-15 sampai DEV-18).
+Urutan membangun aplikasi di atas Skeleto sesudah usulan disetujui pemilik, dan apa yang disepakati dengan pemilik sebelum dan sesudah kode ditulis. Dokumen ini memuat DEV-7 sampai DEV-14, DEV-19, DEV-20, DEV-22, DEV-23, dan DEV-24. Tahap sebelumnya (cerita pengguna, klasifikasi, prototipe, kerangka controller, titik jenuh) di luar Skeleto dan ada di [tahap-depan.md](tahap-depan.md) (DEV-1 sampai DEV-6 dan DEV-15 sampai DEV-18).
 
 ## Titik mulai
 
@@ -117,7 +117,7 @@ Ada dua tingkat (keputusan pemilik, 2026-11-22).
 **Kerangka Core berjalan** ketika alur aplikasi, state utama, dan peran pengguna yang terlibat sudah ada di kode, skenario positif berjalan, dan beberapa contoh skenario negatif juga berjalan. Pada tingkat ini aplikasi sudah punya kerangka dasarnya.
 
 **Core selesai** ketika tujuan utama aplikasi tercapai, yaitu ketika keduanya terpenuhi:
-- setiap langkah jalur utama dan setiap cabang use case Core punya tes;
+- setiap langkah jalur utama dan setiap cabang use case Core punya tes yang terbukti bisa gagal (KOM-17);
 - setiap celah punya penanda `TechDebt` di use case yang bersangkutan, atau sudah dijawab dan menjadi `Decision` di tempat yang sama (UTG-6).
 
 Apakah gateway-nya sudah asli bukan bagian dari syarat ini: selama pengembangan, gateway boleh tetap dummy di memori. Dummy yang menggantikan lapis berikutnya adalah utang Planned dan diberi penanda. Dummy yang hanya ada supaya Core bisa dikembangkan dan dites tidak diberi penanda.
@@ -165,12 +165,21 @@ Yang dibangun:
 
 Why: bentuk implementasi menentukan apa yang dibangun, dan hanya pemilik yang tahu apakah database sungguhan sudah dibutuhkan; menanyakannya sekali dan mencatatnya di kode mencegah pertanyaan berulang.
 
+### DEV-24. Aturan yang hanya berlaku untuk satu aplikasi ditulis di `CLAUDE.md` aplikasi itu, bukan di rangkaian aturan Skeleto
+
+Permintaan pemilik (2026-12-06). Pelajaran dari tinjauan atau dari pekerjaan sebuah aplikasi menjadi aturan di `docs/` Skeleto hanya kalau ia benar untuk aplikasi jenis apa pun. Pelajaran yang hanya benar untuk satu aplikasi, karena bergantung pada bisnisnya, layarnya, atau jalan masuknya, tetap wajib ditulis sebagai aturan, tetapi di `CLAUDE.md` di akar repo aplikasi itu, yang dibaca setiap sesi AI yang mengerjakannya. Ia tidak dibiarkan di percakapan, catatan tiket, atau ingatan reviewer.
+
+Contoh aturan yang tempatnya di `CLAUDE.md` aplikasi: setiap field bersarang di input divalidasi (kosong, teks, negatif, tak hingga) menjadi error validasi bercode yang menyebut field-nya; use case per aktor menolak id aktor yang tidak dikenalnya dengan `not_found`; invariant sebuah angka hasil hitungan diuji juga setelah jam dimajukan melewati batas waktu dan pada backend yang baru dinyalakan, dengan satu sumber untuk angka itu; aturan tampilan seperti format angka diterapkan lewat satu formatter dan dicari di setiap formatter yang dipakai layar. Semuanya berguna, tetapi masing-masing bergantung pada bentuk input, aktor, angka, atau layar satu aplikasi.
+
+Aturan khusus yang ditulis di rangkaian aturan Skeleto membebani setiap aplikasi lain dengan aturan yang tidak berlaku baginya; aturan khusus yang tidak ditulis di mana pun dilupakan sesi berikutnya dan pelanggarannya terulang.
+
 ## Yang bisa diperiksa reviewer
 
 Sebagian besar proses ini disepakati di percakapan dan tidak terlihat di repo. Yang terlihat, dan harus diperiksa reviewer dengan membaca (`REVIEW_CHECKLIST.md` menyebut yang mana):
 - tidak ada dokumen yang mendaftar use case, entity, gateway, stub, atau anggapan (DEV-9);
 - draft ada di `docs/arsip/`, tidak berdampingan dengan kode di luar arsip (DEV-20);
 - tidak ada berkas peta atau daftar celah di luar kode, dan setiap kondisi yang hanya diduga ditulis sebagai celah di kodenya (DEV-10);
+- aturan yang hanya berlaku untuk aplikasi ini ada di `CLAUDE.md` aplikasi, bukan di dokumen lain atau di percakapan (DEV-24);
 - syarat Core selesai (DEV-14), dan aturan utang di [utang-teknis.md](utang-teknis.md): id 6 karakter yang unik, rujukan yang menunjuk id yang ada, celah yang dijawab menjadi keputusan di tempatnya, tidak ada kode usang, dan setiap kerangka use case bertanda `Planned`.
 
 Aturan lainnya diperiksa bersama pemilik, bukan di kode: penanganan kebutuhan Core, urutan kerja termasuk urutan lapisnya (DEV-12), urutan use case menurut fase (DEV-22), bentuk implementasi gateway (DEV-23), dan satu area satu sesi AI (DEV-13). Yang bisa dilihat reviewer: kerangka use case yang mengubah data bertanda `@Transaction` dengan bukti prototipe (DEV-19, DEV-22), dan celah atau keputusan bentuk implementasi gateway di `src/config.ts` (DEV-23).

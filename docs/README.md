@@ -74,13 +74,13 @@ Aturan dibaca **per lingkup**: reviewer yang sedang membaca use case cukup mener
 | [konsep/use-case.md](konsep/use-case.md) | operasi bisnis dan orkestrasinya; aktor, transisi, `// Step:`; kerangka tes transisi; tes use case |
 | [konsep/gateway.md](konsep/gateway.md) | jalan keluar; sistem luar; perubahan bersamaan; efek di luar penyimpanan |
 | [konsep/controller.md](konsep/controller.md) | jalan masuk; penerjemahan error; container |
-| [teknis/komponen.md](teknis/komponen.md) | aturan yang berlaku untuk semua komponen: dua tahap, nama, berkas, penanda, judul, data penanda, tes integrasi |
+| [teknis/komponen.md](teknis/komponen.md) | aturan yang berlaku untuk semua komponen: dua tahap, nama, berkas, penanda, judul, data penanda, tes integrasi; aturan untuk setiap tes aplikasi dan hasil `check` |
 | [teknis/action.md](teknis/action.md) | `@UseCase`, `@Gateway` dan context |
 | [teknis/wrapper.md](teknis/wrapper.md) | `@Wrapper`; transaksi; pengamat gateway |
 | [teknis/config.md](teknis/config.md) | `@Config`; config asinkron |
 | [teknis/use-case-gateway-bawaan.md](teknis/use-case-gateway-bawaan.md) | `@UseCase` dan `@Gateway` sebagai jenis bawaan Skeleto |
 | [proses/tahap-depan.md](proses/tahap-depan.md) | tahap di luar Skeleto: wawancara, klasifikasi area, draft, prototipe, kerangka controller, titik jenuh, dan usulan yang diserahkan ke tahap berikutnya (DEV-1 sampai DEV-6, DEV-15 sampai DEV-18) |
-| [proses/pengembangan.md](proses/pengembangan.md) | batas dan urutan membangun dari entity dan use case: kerangka, arsip draft, Core lebih dulu, urutan use case, bentuk implementasi gateway (DEV-7 sampai DEV-14, DEV-19, DEV-20, DEV-22, DEV-23) |
+| [proses/pengembangan.md](proses/pengembangan.md) | batas dan urutan membangun dari entity dan use case: kerangka, arsip draft, Core lebih dulu, urutan use case, bentuk implementasi gateway, tempat aturan khusus satu aplikasi (DEV-7 sampai DEV-14, DEV-19, DEV-20, DEV-22 sampai DEV-24) |
 | [proses/utang-teknis.md](proses/utang-teknis.md) | celah, keputusan, asumsi, rekomendasi, id, stub, jalan pintas, dan kode usang |
 
 ## Cara membaca aturan
@@ -169,3 +169,5 @@ UC-22 ditambahkan (keputusan pemilik, 2026-12-02, `TEMUAN.md` bagian 21 butir 7)
 UC-23 ditambahkan (keputusan pemilik, 2026-12-04, `TEMUAN.md` bagian 31): sebelum kode use case ditulis, agent menulis satu `test.todo` untuk setiap transisi di berkas tes yang mencerminkannya, dan menggantinya dengan tes `assertTransition` saat use case dibangun.
 
 DEV-16 diubah (keputusan pemilik, 2026-12-03, `TEMUAN.md` bagian 23): repository dummy prototipe boleh menjalankan logika bisnis, dan logika yang ada saat titik jenuh adalah aturan yang disepakati dengan client, bukan dugaan; agent modeler membacanya sebagai sumber aturan dengan bukti berkas dan baris. Yang tidak dijalankan dan tidak tampak tetap menjadi celah. Satu metode repository sama dengan satu use case tidak berubah.
+
+KOM-15 sampai KOM-19 dan DEV-24 ditambahkan, dan UC-14 serta UTG-6 diperluas, atas permintaan pemilik (2026-12-06) supaya pelajaran tentang tes, penanda keputusan, dan hasil `check` dari pekerjaan aplikasi menjadi aturan umum: tes yang berdiri sendiri, tidak bergantung pada jam dinding, penjaga yang memeriksa sendiri, cabang yang tesnya terbukti bisa gagal, pembanding yang tidak disamakan, `Decision` yang hanya memuat jawaban pemilik, dan `check` tanpa peringatan baru. Aturan yang hanya berlaku untuk satu aplikasi ditulis di `CLAUDE.md` aplikasi itu (DEV-24).

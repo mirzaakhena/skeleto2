@@ -126,7 +126,7 @@ Aturan di [docs/teknis/komponen.md](docs/teknis/komponen.md).
 | KOM-5 | Fungsi di balik komponen dinamai `impl` diikuti nama komponennya | Wajib | Reviewer |
 | KOM-6 | Parameter dependency dinamai menurut tipenya, dengan huruf pertama kecil | Wajib | Reviewer |
 | KOM-7 | Nama komponen disusun dari kata-kata di tabel berikut, dan tidak dari yang lain | Wajib | Reviewer |
-| KOM-8 | Path berkas mengikuti nama isinya | Wajib | Reviewer |
+| KOM-8 | Path berkas mengikuti nama isinya | Wajib | Reviewer: explorer `check` menolak `*.test.ts` yang masih di dalam `src/` dan tes di `test/` yang tidak punya berkas sumber di path cerminnya; reviewer memeriksa path semua berkas lain dan nama foldernya |
 | KOM-9 | Blok JSDoc berisi deskripsi lebih dulu, lalu penanda, satu per baris, tanpa apa pun setelah penanda selain datanya | Wajib | Reviewer |
 | KOM-10 | Penanda yang sah disimpan di satu konstanta yang diekspor, dan selalu diberikan ke `Skeleto.start` | Wajib | Reviewer |
 | KOM-11 | Satu tes integrasi menyalakan Skeleto dan membuktikan aplikasinya bisa menyala | Wajib | Reviewer |
@@ -147,7 +147,7 @@ Aturan di [docs/teknis/action.md](docs/teknis/action.md).
 | --- | --- | --- | --- |
 | ACT-2 | Handler hanya menerima context dan input; semua yang lain datang sebagai dependency | Wajib | Reviewer |
 | ACT-3 | Context adalah metadata untuk infrastruktur; data bisnis tidak pernah dititipkan di context | Wajib | Reviewer |
-| ACT-4 | Setiap use case dan gateway mengembalikan alias dari `ActionHandler<Request, Response>`; bentuk lain dilarang | Wajib | Mesin: explorer `check`, error kalau tipe kembalian bukan alias `ActionHandler` dengan dua argumen: fungsi biasa, objek, tipe inline, atau alias ke tipe lain (tiket 261202155703) |
+| ACT-4 | Setiap use case dan gateway mengembalikan alias dari `ActionHandler<Request, Response>`; bentuk lain dilarang | Wajib | Mesin: Skeleto saat startup, dan explorer `check`; keduanya menolak tipe kembalian yang bukan alias `ActionHandler` dengan dua argumen: fungsi biasa, objek, tipe inline, atau alias ke tipe lain (tiket 261202155703) |
 
 ## Wrapper
 
@@ -204,7 +204,7 @@ Aturan di [docs/proses/pengembangan.md](docs/proses/pengembangan.md).
 | DEV-12 | Bangun area Supporting dan Generic hanya sejauh yang dibutuhkan utang Core yang tercatat | Wajib | Proses |
 | DEV-13 | Di dalam satu area, kerja berputar satu use case setiap kali, dan satu area dikerjakan satu sesi AI | Wajib | Proses |
 | DEV-14 | Kerangka Core dan Core selesai | Wajib | Reviewer: setiap celah punya penanda `TechDebt` atau sudah menjadi `Decision` di kode, dan setiap cabang punya tes |
-| DEV-19 | Kerangka kode ditulis dengan dokumentasi inline, walaupun isinya masih kosong | Wajib | Reviewer: setiap kerangka use case punya JSDoc dan bertanda `Planned` |
+| DEV-19 | Kerangka kode ditulis dengan dokumentasi inline, walaupun isinya masih kosong | Wajib | Reviewer: explorer `check` menolak kerangka use case tanpa `Planned` (UTG-5); reviewer memeriksa bahwa setiap kerangka use case punya JSDoc dan bertanda `Planned` |
 | DEV-20 | Draft diarsipkan ke `docs/arsip/` setelah isinya yang tidak punya rumah dipindahkan | Wajib | Reviewer: draft ada di `docs/arsip/`, dan isinya yang tidak punya rumah di kode ada di berkas area atau `docs/GLOSSARY.md` |
 | DEV-22 | Use case dikerjakan menurut fase: Core query, Core command, Supporting query, Supporting command, lalu Generic query dan Generic command | Wajib | Proses; reviewer: kerangka use case yang mengubah data bertanda `@Transaction` dengan bukti prototipe; mesin: `check` memberi peringatan untuk `@Transaction` pada use case yang hanya memanggil gateway `read` |
 | DEV-23 | Bentuk implementasi gateway ditanyakan sekali kepada pemilik | Wajib | Reviewer: celah `// TechDebt` bentuk implementasi, atau `// Decision <id> (TechDebt)` setelah dijawab, ada di `src/config.ts` |
@@ -216,13 +216,13 @@ Aturan di [docs/proses/utang-teknis.md](docs/proses/utang-teknis.md).
 
 | Aturan | Isinya | Tingkat | Diperiksa oleh |
 | --- | --- | --- | --- |
-| UTG-1 | Utang ditandai di kode, di baris tepat di atas yang bersangkutan, dengan salah satu dari tiga bentuk tetap, dan tidak ada penanda yang merujuk nomor tiket | Wajib | Reviewer: setiap penanda berbentuk salah satu dari tiga bentuk tetap (celah memakai id 6 karakter), dan tidak ada yang menyebut tiket |
+| UTG-1 | Utang ditandai di kode, di baris tepat di atas yang bersangkutan, dengan salah satu dari tiga bentuk tetap, dan tidak ada penanda yang merujuk nomor tiket | Wajib | Reviewer: explorer `check` menolak komentar penanda yang bentuknya salah dan id yang bukan 6 karakter alfabetnya; reviewer memeriksa bahwa penanda ada di baris tepat di atas yang bersangkutan dan tidak ada yang menyebut nomor tiket, yang tidak diperiksa mesin |
 | UTG-2 | Cabang tempat celah tercapai menolak dengan `tech_debt` yang membawa id celahnya | Wajib | Reviewer: `gap` berisi id celahnya yang 6 karakter |
 | UTG-3 | Setiap id celah, keputusan, asumsi, dan rekomendasi unik, dan setiap rujukan `(:<id>)` menunjuk id yang ada | Wajib | Mesin: explorer `check`, yang juga dijalankan tes celah (di bawah tabel ini); id ganda dan rujukan `(:<id>)` yang menggantung adalah error (tiket 261201211202) |
 | UTG-4 | Kode usang dihapus dalam perubahan yang menggantikannya, bersama penandanya | Wajib | Reviewer: tidak ada kode usang yang tersisa, dan tidak ada penanda yang utangnya sudah lunas |
 | UTG-5 | Kerangka use case boleh ada di area mana pun, asal bertanda `Planned` dan terhitung | Wajib | Mesin: explorer `check`, error kalau use case yang hanya melempar `BusinessError` `tech_debt` tanpa `gap` tidak bertanda `// TechDebt Planned <layer>: <reason>` |
-| UTG-6 | Celah yang dijawab menjadi `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` di tempat yang sama, dan tidak dihapus; `Decision` hanya memuat jawaban pemilik | Wajib | Reviewer: tidak ada celah yang dijawab lalu dihapus atau dibiarkan terbuka; setiap `Decision` memuat jawaban pemilik dengan tanggalnya, dan pilihan agent yang belum dijawab, juga yang mempersempit permintaan, ditulis `Assumption` atau `Recommendation` |
-| UTG-7 | Asumsi dan rekomendasi ditulis di kode sebagai `// Assumption <id>: ...` dan `// Recommendation <id>: ...` | Wajib | Reviewer: pilihan agent yang menunggu pemilik ada sebagai penanda di tempatnya, bukan di percakapan |
+| UTG-6 | Celah yang dijawab menjadi `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` di tempat yang sama, dan tidak dihapus; `Decision` hanya memuat jawaban pemilik | Wajib | Reviewer: explorer `check` menolak `Decision` yang bentuknya salah (asal, `=>`, pertanyaan atau keputusan kosong); reviewer memeriksa bahwa tidak ada celah yang dijawab lalu dihapus atau dibiarkan terbuka; setiap `Decision` memuat jawaban pemilik dengan tanggalnya, dan pilihan agent yang belum dijawab, juga yang mempersempit permintaan, ditulis `Assumption` atau `Recommendation` |
+| UTG-7 | Asumsi dan rekomendasi ditulis di kode sebagai `// Assumption <id>: ...` dan `// Recommendation <id>: ...` | Wajib | Reviewer: explorer `check` menolak `Assumption` dan `Recommendation` yang bentuknya salah atau idnya ganda; reviewer memeriksa bahwa pilihan agent yang menunggu pemilik ada sebagai penanda di tempatnya, bukan di percakapan |
 | UTG-8 | Id adalah 6 karakter acak dari alfabet 32 karakter, dibuat oleh alat, bukan ditulis tangan, dan unik di kode aplikasi | Wajib | Mesin: explorer `check`, error kalau id tidak berbentuk 6 karakter alfabet itu atau dipakai dua kali (tiket 261201211202); bahwa alat yang membuatnya, bukan tangan, tidak terlihat dari kode |
 | UTG-9 | Rujukan antarbagian ditulis `(:<id>)` di JSDoc, dalam teks biasa | Wajib | Mesin: explorer `check`, error kalau `(:<id>)` tidak bertemu penanda, dan peringatan untuk `(<id>)` tanpa titik dua (tiket 261201211202) |
 

@@ -257,6 +257,8 @@ test("the sequence page shows one use case at a time, with the flow read from th
     assert.match(approve, /LoanStage: Requested → Borrowed/);
     assert.match(approve, /<g class="msg dom">/, "domain calls are marked");
     assert.match(approve, /class="v-plain"/, "a second drawing without domain calls");
+    assert.match(page, /<label class="muted"><input id="f-domain" type="checkbox"> domain logic<\/label>/, "the domain logic box starts unchecked");
+    assert.match(page, /toggle\("nodomain", !domain\.checked\)[^\n]*\n[^\n]*\n\s*showDomain\(\);/, "the script applies the box on opening, not only on a click");
     assert.match(approve, /data-status="built"/);
     assert.doesNotMatch(approve, /\swidth="/);
   } finally {

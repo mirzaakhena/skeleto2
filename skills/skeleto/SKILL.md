@@ -76,7 +76,17 @@ Ringkasan ini hanya pengingat dan penunjuk; aturannya, alasannya, dan contohnya 
 - **Kerangka `Planned`:** use case yang belum diisi hanya berisi tepat satu `throw new BusinessError("tech_debt", ...)` tanpa `gap`, dan bertanda `// TechDebt Planned <layer>: <alasan>` (UTG-5).
 - **Notifikasi lewat gateway `effect` sejak awal (GW-18):** use case yang kelak memicu notifikasi memanggil gateway `effect` (disarankan satu per entity, `Publish<Entity>Event`) setelah perpindahan keadaannya, dengan implementasi pertama kosong bertanda `// TechDebt Planned Notifications: <apa yang belum dikirim>`. Kerangka yang bertanda `Planned Notifications` dari modeler berarti kamu menulis gateway dan panggilannya saat membangun use case itu, lalu menghapus tanda dari use case dan memasangnya pada implementasi gateway yang masih kosong; use case yang sudah dibangun tidak boleh lagi memuat tanda itu. Beralih ke outbox atau broker kelak tidak mengubah use case.
 - **Id 6 karakter dibuat alat, tidak ditulis tangan:** `npx skeleto-explorer id src` (UTG-8; alfabetnya ada di sana).
+- **`Decision` hanya untuk jawaban pemilik** (UTG-6): pilihanmu sendiri, juga yang mempersempit apa yang diminta, ditulis `Assumption` atau `Recommendation`, tidak pernah "diputuskan pemilik".
+- **Aturan khusus satu aplikasi** (format tampilan, validasi input bersarang, dan sejenisnya) ditulis di `CLAUDE.md` aplikasi itu, bukan di `docs/` Skeleto dan bukan hanya di percakapan (DEV-24).
 - **Kutip aturan dengan nomornya** saat menjelaskan keputusan kepada pemilik atau menulis temuan review.
+
+**Tes** (berlaku untuk setiap tes aplikasi)
+
+- Setiap tes menyiapkan keadaannya sendiri dan lulus sendirian, dalam urutan apa pun; tidak ada penyimpanan atau backend bersama (KOM-15).
+- Waktu dan nilai acak ditetapkan tes, tidak pernah dari jam dinding (UC-14).
+- Tes penjaga menjalankan sendiri yang dijaganya, tidak membaca hasil tes lain (KOM-16).
+- Setiap cabang baru, juga di controller dan layar, punya tes yang kamu lihat gagal setelah cabangnya dirusak sementara; sebutkan kerusakannya di catatan perubahan (KOM-17).
+- Tes pembanding tidak disamakan (diurutkan ulang, dibuang kolomnya) sampai perbedaannya hilang (KOM-18).
 
 ## Memasang Skeleto ke aplikasi
 
@@ -97,13 +107,20 @@ Skrip juga menulis `npm test` aplikasi dengan reporter viewer tes langsung (`ske
 Perintah `skeleto-explorer` (teks keluarannya berbahasa Inggris secara bawaan):
 
 - `skeleto-explorer id <dir>`: id baru untuk celah, keputusan, asumsi, dan rekomendasi. Jalankan setiap kali butuh id.
-- `skeleto-explorer check <dir>`: laporan error dan peringatan dari kode. Jalankan sebelum menyatakan selesai; error diperbaiki, peringatan dilaporkan kepada pemilik.
+- `skeleto-explorer check <dir>`: laporan error dan peringatan dari kode. Jalankan sebelum menyatakan selesai; error diperbaiki, peringatan baru yang ditimbulkan perubahanmu juga diperbaiki (KOM-19), dan peringatan yang memang benar dibiarkan dengan alasan tertulis dan dilaporkan kepada pemilik.
 - `skeleto-explorer build <dir> <out>`: halaman viewer statis yang dibaca pemilik; jalankan bila pemilik ingin melihat hasilnya.
 - `skeleto-explorer affected <dir> <berkas yang berubah>...`: berkas tes yang terdampak, satu per baris, dihitung dari kode setiap kali. **Selama mengerjakan, jalankan hanya tes itu** (`affected src $(git diff --name-only)`, lalu `tsx --test` atas daftarnya); seluruh suite dan tes integrasi (`main.test.ts`) hanya di gerbang akhir (review atau merge). Berkas yang tidak terjangkau jejak import tes mana pun dan bukan di folder area (misalnya `src/config.ts`), berkas di luar grafik, atau berkas terhapus mencetak semua tes dengan satu baris alasan di stderr; tanpa tes terdampak tidak ada yang dijalankan.
 - Tes celah di [REVIEW_CHECKLIST.md](REVIEW_CHECKLIST.md) (bagian *Tes celah*) disalin ke akar proyek sebagai `gaps.test.ts` dan hanya menjalankan `check`. Tes satu berkas kode ditulis di `test/` pada path cermin `src/` (`src/usecase/a/b.ts` dites oleh `test/usecase/a/b.test.ts`), tidak di sebelah kodenya (KOM-8).
 
+## Catatan kerja
+
+Catatan ini cara bekerja, bukan aturan aplikasi; reviewer tidak mengutipnya.
+
+- **Selalu beri pesan pada `assert.ok`**: `assert.ok(found, "the loan is in the list")`. `assert.ok` tanpa pesan yang gagal bisa membuat `tsx --test` berputar dengan CPU 100% tanpa keluaran apa pun, karena ia mencoba menyusun pesan dari teks sumbernya; dengan pesan, kegagalannya langsung tercetak.
+- **Hemat CPU**: selama bekerja jalankan hanya tes yang terdampak (`npx skeleto-explorer affected src $(git diff --name-only)`, lalu `tsx --test` atas daftarnya; lihat bagian *Explorer*). Seluruh suite dijalankan sekali, di gerbang akhir sebelum menyerahkan pekerjaan.
+
 ## Sebelum menyatakan selesai
 
 - Aplikasi menyala: `Skeleto.start` melaporkan semua kesalahan struktur sekaligus, sebelum berkas aplikasi diimpor. Kesalahan itu diperbaiki, bukan diakali.
-- `skeleto-explorer check src` tanpa error, dan tes lulus, termasuk tes integrasi (KOM-11) dan tes celah.
+- `skeleto-explorer check src` tanpa error dan tanpa peringatan baru (KOM-19), dan tes lulus, termasuk tes integrasi (KOM-11) dan tes celah.
 - Setiap celah dan stub yang ditinggalkan punya penanda utang ([docs/proses/utang-teknis.md](docs/proses/utang-teknis.md)).

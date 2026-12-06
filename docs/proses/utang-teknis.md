@@ -66,7 +66,7 @@ Kerangka use case, yang fungsi hasilnya hanya berisi satu pernyataan `throw new 
 
 Aturan ini menggantikan larangan lama yang membatasi kerangka pada area yang sedang dikerjakan. Larangan itu menjaga daftar pendek dan mencegah kerangka yang kelak ditulis ulang setelah Core dikenal. Pemilik memilih mengganti larangan dengan keterlihatan: rencana boleh hidup sebagai kode, bukan sebagai daftar kedua di markdown, dan besarnya utang selalu terlihat sebagai angka. Risiko yang diterima: sebagian kerangka bisa ditulis ulang setelah Core dikenal (UTG-4 menghapus yang usang).
 
-### UTG-6. Celah yang dijawab menjadi `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` di tempat yang sama, dan tidak dihapus
+### UTG-6. Celah yang dijawab menjadi `// Decision <id> (<asal>): <pertanyaan> => <keputusan>` di tempat yang sama, dan tidak dihapus; `Decision` hanya memuat jawaban pemilik
 
 Ketika pemilik menjawab celah, baris `// TechDebt <id>: <question>` diganti `// Decision <id> (<asal>): <pertanyaan atau pernyataan asal> => <keputusan>. <siapa dan kapan>`, dengan id yang sama dan di tempat yang sama (UTG-1), lalu kodenya mengikuti keputusan itu. Contoh: `// Decision K7M2QX (TechDebt): Bolehkah buku yang sedang dipinjam diajukan? => Tidak; anggota menunggu. Diputuskan pemilik 2026-12-01.`
 
@@ -78,9 +78,11 @@ Contoh dari contoh perpustakaan, dengan asal `TechDebt`:
 ```
 
 - `<asal>` adalah salah satu dari `TechDebt`, `Assumption`, atau `Recommendation`: penanda yang dijawab. Nama penandanya tetap `Decision <id>`, jadi pola penanda berid tetap satu.
-- Teks sebelum `=>` adalah pertanyaan atau pernyataan asal, disalin dari penanda yang diganti, supaya pembaca kelak tahu keputusan ini menjawab apa. Teks sesudahnya adalah keputusannya. Keduanya wajib terisi. Penanda `Decision` tidak dihapus ketika utangnya lunas: ia adalah catatan mengapa kodenya begini, dengan pertanyaannya, dan rujukan (UTG-9) tetap menunjuk padanya. Yang dihapus hanya penanda `Planned` dan `Shortcut` yang sudah lunas (UTG-4). Keputusan ditulis dengan tanggal dari pemilik kalau pemiliknya yang menjawab.
+- Teks sebelum `=>` adalah pertanyaan atau pernyataan asal, disalin dari penanda yang diganti, supaya pembaca kelak tahu keputusan ini menjawab apa. Teks sesudahnya adalah keputusannya. Keduanya wajib terisi. Penanda `Decision` tidak dihapus ketika utangnya lunas: ia adalah catatan mengapa kodenya begini, dengan pertanyaannya, dan rujukan (UTG-9) tetap menunjuk padanya. Yang dihapus hanya penanda `Planned` dan `Shortcut` yang sudah lunas (UTG-4). Keputusan ditulis dengan tanggal jawaban pemilik.
 
-Celah yang dijawab dengan dihapus, bukan diganti, membuat rujukan menggantung dan menghilangkan alasan kode. Celah yang dibiarkan terbuka setelah dijawab membuat penghitungan utang salah.
+`Decision` hanya memuat jawaban pemilik, dengan kata-katanya, dan hanya ditulis setelah pemilik menjawab. Pilihan yang masih terbuka, juga pilihan yang menurut agent sudah jelas, ditulis sebagai `Assumption` atau `Recommendation` (UTG-7), tidak pernah sebagai `Decision`, dan tidak pernah dengan kata-kata seperti "diputuskan pemilik". Begitu pula asumsi yang mempersempit apa yang diminta, misalnya yang mengecilkan syarat selesai sebuah pekerjaan supaya pekerjaan itu bisa dinyatakan selesai: ia tetap `Assumption` sampai pemilik menyetujuinya. Contoh: yang diminta pencarian menurut judul dan pengarang, dan agent hanya membangun pencarian menurut judul. Yang ditulis `// Assumption <id>: Pencarian hanya menurut judul; pengarang menyusul.`, bukan `// Decision <id> (Assumption): ... => Hanya judul. Diputuskan pemilik.`
+
+Celah yang dijawab dengan dihapus, bukan diganti, membuat rujukan menggantung dan menghilangkan alasan kode. Celah yang dibiarkan terbuka setelah dijawab membuat penghitungan utang salah. Keputusan yang dikarang membuat pertanyaan terbuka tampak sudah dijawab: ia hilang dari antrean yang menunggu pemilik, dan pembaca kelak mengira pemilik menyetujui sesuatu yang tidak pernah ditanyakan kepadanya.
 
 ### UTG-7. Asumsi dan rekomendasi ditulis di kode sebagai `// Assumption <id>: ...` dan `// Recommendation <id>: ...`
 

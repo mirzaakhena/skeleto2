@@ -193,9 +193,13 @@ test("a transfer beyond the stock is a conflict, and saves and reports nothing",
 
 Karena komponen ditulis dua tahap (lihat [komponen.md](../teknis/komponen.md)), use case adalah fungsi biasa dari gateway-nya, sehingga tes membuatnya langsung. Fake yang bertipe kontrak diperiksa compiler: ketika kontrak berubah, fake berhenti dikompilasi alih-alih diam-diam lulus, dan itu tidak bisa dijanjikan pustaka mock. Ditulis tangan, fake tetap semudah use case untuk dibaca. Tes membandingkan objek utuh, sama seperti ENT-8.
 
-### UC-14. Fake menetapkan setiap nilai tak terduga
+### UC-14. Tes menetapkan setiap nilai tak terduga, termasuk waktu sekarang; tidak ada tes yang bergantung pada jam dinding
 
-Isi penyimpanan, waktu sekarang, id yang dibuat, token acak: tes menentukan semuanya lewat fake gateway-nya, dan tidak pernah membaca jam atau sumber acak sendiri. Tes yang inputnya berubah dari jalan ke jalan tidak bisa menyatakan output yang diharapkan secara persis.
+Isi penyimpanan, waktu sekarang, id yang dibuat, token acak: tes menentukan semuanya, dan tidak pernah membaca jam atau sumber acak sendiri. Aturan ini berlaku untuk setiap tes aplikasi, bukan hanya tes use case. Di tes use case, nilainya ditetapkan lewat fake gateway-nya (UC-13). Di tes entity, waktu adalah argumen biasa (ENT-6). Tes yang menyalakan aplikasi atau backend menetapkan waktu lewat implementasi gateway jam yang bisa diatur tesnya (GW-2), bukan lewat jam sistem, dan memajukannya sendiri kalau perlu melewati batas waktu.
+
+Contoh: tes "pengajuan kedaluwarsa setelah 24 jam" yang membuat pengajuan pada waktu sekarang lalu memeriksa tanggal jatuh temponya lulus pada siang hari dan gagal menjelang tengah malam, ketika jatuh temponya melewati pergantian hari. Dengan waktu tetap dari fake, misalnya `2026-01-15T10:00:00Z`, hasilnya sama setiap kali, dan kasus menjelang tengah malam ditulis sebagai tes tersendiri dengan waktu `2026-01-15T23:30:00Z`.
+
+Tes yang inputnya berubah dari jalan ke jalan tidak bisa menyatakan output yang diharapkan secara persis. Tes yang lulus pada siang hari dan gagal pada malam hari adalah cacat, bukan nasib buruk: kegagalannya muncul tanpa perubahan kode yang bisa disalahkan.
 
 ### UC-15. Setiap use case bisa dijalankan sendirian
 

@@ -1,6 +1,6 @@
 # Dasar komponen
 
-Aturan yang berlaku untuk keempat jenis komponen Skeleto: `@Config`, `@Wrapper`, `@UseCase`, dan `@Gateway`. Hal yang khusus satu jenis ada di [action.md](action.md), [wrapper.md](wrapper.md), dan [config.md](config.md).
+Aturan yang berlaku untuk keempat jenis komponen Skeleto: `@Config`, `@Wrapper`, `@UseCase`, dan `@Gateway`. Hal yang khusus satu jenis ada di [action.md](action.md), [wrapper.md](wrapper.md), dan [config.md](config.md). Dokumen ini juga memuat aturan yang berlaku untuk setiap tes aplikasi (KOM-15 sampai KOM-18) dan untuk hasil `check` (KOM-19); tes yang khusus use case ada di [use-case.md](../konsep/use-case.md).
 
 ## Definisi
 
@@ -184,6 +184,46 @@ Judul tidak butuh label di JSON atau kamus tersendiri: kode yang sama dibaca man
 `@Config` dan `@Wrapper` tidak punya data. `@UseCase` dan `@Gateway` punya data kosong atau satu objek JSON (`{}` juga sah): `{"actor", "transitions", "risk"}` untuk use case (UC-17, UC-18, UC-22) dan `{"system", "kind"}` untuk gateway (GW-16, GW-17). Skeleto hanya memeriksa bentuk objeknya saat startup; arti kuncinya dibaca explorer, yang melaporkan kunci yang tidak dikenal, termasuk sisa `{"readTypeArguments": true}` dari versi lama. Data yang bukan objek JSON (teks, daftar, bilangan, `null`) menghentikan startup. Penanda tambahan (KOM-10) tidak diatur di sini.
 
 Kunci yang salah eja dalam objek JSON valid tidak terlihat oleh Skeleto, dan tanpa pemeriksaan kunci aktor atau transisi yang salah tulis diam-diam hilang dari gambaran aplikasi.
+
+### KOM-15. Setiap tes menyiapkan keadaannya sendiri dan lulus saat dijalankan sendirian; tes tidak berbagi penyimpanan atau backend
+
+Aturan KOM-15 sampai KOM-18 berlaku untuk setiap tes aplikasi, tes komponen mana pun maupun tes yang menyalakan aplikasi. Setiap tes membuat sendiri penyimpanan, gateway memori, atau backend yang dipakainya, dan mengisinya dengan data rekayasanya sendiri (prinsip data ketiga di [docs/README.md](../README.md)). Tidak ada penyimpanan di tingkat modul yang dipakai beberapa tes, dan tidak ada tes yang memakai keadaan yang ditinggalkan tes sebelumnya. Tes yang melewati beberapa use case sekaligus dipecah per area, satu berkas per area, dan setiap tes di dalamnya menyalakan backend atau penyimpanannya sendiri. Ukurannya: setiap tes lulus ketika dijalankan sendirian (satu berkas, atau satu tes dengan `--test-name-pattern`), dan lulus dalam urutan apa pun.
+
+Contoh: sebuah berkas tes membuat satu gateway memori di tingkat modul, lalu tes "anggota meminjam buku" dan tes "daftar pinjaman anggota berisi satu buku" memakainya bersama. Tes kedua hanya lulus kalau yang pertama berjalan lebih dulu, dan komentar seperti "taruh tes ini paling akhir" adalah tanda pelanggaran. Gantinya, tes kedua membuat gateway memorinya sendiri dan mengisinya dengan satu pinjaman.
+
+Tes yang bergantung pada urutan gagal begitu satu tes ditambah, dihapus, atau dijalankan sendirian, dan kegagalannya menunjuk ke tes yang tidak salah. UC-15 menjaga hal yang sama untuk use case; aturan ini menjaganya untuk tes.
+
+### KOM-16. Tes penjaga memanggil sendiri yang dijaganya, dan tidak membaca hasil tes lain
+
+Tes penjaga memastikan sebuah aturan berlaku di seluruh aplikasi, misalnya bahwa `check` bersih atau bahwa setiap transisi punya tes. Ia menjalankan pemeriksaannya sendiri: memanggil fungsinya, menjalankan perintahnya, atau membaca kode yang diperiksanya. Ia tidak membaca berkas hasil, log, atau keadaan yang ditinggalkan tes lain.
+
+Contoh: tes celah di `REVIEW_CHECKLIST.md` menjalankan `skeleto-explorer check src` sendiri. Sebaliknya, tes yang memeriksa "setiap transisi punya hasil lolos" dengan membaca berkas hasil yang ditulis tes perpindahan (UC-22) kosong ketika dijalankan sendirian: berkas itu belum ada atau berisi hasil jalan sebelumnya, dan tesnya tetap lulus.
+
+Tes penjaga yang hanya membaca hasil tes lain tidak bisa gagal saat dijalankan sendirian, dan lulus dengan data basi; penjagaannya hanya tampak ada.
+
+### KOM-17. Setiap cabang baru punya tes yang terbukti bisa gagal, termasuk cabang di sisi pemanggil
+
+Cabang adalah setiap jalan berbeda di kode: `if`, penolakan, nilai bawaan, pilihan tampilan. Setiap cabang yang ditambahkan sebuah perubahan punya tes yang melewatinya dan memeriksa hasilnya, dan penulisnya membuktikan tes itu bisa gagal: cabangnya dirusak sementara (syaratnya dibalik atau barisnya dihapus), tesnya dijalankan dan gagal, lalu kerusakannya dikembalikan, dan penulis menyebut kerusakan itu di catatan perubahannya. Aturan ini juga berlaku untuk cabang di sisi pemanggil, yaitu controller dan, kalau aplikasi punya layar di repo yang sama, kode layar: tes use case tidak melewati cabang itu, dan membaca kodenya bukan tes. Cabang layar dites di tingkat layar. DEV-14 meminta setiap cabang Core punya tes; aturan ini meminta tes itu terbukti, untuk setiap cabang baru, bukan hanya di Core.
+
+Contoh: use case menolak pengembalian buku yang sudah dikembalikan. Tesnya menyiapkan pinjaman yang sudah kembali dan menegaskan penolakan itu; penulis menghapus sementara baris penolakannya, melihat tesnya gagal, lalu mengembalikannya. Kalau layar menyembunyikan tombol "Kembalikan" untuk pinjaman yang sudah kembali, cabang itu dites di tes layar, dan tidak dianggap terbukti oleh tes use case tadi.
+
+Tes yang tidak pernah terlihat gagal bisa lulus karena alasan yang salah: ia tidak melewati cabangnya, atau tegasannya tidak memeriksa apa pun.
+
+### KOM-18. Tes pembanding membandingkan kedua sisi apa adanya, dan tidak menyamakannya sampai perbedaannya hilang
+
+Tes pembanding menegaskan bahwa dua hasil sama, misalnya gateway memori dan gateway sungguhan di balik kontrak yang sama (GW-14), atau implementasi lama dan penggantinya. Kalau keduanya berbeda, yang diperbaiki adalah kodenya, atau perbedaannya dilaporkan; tesnya tidak diubah sampai perbedaan itu hilang: tidak mengurutkan ulang salah satu sisi, tidak membuang kolom atau field, tidak membulatkan, dan tidak membandingkan sebagian saja. Penyamaan hanya boleh kalau aturannya memang menyatakan bagian itu tidak penting (misalnya kontrak gateway menyatakan urutan hasilnya bebas), dan alasannya ditulis di tes, di samping penyamaan itu.
+
+Contoh: daftar dari gateway sungguhan terurut menurut waktu, dan daftar dari gateway memori menurut id. Menambahkan pengurutan di kedua sisi membuat tesnya hijau dan menyembunyikan bahwa kedua implementasi memenuhi kontrak dengan cara berbeda. Yang benar: kontrak menyatakan urutannya, dan implementasi yang menyimpang diperbaiki.
+
+Tes yang disamakan sampai lulus tidak lagi membandingkan apa pun, sama seperti tes yang hanya membaca field pilihan (ENT-8).
+
+### KOM-19. Perubahan tidak menambah peringatan `check`: `check` bersih berarti tanpa error dan tanpa peringatan baru
+
+`skeleto-explorer check src` melaporkan error dan peringatan, dan tes celah hanya gagal karena error. Perubahan yang membuat `check` mengeluarkan peringatan yang belum ada sebelumnya belum bersih: peringatan itu diperbaiki dalam perubahan yang sama. Peringatan yang tidak bisa dihilangkan karena kodenya memang benar boleh tetap ada, asal alasannya ditulis sebagai komentar di tempatnya dan dilaporkan kepada pemilik.
+
+Contoh: perubahan menambah judul yang lebih dari 40 karakter (KOM-13), atau anggota keadaan yang tidak masuk fase mana pun (ENT-12). Keduanya hanya peringatan, dan keduanya diperbaiki sebelum perubahan diserahkan.
+
+Peringatan yang dibiarkan menumpuk membuat peringatan baru tidak terlihat di antara yang lama, dan menjadikan `check` penjaga error saja.
 
 ## Yang boleh diandalkan alat di luar aplikasi
 

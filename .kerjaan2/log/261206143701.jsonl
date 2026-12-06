@@ -17,3 +17,5 @@
 {"t":"2026-12-06 14:43:18","event":"test","by":"worker:ae346f88aec6da5c2","exit":0,"seconds":28,"fingerprint":"1a88d5f2dffd00d7abc0263d21340496ee5bdf70","command":"npm run typecheck && npm test && npm run build","session":"8f09821f-e7bb-4a74-8645-ee2d6af642fc"}
 {"t":"2026-12-06 14:43:18","event":"submitted","commit":"6233034","lane":"standard","to":"review","files":2,"fingerprint":"1a88d5f2dffd00d7abc0263d21340496ee5bdf70","session":"8f09821f-e7bb-4a74-8645-ee2d6af642fc","by":"worker:ae346f88aec6da5c2"}
 {"t":"2026-12-06 14:43:38","event":"agent","role":"reviewer","agent":"a9f2f8b72e0dba862","step":"review:1:0:0","session":"8f09821f-e7bb-4a74-8645-ee2d6af642fc"}
+{"t":"2026-12-06 14:46:17","event":"verdict","result":"pass","round":1,"commit":"6233034","session":"8f09821f-e7bb-4a74-8645-ee2d6af642fc","by":"reviewer:a9f2f8b72e0dba862"}
+{"t":"2026-12-06 14:46:27","event":"landed","branch":"k2/261206143701-plan-page-one-tab","files":["packages/explorer/src/view/plan.ts","packages/explorer/test/plan.test.ts"],"session":"8f09821f-e7bb-4a74-8645-ee2d6af642fc"}

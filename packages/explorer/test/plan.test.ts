@@ -135,6 +135,15 @@ test("the plan page shows the summary, the order, the warning for unclassified a
     for (const phase of ["Core query", "Core command", "Supporting query", "Supporting command", "Generic query", "Generic command", "Unclassified"]) assert.match(html, new RegExp(`<h2>${phase} `), phase);
     const main = html.slice(html.indexOf("<main>"));
     assert.ok(main.indexOf("implBirth") < main.indexOf("implMainEarly") && main.indexOf("implMainEarly") < main.indexOf("implMainLate"), "birth, then the main path in state order");
+    // one tab per phase with its count; the first phase that has use cases opens first; the phase table stays above the tabs and links to a tab
+    for (const [phase, count] of [["Core query", 3], ["Core command", 5], ["Supporting query", 1], ["Supporting command", 1], ["Generic query", 1], ["Generic command", 1], ["Unclassified", 2]] as const) {
+      const slug = phase.replace(/ /g, "-");
+      assert.match(html, new RegExp(`<button role="tab" data-tab="${slug}"[^>]*>${phase}<span class="n">${count}</span></button>`), `tab ${phase}`);
+      assert.match(html, new RegExp(`<section id="${slug}" data-tab="${slug}">`), `panel ${phase}`);
+      assert.ok(html.indexOf(`<a href="#${slug}">`) < html.indexOf('role="tablist"'), `${phase} in the phase table above the tabs`);
+    }
+    assert.equal(html.match(/data-first="1"/g)?.length, 1);
+    assert.match(html, /data-tab="Core-query" data-first="1"/);
     assert.match(html, /<b class="s-Proven">1<\/b>/);
     assert.match(html, /<b class="s-Planned">1<\/b>/);
     assert.match(html, /color-scheme:light dark/);

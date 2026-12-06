@@ -70,18 +70,27 @@ export function impactPage(app: App): Page {
   });
   const looseHtml = `<section data-tab="none" id="no-entity"><h2>No entity</h2>${loose.length === 0 ? `<p class="muted">Every use case touches at least one entity.</p>` : `<p class="muted">These use cases touch no entity: no transition, no domain function and no gateway type names one.</p>${table(loose.map((u) => `<tr><td class="c-uc">${linkify(u.title, ids)}${note(u)} <a class="go" href="sequence.html#${esc(u.name)}">sequence</a></td></tr>`), ["Use case"])}`}</section>`;
 
+  // A state type with one entity is only its button (the button already names the entity, so a label would say it twice); a state type with several keeps its name as a heading.
+  const button = (e: Entity, count: number): string => `<button role="tab" data-tab="e-${esc(e.name)}" aria-selected="false"><span class="bt">${esc(e.title || e.name)}</span><span class="n">${count}</span></button>`;
   const tabs = keys.map((k) => {
     const label = k === "" ? "No state type" : esc(k);
-    const buttons = panels.filter((p) => (grouped.get(k) ?? []).includes(p.e)).map(({ e, count }) => `<button role="tab" data-tab="e-${esc(e.name)}" aria-selected="false">${esc(e.title || e.name)}<span class="n">${count}</span></button>`).join("");
-    return `<div class="tabgroup" role="group" aria-label="${label}"><span class="gl">${label}</span>${buttons}</div>`;
-  }).join("") + `<div class="tabgroup" role="group" aria-label="Use cases without entity"><span class="gl">Without entity</span><button role="tab" data-tab="none" aria-selected="false">No entity<span class="n">${loose.length}</span></button></div>`;
+    const mine = panels.filter((p) => (grouped.get(k) ?? []).includes(p.e));
+    const buttons = mine.map(({ e, count }) => button(e, count)).join("");
+    return mine.length === 1 ? `<div class="tabgroup single">${buttons}</div>` : `<div class="tabgroup" role="group" aria-label="${label}"><span class="gl">${label}</span>${buttons}</div>`;
+  }).join("") + `<div class="tabgroup single"><button role="tab" data-tab="none" aria-selected="false"><span class="bt">No entity</span><span class="n">${loose.length}</span></button></div>`;
 
-  const body = `<h1>Impact</h1><p class="sub">Pick an entity to see which use cases touch it, read from the code: ${app.useCases.length} use cases, ${app.entities.length} entities. ${unborn.length} ${unborn.length === 1 ? "entity is" : "entities are"} created by no use case; ${loose.length} use ${loose.length === 1 ? "case touches" : "cases touch"} no entity. The number on a tab is the count of use cases touching it; tabs are grouped by the state type of the entity.</p>
+  const body = `<h1>Impact</h1><p class="sub">Pick an entity to see which use cases touch it, read from the code: ${app.useCases.length} use cases, ${app.entities.length} entities. ${unborn.length} ${unborn.length === 1 ? "entity is" : "entities are"} created by no use case; ${loose.length} use ${loose.length === 1 ? "case touches" : "cases touch"} no entity. The number beside an entity is the count of use cases touching it; entities that share a state type are grouped under its name.</p>
 <div class="legend"><span><b class="t-born">Creates it</b>: a transition from nothing into a state of the entity</span><span><b class="t-moves">Moves its state</b>: a transition from another state</span>
 <span><b class="t-domain">Calls a domain function</b>: one written in the entity's file</span><span><b class="t-reads">Only reads it</b>: the entity is named in a type of a gateway the use case takes, and it does neither of the above</span></div>
-${columns.length === 0 ? `<p class="muted">Nothing to show: there is no entity.</p>` : `<div class="tabs" role="tablist">${tabs}</div>${panels.map((p) => p.html).join("")}${looseHtml}`}`;
+${columns.length === 0 ? `<p class="muted">Nothing to show: there is no entity.</p>` : `<div class="impact-layout"><div class="tabs" role="tablist" aria-orientation="vertical">${tabs}</div><div class="impact-panels">${panels.map((p) => p.html).join("")}${looseHtml}</div></div>`}`;
   const css = `.legend{display:flex;flex-direction:column;gap:.3em;color:var(--muted);font-size:.87em;margin:1em 0}
 table.impact a.go{font-weight:400;font-size:.85em}table.impact td.c-uc{min-width:14em}table.impact td.c-rel{white-space:nowrap}
+.impact-layout{display:grid;grid-template-columns:minmax(12em,18em) minmax(0,1fr);gap:1.2em;align-items:start}
+.impact-layout .tabs{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:.3em;margin:0;position:sticky;top:.5em;max-height:calc(100vh - 1em);overflow-y:auto}
+.impact-layout .tabgroup{display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;margin:0;gap:.3em}.impact-layout .tabgroup:not(.single){margin-top:.6em}
+.impact-layout .tabs button{display:flex;justify-content:space-between;align-items:baseline;gap:.6em;text-align:left;width:100%}.impact-layout .tabs .gl{padding:0 .3em}
+.impact-panels>section>h2{margin-top:0}
+@media (max-width:46em){.impact-layout{grid-template-columns:minmax(0,1fr)}.impact-layout .tabs{position:static;max-height:16em}}
 .t-born,.t-moves{color:var(--accent)}.t-domain{color:var(--timed)}.t-reads{color:var(--muted)}`;
   return { key: "impact", file: FILE, label: "Impact", title: "Impact", body, css, script: tabScript };
 }

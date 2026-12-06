@@ -1,6 +1,6 @@
 import type { App, Area, UseCase } from "../type.js";
 import { actorLabel } from "./index.js";
-import { esc, linkify, type View } from "./page.js";
+import { esc, pageHead, linkify, type View } from "./page.js";
 import { tabScript } from "./style.js";
 
 const CLASSES = ["Core", "Supporting", "Generic"];
@@ -73,7 +73,7 @@ ${decisions.length === 0 ? "" : `<h3>Decisions</h3><ul class="plain">${decisions
     const firstFilled = tabs.find((t) => t.list.length > 0)?.id;
     const nav = `<div class="tabs" role="tablist">${tabs.map((t) => `<button role="tab" data-tab="${t.id}"${t.id === firstFilled ? ' data-first="1"' : ""} aria-selected="false">${t.label}<span class="n">${t.list.length}</span></button>`).join("")}</div>`;
     const panels = tabs.map((t) => `<section data-tab="${t.id}">${t.list.length === 0 ? `<p class="muted">No ${t.id === "none" ? "unclassified" : t.label} area yet.</p>` : t.list.map(section).join("")}</section>`).join("");
-    const body = `<h1>Areas</h1><p class="sub">Each folder under <code>usecase/</code> is an area, classified Core, Supporting or Generic in its own file, <code>usecase/&lt;area&gt;/&lt;area&gt;.ts</code>. Read from those comments.</p>${app.areas.length === 0 ? `<p class="muted">No area folder.</p>` : nav + panels}`;
+    const body = `${pageHead("Areas", `<p>Each folder under <code>usecase/</code> is an area, classified Core, Supporting or Generic in its own file, <code>usecase/&lt;area&gt;/&lt;area&gt;.ts</code>. Read from those comments.</p>`)}${app.areas.length === 0 ? `<p class="muted">No area folder.</p>` : nav + panels}`;
     return [{ key: "areas", file: "areas.html", label: "Areas", title: "Areas", body, script: `${tabScript}${areaScript}`, css: areaCss }];
   },
 };

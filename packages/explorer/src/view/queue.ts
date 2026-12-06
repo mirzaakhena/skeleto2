@@ -1,5 +1,5 @@
 import type { App, CommentMarker } from "../type.js";
-import { esc, linkify, type Unproven, type View } from "./page.js";
+import { esc, pageHead, linkify, type Unproven, type View } from "./page.js";
 import { tabScript } from "./style.js";
 
 /** Days since the moment an old-style id was made; the ids of today are random and carry no time, so they have no age. */
@@ -135,7 +135,7 @@ export const queueView: View = {
     const firstFilled = lists.find((l) => l.count > 0)?.tab.id;
     /** A use case marked `"risk": true` needs a passing transition test (UC-19, UC-22); the tests write result files that `build` reads. */
     const unprovenBody = links.unproven.length === 0 ? `<p class="muted">Every risky use case has a passing transition test.</p>` : table(["Use case", "Why", "Where"], links.unproven.map(({ useCase, reason }) => `<tr id="unproven-${esc(useCase.name)}"><td class="c-id">${esc(useCase.title)}<br><code>${esc(useCase.name)}</code></td><td class="c-text">${esc(reason)}</td><td class="c-where"><span class="muted"><code>${path(useCase.file)}</code></span></td></tr>`));
-    const html = `<h1>Queue</h1><p class="sub">Open gaps, assumptions and recommendations wait for an answer from the owner. Planned skeletons, shortcuts and decisions are notes only: nothing waits on them. A risky use case (marked <code>"risk": true</code>) without a passing transition test is listed under Risky, not proven. Read from the comments in the code.</p>
+    const html = `${pageHead("Queue", `<p>Open gaps, assumptions and recommendations wait for an answer from the owner. Planned skeletons, shortcuts and decisions are notes only: nothing waits on them. A risky use case (marked <code>"risk": true</code>) without a passing transition test is listed under Risky, not proven. Read from the comments in the code.</p>`)}
 <div class="search" role="search" hidden><input type="search" placeholder="Search the queue" aria-label="Search the queue" autocomplete="off"><span role="status"></span></div>
 <div class="tabs" role="tablist">${GROUPS.map((g) => {
       const mine = lists.filter((l) => g.ids.includes(l.tab.id));

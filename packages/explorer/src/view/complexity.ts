@@ -2,14 +2,14 @@ import type { App, UseCase } from "../type.js";
 import { complexityOf, DEFAULT_THRESHOLD, KINDS, WEIGHTS } from "../complexity.js";
 import { actorLabel } from "./index.js";
 import { areaOf, classLabel } from "./area.js";
-import { esc, linkify, type View } from "./page.js";
+import { esc, pageHead, linkify, type View } from "./page.js";
 import { factsOf } from "./sequence.js";
 
 const complexityCss = `
 .filters{display:flex;flex-wrap:wrap;gap:.5em;align-items:center;margin:0 0 1em}
 .filters input,.filters select{font:inherit;border:1px solid var(--line);background:var(--node);color:var(--fg);border-radius:.5em;padding:.25em .7em;max-width:100%}
 .filters input[type=number]{width:5em}
-.formula{border:1px solid var(--line);border-radius:.7em;padding:.6em 1em;background:var(--node);margin:0 0 1em}.formula ul{margin:.3em 0;padding-left:1.3em}
+.formula{border:1px solid var(--line);border-radius:.7em;padding:.6em 1em;margin:0}.formula ul{margin:.3em 0;padding-left:1.3em}
 th button{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;cursor:pointer}th button[aria-sort=ascending]::after{content:" ▲"}th button[aria-sort=descending]::after{content:" ▼"}
 td.num{text-align:right;font-variant-numeric:tabular-nums}
 .barcell{min-width:10em}.bar{display:flex;align-items:center;gap:.5em;text-decoration:none}.bar i{display:block;height:1.1em;border-radius:.3em;background:var(--accent);border-left:2px solid var(--accent)}.bar b{font-variant-numeric:tabular-nums}
@@ -73,7 +73,7 @@ export const complexityView: View = {
     const tr = ({ u, c, f }: (typeof rows)[number]): string =>
       `<tr data-actor="${esc(f.actor)}" data-entities="${esc(f.entities.join("|"))}" data-score="${c.score}"><td data-v="${esc(u.title)}">${linkify(u.title, ids)} <span class="muted"><code>${esc(u.name)}</code></span> <span class="flag" hidden>complex</span></td><td data-v="${esc(f.actor)}">${esc(f.actor)}</td>${areaCell(u)}<td class="barcell" data-v="${c.score}">${bar(u, c.score)}</td>${KINDS.map((k) => `<td class="num" data-v="${c.counts[k.kind]}">${c.counts[k.kind]}</td>`).join("")}</tr>`;
     const heads = ["Use case", "Actor", "Area", "Score", ...KINDS.map((k) => k.label)];
-    const body = `<h1>Complexity of use cases</h1><p class="sub">One row per use case, the most complex first. Read from the code. Open a bar to see the sequence of its use case.</p>${formula}
+    const body = `${pageHead("Complexity of use cases", `<p>One row per use case, the most complex first. Read from the code. Open a bar to see the sequence of its use case.</p>${formula}`)}
 <div class="filters"><label>Threshold <input id="limit" type="number" min="0" value="${DEFAULT_THRESHOLD}"></label>${select("f-actor", "All actors", distinct((r) => [r.f.actor]), (v) => v)}${select("f-entity", "All entities", distinct((r) => r.f.entities), entityTitle)}<span id="count" class="muted"></span></div>
 ${rows.length === 0 ? `<p class="muted">No use case.</p>` : `<div class="scroll"><table><thead><tr>${heads.map((h) => `<th><button type="button">${esc(h)}</button></th>`).join("")}</tr></thead><tbody id="rows">${rows.map(tr).join("")}</tbody></table></div>`}`;
     return [{ key: "complexity", file: "complexity.html", label: "Complexity", title: "Complexity of use cases", body, css: complexityCss, script: complexityScript }];

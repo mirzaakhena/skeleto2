@@ -1,5 +1,5 @@
 import type { App } from "../type.js";
-import { esc, linkify, type Card, type Page, type View } from "./page.js";
+import { esc, pageHead, linkify, type Card, type Page, type View } from "./page.js";
 import { drawWires } from "./wires.js";
 import { modelOf } from "./state.js";
 import { actorCss, actorScript, pickerHtml } from "./picker.js";
@@ -27,7 +27,7 @@ export const actorView: View = {
       return `<h2>${esc(state.title || state.name)}</h2><div class="canvas"><div class="stage">${drawWires({ ...model, idPrefix: `${state.name}-` }).svg}</div></div>
 <div class="scroll"><table><thead><tr><th>From</th><th>To</th><th>Actor</th><th>Use case or cause</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     }).join("");
-    const body = `<h1>All states</h1><p class="sub">Pick an actor to light up the moves it can make and fade every other move and every state it cannot reach or leave. Read from the code; Anyone is an actor like the rest, and Time stands for moves the clock makes. Drag to pan; +, - or pinch to zoom.</p>${actors.length === 0 ? `<p class="muted">No state with a move yet.</p>` : pickerHtml(actors)}${sections}`;
+    const body = `${pageHead("All states", `<p>Pick an actor to light up the moves it can make and fade every other move and every state it cannot reach or leave. Read from the code; Anyone is an actor like the rest, and Time stands for moves the clock makes. Drag to pan; +, - or pinch to zoom.</p>`)}${actors.length === 0 ? `<p class="muted">No state with a move yet.</p>` : pickerHtml(actors)}${sections}`;
     return [{ key: "allstates", file: FILE, label: "All states", title: "All states", body, css: `${panZoomCss}${wireCss}${actorCss}`, script: `${panZoomScript}${actorScript}` }];
   },
 };

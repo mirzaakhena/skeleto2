@@ -1,4 +1,4 @@
-import { esc, renderPage } from "./page.js";
+import { esc, pageHead, renderPage } from "./page.js";
 import { dark } from "./style.js";
 
 /** One test as the live page shows it: a box in the group of its file. `state` is what the box colour follows. */
@@ -66,7 +66,7 @@ const script = `
 
 /** The whole live page: boxes per file, a detail panel under them, a panel of failed tests, fed by server-sent events from `events`. Separate from the static viewer and not linked from it. */
 export function livePage(): string {
-  const body = `<h1>Tests, live</h1><p class="sub">${esc("Each box is one test. Grey: not run yet, green: passed, red: failed, yellow: skipped or todo, blinking blue: running now.")}</p>
+  const body = `${pageHead("Tests, live", `<p>${esc("Each box is one test. Grey: not run yet, green: passed, red: failed, yellow: skipped or todo, blinking blue: running now.")}</p>`)}
 <div class="bar"><div id="sum" style="display:flex;gap:1em;flex-wrap:wrap"></div><label><input type="checkbox" id="follow" checked> Follow the running test</label></div>
 <div id="groups"></div>
 <h2>Details</h2><div class="panel" id="detail"><span class="muted">Click a box to see its name, group, duration, status and failure message.</span></div>

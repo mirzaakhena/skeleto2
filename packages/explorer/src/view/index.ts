@@ -1,5 +1,5 @@
 import type { App } from "../type.js";
-import { esc, type View } from "./page.js";
+import { esc, pageHead, type View } from "./page.js";
 import { tabScript } from "./style.js";
 
 /** `anyone` is the one actor name that is not a person; every other actor is shown as written. */
@@ -46,7 +46,7 @@ export const indexView: View = {
       const unbuilt = u.planned || u.skeleton;
       return `<tr data-status="${unbuilt ? "planned" : "built"}"><td>${useCaseLink(u.name, u.title)}</td><td><code>${esc(u.name)}</code></td><td class="c-status">${unbuilt ? '<span class="warn">Not built yet</span>' : "Built"}</td></tr>`;
     };
-    const body = `<h1>Actors</h1><p class="sub">Every page is read from the code. ${app.entities.length} entities, ${app.states.length} states, ${app.useCases.length} use cases, ${app.gateways.length} gateways.</p>
+    const body = `${pageHead("Actors", `<p>Every page is read from the code. ${app.entities.length} entities, ${app.states.length} states, ${app.useCases.length} use cases, ${app.gateways.length} gateways.</p>`)}
 ${actors.length === 0 ? `<p class="muted">No use case.</p>` : `<div class="tabs" role="tablist">${actors.map((a, i) => `<button role="tab" data-tab="${tab(i)}"${i === 0 ? ' data-first="1"' : ""} aria-selected="false">${esc(a)}<span class="n">${groups.get(a)?.length ?? 0}</span></button>`).join("")}</div>
 ${statusBar}
 ${actors.map((a, i) => `<section data-tab="${tab(i)}"><div class="scroll"><table><thead><tr><th>Use case</th><th>Name</th><th>Status</th></tr></thead><tbody>${(groups.get(a) ?? []).map(row).join("")}</tbody></table></div><p class="muted none" hidden></p></section>`).join("")}`}`;

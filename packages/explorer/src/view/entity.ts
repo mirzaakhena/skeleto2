@@ -2,7 +2,7 @@ import { textsOf } from "../check/util.js";
 import type { App, Entity, ValueType } from "../type.js";
 import { drawEntities, layersOf, type DiagramEntity, type Relation } from "./entity-diagram.js";
 import { moduleSource } from "./inline.js";
-import { esc, linkify, type Card, type Links, type Page, type View } from "./page.js";
+import { esc, pageHead, linkify, type Card, type Links, type Page, type View } from "./page.js";
 import { fileOf as stateFile } from "./state.js";
 import { focusScript, panZoomCss, panZoomScript, wireCss } from "./style.js";
 
@@ -187,8 +187,8 @@ export const entityView: View = {
     const folded = facts.diagram.filter((e) => e.fields.length > FOLD_ABOVE).map((e) => e.name);
     const svg = drawEntities(facts.diagram, facts.relations, folded, order).svg;
     const options = app.entities.map((e) => `<option value="${esc(e.name)}">${esc(e.title || e.name)}</option>`).join("");
-    const body = `<h1>Entity</h1><p class="sub">${app.entities.length} entities and the relations between them, read from the code. A wire leaves the row of a field marked <code>@Ref</code> and ends at the entity it points at.</p>
-<p class="tools"><button data-all="open">Open all</button><button data-all="fold">Fold all</button><span class="muted">Click a title to fold or open a box, click its fields to open its card. Drag to pan; +, - or pinch to zoom.</span></p>
+    const body = `${pageHead("Entity", `<p>${app.entities.length} entities and the relations between them, read from the code. A wire leaves the row of a field marked <code>@Ref</code> and ends at the entity it points at.</p><p>Click a title to fold or open a box, click its fields to open its card. Drag to pan; +, - or pinch to zoom.</p>`)}
+<p class="tools"><button data-all="open">Open all</button><button data-all="fold">Fold all</button></p>
 <div class="canvas" id="diagram" data-maxh="900"><div class="stage">${svg}</div></div>
 <div class="filters"><button id="prev" title="Previous entity">←</button><select id="pick" title="Pick an entity">${options}</select><button id="next" title="Next entity">→</button></div>
 ${app.entities.map((e) => card(app, e, facts, links, ids)).join("")}`;

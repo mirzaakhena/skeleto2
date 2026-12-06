@@ -764,7 +764,9 @@ test("the impact page of the library example: one tab per entity, kinds in words
     assert.match(files["index.html"] ?? "", /<a href="impact.html"/);
     assert.doesNotMatch(page, /<table id="matrix"|colgroup/);
     for (const word of ["Creates it", "Moves its state", "Calls a domain function", "Only reads it"]) assert.match(page, new RegExp(word));
-    assert.match(page, /<div class="tabgroup" role="group" aria-label="Tahap peminjaman"><span class="gl">Tahap peminjaman<\/span>[^]*?<button role="tab" data-tab="e-Loan" aria-selected="false">Peminjaman<span class="n">\d+<\/span><\/button>/);
+    assert.match(page, /<button role="tab" data-tab="e-Loan" aria-selected="false"><span class="bt">Peminjaman<\/span><span class="n">\d+<\/span><\/button>/);
+    assert.doesNotMatch(page, /<span class="gl">Tahap peminjaman<\/span>/, "a state type with one entity is not named twice");
+    assert.match(page, /<div class="impact-layout"><div class="tabs" role="tablist"/);
     assert.match(page, /aria-label="No state type"/);
     assert.equal(relationsOf(page, "Loan", "Anggota mengajukan peminjaman"), "Creates it");
     assert.equal(relationsOf(page, "Book", "Anggota mengajukan peminjaman"), "Calls a domain function");
@@ -895,8 +897,8 @@ test("the impact page of a small application: reads only without a stronger kind
       assert.match(loose, /Do nothing/);
       assert.doesNotMatch(loose, /Look at a shop/);
       assert.equal((page.split("<main>")[1] ?? "").split("Do nothing").length - 1, 1, "a use case that touches nothing is listed once, not per entity");
-      assert.match(page, /<button role="tab" data-tab="none" aria-selected="false">No entity<span class="n">1<\/span>/);
-      assert.match(page, /aria-label="Order stage"/);
+      assert.match(page, /<button role="tab" data-tab="none" aria-selected="false"><span class="bt">No entity<\/span><span class="n">1<\/span>/);
+      assert.doesNotMatch(page, /aria-label="Order stage"/, "a state type with one entity has no group label");
       assert.match(panelOf(page, "Shop"), /<p class="warn">No use case creates this entity\.<\/p>/);
       assert.doesNotMatch(panelOf(page, "Order"), /class="warn"/);
     } finally {

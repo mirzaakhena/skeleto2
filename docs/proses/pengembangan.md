@@ -1,6 +1,6 @@
 # Proses pengembangan: dari entity dan use case
 
-Urutan membangun aplikasi di atas Skeleto sesudah usulan disetujui pemilik, dan apa yang disepakati dengan pemilik sebelum dan sesudah kode ditulis. Dokumen ini memuat DEV-7 sampai DEV-14, DEV-19, DEV-20, DEV-22, DEV-23, dan DEV-24. Tahap sebelumnya (cerita pengguna, klasifikasi, prototipe, kerangka controller, titik jenuh) di luar Skeleto dan ada di [tahap-depan.md](tahap-depan.md) (DEV-1 sampai DEV-6 dan DEV-15 sampai DEV-18).
+Urutan membangun aplikasi di atas Skeleto sesudah usulan disetujui pemilik, dan apa yang disepakati dengan pemilik sebelum dan sesudah kode ditulis. Dokumen ini memuat DEV-7 sampai DEV-14 (tanpa DEV-12), DEV-19, DEV-20, DEV-22, DEV-23, dan DEV-24. Tahap sebelumnya (cerita pengguna, klasifikasi, prototipe, kerangka controller, titik jenuh) di luar Skeleto dan ada di [tahap-depan.md](tahap-depan.md) (DEV-1 sampai DEV-6 dan DEV-15 sampai DEV-18).
 
 ## Titik mulai
 
@@ -33,13 +33,13 @@ Kode adalah satu-satunya sumber kebenaran (keputusan pemilik, 2026-12-01), jadi 
 
 1. **Kerangka kode**: entity dan kandidat use case ditulis dengan dokumentasi inline, walaupun isinya masih kosong (DEV-19).
 2. **Arsip draft**: yang tidak punya rumah di kode dipindahkan ke berkas area di kode (DEV-5) dan ke `docs/GLOSSARY.md`, lalu draft dipindahkan ke `docs/arsip/` (DEV-20). Prototipe tidak diarsipkan.
-3. **Kode Core**, satu area satu sesi AI, lalu lapis berikutnya (DEV-7, DEV-11 sampai DEV-14).
+3. **Kode Core**, satu area satu sesi AI pada satu waktu, lalu Supporting dan Generic seluruhnya menurut urutan DEV-22 (DEV-7, DEV-11, DEV-13, DEV-14, DEV-22).
 
 | Bagian | Hasil | Aturan |
 | --- | --- | --- |
 | Kerangka kode | entity dan kerangka use case dengan dokumentasi inline | DEV-19 |
 | Arsip draft | berkas area di kode, `docs/GLOSSARY.md`, `docs/arsip/` | DEV-5, DEV-6, DEV-9, DEV-20 |
-| Kode, Core lebih dulu | kode, tes, penanda utang | DEV-7 sampai DEV-14 |
+| Kode, Core lebih dulu | kode, tes, penanda utang | DEV-7, DEV-11, DEV-13, DEV-14 |
 | Urutan use case dan bentuk gateway | urutan pengerjaan menurut fase, query lalu command; bentuk implementasi gateway ditanyakan sekali | DEV-22, DEV-23 |
 
 Celah (DEV-10) dan penanda utang ([utang-teknis.md](utang-teknis.md)) tidak diatur ulang oleh alur ini.
@@ -50,11 +50,11 @@ Dokumen hidup, `docs/GLOSSARY.md` (tanpa berkas kedua), dan `docs/arsip/` berada
 
 ### DEV-7. Rancang hanya area Core lebih dulu: use case-nya, entity dasarnya, dan alurnya
 
-Untuk area Core, dan hanya untuk itu, agent menyusun use case, entity dasar, dan alur di antaranya, dengan kata-kata pemilik. Area Supporting dan Generic **tidak dimulai sebelum dibutuhkan**.
+Untuk area Core, dan hanya untuk itu, agent menyusun use case, entity dasar, dan alur di antaranya, dengan kata-kata pemilik. Area Supporting dan Generic **tidak dirancang dan tidak dibangun sebelum Core selesai (DEV-14)**; sesudahnya keduanya dibangun seluruhnya menurut urutan DEV-22.
 
 Ini mungkin karena use case mengenal gateway hanya lewat kontraknya (UC-9): Core bisa dirancang, dibangun, dan dites sementara apa yang ada di balik gateway belum diputuskan.
 
-Core adalah tempat bisnis berdiri, jadi ia mendapat pemikiran terbanyak dan pertama. Merancang sisanya dalam putaran yang sama menghabiskan tenaga untuk bagian yang dimiliki setiap aplikasi, dan yang bisa berubah setelah Core dikenal.
+Core adalah tempat bisnis berdiri, jadi ia mendapat pemikiran terbanyak dan pertama. Merancang sisanya dalam putaran yang sama menghabiskan tenaga untuk bagian yang dimiliki setiap aplikasi, dan yang bisa berubah setelah Core dikenal. Menunda bukan berarti membuang: kerangka semua kandidat use case tetap ditulis sejak awal (DEV-19), dan Supporting serta Generic dikerjakan penuh setelah Core.
 
 ### DEV-8. Kebutuhan Core dari area lain ditangani dengan salah satu dari tiga cara, dan setiap cara dicatat
 
@@ -84,19 +84,13 @@ Alur yang ditulis sebagai prosa di dokumen menyembunyikan lubangnya dan berbeda 
 
 ### DEV-11. Tulis kode hanya setelah titik jenuh, dan tulis Core lebih dulu, sampai tuntas, sebelum lapis lain
 
-Tidak ada kode aplikasi sebelum area bisnis diklasifikasi dan diputuskan (DEV-3 sampai DEV-5) dan titik jenuh tercapai (DEV-18). Prototipe (DEV-16) ada sejak awal di luar Skeleto, dan bukan kode backend. Lalu kerangka ditulis (DEV-19), dan Core dibangun lebih dulu, sampai tuntas: entity-nya, use case-nya, dan tesnya, sampai berjalan.
+Tidak ada kode aplikasi sebelum area bisnis diklasifikasi dan diputuskan (DEV-3 sampai DEV-5) dan titik jenuh tercapai (DEV-18). Prototipe (DEV-16) ada sejak awal di luar Skeleto, dan bukan kode backend. Lalu kerangka ditulis (DEV-19), dan Core dibangun lebih dulu, sampai tuntas: entity-nya, use case-nya, dan tesnya, sampai berjalan. Core tuntas (DEV-14) sebelum Supporting dimulai; sesudahnya Supporting dan Generic dibangun seluruhnya menurut urutan DEV-22, bukan hanya sejauh yang dibutuhkan Core. Utang yang tercatat Core yang berupa stub atau dummy menjadi bagian pekerjaan itu. Nomor DEV-12 tidak dipakai lagi.
 
 Kode yang ditulis sebelum kesepakatan ditulis berdasarkan tebakan, dan harus dibongkar ketika tebakannya salah. Membangun Core lebih dulu membuat bagian tempat bisnis berdiri menjadi bagian yang paling teruji, dan sisanya dibangun di atas sesuatu yang berjalan.
 
-### DEV-12. Bangun area Supporting dan Generic hanya sejauh yang dibutuhkan utang Core yang tercatat
+### DEV-13. Di dalam satu area, kerja berputar satu use case setiap kali, dan satu area dikerjakan satu sesi AI pada satu waktu
 
-Urutan lapisnya: Core lebih dulu, lalu area Supporting dan Generic. Area Supporting atau Generic dibangun hanya sejauh yang dibutuhkan utang yang dicatat Core, tidak lebih. Setelah Core selesai (DEV-14), daftar utangnya menjadi backlog lapis berikutnya.
-
-Apa pun yang dibutuhkan use case Core dari area lain menjadi stub, anggapan, atau versi sederhana. Jadi utangnya direncanakan, bukan kegagalan: memang begitulah urutan ini bekerja. Membangun area Supporting atau Generic melebihi yang dipakai Core berarti menulis kode sebelum dibutuhkan, dan kode itu yang pertama diganti ketika Core dikenal.
-
-### DEV-13. Di dalam satu area, kerja berputar satu use case setiap kali, dan satu area dikerjakan satu sesi AI
-
-Keputusan pemilik (2026-11-22). Untuk setiap use case di area yang sedang dikerjakan:
+Keputusan pemilik (2026-11-22, diperbarui 2026-12-07). Untuk setiap use case di area yang sedang dikerjakan:
 1. **Use case:** kontraknya (Request, Response, kontrak gateway yang dibutuhkan) dan alurnya, dari kerangka (DEV-19) dan hasil penyimpulan dari prototipe.
 2. **Entity:** fungsi entity yang ditemukan dari alur itu, beserta tesnya.
 3. **Gateway dummy** (GW-14) di balik kontrak gateway yang belum punya implementasi asli.
@@ -106,9 +100,11 @@ Lalu use case berikutnya di area yang sama, dengan putaran yang sama. Setelah ar
 
 Use case menunjukkan aturan entity mana yang benar-benar dibutuhkan, sehingga tidak ada fungsi entity yang dibuat "untuk jaga-jaga". Entity tetap ditulis sebelum `impl` use case karena use case memanggilnya, dan reviewer bisa memeriksa aturan bisnis terpisah dari alurnya.
 
-**Satu area, satu sesi AI.** Satu area idealnya dikerjakan oleh satu sesi AI dari awal sampai kerangkanya berjalan. Dua sesi pasti bisa memutuskan hal berbeda tentang entity, nama, atau alur yang sama, dan konflik itu tidak perlu terjadi.
+**Satu area, satu sesi AI pada satu waktu.** Dua sesi yang bekerja pada area yang sama pasti bisa memutuskan hal berbeda tentang entity, nama, atau alur yang sama, dan konflik itu tidak perlu terjadi. Sesi berikutnya boleh melanjutkan area itu setelah sesi sebelumnya selesai, karena keputusan sebelumnya sudah ada di kode. Putaran per use case di atas tidak berubah.
 
-**Kerja paralel** boleh, tetapi harus dipertimbangkan sangat matang sebelum dimulai. Ia baru layak ketika sebagian besar entity sudah terbentuk dan use case Core sudah selesai. Yang paling cocok dikerjakan paralel adalah area Supporting dan Generic, masing-masing oleh sesinya sendiri.
+**Kerja paralel** hanya untuk area yang berbeda, dan hanya untuk area Supporting dan Generic, masing-masing oleh sesinya sendiri. Ia baru layak ketika entity utama sudah terbentuk dan Core selesai, dan harus dipertimbangkan matang sebelum dimulai. Urutan kerja tetap urutan DEV-22.
+
+**Keputusan pemilik, 2026-12-07.** Urutan kerja adalah urutan DEV-22: Supporting dan Generic dibangun seluruhnya setelah Core. Pemilik: "Saya setuju usulmu soal aturan DEV-22 yang menang." Satu area dikerjakan satu sesi pada satu waktu, sesi berikutnya boleh melanjutkan, putaran per use case tidak berubah, dan sesi paralel tetap untuk area Supporting dan Generic yang berbeda setelah entity utama ada. Pemilik: "Saya menyetujui usulmu."
 
 ### DEV-14. Kerangka Core dan Core selesai
 
@@ -144,7 +140,7 @@ Keputusan pemilik (2026-12-04). Setelah kerangka (DEV-19), use case tidak dikerj
 
 1. Core query, 2. Core command, 3. Supporting query, 4. Supporting command, 5. Generic query, 6. Generic command.
 
-Kelas area dibaca dari berkas area di kode (DEV-5). Kelas mendahului jenis: seluruh Core, query lalu command, selesai sebelum Supporting dimulai (DEV-11, DEV-12). Di dalam satu fase, urutannya dapat diulang oleh siapa pun yang membaca kodenya:
+Kelas area dibaca dari berkas area di kode (DEV-5). Kelas mendahului jenis: seluruh Core, query lalu command, selesai sebelum Supporting dimulai (DEV-11). Supporting dan Generic dibangun seluruhnya sesudah itu, tidak hanya sejauh yang dibutuhkan Core (keputusan pemilik, 2026-12-07; kata-katanya di DEV-13). Di dalam satu fase, urutannya dapat diulang oleh siapa pun yang membaca kodenya:
 
 - **Query atau command dibaca dari `@Transaction`** (UC-16). Use case ber-`@Transaction` adalah command; tanpa itu adalah query. Dasarnya bukan gateway, karena kerangka belum punya gateway. Agent modeler menulis `@Transaction` di kerangka pada setiap use case yang mengubah data, dengan bukti dari prototipe (berkas dan baris yang mengubahnya). Setelah gateway ada, `check` menjaga tanda itu: use case tanpa `@Transaction` yang bergantung pada gateway `write` atau `effect` adalah error, dan `@Transaction` pada use case yang hanya memanggil gateway `read` adalah peringatan (`@Transaction` seperti itu tidak menjadikannya command).
 - **Query: menurut area, lalu menurut nama use case**, abjad. Query biasanya sederhana (paging, filter, urutan), dan tidak ada ukuran kemudahan yang sah sebelum kode terhubung ke gateway dan entity.
@@ -182,4 +178,4 @@ Sebagian besar proses ini disepakati di percakapan dan tidak terlihat di repo. Y
 - aturan yang hanya berlaku untuk aplikasi ini ada di `CLAUDE.md` aplikasi, bukan di dokumen lain atau di percakapan (DEV-24);
 - syarat Core selesai (DEV-14), dan aturan utang di [utang-teknis.md](utang-teknis.md): id 6 karakter yang unik, rujukan yang menunjuk id yang ada, celah yang dijawab menjadi keputusan di tempatnya, tidak ada kode usang, dan setiap kerangka use case bertanda `Planned`.
 
-Aturan lainnya diperiksa bersama pemilik, bukan di kode: penanganan kebutuhan Core, urutan kerja termasuk urutan lapisnya (DEV-12), urutan use case menurut fase (DEV-22), bentuk implementasi gateway (DEV-23), dan satu area satu sesi AI (DEV-13). Yang bisa dilihat reviewer: kerangka use case yang mengubah data bertanda `@Transaction` dengan bukti prototipe (DEV-19, DEV-22), dan celah atau keputusan bentuk implementasi gateway di `src/config.ts` (DEV-23).
+Aturan lainnya diperiksa bersama pemilik, bukan di kode: penanganan kebutuhan Core, urutan kerja termasuk urutan lapisnya (DEV-11, DEV-22), urutan use case menurut fase (DEV-22), bentuk implementasi gateway (DEV-23), dan satu area satu sesi AI (DEV-13). Yang bisa dilihat reviewer: kerangka use case yang mengubah data bertanda `@Transaction` dengan bukti prototipe (DEV-19, DEV-22), dan celah atau keputusan bentuk implementasi gateway di `src/config.ts` (DEV-23).

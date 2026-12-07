@@ -112,8 +112,11 @@ export type Shape = { line: number } & (
   | { kind: "function" }
   /** A name of a plain type declared in the application, written out: `file` is where it is declared. */
   | { kind: "alias"; name: string; file: string; shape: Shape }
-  /** `declared` is what the name stands for in the application: an entity, a gateway contract, a named value (state or value type), a class, a type that refers back to itself, or nothing the reader knows. */
-  | { kind: "name"; name: string; declared: "entity" | "gateway" | "value" | "class" | "recursive" | "unknown" }
+  /**
+   * `declared` is what the name stands for in the application: an entity, a gateway contract, a named value (state or value type), a class, a type that refers
+   * back to itself, a plain type already written out earlier in the same contract (its first `alias` holds the fields), or nothing the reader knows.
+   */
+  | { kind: "name"; name: string; declared: "entity" | "gateway" | "value" | "class" | "recursive" | "written" | "unknown" }
   | { kind: "other"; text: string }
 );
 

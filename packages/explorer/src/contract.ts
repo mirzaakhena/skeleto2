@@ -33,19 +33,23 @@ export function readContracts(files: { path: string; file: SourceFile }[], app: 
       const name = Node.isTypeReference(node) && node.getTypeArguments().length === 0 ? node.getText() : undefined;
       const declared = name === undefined || index.kinds.has(name) || index.classes.has(name) ? undefined : index.aliases.get(name);
       if (name !== undefined && declared !== undefined) {
-        contracts.push({ useCase: useCase.name, name, role, file: declared.file, line: declared.node.getParentOrThrow().getStartLineNumber(), shape: shapeOf(declared.node, index, new Set([name])) });
+        contracts.push({ useCase: useCase.name, name, role, file: declared.file, line: declared.node.getParentOrThrow().getStartLineNumber(), shape: shapeOf(declared.node, index, new Set([name]), new Set([name])) });
       } else {
-        contracts.push({ useCase: useCase.name, name: name ?? `${returned.getText()} ${role}`, role, file: alias.file, line: node.getStartLineNumber(), shape: shapeOf(node, index, new Set()) });
+        contracts.push({ useCase: useCase.name, name: name ?? `${returned.getText()} ${role}`, role, file: alias.file, line: node.getStartLineNumber(), shape: shapeOf(node, index, new Set(), new Set()) });
       }
     }
   }
   return contracts;
 }
 
-function shapeOf(node: TypeNode, index: Index, open: Set<string>): Shape {
+/**
+ * `open` holds the names being written out on the current path; `written` every name already written out in this contract, so each is written out once and
+ * a later use is only its name: written out on every use, types that hold the next one twice grow the shape as 2^depth.
+ */
+function shapeOf(node: TypeNode, index: Index, open: Set<string>, written: Set<string>): Shape {
   const line = node.getStartLineNumber();
   const text = node.getText();
-  const more = (child: TypeNode): Shape => shapeOf(child, index, open);
+  const more = (child: TypeNode): Shape => shapeOf(child, index, open, written);
   if (Node.isParenthesizedTypeNode(node)) return more(node.getTypeNode());
   if (Node.isTypeOperatorTypeNode(node)) return more(node.getTypeNode());
   if (Node.isArrayTypeNode(node)) return { kind: "list", line, item: more(node.getElementTypeNode()) };
@@ -72,7 +76,9 @@ function shapeOf(node: TypeNode, index: Index, open: Set<string>): Shape {
     const alias = index.aliases.get(name);
     if (kind === undefined && alias !== undefined && args.length === 0 && !index.classes.has(name)) {
       if (open.has(name)) return { kind: "name", line, name, declared: "recursive" };
-      return { kind: "alias", line, name, file: alias.file, shape: shapeOf(alias.node, index, new Set([...open, name])) };
+      if (written.has(name)) return { kind: "name", line, name, declared: "written" };
+      written.add(name);
+      return { kind: "alias", line, name, file: alias.file, shape: shapeOf(alias.node, index, new Set([...open, name]), written) };
     }
     const declared = kind ?? (index.classes.has(name) ? "class" : "unknown");
     return { kind: "name", line, name, declared };

@@ -45,3 +45,5 @@ What earlier tickets learned about this project. Newest last; k2 keeps the last 
 - node:test 22 sends test:start just before test:pass (use test:dequeue for running), and enqueues all top-level tests before nested ones; verify live reporters in a real multi-file run with nested describe.
 - Explorer wires.ts is inlined into entity.html as text, so any edit to it changes that page's bytes; compare the rest of the page when checking for unchanged output
 - Test rules for every application test live in docs/teknis/komponen.md (KOM-15 to KOM-19); use case test rules stay in use-case.md; a new DEV number must be added to the pengembangan numbering list in test/readme.test.ts
+- Process rules a discovery-skill step cites must live in docs/proses/tahap-depan.md (test/skill-discovery.test.ts), and the skill may not share any 8-word run with the rule text
+- A rule that sorts 'every file' into N places must also place the files its sibling rules require (wiring point, guard test), and a checklist row must ask for every positive duty of its rule, not only the prohibitions.

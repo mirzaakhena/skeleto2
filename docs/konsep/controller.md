@@ -16,6 +16,8 @@ Use case yang sama dipanggil lewat HTTP, oleh job terjadwal, dari antrean, dan o
 
 Controller adalah **infrastruktur di sisi masuk**, sedangkan gateway adalah infrastruktur di sisi keluar. Controller tidak memegang aturan bisnis. Ia memeriksa **bentuk** input, bukan **aturan** bisnisnya.
 
+Di seberang controller ada **frontend**, aplikasi yang dipakai pengguna. Pembagian kerjanya berlaku untuk setiap aplikasi, dengan frontend apa pun, dan apa pun nasib prototipenya: frontend memegang logika untuk menjalankan dirinya sendiri dan semua validasi sederhana (CTL-7), proses bisnis hanya ada di backend (CTL-8), dan backend tidak mempercayai frontend, jadi input diperiksa lagi di backend (CTL-2).
+
 ## Struktur
 
 ```ts
@@ -53,9 +55,13 @@ Controller HTTP (semuanya REST) ditulis sebagai **kerangka sejak awal**, bersama
 
 Controller yang memanggil gateway melewati setiap aturan bisnis dan setiap wrapper use case: tanpa transaksi, tanpa audit, tanpa pemeriksaan. Use case adalah seluruh yang ditawarkan aplikasi ke luar.
 
-### CTL-2. Controller memeriksa bentuk input; aturan bisnis diperiksa entity
+### CTL-2. Controller memeriksa bentuk input, juga yang sudah diperiksa frontend; aturan bisnis diperiksa entity
 
 Ini dua pertanyaan berbeda. Apakah input berbentuk benar (bilangan di tempat bilangan, field wajib ada) bergantung pada cara input itu datang, dan hanya controller yang tahu. Apakah operasinya boleh (stok cukup, id tidak kosong) adalah pertanyaan bisnis, dan harus dijawab sama untuk setiap controller, jadi tempatnya di entity. Use case menerima Request yang sudah bertipe.
+
+**Backend tidak mempercayai frontend** (keputusan pemilik, 2026-12-07). Validasi sederhana yang sudah dijalankan frontend (CTL-7) dijalankan lagi di backend: bentuknya di controller, dan aturan bisnisnya di entity. Tidak ada pemeriksaan yang dilewati karena "frontend sudah memeriksanya", dan tidak ada nilai dari frontend yang dianggap benar karena frontend yang mengirimnya, termasuk hasil hitungan, keadaan, atau hak yang dihitung di sisi frontend.
+
+Jalan masuk backend bisa dipanggil langsung, tanpa melewati frontend mana pun, dan oleh frontend versi lama atau versi lain. Pemeriksaan di frontend mempercepat umpan balik bagi pengguna; hanya pemeriksaan di backend yang menjaga data.
 
 ### CTL-3. Controller menerjemahkan error bisnis; entity dan use case tidak pernah menyebut transport
 
@@ -72,6 +78,22 @@ Screen yang menampilkan stok dan menawarkan pemindahan butuh setidaknya dua use 
 Awal aplikasi mengambil setiap use case yang dibutuhkannya sekali, dengan tipenya, lalu menyerahkan fungsi bertipe itu ke controller. Tidak ada komponen yang membaca container, dan tidak ada yang membacanya per panggilan.
 
 Container dicari dengan string dan mengembalikan instance tanpa tipe. Melakukannya sekali, di satu tempat, mengubah nama yang salah menjadi kegagalan saat startup, bukan di panggilan pertama yang membutuhkannya. Komponen yang membaca container akan menyembunyikan dependency yang tidak bisa dilihat atau diurutkan Skeleto.
+
+### CTL-7. Frontend memegang logika untuk menjalankan dirinya sendiri dan semua validasi sederhana
+
+Keputusan pemilik (2026-12-07). Frontend adalah aplikasi tersendiri, dan ia memang punya logika. Miliknya:
+- **logika menjalankan frontend**: state untuk menampilkan data, navigasi antarlayar, keadaan muat dan galat, dan cara data disajikan (urutan tampilan, pengelompokan, format angka dan tanggal, kalimat layar);
+- **semua validasi sederhana**, sebelum input dikirim: wajib diisi, format, panjang, dan rentang, dengan pesan yang dipahami penggunanya.
+
+Bentuk dan letaknya mengikuti bahasa dan kerangka kerja frontend-nya. Validasi sederhana di frontend tidak menggantikan pemeriksaan di backend (CTL-2), dan logika frontend tidak memuat proses bisnis (CTL-8).
+
+Pengguna mendapat umpan balik tanpa menunggu backend, dan backend tidak dibebani urusan tampilan yang hanya diketahui satu frontend. Kalau aplikasi kelak pindah ke frontend lain, yang ditulis ulang hanya logika layar dan validasi sederhana; proses bisnisnya tetap di backend.
+
+### CTL-8. Proses bisnis hanya ada di backend
+
+Keputusan pemilik (2026-12-07). Proses bisnis, yaitu aturan, perhitungan yang hasilnya berlaku, perpindahan keadaan, dan keputusan boleh tidaknya sebuah aksi, ada di backend saja: di entity dan use case ([pemisahan logika dan infrastruktur](../README.md)). Frontend memakai hasilnya: menampilkan, menyajikan, dan menyusun kalimat dari Response use case, dan boleh memakai hasil itu untuk logikanya sendiri (CTL-7), misalnya menyembunyikan tombol yang menurut backend tidak boleh ditekan. Yang berlaku tetap jawaban backend.
+
+Aturan bisnis yang hanya ada di frontend tidak berlaku bagi pemanggil lain (job, sistem lain, frontend kedua), dan aturan yang ditulis di keduanya pasti berbeda suatu saat. Satu tempat untuk proses bisnis membuatnya bisa dites tanpa layar, dan sama bagi setiap pemanggil.
 
 ## Aturan opsional
 
@@ -90,6 +112,7 @@ Membengkokkan use case yang sudah ada supaya memberi satu screen data yang diing
 | Container | dibaca sekali oleh awal aplikasi (CTL-5) |
 | Skeleto | tidak mengenal controller |
 | Batas HTTP | kerangka controller adalah batas itu, dan controller menerjemahkan antara batas itu dan kontrak use case |
+| Frontend | memegang logikanya sendiri dan validasi sederhana (CTL-7); controller memeriksa inputnya lagi (CTL-2); proses bisnis tidak di frontend (CTL-8) |
 
 ## Status implementasi
 

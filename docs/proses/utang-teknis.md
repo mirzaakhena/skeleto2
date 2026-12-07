@@ -93,7 +93,7 @@ Agent yang harus memilih tanpa jawaban pemilik menulis pilihannya di tempat yang
 | `// Assumption <id>: <pilihan>` | pilihan yang diambil agent atas bagian yang belum dijawab pemilik |
 | `// Recommendation <id>: <usulan>` | usulan agent yang menunggu pemilik; kodenya belum bergantung padanya |
 
-Tidak ada decorator baru dan tidak ada daftar di luar kode. Alurnya sama dengan celah: yang dikonfirmasi atau diterima pemilik menjadi `// Decision <id> (Assumption): ... => ...` atau `(Recommendation)` di tempat yang sama dengan id yang sama (UTG-6); yang dibantah atau ditolak dihapus, karena kodenya tidak lagi bergantung padanya, dan rujukannya ikut diperbaiki (UTG-9). Asumsi dan rekomendasi yang masih terbuka dihitung sebagai antrean menunggu pemilik, bersama celah terbuka.
+Tidak ada decorator baru dan tidak ada daftar di luar kode. Alurnya sama dengan celah: yang dikonfirmasi atau diterima pemilik menjadi `// Decision <id> (Assumption): ... => ...` atau `(Recommendation)` di tempat yang sama dengan id yang sama (UTG-6); yang dibantah atau ditolak dihapus, karena kodenya tidak lagi bergantung padanya, dan rujukannya ikut diperbaiki (UTG-9). Satu pengecualian: rekomendasi yang berisi aturan dari dummy prototipe yang diteruskan (DEV-29) tidak dihapus ketika ditolak, tetapi menjadi `Decision` yang menyatakan aturannya tidak dipakai, supaya terbaca bahwa aturan itu sudah ditanyakan. Asumsi dan rekomendasi yang masih terbuka dihitung sebagai antrean menunggu pemilik, bersama celah terbuka.
 
 Pilihan yang disimpan dalam percakapan hilang bersamanya, dan reviewer tidak tahu mana yang sudah disetujui. Pilihan yang ditulis di tempatnya bisa dibaca, dihitung, dan ditanyakan.
 

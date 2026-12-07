@@ -589,6 +589,12 @@ test("docs/ states the decision of 2026-12-07: a prototype whose code is carried
   assert.match(body("DEV-28"), /KOM-17/);
   assert.match(body("DEV-29"), /tidak pernah dibandingkan dengan dummy/);
   assert.match(body("DEV-30"), /tag di git/);
+  // The dummy holds the evidence of its rules: it stays until each is answered and each confirmed one is tested; a "not used" answer stays written.
+  assert.match(body("DEV-31"), /tidak boleh dihapus\*\* selama masih ada `Recommendation` .* belum dijawab pemilik, atau aturan yang dikonfirmasi pemilik yang belum punya tes backend/);
+  assert.match(body("DEV-29"), /=> Tidak dipakai\./);
+  assert.match(checklist, /\| DEV-31 \|.*belum dijawab pemilik, atau aturan yang dikonfirmasi tanpa tes backend.*tidak dipakai sah/);
+  assert.match(front, /`Recommendation` berbukti atau `Decision` jawaban pemilik, dengan tes backend/);
+  assert.match(docs["docs/proses/utang-teknis.md"] ?? "", /\(DEV-29\) tidak dihapus ketika ditolak/);
   // The rules refer to the data principles instead of repeating them, and name no language or framework of the front end.
   assert.match(body("DEV-26"), /prinsip data di \[README\]\(\.\.\/README\.md\)/);
   assert.doesNotMatch(front, /Nukitu|\bDart\b|Kotlin|Swift|Python|JavaScript/i);

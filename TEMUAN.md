@@ -605,6 +605,8 @@ DEV-16 diperketat dan DEV-25 sampai DEV-31 ditambahkan (keputusan pemilik, 2026-
 
 CTL-2 diperluas dan CTL-7 serta CTL-8 ditambahkan (keputusan pemilik, 2026-12-07), untuk setiap aplikasi, apa pun nasib prototipenya: frontend memegang logika untuk menjalankan dirinya sendiri (state layar, navigasi, penyajian data) dan semua validasi sederhana (CTL-7); proses bisnis hanya ada di backend (CTL-8); backend tidak mempercayai frontend dan memeriksa input lagi, karena jalan masuknya bisa dipanggil langsung (CTL-2). Pemilik menolak rumusan "layar tidak memutuskan dan tidak menghitung aturan bisnis; ia menampilkan yang dikembalikan backend": frontend jelas boleh punya logika sendiri.
 
+DEV-29, DEV-31, dan UTG-7 diubah (keputusan pemilik, 2026-12-07): folder dummy tidak boleh dihapus sebelum setiap `Recommendation` yang diambil darinya dijawab pemilik dan setiap yang dikonfirmasi punya tes backend. Jawaban "aturan itu tidak dipakai" sah dan ikut dicatat. Tanpa syarat ini, aturan yang belum dikonfirmasi tidak punya tes, dan buktinya hilang bersama kode dummy.
+
 ## 37. Catatan terbuka yang dipindahkan dari `docs/`, 2026-12-06
 
 Dokumen di `docs/` dibaca di repo aplikasi, tempat TEMUAN.md dan tiket tidak ada, dan hanya memuat yang mengikat. Catatan berikut dulu ada di dokumen aturan dan belum diputuskan pemilik:

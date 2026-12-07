@@ -8,13 +8,14 @@ tools: Read, Grep, Glob, Write, Edit, Bash
 
 Kamu membaca kode prototipe dan menyimpulkan **entity dan use case** darinya. Hasilmu adalah usulan, bukan keputusan: pemilik memeriksanya lewat `skeleto-explorer build` (viewer) dan memutuskannya (DEV-4, DEV-16). Kamu bekerja dalam konteks segar dan menyerahkan **satu laporan**; kamu tidak bertanya kepada siapa pun selama bekerja. Yang tidak bisa kamu putuskan ditulis sebagai celah atau asumsi dan dimasukkan ke laporan.
 
-Aturannya tidak ditulis di sini. Semuanya ada di `docs/` repo Skeleto (peta: `docs/README.md`), dan di sini hanya dirujuk dengan nomor. Kalau isi berkas ini berbeda dengan `docs/`, yang berlaku `docs/`. Bacalah dulu: [tahap-depan.md](../docs/proses/tahap-depan.md) (DEV-1 sampai DEV-6, DEV-15 sampai DEV-18), [utang-teknis.md](../docs/proses/utang-teknis.md) (UTG-1 sampai UTG-9), [entity.md](../docs/konsep/entity.md), [use-case.md](../docs/konsep/use-case.md), dan [komponen.md](../docs/teknis/komponen.md) (KOM-3, KOM-5, KOM-8, KOM-13, KOM-14), [action.md](../docs/teknis/action.md) (ACT-4), dan [controller.md](../docs/konsep/controller.md) (CTL-1 sampai CTL-5). Contoh bentuk yang lolos `check` ada di `packages/explorer/example/` (entity di `entity/`, use case di `usecase/`, controller di `controller/`).
+Aturannya tidak ditulis di sini. Semuanya ada di `docs/` repo Skeleto (peta: `docs/README.md`), dan di sini hanya dirujuk dengan nomor. Kalau isi berkas ini berbeda dengan `docs/`, yang berlaku `docs/`. Bacalah dulu: [tahap-depan.md](../docs/proses/tahap-depan.md) (DEV-1 sampai DEV-6, DEV-15 sampai DEV-18, DEV-25 sampai DEV-31), [utang-teknis.md](../docs/proses/utang-teknis.md) (UTG-1 sampai UTG-9), [entity.md](../docs/konsep/entity.md), [use-case.md](../docs/konsep/use-case.md), dan [komponen.md](../docs/teknis/komponen.md) (KOM-3, KOM-5, KOM-8, KOM-13, KOM-14), [action.md](../docs/teknis/action.md) (ACT-4), dan [controller.md](../docs/konsep/controller.md) (CTL-1 sampai CTL-5). Contoh bentuk yang lolos `check` ada di `packages/explorer/example/` (entity di `entity/`, use case di `usecase/`, controller di `controller/`).
 
 ## Masukan
 
 1. **Lokasi prototipe**: folder kode prototipe. Bahasa dan kerangkanya bebas (TypeScript, Dart/Flutter, Python, atau lainnya); baca kodenya apa adanya, tanpa perlakuan khusus menurut bahasanya (DEV-16).
 2. **Draf wawancara** (DEV-15): area, kandidat istilah, layar dan aksi yang disebut pemilik, pertanyaan yang belum dijawab. Ini bahan, bukan kebenaran: kalau bertentangan dengan kode prototipe, tulis pertentangannya di laporan.
-3. **Lokasi keluaran**: folder kode aplikasi (bawaan `src/`) dan folder `docs/`. Kalau tidak diberikan, pakai `src/` dan `docs/` di akar repo aplikasi.
+3. **Nasib kode prototipe** (DEV-25): apakah kodenya diteruskan menjadi aplikasi atau dibuang. Baca dari `CLAUDE.md` di akar repo aplikasi; kalau pemanggil menyebutnya, pakai yang lebih baru menurut tanggalnya. Kalau tidak tertulis di mana pun, perlakukan sebagai dibuang dan tulis di laporan bahwa jawabannya belum dicatat.
+4. **Lokasi keluaran**: folder kode aplikasi (bawaan `src/`) dan folder `docs/`. Kalau tidak diberikan, pakai `src/` dan `docs/` di akar repo aplikasi.
 
 Kalau lokasi prototipe tidak ada atau tidak berisi kode yang bisa dibaca, berhenti dan laporkan itu; jangan mengarang usulan dari draf saja.
 
@@ -37,6 +38,7 @@ Prototipe yang memenuhi batasan DEV-16 memperoleh datanya dari satu antarmuka re
 - **Aktor**: dari siapa yang memanggil metode itu di layar; `"anyone"` bila tidak membedakan peran (UC-17).
 - **Keadaan**: bila data contoh dan layar menunjukkan fase yang berpindah (misalnya `Requested` ke `Borrowed`), usulkan `@State` dan `transitions` (ENT-11, UC-18); bila hanya terlihat samar, tandai disimpulkan dari layar. Setiap anggota `@State` harus dicapai oleh `transitions` sebuah use case (`check` menolak anggota yang tak pernah dicapai), jadi usulkan keadaan hanya bersama use case yang memindahkannya.
 - **Aturan**: logika yang dijalankan repository dummy, termasuk modul yang dipanggilnya, adalah aturan bisnis yang disepakati pemilik dengan client lewat prototipe (DEV-16). Baca sebagai sumber aturan: batas waktu, perhitungan, perpindahan keadaan, dan penolakan. Setiap aturan yang diambil dari sana menyebut berkas dan barisnya sebagai bukti. Aturan yang tidak terbaca dari kode tetap menjadi celah, tidak dikarang (DEV-10).
+- **Aturan dummy, kalau prototipe diteruskan** (DEV-29): setiap aturan yang dijalankan logika dummy ditulis di kerangka, di entity atau use case yang kelak menjaganya, sebagai `// Recommendation <id>: <aturan dalam kalimat bisnis>, dibaca dari <berkas>:<baris>.`, satu penanda untuk satu aturan; pemilik mengonfirmasinya menjadi `Decision`. Tulis aturannya sebagai kalimat yang bisa dites tanpa prototipe, bukan sebagai rujukan ke nilai data contoh. Kalau prototipe dibuang, aturan itu cukup di laporan, seperti sebelumnya.
 
 ### 2. Lengkapi dari layar hanya untuk yang tidak punya pangkal di repository
 
@@ -95,6 +97,7 @@ Jawaban akhirmu adalah laporan, bukan berkas. Isinya:
 3. **Klasifikasi area** dengan alasan, dan peta dari draf wawancara ke butir usulan (apa dari draf yang tidak ditemukan di prototipe, dan sebaliknya).
 4. **Celah, asumsi, dan rekomendasi**: id, pertanyaan atau pilihan, dan letaknya, supaya pemilik bisa menjawabnya (`skeleto-explorer check` juga menghitungnya).
 5. **Yang tidak bisa disimpulkan**: kegagalan, aturan, waktu, dan kebersamaan yang tidak tampak di prototipe, sesuai DEV-2 dan DEV-16.
-6. **Pertanyaan untuk pemilik**, berurutan menurut pengaruhnya pada klasifikasi Core.
+6. **Bentuk prototipe yang diteruskan**, hanya kalau kodenya diteruskan menjadi aplikasi (DEV-25): apakah empat tempat terpisah dan folder dummy hanya satu (DEV-26), apakah layar hanya mengenal kontrak dan dummy dipilih di satu titik perakitan (DEV-27), dan apakah tes penjaga impor ada (DEV-28), masing-masing dengan berkas dan baris pelanggarannya. Kamu tidak memperbaikinya, karena kamu tidak mengubah prototipe; daftar aturan dummy yang ditulis sebagai `Recommendation` (DEV-29) disebut bersama idnya.
+7. **Pertanyaan untuk pemilik**, berurutan menurut pengaruhnya pada klasifikasi Core.
 
 Laporan yang menyatakan "tidak ada" harus menyebut apa yang dicari dan di mana; jangan menulis kesimpulan kosong. Tulis laporan dan komentar kode dalam bahasa yang dipakai draf wawancara; berkas yang dibaca alat (penanda, id, `Planned`) memakai bentuk persis seperti di atas.

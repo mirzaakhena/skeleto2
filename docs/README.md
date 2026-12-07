@@ -10,7 +10,7 @@ Aturan di sini untuk aplikasi yang Anda bangun, bukan aturan framework. Yang dij
 
 ## Lingkup
 
-Skeleto dimulai dari **entity dan use case**. Cerita pengguna, klasifikasi area (Core, Supporting, Generic), dan prototipe mockup aplikasi berada di luar Skeleto; prototipe hanya dikenai batasan minimal supaya entity dan use case bisa disimpulkan darinya (DEV-16). Entity dan use case adalah hasil penyimpulan agent AI yang membaca kode prototipe: agent mengusulkan, pemilik memutuskan. Batas HTTP antara frontend dan backend ditulis agent sebagai kerangka controller di kode, satu berkas per area, bukan sebagai dokumen (DEV-17). Skeleto menangani **low level design**: struktur di dalam satu aplikasi (komponen, nama, berkas, dependency, transaksi). **High level design** (pembagian sistem, layanan, broker pesan, deployment) berada di luar dokumen ini.
+Skeleto dimulai dari **entity dan use case**. Cerita pengguna, klasifikasi area (Core, Supporting, Generic), dan prototipe mockup aplikasi berada di luar Skeleto; prototipe hanya dikenai batasan minimal supaya entity dan use case bisa disimpulkan darinya (DEV-16), kecuali kalau pemilik memutuskan kodenya diteruskan menjadi aplikasi: bentuknya lalu diperketat supaya data contohnya bisa dibuang utuh setelah integrasi (DEV-25 sampai DEV-31). Entity dan use case adalah hasil penyimpulan agent AI yang membaca kode prototipe: agent mengusulkan, pemilik memutuskan. Batas HTTP antara frontend dan backend ditulis agent sebagai kerangka controller di kode, satu berkas per area, bukan sebagai dokumen (DEV-17). Skeleto menangani **low level design**: struktur di dalam satu aplikasi (komponen, nama, berkas, dependency, transaksi). **High level design** (pembagian sistem, layanan, broker pesan, deployment) berada di luar dokumen ini.
 
 ## Tujuan
 
@@ -75,7 +75,7 @@ Aturan dibaca **per lingkup**: reviewer yang sedang membaca use case cukup mener
 | [teknis/wrapper.md](teknis/wrapper.md) | `@Wrapper`; transaksi; pengamat gateway |
 | [teknis/config.md](teknis/config.md) | `@Config`; config asinkron |
 | [teknis/use-case-gateway-bawaan.md](teknis/use-case-gateway-bawaan.md) | `@UseCase` dan `@Gateway` sebagai jenis bawaan Skeleto |
-| [proses/tahap-depan.md](proses/tahap-depan.md) | tahap di luar Skeleto: wawancara, klasifikasi area, draft, prototipe, kerangka controller, titik jenuh, dan usulan yang diserahkan ke tahap berikutnya (DEV-1 sampai DEV-6, DEV-15 sampai DEV-18) |
+| [proses/tahap-depan.md](proses/tahap-depan.md) | tahap di luar Skeleto: wawancara, klasifikasi area, draft, prototipe, kerangka controller, titik jenuh, usulan yang diserahkan ke tahap berikutnya, dan bentuk prototipe yang kodenya diteruskan menjadi aplikasi (DEV-1 sampai DEV-6, DEV-15 sampai DEV-18, DEV-25 sampai DEV-31) |
 | [proses/pengembangan.md](proses/pengembangan.md) | batas dan urutan membangun dari entity dan use case: kerangka, arsip draft, Core lebih dulu, urutan use case, bentuk implementasi gateway, tempat aturan khusus satu aplikasi (DEV-7 sampai DEV-14, DEV-19, DEV-20, DEV-22 sampai DEV-24) |
 | [proses/utang-teknis.md](proses/utang-teknis.md) | celah, keputusan, asumsi, rekomendasi, id, stub, jalan pintas, dan kode usang |
 

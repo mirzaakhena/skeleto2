@@ -1,10 +1,10 @@
 # Tahap depan: cerita, klasifikasi, dan prototipe
 
-Tahap yang berada di **luar Skeleto**: dari cerita pengguna sampai usulan yang disetujui pemilik. Dokumen ini memuat DEV-1 sampai DEV-6 dan DEV-15 sampai DEV-18. Tahap sesudahnya, dari entity dan use case, ada di [pengembangan.md](pengembangan.md) (DEV-7 sampai DEV-14, DEV-19, DEV-20). Nomor aturan tidak berubah karena pemecahan ini.
+Tahap yang berada di **luar Skeleto**: dari cerita pengguna sampai usulan yang disetujui pemilik. Dokumen ini memuat DEV-1 sampai DEV-6, DEV-15 sampai DEV-18, dan DEV-25 sampai DEV-31. Tahap sesudahnya, dari entity dan use case, ada di [pengembangan.md](pengembangan.md) (DEV-7 sampai DEV-14, DEV-19, DEV-20). Nomor aturan tidak berubah karena pemecahan ini.
 
 ## Batas lingkup
 
-Skeleto dimulai dari **entity dan use case**. Cerita pengguna, klasifikasi area (Core, Supporting, Generic), dan prototipe mockup aplikasi berada **di luar Skeleto**: bentuknya bebas, dan Skeleto hanya mengenakan **batasan minimal** pada prototipe supaya entity dan use case bisa disimpulkan darinya (DEV-16). Prototipe bebas bahasa dan kerangka kerjanya (aplikasi web, Flutter, atau lainnya); agent membaca kodenya apa adanya, tanpa perlakuan khusus menurut bahasanya.
+Skeleto dimulai dari **entity dan use case**. Cerita pengguna, klasifikasi area (Core, Supporting, Generic), dan prototipe mockup aplikasi berada **di luar Skeleto**: bentuknya bebas, dan Skeleto hanya mengenakan **batasan minimal** pada prototipe supaya entity dan use case bisa disimpulkan darinya (DEV-16). Prototipe bebas bahasa dan kerangka kerjanya (aplikasi web, Flutter, atau lainnya); agent membaca kodenya apa adanya, tanpa perlakuan khusus menurut bahasanya. Kalau kode prototipe diteruskan menjadi aplikasi, bentuknya diperketat (DEV-25 sampai DEV-31), tetap tanpa mengikat bahasa atau kerangka kerja.
 
 Entity dan use case adalah **hasil penyimpulan (inferensi)** agent AI yang membaca dan menganalisis kode prototipe. Agent mengusulkan, dan pemilik yang memutuskan. Skeleto sendiri tidak tahu apa pun tentang HTTP: batas HTTP antara frontend dan backend adalah urusan lapis controller, yang ditulis agent sebagai kerangka di kode, di luar inti Skeleto (DEV-17).
 
@@ -13,6 +13,8 @@ Langkah wawancara, klasifikasi, dan prototipe di bawah ini menjelaskan cara agen
 ## Kapan berlaku
 
 Proses ini berlaku untuk **aplikasi baru, atau bagian besar baru dari aplikasi**. Tidak berlaku untuk setiap perubahan: perubahan pada aplikasi yang sudah ada dimulai dari use case yang disentuhnya.
+
+Aturan prototipe punya dua tingkat, menurut jawaban pemilik di awal prototipe (DEV-25). Prototipe yang **dibuang** setelah entity dan use case disimpulkan darinya hanya dikenai batasan minimal (DEV-16). Prototipe yang kodenya **diteruskan menjadi aplikasi**, sehingga layarnya menjadi frontend sungguhan, juga wajib memenuhi DEV-26 sampai DEV-31: data contohnya dipisahkan sejak hari pertama, supaya setelah integrasi ia bisa dibuang utuh. Yang ditinggalkan hanya contohnya; alur, aturan, dan cara layar merangkai kalimat tetap diambil dari prototipe (prinsip data di [README](../README.md)).
 
 Skeleto tidak memeriksa aturan apa pun di sini. Aturannya disepakati antara agent dan pemilik, dan hasilnya ditinggalkan agent dalam berkas yang bisa dibaca reviewer.
 
@@ -31,8 +33,9 @@ Kode adalah satu-satunya sumber kebenaran (keputusan pemilik, 2026-12-01): dokum
 | Bagian | Hasil | Aturan |
 | --- | --- | --- |
 | Wawancara dan klasifikasi | draft plaintext; klasifikasi area | DEV-1, DEV-3 sampai DEV-5, DEV-15 |
-| Prototipe, bolak-balik dengan draft | prototipe yang memenuhi batasan minimal; draft yang diperbarui; kerangka controller | DEV-2, DEV-16, DEV-17 |
-| Titik jenuh | kesepakatan bahwa draft tidak berubah lagi | DEV-18 |
+| Prototipe, bolak-balik dengan draft | jawaban apakah kode prototipe diteruskan; prototipe yang memenuhi batasan minimal, atau bentuk empat tempat kalau diteruskan; draft yang diperbarui; kerangka controller | DEV-2, DEV-16, DEV-17, DEV-25 sampai DEV-28 |
+| Titik jenuh | kesepakatan bahwa draft tidak berubah lagi; aturan dummy ditulis sebagai keputusan kalau prototipe diteruskan | DEV-18, DEV-29 |
+| Integrasi, kalau prototipe diteruskan | folder dummy dihapus utuh, tanpa mode demo | DEV-30, DEV-31 |
 
 Ada tiga kegiatan yang harus dibedakan:
 
@@ -149,6 +152,7 @@ Agar penyimpulan itu bisa dilakukan, prototipe hanya dikenai batasan minimal ini
 - **Satu metode repository sama dengan satu use case**: nama metode dan nama tipe Request dan Response-nya sama dengan use case yang kelak menanganinya.
 - Repository dummy **boleh menjalankan logika bisnis**: batas waktu, perhitungan, perpindahan keadaan, dan penolakan. Logika yang ada di dummy ketika pemilik menyatakan titik jenuh (DEV-18) adalah **aturan yang disepakati**, bukan dugaan: client sudah mencoba prototipe dan menyetujui perilakunya, termasuk aturan yang dijalankan dunia contohnya. Perubahan karena waktu atau cronjob boleh dijalankan logika dummy itu, atau diwakili pemilih skenario.
 - Prototipe **tidak diarsipkan** (DEV-20): ia bukan dokumen.
+- Batasan ini berlaku untuk setiap prototipe. Kalau pemilik memutuskan kode prototipe diteruskan menjadi aplikasi (DEV-25), ia diperketat oleh DEV-26 sampai DEV-31: antarmuka repository di atas menjadi tempat kontrak, dan repository dummy beserta data contohnya tinggal di satu folder yang dibuang utuh setelah integrasi.
 
 Prototipe tidak menunjukkan semuanya, jadi hasil penyimpulannya tetap ditinjau dan dilengkapi pemilik. Aturan yang dijalankan repository dummy terbaca dari kodenya; kegagalan, aturan, dan keadaan yang tidak dijalankan prototipe dan tidak tampil di layar tidak bisa dibaca darinya, dan menjadi celah (DEV-2, DEV-10).
 
@@ -170,12 +174,88 @@ Bolak-balik antara prototipe dan draft berhenti di **titik jenuh**: tidak ada pe
 
 Tanpa titik berhenti, putaran prototipe tidak berujung. Tanpa kesepakatan, kerangka ditulis dari tebakan.
 
+### DEV-25. Di awal prototipe, pemilik memutuskan apakah kodenya diteruskan menjadi aplikasi, dan jawabannya ditulis di `CLAUDE.md` aplikasi
+
+Keputusan pemilik (2026-12-07). Sebelum baris pertama prototipe ditulis, agent menanyakan satu hal kepada pemilik: apakah kode prototipe ini kelak **diteruskan menjadi aplikasi**, sehingga layarnya menjadi frontend sungguhan yang memanggil backend, atau **dibuang** setelah entity dan use case disimpulkan darinya. Pemilik yang memutuskan; agent boleh mengusulkan beserta alasannya.
+
+Jawabannya ditulis di `CLAUDE.md` di akar repo aplikasi, yang dibaca setiap sesi AI (DEV-24): satu kalimat yang memuat jawabannya, pemilik, dan tanggalnya. Ia tidak hanya ditulis di draft, yang kelak diarsipkan (DEV-20).
+
+- **Dibuang**: prototipe hanya dikenai batasan minimal DEV-16. DEV-26 sampai DEV-31 tidak berlaku.
+- **Diteruskan**: DEV-26 sampai DEV-31 wajib sejak hari pertama prototipe, di samping DEV-16.
+- Jawabannya hanya diubah pemilik, dan perubahannya ditulis di tempat yang sama dengan tanggalnya. Prototipe yang semula akan dibuang lalu diteruskan lebih dulu dibawa ke bentuk DEV-26 sampai DEV-28, sebelum layar berikutnya ditulis.
+
+Bentuk yang cukup untuk mockup yang dibuang tidak cukup untuk kode yang diteruskan: data contoh dan logika tiruan yang tersebar di antara layar harus dicabut satu per satu setelah backend ada, dan itu jauh lebih mahal daripada memisahkannya sejak awal. Sebaliknya, mockup yang dibuang tidak perlu membayar biaya pemisahan itu. Karena biayanya bergantung pada jawabannya, pertanyaannya diajukan sebelum kode pertama, dan jawabannya ditulis di tempat yang dibaca setiap sesi.
+
+### DEV-26. Prototipe yang diteruskan terbagi empat tempat: layar, kontrak, dummy, dan API
+
+Berlaku kalau kode prototipe diteruskan menjadi aplikasi (DEV-25).
+
+| Tempat | Isinya | Setelah integrasi |
+| --- | --- | --- |
+| **Layar** | tampilan, kalimat layar, format angka dan tanggal | dipertahankan |
+| **Kontrak** | antarmuka repository (DEV-16) dan tipe datanya: Request, Response, dan tipe nilai yang dibawanya | dipertahankan |
+| **Dummy** | data contoh dan logika tiruan yang dijalankan repository dummy, di **satu folder** | dibuang utuh |
+| **API** | implementasi kontrak yang memanggil backend | dipertahankan |
+
+- Setiap berkas prototipe berada di tepat satu tempat. Folder dummy hanya satu; namanya bebas, tetapi tidak ada data contoh atau logika tiruan di luar folder itu. Tes milik dummy, kalau ada, berada di dalamnya.
+- Yang tetap dipakai setelah integrasi tidak tinggal di folder dummy: tipe, formatter, kalimat layar, konstanta tampilan, dan pembantu layar berada di layar atau di kontrak, walaupun pertama kali ditulis untuk dummy. Folder dummy hanya berisi yang ikut terbuang.
+- Logika tiruan boleh menjalankan aturan bisnis (DEV-16), dan tetap ikut terbuang: aturannya berpindah ke backend sebagai keputusan tertulis (DEV-29).
+- Yang ditinggalkan hanya **contoh**-nya, yaitu data dan nilainya. Alur, aturan, dan cara layar merangkai kalimat tetap diambil dari prototipe (prinsip data di [README](../README.md)).
+
+Folder yang mencampur data contoh, logika tiruan, tipe, rumus, dan pembantu tampilan tidak bisa dibuang sekaligus: setiap berkas harus dipilah, dan setiap layar yang mengimpornya harus diubah. Empat tempat dengan nasib yang berbeda membuat pertanyaan "apa yang dibuang setelah integrasi" terjawab oleh letak berkas, bukan oleh pemilahan belakangan.
+
+### DEV-27. Layar hanya mengenal kontrak; dummy dipilih di satu titik perakitan
+
+Berlaku kalau kode prototipe diteruskan menjadi aplikasi (DEV-25).
+
+- Layar memakai repository hanya lewat tipe kontraknya, dan tidak pernah mengimpor dari folder dummy atau dari API.
+- Implementasi yang dipakai, dummy atau API, dipilih di **satu titik perakitan**: satu tempat di awal aplikasi frontend yang membuat implementasinya dan menyerahkannya ke layar. Cara menyerahkannya mengikuti bahasa dan kerangka kerjanya (argumen, penyedia, injeksi); yang wajib hanya bahwa tempatnya satu.
+- Kontrak tidak mengimpor dari dummy atau API. Di luar folder dummy, titik perakitan adalah satu-satunya yang mengimpor dari folder dummy.
+- Tes layar memakai tiruan kontrak dengan data rekayasanya sendiri (prinsip data 3, KOM-15), bukan repository dummy, supaya tes itu tetap berjalan setelah dummy dihapus.
+
+Layar yang mengimpor dummy langsung harus diubah satu per satu ketika dummy dibuang. Dengan satu titik perakitan, pergantian dari dummy ke API adalah perubahan di satu tempat, dan layar tidak dikerjakan dua kali (DEV-16).
+
+### DEV-28. Tes penjaga sejak hari pertama menolak impor dari folder dummy
+
+Berlaku kalau kode prototipe diteruskan menjadi aplikasi (DEV-25).
+
+Sejak commit pertama prototipe, satu tes penjaga memeriksa impor setiap berkas di luar folder dummy, dan gagal kalau ada berkas selain titik perakitan (DEV-27) yang mengimpor dari folder dummy: layar, kontrak, API, atau tes layar. Pesannya menyebut berkas dan impornya. Tes itu memeriksa berkasnya sendiri (KOM-16), dan dibuktikan bisa gagal dengan satu impor yang sengaja salah (KOM-17). Caranya mengikuti bahasa prototipe, misalnya membaca baris impor atau memakai alat aturan impor bahasanya; yang wajib hanya bahwa ia berjalan bersama tes lain dan menjadi merah ketika aturannya dilanggar.
+
+Aturan letak yang hanya dijaga reviewer dilanggar sedikit demi sedikit, terutama oleh kode buatan AI, dan pelanggarannya baru terasa ketika dummy dibuang. Tes yang ada sejak hari pertama menolak impor salah yang pertama, ketika memperbaikinya masih murah.
+
+### DEV-29. Aturan yang dijalankan dummy ditulis sebagai keputusan pada titik jenuh, dan backend dites dari tulisan itu, tidak pernah dibandingkan dengan dummy
+
+Berlaku kalau kode prototipe diteruskan menjadi aplikasi (DEV-25).
+
+- Pada titik jenuh (DEV-18), setiap aturan yang dijalankan logika dummy (batas waktu, perhitungan, perpindahan keadaan, penolakan; DEV-16) ditulis sebagai aturan di kode backend. Agent modeler menuliskannya di kerangka (DEV-19), di entity atau use case yang kelak menjaganya, sebagai `// Recommendation <id>` dengan berkas dan baris dummy sebagai bukti (UTG-7); konfirmasi pemilik menjadikannya `// Decision <id> (Recommendation)` di tempat yang sama (UTG-6). Satu aturan, satu penanda.
+- Tes backend untuk aturan itu ditulis dari teks `Decision`-nya, dengan data rekayasanya sendiri (prinsip data 3, KOM-15).
+- Backend **tidak pernah dibandingkan dengan dummy**: tidak ada tes backend yang mengimpor, menjalankan, atau membaca kode, data contoh, atau hasil prototipe, dan tidak ada nilai harapan yang disalin dari keluaran dummy.
+
+Tes yang membandingkan backend dengan dummy menjaga aturan hanya selama dummy ada. Ketika dummy dibuang, tes itu harus ditulis ulang, dan aturan yang hanya dijaga perbandingan itu kehilangan penjaganya tanpa satu tes pun menjadi merah. Aturan yang ditulis sebagai keputusan tetap ada setelah dummy dibuang, dan tes yang dibuat dari tulisan itu tetap menjaganya.
+
+### DEV-30. Aplikasi sungguhan tidak membawa mode demo; versi demo ditandai di git
+
+Berlaku kalau kode prototipe diteruskan menjadi aplikasi (DEV-25).
+
+Setelah integrasi, aplikasi tidak punya mode demo: tidak ada saklar, pengaturan, menu, atau variabel lingkungan yang menghidupkan dummy kembali, dan data contoh tidak ikut dikirim bersama aplikasi. Kalau versi demo untuk client masih dibutuhkan, versi prototipe terakhir sebelum integrasi diberi tag di git, dan demo dijalankan dari tag itu.
+
+Mode demo menahan folder dummy, dan semua yang diimpornya, di dalam aplikasi selamanya, sehingga pemisahannya tidak pernah selesai; ia juga membuka jalan bagi data contoh untuk tampil kepada pengguna sungguhan. Tag di git menyimpan demonya tanpa membawanya ke aplikasi.
+
+### DEV-31. Integrasi selesai ketika menghapus folder dummy dan mengubah titik perakitan sudah cukup, dan semua tes tetap hijau
+
+Berlaku kalau kode prototipe diteruskan menjadi aplikasi (DEV-25). Inilah ukuran keberhasilan DEV-26 sampai DEV-30.
+
+Setelah layar terhubung ke backend lewat implementasi API, satu perubahan menutup integrasi: folder dummy dihapus utuh, dan titik perakitan (DEV-27) diubah supaya memakai implementasi API. Perubahan itu tidak menyentuh layar, kontrak, API, atau tes di luar folder dummy, dan setiap tes, frontend dan backend, tetap hijau sesudahnya. Kalau perubahan itu ternyata membutuhkan lebih, ada aturan di atas yang dilanggar; pelanggarannya diperbaiki lebih dulu dalam perubahan tersendiri, lalu integrasi ditutup dengan perubahan yang hanya berisi dua hal itu.
+
+Ukuran yang bisa diperiksa pada satu perubahan membuat "dummy sudah terpisah" terbukti, bukan hanya diklaim, dan pelanggaran yang lolos dari reviewer tetap ketahuan sebelum integrasi dianggap selesai.
+
 ## Yang bisa diperiksa reviewer
 
 Sebagian besar tahap ini disepakati di percakapan dan tidak terlihat di repo. Yang terlihat, dan harus diperiksa reviewer dengan membaca (`REVIEW_CHECKLIST.md` menyebut yang mana):
 - `docs/GLOSSARY.md` ada, dengan nama dan di tempat ini, dan tidak ada berkas dokumen hidup lain (DEV-6);
 - setiap folder area di `src/usecase/` punya berkas area bernama sama dengan foldernya, dengan judul, alasan, dan `@Area` berkelas salah satu dari tiga kelas (DEV-5; `skeleto-explorer check` menjaga bentuknya);
 - `docs/GLOSSARY.md` hanya memuat arti bisnis istilah yang tidak jelas dari kode (DEV-6);
-- prototipe memenuhi batasan minimalnya, dan entity serta use case yang diusulkan darinya sudah diputuskan pemilik (DEV-16); setiap area yang punya use case punya `src/controller/<area>.ts`, dan tidak ada dokumen kontrak API (DEV-17).
+- prototipe memenuhi batasan minimalnya, dan entity serta use case yang diusulkan darinya sudah diputuskan pemilik (DEV-16); setiap area yang punya use case punya `src/controller/<area>.ts`, dan tidak ada dokumen kontrak API (DEV-17);
+- `CLAUDE.md` aplikasi menyatakan apakah kode prototipe diteruskan menjadi aplikasi, dengan pemilik dan tanggalnya (DEV-25); kalau diteruskan: empat tempat dan satu folder dummy yang hanya berisi yang ikut terbuang (DEV-26), layar yang hanya mengenal kontrak dan satu titik perakitan (DEV-27), tes penjaga impor sejak commit pertama prototipe (DEV-28), aturan dummy sebagai `Decision` dan tes backend yang tidak menyentuh prototipe (DEV-29), tanpa mode demo (DEV-30), dan perubahan penutup integrasi yang hanya menghapus folder dummy dan mengubah titik perakitan, dengan semua tes hijau (DEV-31).
 
 Aturan lainnya diperiksa bersama pemilik, bukan di kode: wawancara, draft, klasifikasi sebagai keputusan pemilik, dan titik jenuh.

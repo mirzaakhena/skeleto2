@@ -564,9 +564,34 @@ test("docs/ states the scope boundary of 2026-12-02: Skeleto starts at entity an
   assert.match(temuan, /Arah multi-bahasa/);
 });
 
+test("docs/ states the decision of 2026-12-07: a prototype whose code is carried on keeps its example data apart, in four places, guarded from the first day", () => {
+  const rule = (number: string): Rule => allRules.find((candidate) => candidate.number === number) ?? assert.fail(`${number} does not exist`);
+  const front = docs["docs/proses/tahap-depan.md"] ?? "";
+  const body = (number: string): string => {
+    const start = front.indexOf(`### ${number}. `);
+    const end = front.indexOf("\n### ", start + 1);
+    return front.slice(start, end === -1 ? undefined : end);
+  };
+  for (const number of ["DEV-25", "DEV-26", "DEV-27", "DEV-28", "DEV-29", "DEV-30", "DEV-31"]) assert.equal(rule(number).level, "Wajib");
+  // The owner decides at the start, the answer lives where every session reads it, and only "carried on" makes the rest mandatory.
+  assert.match(rule("DEV-25").text, /diteruskan menjadi aplikasi.*`CLAUDE\.md` aplikasi/);
+  assert.match(body("DEV-25"), /\*\*Dibuang\*\*: prototipe hanya dikenai batasan minimal DEV-16/);
+  for (const number of ["DEV-26", "DEV-27", "DEV-28", "DEV-29", "DEV-30", "DEV-31"]) assert.match(body(number), /Berlaku kalau kode prototipe diteruskan menjadi aplikasi \(DEV-25\)/, `${number} does not say it holds only for a carried-on prototype`);
+  // DEV-16 is tightened, not replaced.
+  assert.match(body("DEV-16"), /diperketat oleh DEV-26 sampai DEV-31/);
+  assert.match(body("DEV-26"), /\*\*Dummy\*\* \| data contoh dan logika tiruan .* \*\*satu folder\*\* \| dibuang utuh \|/);
+  assert.match(body("DEV-27"), /satu titik perakitan/);
+  assert.match(body("DEV-28"), /KOM-17/);
+  assert.match(body("DEV-29"), /tidak pernah dibandingkan dengan dummy/);
+  assert.match(body("DEV-30"), /tag di git/);
+  // The rules refer to the data principles instead of repeating them, and name no language or framework of the front end.
+  assert.match(body("DEV-26"), /prinsip data di \[README\]\(\.\.\/README\.md\)/);
+  assert.doesNotMatch(front, /Nukitu|\bDart\b|Kotlin|Swift|Python|JavaScript/i);
+});
+
 test("the process rules are split in two files: the front stage outside Skeleto, and the stage from entity and use case, with no number moved or reused", () => {
   const numbersOf = (path: string): number[] => allRules.filter(({ number }) => docsRules(path, "DEV").some((rule) => rule.number === number)).map(({ number }) => Number(number.split("-")[1]));
-  assert.deepEqual(numbersOf("docs/proses/tahap-depan.md"), [1, 2, 3, 4, 5, 6, 15, 16, 17, 18]);
+  assert.deepEqual(numbersOf("docs/proses/tahap-depan.md"), [1, 2, 3, 4, 5, 6, 15, 16, 17, 18, 25, 26, 27, 28, 29, 30, 31]);
   assert.deepEqual(numbersOf("docs/proses/pengembangan.md"), [7, 8, 9, 10, 11, 13, 14, 19, 20, 22, 23, 24]);
   assert.match(docs["docs/proses/tahap-depan.md"] ?? "", /\]\(pengembangan\.md\)/);
   assert.match(docs["docs/proses/pengembangan.md"] ?? "", /\]\(tahap-depan\.md\)/);

@@ -540,6 +540,11 @@ test("docs/ states the development decisions of 2026-12-01: code is the one sour
   assert.match(front, /dua implementasi dari satu antarmuka/);
   assert.match(front, /Satu metode repository sama dengan satu use case/);
   assert.match(front, /Prototipe \*\*tidak diarsipkan\*\*/);
+  // Decision of 2026-12-07: kept while it is the source, a thrown-away mock-up may go once the skeleton is decided, and the dummy stands beside the API only until integration.
+  assert.match(front, /selama ia menjadi sumber\*\* penyimpulan entity dan use case/);
+  assert.match(front, /dibuang \(DEV-25\) boleh dihapus setelah pemilik memutuskan kerangka/);
+  assert.match(front, /\*\*hanya sampai integrasi selesai\*\*; sesudahnya dummy tidak ada lagi/);
+  assert.match(checklist, /\| DEV-16 \|.*sampai integrasi selesai, dan sesudahnya dummy tidak ada lagi \|/);
   assert.match(process, /`docs\/arsip\/`/);
   assert.match(process, /tanpa berkas kedua/);
 });

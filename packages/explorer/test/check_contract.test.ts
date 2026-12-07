@@ -1,5 +1,12 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { readApp } from "../src/read.js";
+import type { Shape } from "../src/type.js";
 import { checkFiles, messages } from "./check_fixture.js";
 
 const ENTITY = `/**\n * Loan\n *\n * @Entity\n */\nexport type Loan = {\n  /** Id */\n  id: string;\n};\n`;
@@ -94,4 +101,53 @@ test("an argument that is not a name is judged too, under the alias and its role
   const errors = messages(checkFiles(files), "error").filter((message) => message.includes("UC-21"));
   assert.ok(errors.some((message) => message.startsWith("implFoo: Foo Request.at") && message.includes("Date")), errors.join("\n"));
   assert.ok(errors.some((message) => message.startsWith("implFoo: Foo Response") && message.includes("Map")), errors.join("\n"));
+});
+
+test("a plain type used twice in a contract is written out at its first use and named at the next; its violation is reported once", () => {
+  const extra = "export type Line = { readonly at: Date };\n";
+  assert.deepEqual(contractErrors("{ a: Line; b: Line; c: Line[] }", extra).map((message) => message.split(" holds")[0]), ["implDoIt: DoItResponse.a.at (line 1)"]);
+  const files = usecase("{ a: Line; b: Line }", extra);
+  files["usecase/do_it.ts"] = (files["usecase/do_it.ts"] ?? "").replace("{ readonly id: string }", "{ readonly line: Line }");
+  // Each contract writes it out again, so the Request and the Response each report it.
+  const errors = messages(checkFiles(files), "error").filter((message) => message.includes("UC-21"));
+  assert.deepEqual(errors.map((message) => message.split(" holds")[0]), ["implDoIt: DoItRequest.line.at (line 1)", "implDoIt: DoItResponse.a.at (line 1)"]);
+  const root = mkdtempSync(join(tmpdir(), "explorer-contract-"));
+  try {
+    for (const [path, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), text);
+    }
+    const response = readApp(root).contracts.find((contract) => contract.role === "Response")?.shape;
+    const fields = response?.kind === "object" ? response.fields.map((field) => field.shape) : [];
+    assert.equal(fields[0]?.kind === "alias" && fields[0].name === "Line" && fields[0].shape.kind, "object");
+    assert.deepEqual(fields[1], { kind: "name", line: 3, name: "Line", declared: "written" } satisfies Shape);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("types that refer to each other many times are read, checked and built on a small heap", () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const base = mkdtempSync(join(tmpdir(), "explorer-contract-heap-"));
+  const head = `/**\n * Run it\n *\n * @UseCase {"actor": "Ann"}\n */\nexport function implRun(): Run {\n  return () => {};\n}\nexport type Run = ActionHandler<T0, void>;\n`;
+  // Written out at every use, a chain where each type holds the next twice grows as 2^25, and 15 types that each hold all the others grow as 14!.
+  const chain = Array.from({ length: 25 }, (_, i) => `export type T${i} = ${i === 24 ? "{ end: Date }" : `{ a: T${i + 1}; b: T${i + 1} }`};`);
+  const mesh = Array.from({ length: 15 }, (_, i) => `export type T${i} = { ${Array.from({ length: 15 }, (_, j) => j).filter((j) => j !== i).map((j) => `f${j}: T${j}`).join("; ")}; at: Date };`);
+  try {
+    for (const [name, types, found] of [["chain", chain, 1], ["mesh", mesh, 15]] as const) {
+      const root = join(base, name);
+      mkdirSync(root);
+      writeFileSync(join(root, "run.ts"), `${head}\n${types.join("\n")}\n`);
+      const env = { ...process.env };
+      delete env.NODE_TEST_CONTEXT;
+      for (const args of [["read", root, "--json"], ["check", root], ["build", root, join(base, `${name}-out`)]]) {
+        // A heap far below the default: the old reader fills it in seconds, so it fails here quickly instead of after minutes at 4 GB.
+        const child = spawnSync(process.execPath, ["--max-old-space-size=128", "--import", "tsx", join(here, "..", "src", "cli.ts"), ...args], { cwd: join(here, ".."), env, encoding: "utf8", timeout: 120_000 });
+        assert.equal(child.status, args[0] === "check" ? 1 : 0, `${name} ${args[0]}: ${child.stderr.slice(0, 2000)}`);
+        if (args[0] === "check") assert.equal(child.stdout.split("\n").filter((line) => line.includes("UC-21")).length, found, child.stdout);
+      }
+    }
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
 });

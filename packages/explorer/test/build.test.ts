@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -30,7 +31,8 @@ function stateSection(page: string, name: string): string {
 }
 
 const STATE_PAGES = ["entity.html", "states.html"];
-const example = join(dirname(fileURLToPath(import.meta.url)), "..", "example");
+const here = dirname(fileURLToPath(import.meta.url));
+const example = join(here, "..", "example");
 
 function buildTo(dir: string): { out: string; files: Record<string, string>; cleanup: () => void } {
   const out = mkdtempSync(join(tmpdir(), "explorer-build-"));
@@ -724,6 +726,26 @@ test("the entity page of a small application: wire between two boxes, escaped ru
       assert.doesNotMatch(section(page, "Item"), /Value types|Rules it keeps|Referred by/);
     } finally {
       cleanup();
+    }
+  });
+});
+
+test("a layer of 13 entities that all refer to one builds in a small heap: the orders of a layer are counted, not listed (13! lists ran out of memory)", () => {
+  const names = Array.from({ length: 13 }, (_, i) => `Part${String.fromCharCode(65 + i)}`);
+  const part = (name: string): string => `/**\n * ${name}\n *\n * @Entity {}\n */\nexport type ${name} = {\n  readonly id: string;\n  /**\n   * Its hub\n   * @Ref {"entity": "Hub"}\n   */\n  readonly hubId: string;\n};\n`;
+  const files = { ...SMALL_ENTITY, "hub.ts": `/**\n * Hub\n *\n * @Entity {}\n */\nexport type Hub = { readonly id: string };\n`, "parts.ts": names.map(part).join("\n") };
+  withFixture(files, (dir) => {
+    const out = mkdtempSync(join(tmpdir(), "explorer-wide-"));
+    try {
+      const env = { ...process.env };
+      delete env.NODE_TEST_CONTEXT;
+      // A heap far below the default: listing 13! orders fills it in seconds, so the old way fails here quickly instead of after minutes at 4 GB.
+      const child = spawnSync(process.execPath, ["--max-old-space-size=128", "--import", "tsx", join(here, "..", "src", "cli.ts"), "build", dir, out], { cwd: join(here, ".."), env, encoding: "utf8", timeout: 120_000 });
+      assert.equal(child.status, 0, child.stderr.slice(0, 2000));
+      const page = readFileSync(join(out, "entity.html"), "utf8");
+      for (const name of names) assert.match(page, new RegExp(`<g class="e k-use" data-from="${name}" data-to="Hub">`), `${name} is drawn with its wire`);
+    } finally {
+      rmSync(out, { recursive: true, force: true });
     }
   });
 });

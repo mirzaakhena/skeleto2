@@ -47,3 +47,4 @@ What earlier tickets learned about this project. Newest last; k2 keeps the last 
 - Test rules for every application test live in docs/teknis/komponen.md (KOM-15 to KOM-19); use case test rules stay in use-case.md; a new DEV number must be added to the pengembangan numbering list in test/readme.test.ts
 - Process rules a discovery-skill step cites must live in docs/proses/tahap-depan.md (test/skill-discovery.test.ts), and the skill may not share any 8-word run with the rule text
 - A rule that sorts 'every file' into N places must also place the files its sibling rules require (wiring point, guard test), and a checklist row must ask for every positive duty of its rule, not only the prohibitions.
+- Explorer layout searches must count candidate orders (factorial) before listing them; listing n! permutations to count them ran out of memory at 13 entities in one layer

@@ -192,7 +192,7 @@ Berlaku kalau kode prototipe diteruskan menjadi aplikasi (DEV-25).
 
 | Tempat | Isinya | Setelah integrasi |
 | --- | --- | --- |
-| **Layar** | tampilan, kalimat layar, format angka dan tanggal | dipertahankan |
+| **Layar** | tampilan, kalimat layar, format angka dan tanggal, state layar, dan validasi sederhana (CTL-7) | dipertahankan |
 | **Kontrak** | antarmuka repository (DEV-16) dan tipe datanya: Request, Response, dan tipe nilai yang dibawanya | dipertahankan |
 | **Dummy** | data contoh dan logika tiruan yang dijalankan repository dummy, di **satu folder** | dibuang utuh |
 | **API** | implementasi kontrak yang memanggil backend | dipertahankan |

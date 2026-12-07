@@ -589,6 +589,26 @@ test("docs/ states the decision of 2026-12-07: a prototype whose code is carried
   assert.doesNotMatch(front, /Nukitu|\bDart\b|Kotlin|Swift|Python|JavaScript/i);
 });
 
+test("docs/ states the decision of 2026-12-07 on frontend and backend for every application: the frontend keeps its own logic and simple validation, the business process is the backend's, and the backend checks input again", () => {
+  const rule = (number: string): Rule => allRules.find((candidate) => candidate.number === number) ?? assert.fail(`${number} does not exist`);
+  const controller = docs["docs/konsep/controller.md"] ?? "";
+  const body = (number: string): string => {
+    const start = controller.indexOf(`### ${number}. `);
+    const end = controller.indexOf("\n##", start + 1);
+    return controller.slice(start, end === -1 ? undefined : end);
+  };
+  for (const number of ["CTL-2", "CTL-7", "CTL-8"]) assert.equal(rule(number).level, "Wajib");
+  assert.match(rule("CTL-2").text, /juga yang sudah diperiksa frontend/);
+  assert.match(body("CTL-2"), /Backend tidak mempercayai frontend/);
+  assert.match(body("CTL-2"), /dipanggil langsung/);
+  assert.match(rule("CTL-7").text, /^Frontend memegang logika untuk menjalankan dirinya sendiri dan semua validasi sederhana$/);
+  assert.match(body("CTL-7"), /wajib diisi, format, panjang, dan rentang/);
+  assert.match(rule("CTL-8").text, /^Proses bisnis hanya ada di backend$/);
+  // These hold for every application, not only for a carried-on prototype, and none forbids the frontend its own logic.
+  for (const number of ["CTL-2", "CTL-7", "CTL-8"]) assert.doesNotMatch(body(number), /DEV-25|diteruskan menjadi aplikasi/);
+  for (const text of [...Object.values(docs), checklist]) assert.doesNotMatch(text, /layar tidak (memutuskan|menghitung)|frontend tidak (boleh )?(punya|memiliki) logika/i);
+});
+
 test("the process rules are split in two files: the front stage outside Skeleto, and the stage from entity and use case, with no number moved or reused", () => {
   const numbersOf = (path: string): number[] => allRules.filter(({ number }) => docsRules(path, "DEV").some((rule) => rule.number === number)).map(({ number }) => Number(number.split("-")[1]));
   assert.deepEqual(numbersOf("docs/proses/tahap-depan.md"), [1, 2, 3, 4, 5, 6, 15, 16, 17, 18, 25, 26, 27, 28, 29, 30, 31]);

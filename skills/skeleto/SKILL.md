@@ -40,7 +40,7 @@ Aturan dibaca **per lingkup**: yang menulis use case membaca aturan use case, di
 | Objek bisnis, aturannya, error bisnis | [docs/konsep/entity.md](docs/konsep/entity.md) |
 | Operasi bisnis dan tesnya | [docs/konsep/use-case.md](docs/konsep/use-case.md), [docs/teknis/action.md](docs/teknis/action.md) |
 | Database, layanan luar, jam, id baru, perubahan bersamaan | [docs/konsep/gateway.md](docs/konsep/gateway.md), [docs/teknis/action.md](docs/teknis/action.md) |
-| HTTP, CLI, job: jalan masuk ke use case; controller REST ditulis sebagai kerangka sejak awal di `src/controller/<area>.ts` di atas paket `skeleto-express` | [docs/konsep/controller.md](docs/konsep/controller.md) |
+| HTTP, CLI, job: jalan masuk ke use case; controller REST ditulis sebagai kerangka sejak awal di `src/controller/<area>.ts` di atas paket `skeleto-express`; pembagian kerja frontend dan backend (CTL-2, CTL-7, CTL-8) | [docs/konsep/controller.md](docs/konsep/controller.md) |
 | Nama, berkas, letak tes (folder `test/` mencerminkan `src/`), penanda, tes integrasi (berlaku untuk semua komponen) | [docs/teknis/komponen.md](docs/teknis/komponen.md) |
 | Transaksi, audit, pengamat: urusan lintas use case | [docs/teknis/wrapper.md](docs/teknis/wrapper.md) |
 | Koneksi, pengaturan, logger | [docs/teknis/config.md](docs/teknis/config.md) |

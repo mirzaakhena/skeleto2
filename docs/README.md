@@ -47,7 +47,8 @@ Hubungan keduanya:
 - **Entity** memegang **aturan bisnis**: perhitungan, keputusan boleh atau tidak, invariant.
 - **Use case** memegang **keputusan alur**: urutan langkah dan cabang menurut hasil entity atau gateway. Ia mengorkestrasi entity dan gateway, dan tidak memegang aturan bisnis.
 - **Gateway** adalah **infrastruktur di sisi keluar**: I/O, database, file, HTTP keluar, dan semua yang tidak deterministik (jam, id baru, angka acak). Ia boleh berlogika teknis, tetapi tidak berisi aturan bisnis.
-- **Controller** adalah **infrastruktur di sisi masuk**: menerima permintaan, memeriksa bentuk input, memanggil use case, dan menerjemahkan error.
+- **Controller** adalah **infrastruktur di sisi masuk**: menerima permintaan, memeriksa bentuk input, juga yang sudah diperiksa frontend, memanggil use case, dan menerjemahkan error (CTL-2).
+- **Frontend** berada di luar backend: ia memegang logika untuk menjalankan dirinya sendiri dan semua validasi sederhana (CTL-7), sedangkan proses bisnis hanya ada di backend (CTL-8).
 
 ## Cara mereview
 
@@ -69,7 +70,7 @@ Aturan dibaca **per lingkup**: reviewer yang sedang membaca use case cukup mener
 | [konsep/entity.md](konsep/entity.md) | objek bisnis dan aturannya; error bisnis; `@Entity`, `@State`, `@Ref`, tipe nilai |
 | [konsep/use-case.md](konsep/use-case.md) | operasi bisnis dan orkestrasinya; aktor, transisi, `// Step:`; kerangka tes transisi; tes use case |
 | [konsep/gateway.md](konsep/gateway.md) | jalan keluar; sistem luar; perubahan bersamaan; efek di luar penyimpanan |
-| [konsep/controller.md](konsep/controller.md) | jalan masuk; penerjemahan error; container |
+| [konsep/controller.md](konsep/controller.md) | jalan masuk; penerjemahan error; container; pembagian kerja frontend dan backend |
 | [teknis/komponen.md](teknis/komponen.md) | aturan yang berlaku untuk semua komponen: dua tahap, nama, berkas, penanda, judul, data penanda, tes integrasi; aturan untuk setiap tes aplikasi dan hasil `check` |
 | [teknis/action.md](teknis/action.md) | `@UseCase`, `@Gateway` dan context |
 | [teknis/wrapper.md](teknis/wrapper.md) | `@Wrapper`; transaksi; pengamat gateway |

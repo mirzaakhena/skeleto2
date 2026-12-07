@@ -107,10 +107,12 @@ Aturan di [docs/konsep/controller.md](docs/konsep/controller.md).
 | Aturan | Isinya | Tingkat | Diperiksa oleh |
 | --- | --- | --- | --- |
 | CTL-1 | Controller membuat context dan hanya memanggil use case, tidak pernah gateway | Wajib | Reviewer |
-| CTL-2 | Controller memeriksa bentuk input; aturan bisnis diperiksa entity | Wajib | Reviewer |
+| CTL-2 | Controller memeriksa bentuk input, juga yang sudah diperiksa frontend; aturan bisnis diperiksa entity | Wajib | Reviewer: setiap validasi sederhana di frontend punya pasangan di backend, bentuknya di controller dan aturannya di entity; tidak ada pemeriksaan yang dilewati, dan tidak ada nilai, hitungan, keadaan, atau hak dari frontend yang diterima tanpa diperiksa |
 | CTL-3 | Controller menerjemahkan error bisnis; entity dan use case tidak pernah menyebut transport | Wajib | Reviewer |
 | CTL-4 | Satu screen boleh memanggil banyak use case, dan satu use case boleh melayani banyak controller | Wajib | Reviewer |
 | CTL-5 | Instance diambil dari container satu kali, saat aplikasi dimulai, dan hanya oleh awal aplikasi | Wajib | Reviewer |
+| CTL-7 | Frontend memegang logika untuk menjalankan dirinya sendiri dan semua validasi sederhana | Wajib | Reviewer: setiap input di frontend punya validasi sederhana (wajib diisi, format, panjang, rentang) sebelum dikirim; logika frontend sendiri, seperti state layar, navigasi, dan penyajian data, bukan temuan |
+| CTL-8 | Proses bisnis hanya ada di backend | Wajib | Reviewer: tidak ada aturan, perhitungan yang hasilnya berlaku, perpindahan keadaan, atau keputusan boleh tidaknya aksi yang hanya ada di frontend; keputusan yang ditampilkan frontend berasal dari Response use case |
 | CTL-6 | Tampilan yang butuh data yang dikumpulkan untuk satu screen dilayani di sisi controller, atau oleh use case query tersendiri, bukan dengan mengubah use case yang sudah ada | Opsional | Reviewer |
 
 ## Komponen

@@ -197,7 +197,7 @@ Berlaku kalau kode prototipe diteruskan menjadi aplikasi (DEV-25).
 | **Dummy** | data contoh dan logika tiruan yang dijalankan repository dummy, di **satu folder** | dibuang utuh |
 | **API** | implementasi kontrak yang memanggil backend | dipertahankan |
 
-- Setiap berkas prototipe berada di tepat satu tempat. Folder dummy hanya satu; namanya bebas, tetapi tidak ada data contoh atau logika tiruan di luar folder itu. Tes milik dummy, kalau ada, berada di dalamnya.
+- Setiap berkas prototipe berada di tepat satu tempat, kecuali dua yang merangkai dan menjaga keempatnya: titik perakitan (DEV-27), di awal aplikasi frontend, dan tes penjaga impor (DEV-28). Keduanya dipertahankan setelah integrasi; titik perakitan hanya diubah supaya memakai API (DEV-31). Folder dummy hanya satu; namanya bebas, tetapi tidak ada data contoh atau logika tiruan di luar folder itu. Tes milik dummy, kalau ada, berada di dalamnya.
 - Yang tetap dipakai setelah integrasi tidak tinggal di folder dummy: tipe, formatter, kalimat layar, konstanta tampilan, dan pembantu layar berada di layar atau di kontrak, walaupun pertama kali ditulis untuk dummy. Folder dummy hanya berisi yang ikut terbuang.
 - Logika tiruan boleh menjalankan aturan bisnis (DEV-16), dan tetap ikut terbuang: aturannya berpindah ke backend sebagai keputusan tertulis (DEV-29).
 - Yang ditinggalkan hanya **contoh**-nya, yaitu data dan nilainya. Alur, aturan, dan cara layar merangkai kalimat tetap diambil dari prototipe (prinsip data di [README](../README.md)).
@@ -228,7 +228,7 @@ Aturan letak yang hanya dijaga reviewer dilanggar sedikit demi sedikit, terutama
 Berlaku kalau kode prototipe diteruskan menjadi aplikasi (DEV-25).
 
 - Pada titik jenuh (DEV-18), setiap aturan yang dijalankan logika dummy (batas waktu, perhitungan, perpindahan keadaan, penolakan; DEV-16) ditulis sebagai aturan di kode backend. Agent modeler menuliskannya di kerangka (DEV-19), di entity atau use case yang kelak menjaganya, sebagai `// Recommendation <id>` dengan berkas dan baris dummy sebagai bukti (UTG-7); konfirmasi pemilik menjadikannya `// Decision <id> (Recommendation)` di tempat yang sama (UTG-6). Satu aturan, satu penanda.
-- Tes backend untuk aturan itu ditulis dari teks `Decision`-nya, dengan data rekayasanya sendiri (prinsip data 3, KOM-15).
+- Setiap `Decision` itu punya sedikitnya satu tes backend yang ditulis dari teksnya, dengan data rekayasanya sendiri (prinsip data 3, KOM-15), paling lambat ketika entity atau use case yang menjaganya dibangun. `Decision` aturan dummy tanpa tes adalah aturan yang tidak dijaga.
 - Backend **tidak pernah dibandingkan dengan dummy**: tidak ada tes backend yang mengimpor, menjalankan, atau membaca kode, data contoh, atau hasil prototipe, dan tidak ada nilai harapan yang disalin dari keluaran dummy.
 
 Tes yang membandingkan backend dengan dummy menjaga aturan hanya selama dummy ada. Ketika dummy dibuang, tes itu harus ditulis ulang, dan aturan yang hanya dijaga perbandingan itu kehilangan penjaganya tanpa satu tes pun menjadi merah. Aturan yang ditulis sebagai keputusan tetap ada setelah dummy dibuang, dan tes yang dibuat dari tulisan itu tetap menjaganya.

@@ -42,6 +42,8 @@ export function bridges(facts: Facts, order: string[]): number {
   return count;
 }
 
+const factorial = (n: number): number => (n <= 1 ? 1 : n * factorial(n - 1));
+
 function permutations<T>(list: T[]): T[][] {
   return list.length <= 1 ? [list] : list.flatMap((x, i) => permutations([...list.slice(0, i), ...list.slice(i + 1)]).map((p) => [x, ...p]));
 }
@@ -56,7 +58,8 @@ export function orderOf(entities: DiagramEntity[], relations: Relation[]): strin
   for (const e of entities) columns[colOf(e.name)]?.push(e.name);
   const facts: Facts = { entities: [], relations, valueTypes: new Map(), diagram: entities };
   const cost = (cols: string[][]): number => bridges(facts, cols.flat());
-  const combos = columns.reduce((n, c) => n * permutations(c).length, 1);
+  // Counted, never listed: a layer of n boxes has n! orders, and listing them to count them ran out of memory from 12 or 13 boxes in one layer.
+  const combos = columns.reduce((n, c) => n * factorial(c.length), 1);
   if (combos <= TRY_ALL) {
     let best = columns, bestCost = cost(columns);
     const walk = (i: number, chosen: string[][]): void => {
